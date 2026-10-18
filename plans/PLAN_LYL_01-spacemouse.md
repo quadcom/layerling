@@ -5,9 +5,15 @@ motion, Layerling commands on buttons, and zoom right up to the model (after the
 branch `spacemouse` and merged into `my-mod` (Adrian's OK, 2026-10-18). Type check clean; 20 unit tests pass; full suite passes
 except `useRememberedFlag.test.ts`, which fails the same way on the untouched code (Node 26).
 
+**View lock (2026-10-18, later):** merged from `view-lock` into `my-mod` (Adrian: "Merge up the view-lock branch to
+my-mods so my server has all mods we've made"; merge `5311bb11`, which also carries `orbit-fix`). Pushed, image
+built, and the server runs it. In the merge, upstream 1.91's own `orbitViewBy` (same stop short of straight down or
+up) replaced the lock branch's copy; `layerlingOrbitView` still lets go of a locked view first, which now also
+covers upstream's new arrow-key turning. Checked in headless Chromium after the merge: Front then Esc, Front twice,
+Left then Top then the badge all go back to the starting view.
+
 **Not done / open:**
-- Running the fork on Adrian's own server: it runs the upstream image; an image built from `my-mod` is needed
-  (Adrian, 2026-10-18: yes, plan it — next plan).
+- Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
 - Not tried (Adrian will test the flat view and Chrome himself): the flat (O) view and the sketch with the cap; a Chrome page served from the LAN (Chrome may ask for
   "local network access" before it lets the page reach 127.51.68.120).
