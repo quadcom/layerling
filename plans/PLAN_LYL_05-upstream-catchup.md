@@ -119,6 +119,15 @@ conflicts at once are harder to check than four small sets.
   **For Adrian:** keep X, Y, Z reserved (a personal shortcut already on them is dropped), or leave them free (a
   personal key then wins over the lock)?
 
+- **Combined** (2026-12-18) on branch `my-mod-new` (worktree `.claude/worktrees/combine`): `main` + `axis-lock-2`,
+  `wheel-steps-2`, `view-lock-2`, `spacemouse-2`, then the fork-only files (plans, `docker-my-mod.yml`) and the lock
+  wired into the 3DxWare camera model (`locked: () => heldViewRef.current !== null`). Clashes: axis lock vs wheel in
+  `SketchWorkspace.tsx` (4 spots: lock's `drawTowards`/`dragTowards` plus the wheel's nudge on top) and 27 sketch
+  guide chapters + changelog (kept both lines); the two badges side by side in the viewport; both What's New cards
+  kept. Plan files are edited on `my-mod-new` from here on.
+- Pending decisions (defaults used until Adrian answers): Esc order = upstream's (tool first, then lock); P lets go
+  of a lock; X, Y, Z reserved.
+
 ## Open
 
 - Nothing started. The SpaceMouse zoom-wall and tilt fixes (2026-12-18) are on the old `my-mod` and must come along
