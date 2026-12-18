@@ -6,8 +6,8 @@ import type { NavlibModel } from "@/lib/navlib";
  * testing, in the world's own coordinates. Layerling and 3DxWare agree on them: y up, and the front camera looks
  * down -z, so the coordinate system and the front view are both the identity.
  *
- * 3DxWare hands back whole camera matrices. The view turns as the mouse turns it (see `mouseLikeTurn`), so a roll
- * of the cap is dropped, and the orbit target is kept on the camera's line of sight: at the depth 3DxWare names
+ * 3DxWare hands back whole camera matrices. The view turns as a turntable (see `turntableTurn`): a roll of the
+ * cap is dropped, and a tilt carries on over the top without a stop. The orbit target is kept on the camera's line of sight: at the depth 3DxWare names
  * as its target, or else at the depth the old target lies at, so a push forward comes closer to it. Once that is
  * nearly as close as the view may come, the target moves on to what lies ahead, as the wheel does: the zoom goes
  * right up to the model. Carrying the target along instead ran it off the plate, and the plate's limit on the
@@ -51,8 +51,12 @@ function isMatrix(value: unknown): value is number[] {
   return Array.isArray(value) && value.length === 16 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry));
 }
 
-/** How close to straight down or straight up the view may tilt, as `layerlingOrbitView` allows. */
-const TILT_LIMIT = 1e-3;
+/**
+ * How close to straight down or straight up the view may come. A tilt that would end closer steps over that sliver
+ * to the far side, so the turn carries on over the top: right at the pole the camera has no heading of its own,
+ * and the orbit controls' look-at would swing it round.
+ */
+const POLE_GAP = 1e-3;
 const WORLD_UP = Object.freeze(new THREE.Vector3(0, 1, 0));
 
 /** The side a camera looks from, when 3DxWare set it square to one (its own Top, Front, Right... buttons). */
@@ -71,27 +75,46 @@ function squareFace(rotation: THREE.Quaternion): NavlibViewFace | null {
 }
 
 /**
- * The turn the view takes for the one 3DxWare sent (`sent`, from the camera as it was, `before`), the way the
- * mouse turns it: round the vertical and up or down, never past straight down or up, never rolled. Taking
- * 3DxWare's camera as it is and turning "up" back to the top swung the view round near straight down: there a
- * small sideways move of the line of sight is a large change of heading, so the view spun round and came down on
- * the back. The twist counts the same whether 3DxWare turned it about the screen's up or the world's.
+ * The way the view turns for the turn 3DxWare sent (`sent`, from the camera as it was, `before`): a turntable,
+ * as Blender's - round the vertical and up or down about the screen's level right, never rolled. The tilt has no
+ * stop: past straight down or up it carries on over the top, and the view is then upside down (`upsideDown`),
+ * until a turn back over the top or a turn with the mouse sets it upright. Taking 3DxWare's camera as it is and
+ * turning "up" back to the top swung the view round near straight down: there a small sideways move of the line
+ * of sight is a large change of heading, so the view spun round and came down on the back. The twist counts the
+ * same whether 3DxWare turned it about the screen's up or the world's.
+ *
+ * The tilt is the signed angle `elevation` of the camera's back (the way it looks from) from straight up, in the
+ * plane square to its level right: 0 looks straight down, a half turn straight up, and below 0 is upside down.
  */
-function mouseLikeTurn(before: THREE.Quaternion, sent: THREE.Quaternion) {
+export function turntableTurn(before: THREE.Quaternion, sent: THREE.Quaternion) {
   const turn = sent.w < 0 ? new THREE.Quaternion(-sent.x, -sent.y, -sent.z, -sent.w) : sent.clone();
   const half = Math.acos(Math.min(1, turn.w));
   const sine = Math.sin(half);
   const axis = new THREE.Vector3(turn.x, turn.y, turn.z).multiplyScalar(sine > 1e-9 ? (2 * half) / sine : 2);
   const right = new THREE.Vector3(1, 0, 0).applyQuaternion(before);
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(before);
-  const polar = Math.acos(THREE.MathUtils.clamp(new THREE.Vector3(0, 0, 1).applyQuaternion(before).y, -1, 1));
-  // In the plane of the screen's up and the world's, the one direction that reads a twist about either as itself.
-  const around = axis.dot(up.clone().add(WORLD_UP)) / (1 + Math.sin(polar));
-  const tilt = THREE.MathUtils.clamp(polar + axis.dot(right), TILT_LIMIT, Math.PI - TILT_LIMIT) - polar;
-  const spin = new THREE.Quaternion().setFromAxisAngle(WORLD_UP, around);
+  const back = new THREE.Vector3(0, 0, 1).applyQuaternion(before);
   const level = new THREE.Vector3(right.x, 0, right.z);
   if (level.lengthSq() < 1e-12) level.set(1, 0, 0);
-  return new THREE.Quaternion().setFromAxisAngle(level.normalize().applyQuaternion(spin), tilt).multiply(spin);
+  level.normalize();
+  const elevation = Math.atan2(back.dot(level.clone().cross(WORLD_UP)), back.y);
+  // A pan or a zoom alone keeps the view exactly as it was, without the rounding of building it again.
+  if (axis.lengthSq() < 1e-24) return { orientation: before.clone(), upsideDown: elevation < 0 };
+  const flip = elevation < 0 ? -1 : 1;
+  // In the plane of the screen's up and the world's, the one direction that reads a twist about either as itself.
+  // Upside down the screen's up points the other way round the vertical, so it counts the other way.
+  const around = axis.dot(up.clone().multiplyScalar(flip).add(WORLD_UP)) / (1 + Math.abs(Math.sin(elevation)));
+  const tilt = axis.dot(right);
+  let next = elevation + tilt;
+  next = Math.atan2(Math.sin(next), Math.cos(next));
+  if (Math.abs(next) < POLE_GAP) next = tilt >= 0 ? POLE_GAP : -POLE_GAP;
+  else if (Math.abs(next) > Math.PI - POLE_GAP) next = tilt >= 0 ? -(Math.PI - POLE_GAP) : Math.PI - POLE_GAP;
+  const nextRight = level.applyAxisAngle(WORLD_UP, around);
+  const sideways = nextRight.clone().cross(WORLD_UP);
+  const nextBack = WORLD_UP.clone().multiplyScalar(Math.cos(next)).addScaledVector(sideways, Math.sin(next));
+  const nextUp = nextBack.clone().cross(nextRight);
+  const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nextRight, nextUp, nextBack));
+  return { orientation, upsideDown: next < 0 };
 }
 
 export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
@@ -195,8 +218,9 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const about = (pivot ?? target).clone();
     const turnedOnly = camera.position.clone().sub(about).applyQuaternion(sent).add(about);
     const moved = position.clone().sub(turnedOnly);
-    const turn = host.locked?.() ? new THREE.Quaternion() : mouseLikeTurn(before, sent);
-    const orientation = turn.clone().multiply(before);
+    const turned = host.locked?.() ? null : turntableTurn(before, sent);
+    const orientation = turned ? turned.orientation : before.clone();
+    const turn = orientation.clone().multiply(before.clone().invert());
     // The move goes the same way on the screen: to the right is to the right of the view as it is turned now.
     moved.applyQuaternion(rotation.clone().invert()).applyQuaternion(orientation);
     position.copy(camera.position).sub(about).applyQuaternion(turn).add(about).add(moved);
@@ -215,8 +239,9 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     }
     target.copy(position).addScaledVector(forward, depth);
     camera.position.copy(position);
-    camera.up.set(0, 1, 0);
-    // Set, not looked at: straight down has no heading of its own for lookAt to find.
+    // The orbit controls look at the target with this up every frame: upside down, it points down.
+    if (turned) camera.up.set(0, turned.upsideDown ? -1 : 1, 0);
+    // Set, not looked at: near straight down the heading is too small for lookAt to find well.
     camera.quaternion.copy(orientation);
     camera.updateMatrixWorld();
     host.changed();

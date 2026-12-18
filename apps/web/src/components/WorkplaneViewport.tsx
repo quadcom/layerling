@@ -9953,6 +9953,13 @@ function createThreeScene(host: HTMLDivElement): ThreeState {
     wheelDeltaOverride = null;
   };
   controls.addEventListener("change", requestRender);
+  // The SpaceMouse may turn the view over the top, upside down; a turn with the mouse or a finger sets it upright
+  // again first, as the mouse's own turn cannot go over the top.
+  const uprightForMouseTurn = () => {
+    const turning = (controls as unknown as { state: number }).state;
+    if (state.camera.up.y < 0 && (turning === 0 || turning === 3 || turning === 6)) state.camera.up.set(0, 1, 0);
+  };
+  controls.addEventListener("start", uprightForMouseTurn);
   SAFARI_GESTURES.forEach((name) => renderer.domElement.addEventListener(name, preventSafariGesture));
   renderer.domElement.addEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
   renderer.domElement.addEventListener("pointerup", resetLayerlingMouseButtons);
@@ -9973,6 +9980,7 @@ function createThreeScene(host: HTMLDivElement): ThreeState {
     renderer.domElement.removeEventListener("wheel", countWheelNotch, { capture: true });
     renderer.domElement.removeEventListener("wheel", endWheelNotch);
     controls.removeEventListener("change", requestRender);
+    controls.removeEventListener("start", uprightForMouseTurn);
     renderer.domElement.removeEventListener("pointerdown", configureLayerlingMouseButtons, { capture: true });
     renderer.domElement.removeEventListener("pointerup", resetLayerlingMouseButtons);
     renderer.domElement.removeEventListener("pointercancel", resetLayerlingMouseButtons);
@@ -10192,7 +10200,9 @@ function syncViewCube(state: ThreeState, cube: HTMLDivElement | null) {
   }
 
   const { pitch, yaw } = viewCubeAngles(state.camera.position.clone().sub(state.controls.target));
-  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-yaw}deg)`;
+  // Over the top with the SpaceMouse the view is upside down: the cube turns over with it.
+  const roll = state.camera.up.y < 0 ? "rotateZ(180deg) " : "";
+  cube.style.transform = `${roll}rotateX(${-pitch}deg) rotateY(${-yaw}deg)`;
 }
 
 

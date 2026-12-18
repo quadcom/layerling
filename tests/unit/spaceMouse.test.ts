@@ -200,13 +200,13 @@ describe("the 3D view's model", () => {
     const rolled = new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(0, 0, 200);
     model.write("transaction", 1);
     model.write("view.affine", rolled.toArray());
-    expect(target.toArray().map((value) => Math.round(value))).toEqual([0, 0, 0]);
+    expect(target.toArray().map((value) => Math.round(value) + 0)).toEqual([0, 0, 0]);
     expect(camera.position.z).toBe(200);
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
     expect(up.y).toBeCloseTo(1);
   });
 
-  it("stops a tilt at straight down, as the mouse does, rather than spinning round to come down on the back", () => {
+  it("carries a tilt on over the top, upside down, rather than stopping at straight down or spinning round", () => {
     const { model, camera, target } = cameraHost();
     // Turned about the target until the camera is 10 degrees past the top, upside down.
     const tilted = (degrees: number) => {
@@ -215,16 +215,60 @@ describe("the 3D view's model", () => {
     };
     model.write("view.affine", tilted(85));
     expect(camera.position.z).toBeGreaterThan(0);
+    expect(camera.up.y).toBe(1);
     model.write("view.affine", tilted(100));
     const forward = camera.getWorldDirection(new THREE.Vector3());
-    expect(forward.y).toBeCloseTo(-1, 5);
-    // Still on the front side, looking the same way, and still round the target.
-    expect(camera.position.z).toBeGreaterThan(0);
-    expect(forward.z).toBeLessThan(0);
-    expect(camera.position.y).toBeCloseTo(300, 0);
+    // Over on the back, looking down and forward again, 10 degrees past straight down, round the same target.
+    expect(camera.position.z).toBeCloseTo(-300 * Math.sin(THREE.MathUtils.degToRad(10)), 3);
+    expect(camera.position.y).toBeCloseTo(300 * Math.cos(THREE.MathUtils.degToRad(10)), 3);
+    expect(camera.position.x).toBeCloseTo(0, 6);
+    expect(forward.z).toBeGreaterThan(0);
+    expect(forward.y).toBeCloseTo(-Math.cos(THREE.MathUtils.degToRad(10)), 5);
     expect(target.toArray().map((value) => Math.round(value) + 0)).toEqual([0, 0, 0]);
+    // Upside down, not rolled: the screen's right stays level, and the orbit controls' up points down.
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-    expect(up.z).toBeLessThan(0);
+    expect(up.y).toBeLessThan(0);
+    expect(new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).y).toBeCloseTo(0, 6);
+    expect(camera.up.y).toBe(-1);
+    // A look-at with that up keeps the same view, so the orbit controls do not turn it back.
+    const kept = camera.quaternion.clone();
+    camera.lookAt(target);
+    expect(camera.quaternion.angleTo(kept)).toBeCloseTo(0, 6);
+    // And back over the top the way it came: upright again.
+    model.write("view.affine", tilted(80));
+    expect(camera.position.z).toBeCloseTo(300 * Math.sin(THREE.MathUtils.degToRad(10)), 3);
+    expect(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion).y).toBeGreaterThan(0);
+    expect(camera.up.y).toBe(1);
+  });
+
+  it("steps over the very top, where the view has no heading of its own", () => {
+    const { model, camera } = cameraHost();
+    const tilted = (degrees: number) => {
+      const turn = new THREE.Matrix4().makeRotationX(-THREE.MathUtils.degToRad(degrees));
+      return new THREE.Matrix4().makeTranslation(0, 0, 300).premultiply(turn).toArray();
+    };
+    model.write("view.affine", tilted(89));
+    model.write("view.affine", tilted(90));
+    const forward = camera.getWorldDirection(new THREE.Vector3());
+    // Just past straight down, on the far side, still heading the same way.
+    expect(forward.y).toBeCloseTo(-1, 5);
+    expect(forward.y).toBeGreaterThan(-1);
+    expect(forward.z).toBeGreaterThan(0);
+    expect(camera.up.y).toBe(-1);
+  });
+
+  it("counts a twist the same way on the screen when upside down", () => {
+    const { model, camera } = cameraHost();
+    // Over the top to level, upside down on the back, looking towards +z.
+    const over = new THREE.Matrix4().makeRotationX(-Math.PI + 1e-6);
+    model.write("view.affine", new THREE.Matrix4().makeTranslation(0, 0, 300).premultiply(over).toArray());
+    expect(camera.up.y).toBe(-1);
+    // Twisted 5 degrees about the screen's up, as the cap does: the view turns that way on the screen.
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    const twist = new THREE.Quaternion().setFromAxisAngle(up, THREE.MathUtils.degToRad(5));
+    const sent = camera.quaternion.clone().premultiply(twist);
+    model.write("view.affine", new THREE.Matrix4().compose(camera.position.clone().applyQuaternion(twist), sent, new THREE.Vector3(1, 1, 1)).toArray());
+    expect(camera.quaternion.angleTo(sent)).toBeCloseTo(0, 5);
   });
 
   it("only pans and zooms a view held to one side: 3DxWare's turn is taken back about its pivot", () => {
@@ -300,7 +344,7 @@ describe("the 3D view's model", () => {
     expect(faces).toEqual(["top", "front"]);
   });
 
-  it("stops a tilt at straight up too", () => {
+  it("carries a tilt on over straight up too", () => {
     const { model, camera } = cameraHost();
     const tilted = (degrees: number) => {
       const turn = new THREE.Matrix4().makeRotationX(THREE.MathUtils.degToRad(degrees));
@@ -309,9 +353,10 @@ describe("the 3D view's model", () => {
     model.write("view.affine", tilted(85));
     model.write("view.affine", tilted(95));
     const forward = camera.getWorldDirection(new THREE.Vector3());
-    expect(forward.y).toBeCloseTo(1, 5);
-    expect(camera.position.z).toBeGreaterThan(0);
-    expect(forward.z).toBeLessThan(0);
+    expect(forward.y).toBeCloseTo(Math.cos(THREE.MathUtils.degToRad(5)), 5);
+    expect(camera.position.z).toBeLessThan(0);
+    expect(forward.z).toBeGreaterThan(0);
+    expect(camera.up.y).toBe(-1);
   });
 
   it("does not carry the target off when the zoom gets close: it stops at the surface ahead (the plate's limit held it back)", () => {
