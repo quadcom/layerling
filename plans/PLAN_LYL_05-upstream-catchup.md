@@ -1,0 +1,54 @@
+# PLAN_LYL_05 — Catch up with upstream (1.91 to 1.207) and carry our features over
+
+**Status (2026-12-18):** **planned, not started.** Waits on Adrian's answers to the decisions below.
+
+Asked by Adrian, 2026-12-18: "should we look at pulling in upstream changes and including any of our features that
+are not in the upstream?"
+
+## Where things stand (2026-12-18)
+
+- `main` and `my-mod` are on upstream **1.91.0**. `upstream/main` is at **1.207.0 + 95**: 5,641 commits ahead,
+  4,191 files changed.
+- Dry-run merges onto `upstream/main` (`git merge-tree`, nothing written) give conflicted files:
+  `my-mod` 29, `axis-lock` 9, `wheel-steps` 16, `view-lock` 15, `spacemouse` 12. The big ones every time:
+  `WorkplaneViewport.tsx`, `SketchWorkspace.tsx`, `LayerlingEditor.tsx`, `WorkspaceSettingsModal.tsx`, the message
+  files, and the guide / What's New files.
+- Our features against upstream:
+
+| Feature (branch, plan) | In upstream? |
+|---|---|
+| Tap X / Y / Z to lock a drag to an axis, Blender style (`axis-lock`, PLAN_LYL_03) | No. Upstream only has the older "hold Shift" lock that 1.91 had too |
+| Mouse wheel for fine steps in fields and while dragging (`wheel-steps`, PLAN_LYL_04) | No |
+| View lock: view buttons lock the view straight on and flat, Esc or the same button go back (`view-lock`, PLAN_LYL_01) | No |
+| SpaceMouse through 3DxWare's local server (`spacemouse`, later fixes on `my-mod`, PLAN_LYL_01) | **Partly**: upstream added its own "3D mouse" over **WebHID** (#1013, #2010: own speed slider, reverse switch per direction, Bambu/Orca mouse schemes). WebHID is Chrome/Edge only, so it does **not** work in Firefox, Adrian's browser. Ours goes through 3DxWare and works in every browser |
+| Fork image workflow (`fork-image`, PLAN_LYL_02) | Fork-only, stays on `my-mod` |
+
+## Approach (recommended)
+
+1. Tag the old line: `my-mod-1.91` on today's `my-mod`, so the running image can always be rebuilt.
+2. Fast-forward `main` to `upstream/main`; `npm install` (new dependencies since 1.91).
+3. Port each feature branch onto the new `main` one at a time, as new branches (`axis-lock-2`, `wheel-steps-2`,
+   `view-lock-2`, `spacemouse-2`), PR-ready as before: resolve the conflicts by hand against upstream's new code,
+   not by taking either side whole. Order: axis-lock, wheel-steps, view-lock, spacemouse (the last two touch each
+   other).
+4. Each port: type check and the full unit suite on the build box, and a check in headless Chromium (memory: the
+   Chrome tool has no WebGL).
+5. New `my-mod` = new `main` + every ported branch + the fork-only commits (plans, image workflow, SpaceMouse
+   fixes). Swap it in for the old `my-mod` only when all pass; then push, build the image, update the server.
+6. Adrian tries it on the server.
+
+Why not one big merge of upstream into `my-mod`: the merged branches would no longer be PR-ready, and 29 files of
+conflicts at once are harder to check than four small sets.
+
+## Decisions for Adrian
+
+1. **Go ahead with the approach above?**
+2. **SpaceMouse vs upstream's 3D mouse.** Options: (a) keep ours as a second way in upstream's own "3D mouse"
+   setting ("through 3DxWare" next to "WebHID"), sharing its speed and reverse switches — best for a PR, most
+   work; (b) keep ours as its own setting beside theirs; (c) drop ours and use theirs — would not work in Firefox.
+3. **PRs to upstream** (henmedia/layerling): which features, if any. Still his call (open since 2026-10-18).
+
+## Open
+
+- Nothing started. The SpaceMouse zoom-wall and tilt fixes (2026-12-18) are on the old `my-mod` and must come along
+  with the SpaceMouse port.
