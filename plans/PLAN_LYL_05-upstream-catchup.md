@@ -66,6 +66,19 @@ conflicts at once are harder to check than four small sets.
 - Next: review each port, then a new `my-mod` = `main` + the four + fork-only commits (plans, image workflow), tests,
   push, server; Adrian tries it; then PR texts to Adrian before opening.
 - Box projects `layerling-*` can be deleted from the dashboard when done.
+- **`view-lock-2` done** (2026-12-18): `a7529907d` (lock, tests, texts in 27 languages), `805b465d0` (guide and
+  changelog). Upstream has nothing like it (its P "look onto the workplane" moves once, no lock). API for the SpaceMouse
+  merge: `setViewCubeFace(face)` presses a view button (locks; same side again goes back), `goBackFromHold()`,
+  `letGoOfHeldView()`, `heldViewRef.current`; from camera code, `state.controls.enableRotate === false` means locked
+  (upstream's WebHID hook now honours it). Helpers in `components/workplane/viewLock.ts`, `stopCameraTurn` in
+  `cameraRig.ts` (finishes a running cube turn when locked). Changes from the old lock: Esc now follows upstream's
+  fixed order (an open tool closes first, then the lock); saved views 7-0, P and a restored design view let go of the
+  lock; Shift + the locked side's key only zooms. Typecheck OK; full suite OK apart from time-outs in mesh/CAD/upload
+  tests (4 fail on plain main too; one perf test looked like box load). Browser check on the build box (SwiftShader):
+  12 checks pass. Small known issues: ~0.002 deg drift after a fast turn then a view button (upstream's cube does the
+  same); leaving a design while locked saves the flat side view.
+  **For Adrian:** (1) Esc order: keep upstream's (tool first, then the lock) or let the lock go first as before?
+  (2) Should P (look onto the workplane) also lock the view?
 
 ## Open
 
