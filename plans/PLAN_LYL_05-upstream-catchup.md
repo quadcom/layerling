@@ -53,6 +53,20 @@ conflicts at once are harder to check than four small sets.
    work; (b) keep ours as its own setting beside theirs; (c) drop ours and use theirs — would not work in Firefox.
 3. **PRs to upstream** (henmedia/layerling): which features, if any. Still his call (open since 2026-10-18).
 
+## Progress
+
+- 2026-12-18: tag `my-mod-1.91` (= `692f3ef9`, what the server ran) pushed; `main` fast-forwarded to upstream
+  `60dc96211` and pushed to origin.
+- 2026-12-18: four ports started in parallel, each in its own worktree and its own build-box project:
+  `axis-lock-2` (box `layerling-axis`), `wheel-steps-2` (`layerling-wheel`; upstream already steps number fields with
+  the wheel, so only the missing parts are ported), `view-lock-2` (`layerling-viewlock`; no SpaceMouse code in it),
+  `spacemouse-2` (`layerling-3dx`; the 3DxWare route as a third `SpaceMouseWay` beside upstream's WebHID and game
+  controller ways, sharing their speed slider and reverse switches; `squareView` calls upstream's view button, the
+  lock is wired only when merged with `view-lock-2`).
+- Next: review each port, then a new `my-mod` = `main` + the four + fork-only commits (plans, image workflow), tests,
+  push, server; Adrian tries it; then PR texts to Adrian before opening.
+- Box projects `layerling-*` can be deleted from the dashboard when done.
+
 ## Open
 
 - Nothing started. The SpaceMouse zoom-wall and tilt fixes (2026-12-18) are on the old `my-mod` and must come along
