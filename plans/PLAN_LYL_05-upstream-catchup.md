@@ -89,6 +89,24 @@ conflicts at once are harder to check than four small sets.
   mm in an inch workspace. 7 new messages and guide text in all 27 languages (translations by the agent, unchecked);
   What's New card in en/da/de. Typecheck OK; focused tests 221 pass; full suite: 8 files timed out while four suites
   ran at once, all pass alone. No browser check yet (do one on the combined `my-mod`).
+- **`spacemouse-2` done** (2026-12-18): `08a0e7e68` (lib + tests), `e0ce7dc32` (wiring, settings, 27 languages),
+  `bb072aa23` (guide, What's New). `SpaceMouseWay` = `"hid" | "pad" | "3dx"`; 3DxWare first: while its session is up
+  (`spaceMouseDriverActive()`) upstream's WebHID/gamepad loop does nothing (jsdom test: no double motion). Switch
+  "Through 3DxWare" (`layerling.spaceMouse3dx`): default on where there is no WebHID (Firefox, Safari), off in
+  Chrome/Edge (no local-network prompt for every Chrome user). Speed and reverse: per-part factor
+  `spaceMouseSpeedFactor(step)` (default 5 = 1), negative when reversed, applied to the frame's screen-space move
+  (shift/lift/zoom) and inside `turntableTurn(before, sent, scale)` (tilt/twist); flat zoom `step ** factor`; sketch
+  too. Our settings page folded into upstream's `SpaceMouseSetting.tsx`; our `lib/spaceMouse.ts` became
+  `lib/navlibCommands.ts`. Host hooks `held()` (upstream's guards) and `motion()`. Command ids and the app name
+  "Layerling" unchanged, so 3DxWare button mappings should survive. Typecheck OK; full suite: 11 files failed under
+  load (geometry/upload/speed), all pass alone with the 3D mouse tests (536). Not tried in a browser.
+  **Merge with `view-lock-2`:** add `locked: () => heldViewRef.current !== null` (or `state.controls.enableRotate ===
+  false`) to the `createNavlibCameraModel` host; `squareView` and the 3dx view-face command handler call
+  `setViewCubeFace`, which on `view-lock-2` already locks (same side again goes back).
+  **Adrian's checklist (Firefox, real SpaceMouse):** Settings > Controls > 3D mouse shows "Through 3DxWare" ticked and
+  connected; turn over the top; zoom right up to a part; reverse box and speed slider act live; mapped buttons and
+  3DxWare's Top/Front/Right work (and lock); sketch pans/zooms; Simplify mesh turns both halves; pivot ball shows;
+  mouse drag after going over the top sets upright; unticking stops the cap.
 
 ## Open
 
