@@ -107,6 +107,17 @@ conflicts at once are harder to check than four small sets.
   connected; turn over the top; zoom right up to a part; reverse box and speed slider act live; mapped buttons and
   3DxWare's Top/Front/Right work (and lock); sketch pans/zooms; Simplify mesh turns both halves; pivot ball shows;
   mouse drag after going over the top sets upright; unticking stops the cap.
+- **`axis-lock-2` done** (2026-12-18): `b0abeb00d` (sketch), `3e9535834` (3D tape measure and body drag),
+  `9c143b326` (shortcuts, guide, What's New, changelog). Rebuilt by hand on upstream's rewritten sketch and viewport:
+  a lock wins over upstream's new Shift alignment; body drag passes the axis into upstream's `dragAxisLock`; the tape
+  measure wraps `resolveFreeTapeCandidate`; lock line in `workplane/axisLockLine.ts`; keys read with `pressedKey()`
+  (works on Cyrillic, Greek, Hebrew, Arabic layouts). New: X, Y, Z added to `LISTED_ONLY_KEYS` in
+  `customShortcuts.ts` (upstream's own "keys of your own", added after 1.91, would swallow the tap; upstream's tests
+  require listed keys to be refused). Upstream's new Arc tool gets no lock. Texts and guide in 27 languages
+  (agent's translations, unchecked); What's New en/da/de. Typecheck OK; 256 targeted tests pass; 7 time-outs under
+  load pass alone on main and the branch. No browser check.
+  **For Adrian:** keep X, Y, Z reserved (a personal shortcut already on them is dropped), or leave them free (a
+  personal key then wins over the lock)?
 
 ## Open
 
