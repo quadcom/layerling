@@ -21,6 +21,16 @@ over with the view; a turn with the mouse or a finger sets an upside-down view u
 2,572 unit tests pass on the build box. Merged into `my-mod` (`4032418e`, Adrian's OK
 2026-12-18), pushed, image built, and the server runs it. **Open: Adrian to try it with the real SpaceMouse.**
 
+**Zoom wall (2026-12-18, later):** Adrian, after the tilt fix: "still hard stops. If I zoom into an object I will
+hit a hard stop wall that stops me from getting any closer"; it stops well short of the surface, and the mouse wheel
+gets closer at the same spot. Likely cause (not proven on the device): 3DxWare writes `view.target` every frame and
+carries it along with the camera; once it left the pivot box (`state.pivotLimits`: plate or bodies sideways, -70 to
+120 mm or the bodies' height), `constrainCamera` pulled it back and dragged the camera with it. Built on
+`spacemouse-zoom-wall`: `depthInside` in `navlibCamera.ts` cuts the target's depth along the line of sight to stay in
+that box (host `targetLimits`), as the wheel's `pivotKeptAhead` does. Tests pass on the build box (2,574). Merged into
+`my-mod` locally; **not pushed, not tried with the real SpaceMouse.** If it still stops, next step: log 3DxWare's
+`view.target` and the camera each frame to see what it really sends.
+
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
