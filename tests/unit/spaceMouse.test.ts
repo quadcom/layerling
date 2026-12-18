@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
 import { navlibCommandTree, NavlibSession, navlibSocketUrl, parseNavlibInfo, type NavlibModel } from "@/lib/navlib";
-import { createNavlibCameraModel, type NavlibCameraHost } from "@/lib/navlibCamera";
+import { createNavlibCameraModel, depthInside, type NavlibCameraHost } from "@/lib/navlibCamera";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { isSpaceMouseViewCommand, parseSpaceMouseSettings, viewCommandFace } from "@/lib/spaceMouse";
 
@@ -269,6 +269,35 @@ describe("the 3D view's model", () => {
     const sent = camera.quaternion.clone().premultiply(twist);
     model.write("view.affine", new THREE.Matrix4().compose(camera.position.clone().applyQuaternion(twist), sent, new THREE.Vector3(1, 1, 1)).toArray());
     expect(camera.quaternion.angleTo(sent)).toBeCloseTo(0, 5);
+  });
+
+  it("keeps the target inside the box it may be in when 3DxWare carries it along, so the zoom goes on", () => {
+    const { model, camera, target, host } = cameraHost();
+    host.targetLimits = () => new THREE.Box3(new THREE.Vector3(-100, -70, -100), new THREE.Vector3(100, 120, 100));
+    // 150 closer, and 3DxWare's target carried along 300 ahead: past the back of the box.
+    model.write("transaction", 1);
+    model.write("view.target", [0, 0, -150]);
+    model.write("view.affine", [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 150, 1]);
+    model.write("transaction", 0);
+    expect(camera.position.z).toBe(150);
+    expect(target.z).toBeCloseTo(-100, 4);
+    expect(target.x).toBeCloseTo(0, 6);
+    expect(target.y).toBeCloseTo(0, 6);
+  });
+
+  it("cuts a depth short along the line of sight, never a coordinate at a time", () => {
+    const box = new THREE.Box3(new THREE.Vector3(-100, -70, -300), new THREE.Vector3(100, 120, 300));
+    const down = new THREE.Vector3(0, -1, -1).normalize();
+    // From above the box, looking down at 45 degrees: the target may not go below the floor, nor sit above the top.
+    const from = new THREE.Vector3(0, 200, 250);
+    const deep = depthInside(from, down, 500, 4.5, box);
+    expect(from.clone().addScaledVector(down, deep).y).toBeCloseTo(-70, 4);
+    const shallow = depthInside(from, down, 10, 4.5, box);
+    expect(from.clone().addScaledVector(down, shallow).y).toBeCloseTo(120, 4);
+    // Inside already: left as it is. A line that misses the box: left as it is.
+    expect(depthInside(from, down, 200, 4.5, box)).toBe(200);
+    expect(depthInside(new THREE.Vector3(0, 300, 0), new THREE.Vector3(0, 1, 0), 50, 4.5, box)).toBe(50);
+    expect(depthInside(from, down, 500, 4.5, null)).toBe(500);
   });
 
   it("only pans and zooms a view held to one side: 3DxWare's turn is taken back about its pivot", () => {

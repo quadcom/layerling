@@ -20,6 +20,11 @@ export type NavlibCameraHost = {
   zoomRange(): { min: number; max: number };
   /** How close the normal view may come to its target. */
   minDistance(): number;
+  /**
+   * The box the orbit target must stay in (the view pulls a target outside it back, and the camera with it), or
+   * null for no limit.
+   */
+  targetLimits?(): THREE.Box3 | null;
   /** The view is held to one side: 3DxWare may pan and zoom it, not turn it. */
   locked?(): boolean;
   /** 3DxWare's own view button for a side was pressed: do what the view button of that side does. */
@@ -115,6 +120,40 @@ export function turntableTurn(before: THREE.Quaternion, sent: THREE.Quaternion) 
   const nextUp = nextBack.clone().cross(nextRight);
   const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nextRight, nextUp, nextBack));
   return { orientation, upsideDown: next < 0 };
+}
+
+/**
+ * The target's depth on the line of sight, cut short so it stays in the box the target may be in. The view pulls a
+ * target outside the box back in, and carries the camera along: a zoom whose target ran out of the box (3DxWare
+ * carries its target along with the camera; past the floor below the plate, say) stopped dead, well short of the
+ * model, while the wheel went on. Cut along the line, the way the wheel's pivot is (`pivotKeptAhead`), never a
+ * coordinate at a time, which would turn the view. When the line does not reach the box beyond `nearest`, the depth
+ * stays as it was.
+ */
+export function depthInside(from: THREE.Vector3, forward: THREE.Vector3, depth: number, nearest: number, box: THREE.Box3 | null) {
+  if (!box || box.isEmpty()) return depth;
+  let enter = Number.NEGATIVE_INFINITY;
+  let leave = Number.POSITIVE_INFINITY;
+  for (const axis of ["x", "y", "z"] as const) {
+    const low = box.min[axis];
+    const high = box.max[axis];
+    const start = from[axis];
+    const step = forward[axis];
+    if (Math.abs(step) < 1e-12) {
+      if (start < low || start > high) return depth;
+      continue;
+    }
+    const a = (low - start) / step;
+    const b = (high - start) / step;
+    enter = Math.max(enter, Math.min(a, b));
+    leave = Math.min(leave, Math.max(a, b));
+  }
+  // A hair inside, so rounding does not leave the target just outside the box.
+  const margin = 1e-6;
+  const first = Math.max(enter + margin, nearest);
+  const last = leave - margin;
+  if (!(last >= first)) return depth;
+  return THREE.MathUtils.clamp(depth, first, last);
 }
 
 export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
@@ -237,6 +276,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
       else if (ahead) depth = Math.max(depth, closest);
       else depth = Math.max(camera.position.distanceTo(target), closest);
     }
+    depth = depthInside(position, forward, depth, Math.min(closest * 1.5, depth), host.targetLimits?.() ?? null);
     target.copy(position).addScaledVector(forward, depth);
     camera.position.copy(position);
     // The orbit controls look at the target with this up every frame: upside down, it points down.
