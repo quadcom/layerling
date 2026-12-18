@@ -1,6 +1,9 @@
 # PLAN_LYL_05 — Catch up with upstream (1.91 to 1.207) and carry our features over
 
-**Status (2026-12-18):** **go-ahead given, in progress.**
+**Status (2026-12-18):** **built, tested, running on the server.** `my-mod` = upstream 1.207.0+95 + the four ported
+features (`66fc02ffd`), pushed, image built, server updated (answers 200). Feature branches `axis-lock-2`,
+`wheel-steps-2`, `view-lock-2`, `spacemouse-2` pushed to origin, PR-ready. **Not done:** Adrian's try (incl. the real
+SpaceMouse checklist below); his three small decisions; PR texts shown to Adrian, then the four PRs opened.
 
 **Adrian's answers (2026-12-18):** "1 yes. 2 A. 3 yes, all" — (1) the approach below; (2) option (a): our 3DxWare
 route becomes a second way in upstream's own "3D mouse" setting, sharing its speed and reverse switches; (3) offer
@@ -127,6 +130,15 @@ conflicts at once are harder to check than four small sets.
   kept. Plan files are edited on `my-mod-new` from here on.
 - Pending decisions (defaults used until Adrian answers): Esc order = upstream's (tool first, then lock); P lets go
   of a lock; X, Y, Z reserved.
+
+- Tests on the combined build (box): typecheck OK; full suite 13,255 passed after one fix (What's New cards of one
+  topic must sit together). Browser check on the box (headless Chrome, SwiftShader): the view-lock script's 12
+  checks pass, no page errors.
+- `my-mod` swapped in without a force push: `git merge -s ours my-mod` on the new branch, then a fast-forward. The old
+  line stays in history and as tag `my-mod-1.91`.
+- Worktrees and helper branches removed. Build-box test projects `layerling-axis`, `layerling-axis-main`,
+  `layerling-wheel`, `layerling-viewlock`, `layerling-3dx` left for the box to prune (or delete their cards).
+- Local `node_modules` is still from 1.91: run `npm install` before any local typecheck.
 
 ## Open
 
