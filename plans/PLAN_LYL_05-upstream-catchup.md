@@ -79,6 +79,16 @@ conflicts at once are harder to check than four small sets.
   same); leaving a design while locked saves the flat side view.
   **For Adrian:** (1) Esc order: keep upstream's (tool first, then the lock) or let the lock go first as before?
   (2) Should P (look onto the workplane) also lock the view?
+- **`wheel-steps-2` done** (2026-12-18): 5 commits `5f2981f34`..`74b22cc70`. Upstream already had the wheel in
+  clicked panel fields (properties, Edge, Split, Section, sketch shape fields), Shift by the grid, arrow keys: kept
+  theirs, only added our "length step" setting (Auto = upstream's behaviour). Ported: the wheel in every other number
+  field (`lib/wheelAnyField.ts`, marked fields only, as upstream moved many to `inputMode="text"`), a clicked size box
+  takes the wheel, the wheel while dragging in 3D (also upstream's new handles: slide arrows, corner radius, top edge
+  rounding, slope end, narrow end) and in sketches (turn amount added after upstream's new 1 deg / 22.5 deg snap), Z +
+  wheel zooms while drawing, three searchable settings rows under Measurement. The custom snap grid field now steps in
+  mm in an inch workspace. 7 new messages and guide text in all 27 languages (translations by the agent, unchecked);
+  What's New card in en/da/de. Typecheck OK; focused tests 221 pass; full suite: 8 files timed out while four suites
+  ran at once, all pass alone. No browser check yet (do one on the combined `my-mod`).
 
 ## Open
 
