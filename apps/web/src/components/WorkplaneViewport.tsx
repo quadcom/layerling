@@ -4492,6 +4492,10 @@ export function WorkplaneViewport({
       squareView: (face) => setViewCubeFace(face),
       zoomRange: () => ({ min: state.controls.minZoom, max: state.controls.maxZoom }),
       minDistance: () => state.controls.minDistance,
+      targetLimits: () => {
+        const limits = state.pivotLimits;
+        return limits ? new THREE.Box3(new THREE.Vector3(-limits.halfWidth, limits.minY, -limits.halfDepth), new THREE.Vector3(limits.halfWidth, limits.maxY, limits.halfDepth)) : null;
+      },
       modelBox: () => {
         const plate = workspaceRef.current;
         const box = recordsBox(null) ?? new THREE.Box3();
