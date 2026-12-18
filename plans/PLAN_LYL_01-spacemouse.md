@@ -12,6 +12,15 @@ up) replaced the lock branch's copy; `layerlingOrbitView` still lets go of a loc
 covers upstream's new arrow-key turning. Checked in headless Chromium after the merge: Front then Esc, Front twice,
 Left then Top then the badge all go back to the starting view.
 
+**Tilt over the top (2026-12-18):** Adrian: the SpaceMouse "seems to hit hard stops when navigating around an
+object". Cause: the tilt stopped at straight down and straight up (`TILT_LIMIT` in `navlibCamera.ts`, from
+`orbit-fix`). Built on branch `spacemouse-tumble` (commit `c3418ea7`, cut from `my-mod`): the tilt goes on over the
+top as Blender's turntable does, the view upside down and not rolled; a turn back over the top sets it upright; the
+pole itself is stepped over (1e-3 rad); a twist counts the same way on the screen upside down; the view cube turns
+over with the view; a turn with the mouse or a finger sets an upside-down view upright first. Type check and all
+2,572 unit tests pass on the build box. **Not merged into `my-mod`, not pushed, not tried with the real SpaceMouse:
+waits on Adrian's OK to merge and push (which rebuilds the server image), then his try.**
+
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
