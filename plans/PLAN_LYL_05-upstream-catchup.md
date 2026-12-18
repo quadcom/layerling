@@ -1,6 +1,11 @@
 # PLAN_LYL_05 — Catch up with upstream (1.91 to 1.207) and carry our features over
 
-**Status (2026-12-18):** **planned, not started.** Waits on Adrian's answers to the decisions below.
+**Status (2026-12-18):** **go-ahead given, in progress.**
+
+**Adrian's answers (2026-12-18):** "1 yes. 2 A. 3 yes, all" — (1) the approach below; (2) option (a): our 3DxWare
+route becomes a second way in upstream's own "3D mouse" setting, sharing its speed and reverse switches; (3) offer
+**every** feature to upstream as a PR (axis lock, wheel steps, view lock, SpaceMouse through 3DxWare). Show Adrian
+each PR's text before it is opened (public).
 
 Asked by Adrian, 2026-12-18: "should we look at pulling in upstream changes and including any of our features that
 are not in the upstream?"
