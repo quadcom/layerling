@@ -18,8 +18,8 @@ object". Cause: the tilt stopped at straight down and straight up (`TILT_LIMIT` 
 top as Blender's turntable does, the view upside down and not rolled; a turn back over the top sets it upright; the
 pole itself is stepped over (1e-3 rad); a twist counts the same way on the screen upside down; the view cube turns
 over with the view; a turn with the mouse or a finger sets an upside-down view upright first. Type check and all
-2,572 unit tests pass on the build box. **Not merged into `my-mod`, not pushed, not tried with the real SpaceMouse:
-waits on Adrian's OK to merge and push (which rebuilds the server image), then his try.**
+2,572 unit tests pass on the build box. Merged into `my-mod` (`4032418e`, Adrian's OK
+2026-12-18), pushed, image built, and the server runs it. **Open: Adrian to try it with the real SpaceMouse.**
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
