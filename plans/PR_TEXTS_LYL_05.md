@@ -33,7 +33,8 @@ zooming still work. A small lock badge on the cube's corner shows it.
 
 ## Pictures
 
-<!-- TODO: the lock badge on the view cube, and a held front view -->
+![A box in a held Front view: flat, with the lock badge on the view cube's corner](https://raw.githubusercontent.com/quadcom/layerling/pr-media/pr-media/view-lock-badge.png)
+A held Front view: shown flat, the lock badge on the view cube's corner. A click on it, Esc or Front again go back.
 
 ## Testing
 
@@ -79,7 +80,11 @@ addition to Shift, which keeps working as before (a tapped key wins over Shift).
 
 ## Pictures
 
-<!-- TODO: a sketch line held to X with its dashed line and badge; the tape measure from a top corner down with Z -->
+![A sketch line held to X: a dashed line along the axis and the badge "Locked to X"](https://raw.githubusercontent.com/quadcom/layerling/pr-media/pr-media/axis-lock-sketch.png)
+A sketch line held to X after a tap on X.
+
+![The tape measure from a box's top corner straight down, held to Z, reading 24.03](https://raw.githubusercontent.com/quadcom/layerling/pr-media/pr-media/axis-lock-tape.png)
+The tape measure held to Z from the box's top corner: the height straight down to the plate.
 
 ## Testing
 
@@ -126,7 +131,11 @@ The mouse wheel fine-tunes what is being changed, instead of zooming, while some
 
 ## Pictures
 
-<!-- TODO: the three settings rows; a height handle being fine-tuned -->
+![The three wheel step rows under Measurement in the workspace settings](https://raw.githubusercontent.com/quadcom/layerling/pr-media/pr-media/wheel-settings.png)
+The three new rows under Measurement.
+
+![A box's height handle on a 1 mm grid, fine-tuned with the wheel to 24.03 mm](https://raw.githubusercontent.com/quadcom/layerling/pr-media/pr-media/wheel-handle.png)
+The height handle dragged to 24 mm on the 1 mm grid, then three wheel notches: 24.03 mm.
 
 ## Testing
 
@@ -185,7 +194,8 @@ What's in it:
 
 ## Pictures
 
-<!-- TODO: the 3D mouse settings with "Through 3DxWare" connected -->
+![The 3D mouse settings: Through 3DxWare ticked and connected, the reverse switches and the speed slider](https://raw.githubusercontent.com/quadcom/layerling/pr-media/pr-media/3dmouse-settings.png)
+The 3D mouse settings in Firefox, connected through 3DxWare.
 
 ## Testing
 
@@ -214,7 +224,7 @@ What's in it:
 - [ ] Adrian tries axis lock, wheel steps and the SpaceMouse checklist on his server (1.207 build); tick "Manually
       tested" only for what he tried.
 - [ ] `npm run test:e2e` on each branch on the build box (CI runs it; not run yet).
-- [ ] Screenshots for the TODO spots (build box, headless Chrome); host them somewhere public (e.g. a branch of the
-      fork) or attach them by hand in the GitHub web form.
+- [x] Screenshots taken 2026-12-19 (`.scratch/pr-shots/`, five on the build box, the 3D mouse one by Adrian in Firefox).
+- [ ] When opening: push them to an orphan branch `pr-media` of the fork, folder `pr-media/` (the links above point there).
 - [ ] Rebase each branch on upstream `main` if it moved; re-run typecheck and tests.
 - [ ] End each body with the Claude Code line (attribution rule).
