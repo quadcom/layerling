@@ -1,6 +1,7 @@
 # PLAN_LYL_06: threads stay smooth at large diameters
 
-**Status (2026-12-19):** go-ahead given, being built (handed over from the "stepping issues" session).
+**Status (2026-12-19):** **built and tested** on branch `thread-smoothness` (`5109c6861`, from `main` 1.208.0+34),
+merged into the 1.208 `my-mod`. Not yet proven in a print. No upstream PR until Adrian has proven it.
 
 **Adrian's answers (2026-12-19):** (1) a thread with no saved Quality follows its size automatically (Recommended
 option chosen); (2) upstream PR: "save the PR for later when the solution is proven" - build it PR-ready on its own
@@ -11,6 +12,34 @@ project `layerling-thread`. Meanwhile `my-mod` is rebuilt on 1.208 as branch `my
 `.claude/worktrees/m208`): `main` + `axis-lock`, `wheel-steps`, `view-lock`, `spacemouse` (their 1.208 versions, as in
 PRs #2877-#2880) + the lock wired into 3DxWare + plans and the image workflow. Next: merge `thread-smoothness` into
 it, test, swap it in as `my-mod` (merge -s ours, no force push), push, server.
+
+## What was built (2026-12-19)
+
+- A new thread leaves `threadQuality` empty = "follow the size": `automaticThreadQuality(diameter)` = the sides that
+  keep the nominal circle within 0.005 mm (`ROUND_DEVIATION_TOLERANCE`, shared with round shapes through
+  `cornersWithin()` in `roundness.ts`), rounded up to a multiple of 6 (hex heads, nuts and sockets need corners on
+  columns), never below 48. Rod, bore, nut and screw of one size get the same count (nominal diameter, no clearance).
+- `MAX_THREAD_QUALITY` 96 -> 510 (512 is not a multiple of 6). `MAX_THREAD_VERTICES` (140,000) still lowers tall threads.
+- A typed Quality wins; designs that saved 48 keep 48. Before, every new thread stored 48 (catalog default) and
+  `canonicalizeShape` wrote 48 onto threads without one; a very old file with no `threadQuality` now follows the size.
+- Inspector: switch **Quality follows the size** above the Quality slider (like "Sides follow the size"); off keeps
+  the shown number as typed, on clears the field. Shape defaults show the automatic count. Loader and defaults
+  accept 12-510. Texts in 27 languages, guide chapter 9, MCP description, changelog.
+- Column counts: M3 48 -> 48, M6 48 -> 60, M20 48 -> 102, 156.5 mm 48 -> 282.
+- Light Shade, built with the project's mesh code from his .lyl settings and measured with `stl-arcs.mjs`: rod 10.24 mm
+  flats / 0.168 mm off (saved 48, matches his print) -> 1.74 mm / 0.005 mm automatic (5,028 -> 29,548 triangles);
+  bore 10.26 / 0.169 -> 1.75 / 0.005 (1,984 -> 11,684).
+- STEP: a thread on its own goes to STEP as its exact helical body (already smooth); a thread inside a group goes as the
+  group's mesh made into flat faces, which is Adrian's case, so it gets smoother once the group mesh is rebuilt.
+- Tests (box): typecheck; 13,629 unit tests incl. new `threadSmoothness.test.ts`; the 15 thread e2e files (one case,
+  `cadThreadStarts` four starts at 44 deg, pinned to Quality 48: its 24 sample points miss crest points that fail
+  the check at every count, a sampling quirk of the test).
+
+## For Adrian (to prove it)
+
+His file keeps 48: on both threads (rod and bore) turn on **Quality follows the size**. Both sit inside groups, so
+each group's mesh must be rebuilt afterwards (edit the thread inside the open group, or regroup), then export and
+print. Not tried in the app yet. Open calls: the 48 floor (small threads unchanged) and 510 as the top.
 
 ## The problem
 
