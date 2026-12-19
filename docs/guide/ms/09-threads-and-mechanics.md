@@ -48,7 +48,7 @@ Tetapan lanjut:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} dan {{ui:prop.rimChamfer}}:** Serongan pada hujung supaya benang bermula dengan kemas dan kepala tiada tepi tajam. Setiap hujung rod, nat atau lubang berbenang mempunyai serongan tersendiri, jadi bahagian atas boleh panjang dan bahagian bawah pendek atau tiada. Skru hanya mempunyai satu di hujungnya, berlabel {{ui:prop.chamfer}}. Pada nat atau lubang berbenang, serongan ialah ruang mulut yang terbuka melepasi diameter luar; konnya menurun pada 45 darjah terus ke teras benang, supaya tiada tebing tertinggal pada diameter luar.
 
 Menukar benang antara {{ui:thread.rod}} dan {{ui:thread.bore}} mengekalkan panjangnya. Nat dan skru bermula daripada ukuran piawainya.
-- **{{ui:prop.quality}}:** Sejauh mana halusnya benang dikira. Lebih tinggi lebih tepat, tetapi lebih perlahan.
+- **{{ui:prop.quality}}:** Sejauh mana halusnya benang dilukis: bilangan lajur di sekeliling bulatan. Dengan {{ui:prop.qualityFollowsSize}} dihidupkan, seperti pada benang baharu, bilangan itu mengikut diameter seperti bilangan sisi bentuk bulat, jadi benang besar juga kekal bulat; benang kecil kekal pada 48. Matikannya untuk menetapkan nilai anda sendiri, dalam langkah 6 hingga 510. Lebih tinggi lebih halus, tetapi lebih perlahan. Benang yang disimpan dengan versi lebih lama mengekalkan 48 sehingga anda menghidupkan {{ui:prop.qualityFollowsSize}}.
 
 Benang bercetak ialah satu topik tersendiri. Hasilkan pasangan skru dan nat sebagai ujian terlebih dahulu sebelum anda mencetak bahagian yang besar, dan laraskan kelegaannya mengikut pencetak anda.
 

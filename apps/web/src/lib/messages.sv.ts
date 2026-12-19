@@ -4898,6 +4898,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Kuggar",
   "prop.helixAngle": "Spiralvinkel",
   "prop.quality": "Kvalitet",
+  "prop.qualityFollowsSize": "Kvalitet följer storleken",
   "prop.turns": "Varv",
   "prop.wire": "Tråd",
   "prop.springHand": "Lindning",

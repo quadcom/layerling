@@ -48,7 +48,7 @@ Meer instellingen:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} en {{ui:prop.rimChamfer}}:** Afschuiningen aan de uiteinden, zodat de draad netjes begint en de kop geen scherpe rand heeft. Elk uiteinde van een draadeind, moer of getapt gat heeft een eigen afschuining, dus de bovenkant kan lang zijn en de onderkant kort of zonder. Een schroef heeft er maar één, aan zijn punt, met het label {{ui:prop.chamfer}}. Bij een moer of getapt gat is de afschuining de ruimte die de opening verder opent dan de buitendiameter; de kegel loopt onder 45 graden door tot aan de kern van de draad, zodat er bij de buitendiameter geen richel overblijft.
 
 Wissel je een schroefdraad tussen {{ui:thread.rod}} en {{ui:thread.bore}}, dan houdt hij zijn lengte. Een moer en een schroef beginnen vanuit hun standaardmaten.
-- **{{ui:prop.quality}}:** Hoe fijn de schroefdraad wordt berekend. Hoger is nauwkeuriger, maar trager.
+- **{{ui:prop.quality}}:** Hoe fijn de schroefdraad wordt getekend: het aantal kolommen rond de cirkel. Met {{ui:prop.qualityFollowsSize}} aan, zoals bij nieuwe schroefdraad, volgt het de diameter zoals het aantal zijden van een ronde vorm, zodat ook grote schroefdraad rond blijft; kleine houdt 48. Zet het uit om een eigen aantal te kiezen, in stappen van 6 tot 510. Hoger is fijner, maar trager. Schroefdraad die met een oudere versie is opgeslagen, houdt zijn 48 tot je {{ui:prop.qualityFollowsSize}} aanzet.
 
 Geprinte schroefdraad is een onderwerp op zich. Maak eerst het paar van schroef en moer als test voordat je een groot onderdeel print, en stem de speling af op je printer.
 

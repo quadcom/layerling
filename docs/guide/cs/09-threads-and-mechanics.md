@@ -48,7 +48,7 @@ Další nastavení:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} a {{ui:prop.rimChamfer}}:** zkosení usnadní nasazení a odstraní ostrou hranu hlavy. Oba konce tyče, matice a otvoru mají vlastní velikost, například dlouhé horní a krátké či žádné spodní zkosení. Šroub má jen zkosení špičky {{ui:prop.chamfer}}. U matice a otvoru hodnota vyjadřuje rozšíření ústí za vnější průměr. Kužel pokračuje pod 45° až k jádru, bez schodu na vnějším průměru.
 
 Přepnutí {{ui:thread.rod}} a {{ui:thread.bore}} zachovává délku. Matice a šroub začínají standardními rozměry.
-- **{{ui:prop.quality}}:** jemnost výpočtu. Vyšší kvalita je přesnější, ale pomalejší.
+- **{{ui:prop.quality}}:** jemnost, s jakou se závit kreslí: počet sloupců kolem kruhu. Se zapnutou volbou {{ui:prop.qualityFollowsSize}}, jako u nového závitu, se řídí průměrem stejně jako počet stran kulatého tvaru, takže i velký závit zůstane kulatý; malé závity si ponechají 48. Po vypnutí lze nastavit vlastní hodnotu, v krocích po 6 až do 510. Vyšší je jemnější, ale pomalejší. Závit uložený ve starší verzi si ponechá svých 48, dokud {{ui:prop.qualityFollowsSize}} nezapnete.
 
 Před velkým dílem nejprve vytiskněte šroub a matici na zkoušku a přizpůsobte vůle tiskárně.
 

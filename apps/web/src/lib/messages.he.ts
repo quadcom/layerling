@@ -4970,6 +4970,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.teeth": "שיניים",
   "prop.helixAngle": "זווית סליל",
   "prop.quality": "איכות",
+  "prop.qualityFollowsSize": "האיכות לפי הגודל",
   "prop.turns": "סיבובים",
   "prop.wire": "תיל",
   "prop.springHand": "ליפוף",

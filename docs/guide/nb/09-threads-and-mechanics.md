@@ -48,7 +48,7 @@ Flere innstillinger:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} og {{ui:prop.rimChamfer}}:** Faser i endene slik at gjengen begynner rent og hodet ikke får noen skarp kant. Hver ende av en gjengestang, en mutter eller et gjenget hull har sin egen fas, slik at toppen kan være lang og bunnen kort eller ingen. En skrue har bare én fas ved spissen, merket {{ui:prop.chamfer}}. På en mutter eller et gjenget hull er fasen rommet åpningen utvider seg med utenfor den ytre diameteren; konen går i 45 grader videre ned til gjengekjernen, slik at det ikke blir stående noen kant ved ytterdiameteren.
 
 Bytter du en gjenge mellom {{ui:thread.rod}} og {{ui:thread.bore}}, beholder den lengden sin. En mutter og en skrue starter fra standardmålene sine.
-- **{{ui:prop.quality}}:** Hvor fint gjengen beregnes. Høyere gir mer nøyaktig form, men går tregere.
+- **{{ui:prop.quality}}:** Hvor fint gjengen tegnes: antallet kolonner rundt sirkelen. Med {{ui:prop.qualityFollowsSize}} slått på, som på en ny gjenge, følger det diameteren slik antallet sider på en rund form gjør, så også en stor gjenge forblir rund; små gjenger beholder 48. Slå det av for å velge ditt eget antall, i trinn på 6 opp til 510. Høyere er finere, men går tregere. En gjenge som er lagret med en eldre versjon, beholder sine 48 til du slår på {{ui:prop.qualityFollowsSize}}.
 
 Utskrevne gjenger er et kapittel for seg. Lag skrue- og mutterparet som en test først før du skriver ut en stor del, og tilpass klaringen til skriveren din.
 

@@ -4809,6 +4809,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Hampaat",
   "prop.helixAngle": "Kierrekulma",
   "prop.quality": "Laatu",
+  "prop.qualityFollowsSize": "Laatu seuraa kokoa",
   "prop.turns": "Kierrokset",
   "prop.wire": "Lanka",
   "prop.springHand": "Kiertosuunta",

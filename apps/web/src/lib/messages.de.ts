@@ -4825,6 +4825,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.teeth": "Zähne",
   "prop.helixAngle": "Schrägungswinkel",
   "prop.quality": "Qualität",
+  "prop.qualityFollowsSize": "Qualität folgt der Größe",
   "prop.turns": "Windungen",
   "prop.wire": "Drahtstärke",
   "prop.springHand": "Wickelrichtung",

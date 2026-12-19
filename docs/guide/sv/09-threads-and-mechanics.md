@@ -48,7 +48,7 @@ Fler inställningar:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} och {{ui:prop.rimChamfer}}:** fasningar i ändarna så att gängan går i rent och huvudet saknar skarp kant. Varje ände på en gängstång, mutter eller ett gängat hål har sin egen fasning, så toppen kan vara lång och botten kort eller ingen alls. En skruv har bara en i sin spets, märkt {{ui:prop.chamfer}}. På en mutter eller ett gängat hål är fasningen det mått öppningen vidgar sig utanför ytterdiametern; konan fortsätter i 45 grader ned till gängans kärna, så att ingen avsats lämnas kvar vid ytterdiametern.
 
 Växlar du en gänga mellan {{ui:thread.rod}} och {{ui:thread.bore}} behålls dess längd. En mutter och en skruv utgår från sina standardmått.
-- **{{ui:prop.quality}}:** hur fint gängan beräknas. Högre ger exaktare form men tar längre tid.
+- **{{ui:prop.quality}}:** hur fint gängan ritas: antalet kolumner runt cirkeln. Med {{ui:prop.qualityFollowsSize}} påslaget, som på en ny gänga, följer det diametern på samma sätt som sidantalet på en rund form, så att även en stor gänga förblir rund; små gängor behåller 48. Stäng av det för att ange ett eget antal, i steg om 6 upp till 510. Högre ger finare form men tar längre tid. En gänga som sparats med en äldre version behåller sina 48 tills du slår på {{ui:prop.qualityFollowsSize}}.
 
 Utskrivna gängor är ett kapitel för sig. Gör paret skruv och mutter som ett prov först innan du skriver ut en stor del, och anpassa spelrummet efter din skrivare.
 

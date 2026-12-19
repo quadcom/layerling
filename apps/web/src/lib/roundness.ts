@@ -17,6 +17,17 @@ export const ROUND_DEVIATION_TOLERANCE = 0.005;
 export const MIN_AUTOMATIC_SIDES = 24;
 
 /**
+ * How many corners a polygon of this radius needs at least so that it strays no more than `tolerance` from the
+ * circle: the sagitta h = r (1 - cos(pi / n)), solved for n. Not rounded: a round shape takes it in steps of four
+ * (roundSideCount.ts), a thread in steps of six (threadGeometry.ts).
+ */
+export function cornersWithin(radius: number, tolerance = ROUND_DEVIATION_TOLERANCE) {
+  const safeRadius = Math.max(0.01, radius);
+  const cosine = Math.min(1, Math.max(-1, 1 - Math.max(1e-9, tolerance) / safeRadius));
+  return Math.PI / Math.max(1e-9, Math.acos(cosine));
+}
+
+/**
  * Wie weit ein Vieleck mit gesetzter Seitenzahl hoechstens vom Kreis
  * abweichen darf (die Pfeilhoehe seiner Abschnitte), damit das
  * Kantenwerkzeug es trotzdem als echten Kreis baut: 0,05 mm ist die groesste

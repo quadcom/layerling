@@ -5254,6 +5254,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.teeth": "Зубья",
   "prop.helixAngle": "Угол наклона зубьев",
   "prop.quality": "Качество",
+  "prop.qualityFollowsSize": "Качество зависит от размера",
   "prop.turns": "Витки",
   "prop.wire": "Проволока",
   "prop.springHand": "Навивка",

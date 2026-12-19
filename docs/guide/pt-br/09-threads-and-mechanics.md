@@ -48,7 +48,7 @@ Mais configurações:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} e {{ui:prop.rimChamfer}}:** Chanfros nas pontas para a rosca começar limpa e a cabeça não ter aresta viva. Cada ponta de uma barra roscada, porca ou furo roscado tem seu próprio chanfro, então a de cima pode ser comprida e a de baixo curta ou nenhuma. Um parafuso tem apenas um na ponta, chamado {{ui:prop.chamfer}}. Numa porca ou num furo roscado, o chanfro é o espaço que a boca abre além do diâmetro externo; o cone desce a 45 graus até o núcleo da rosca, para não sobrar nenhum degrau no diâmetro externo.
 
 Alternar uma rosca entre {{ui:thread.rod}} e {{ui:thread.bore}} mantém o comprimento. Uma porca e um parafuso partem das medidas padrão.
-- **{{ui:prop.quality}}:** Quão finamente a rosca é calculada. Mais alto fica mais exato, porém mais lento.
+- **{{ui:prop.quality}}:** Quão finamente a rosca é desenhada: o número de colunas ao redor do círculo. Com {{ui:prop.qualityFollowsSize}} ligado, como em uma rosca nova, ele acompanha o diâmetro como o número de lados de uma forma redonda, então uma rosca grande também fica redonda; as pequenas mantêm 48. Desligue para definir seu próprio valor, em passos de 6 até 510. Mais alto fica mais fino, porém mais lento. Uma rosca salva com uma versão anterior mantém os 48 que tinha até você ligar {{ui:prop.qualityFollowsSize}}.
 
 Roscas impressas são um assunto à parte. Faça o par de parafuso e porca como teste antes de imprimir uma peça grande e ajuste a folga para a sua impressora.
 

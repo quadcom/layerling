@@ -4985,6 +4985,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.teeth": "Dinți",
   "prop.helixAngle": "Unghiul elicei",
   "prop.quality": "Calitate",
+  "prop.qualityFollowsSize": "Calitatea urmează dimensiunea",
   "prop.turns": "Spire",
   "prop.wire": "Sârmă",
   "prop.springHand": "Înfășurare",

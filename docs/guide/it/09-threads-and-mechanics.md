@@ -49,7 +49,7 @@ Altre impostazioni:
 
 Passando da {{ui:thread.rod}} a {{ui:thread.bore}} o viceversa, la lunghezza resta invariata. Dadi e viti partono dalle misure standard.
 
-- **{{ui:prop.quality}}:** regola il livello di dettaglio del calcolo della filettatura. Un valore più alto è più preciso ma più lento.
+- **{{ui:prop.quality}}:** regola quanto finemente viene disegnata la filettatura: il numero di colonne attorno al cerchio. Con {{ui:prop.qualityFollowsSize}} attivo, come in una nuova filettatura, segue il diametro come il numero di lati di una forma rotonda, così anche una filettatura grande resta rotonda; quelle piccole mantengono 48. Disattivandolo si può impostare un valore proprio, a passi di 6 fino a 510. Un valore più alto è più fine ma più lento. Una filettatura salvata con una versione precedente mantiene i suoi 48 finché non si attiva {{ui:prop.qualityFollowsSize}}.
 
 Le filettature stampate richiedono qualche attenzione. Prima di stampare un pezzo grande, crea una coppia di vite e dado di prova e regola il gioco in base alla tua stampante.
 

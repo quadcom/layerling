@@ -48,7 +48,7 @@ Plus de paramètres :
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} et {{ui:prop.rimChamfer}} :** Chanfreins aux extrémités pour que le filetage démarre proprement et que la tête n'ait pas d'arête vive. Chaque extrémité d'une tige, d'un écrou ou d'un trou taraudé possède son propre chanfrein, de sorte que le haut peut être long et le bas court ou nul. Une vis n'en a qu'une à son extrémité, étiquetée {{ui:prop.chamfer}}. Sur un écrou ou un trou taraudé, le chanfrein est la pièce dans laquelle la bouche s'ouvre au-delà du diamètre extérieur ; le cône s'étend à 45 degrés jusqu'au noyau du filetage, de sorte qu'aucun rebord n'est laissé au niveau du diamètre extérieur.
 
 La commutation d'un thread entre {{ui:thread.rod}} et {{ui:thread.bore}} conserve sa longueur. Un écrou et une vis partent de leurs mesures standards.
-- **{{ui:prop.quality}} :** Avec quelle précision le filetage est calculé. Plus haut, c'est plus précis, mais plus lent.
+- **{{ui:prop.quality}} :** La finesse avec laquelle le filetage est dessiné : le nombre de colonnes autour du cercle. Avec {{ui:prop.qualityFollowsSize}} activé, comme sur un nouveau filetage, il suit le diamètre comme le nombre de côtés d'une forme ronde, de sorte qu'un grand filetage reste rond lui aussi ; les petits filetages gardent 48. Désactivez-le pour fixer votre propre valeur, par pas de 6 jusqu'à 510. Plus haut, c'est plus fin, mais plus lent. Un filetage enregistré avec une version plus ancienne garde ses 48 jusqu'à ce que vous activiez {{ui:prop.qualityFollowsSize}}.
 
 Les filetages imprimés sont un sujet à part entière. Faites d'abord la paire vis et écrou à titre de test avant d'imprimer une grande pièce et ajustez le jeu à votre imprimante.
 

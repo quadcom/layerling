@@ -3734,6 +3734,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.teeth": "Zobje",
   "prop.helixAngle": "Kot vijačnice",
   "prop.quality": "Kakovost",
+  "prop.qualityFollowsSize": "Kakovost sledi velikosti",
   "prop.turns": "Ovoji",
   "prop.wire": "Žica",
   "prop.springHand": "Smer navitja",

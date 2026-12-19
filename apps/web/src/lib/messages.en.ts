@@ -4826,6 +4826,7 @@ export const MESSAGES_EN = {
   "prop.teeth": "Teeth",
   "prop.helixAngle": "Helix Angle",
   "prop.quality": "Quality",
+  "prop.qualityFollowsSize": "Quality follows the size",
   "prop.turns": "Turns",
   "prop.wire": "Wire",
   "prop.springHand": "Winding",

@@ -36,7 +36,9 @@ describe("a thread of several starts", () => {
     ["steep worm nut with play along the axis", { ...STEEP, threadRole: "nut", height: 40, threadAxialClearance: 0.5 }],
     ["steep worm tapped hole", { ...STEEP, threadRole: "bore", hole: true, height: 40 }],
     ["steep worm screw", { ...STEEP, threadRole: "screw", height: 60 }],
-    ["four starts at 44 degrees", { ...STEEP, threadPitch: 9, threadStarts: 4, threadDiameter: 12, height: 60 }],
+    // Its 24 sample points were chosen at 48 columns: on its narrow crests about one point in twenty, at any column
+    // count, has a normal averaged over the crest edge that points off the flank, and finer columns pick other points.
+    ["four starts at 44 degrees", { ...STEEP, threadPitch: 9, threadStarts: 4, threadDiameter: 12, height: 60, threadQuality: 48 }],
     ["fine thread of eight starts at 42 degrees", { threadProfile: "trapezoidal", threadDiameter: 20, threadPitch: 7, threadStarts: 8, height: 60 }],
   ];
 

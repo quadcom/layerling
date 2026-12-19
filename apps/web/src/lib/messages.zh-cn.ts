@@ -4777,6 +4777,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "齿数",
   "prop.helixAngle": "螺旋角",
   "prop.quality": "质量",
+  "prop.qualityFollowsSize": "质量随尺寸变化",
   "prop.turns": "圈数",
   "prop.wire": "线径",
   "prop.springHand": "旋向",

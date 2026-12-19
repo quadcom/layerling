@@ -5080,6 +5080,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.teeth": "Zęby",
   "prop.helixAngle": "Kąt pochylenia linii zęba",
   "prop.quality": "Jakość",
+  "prop.qualityFollowsSize": "Jakość zależna od rozmiaru",
   "prop.turns": "Zwoje",
   "prop.wire": "Drut",
   "prop.springHand": "Kierunek zwijania",
