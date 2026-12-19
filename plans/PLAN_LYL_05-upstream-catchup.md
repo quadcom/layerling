@@ -143,6 +143,13 @@ conflicts at once are harder to check than four small sets.
   `layerling-wheel`, `layerling-viewlock`, `layerling-3dx` left for the box to prune (or delete their cards).
 - Local `node_modules` is still from 1.91: run `npm install` before any local typecheck.
 
+- 2026-12-19: upstream released 1.208 meanwhile; `main` fast-forwarded to `9597eaf88` and merged into each branch
+  (fixes: the presentation turntable lets go of a view lock; 3DxWare buttons follow presentation mode's key rules and
+  the 3D mouse pauses the turntable; the wheel step comes after the lift arrow's new height snap, Cmd = Ctrl; upstream's
+  presentation key test moved from X/Y to G/K). **PRs opened: #2877 view-lock, #2878 axis-lock, #2879 wheel-steps,
+  #2880 spacemouse**, all mergeable. `my-mod` (the server) still has the 1.207 versions; bring it to 1.208 by merging
+  `main` and the four branches when convenient (another session also works on `my-mod`).
+
 ## Open
 
 - Nothing started. The SpaceMouse zoom-wall and tilt fixes (2026-12-18) are on the old `my-mod` and must come along

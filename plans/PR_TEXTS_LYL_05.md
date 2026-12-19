@@ -1,6 +1,9 @@
 # Upstream PR texts (PLAN_LYL_05) — drafts for Adrian
 
-**Status (2026-12-19):** drafts, **not opened**. Each goes to `henmedia/layerling` from `quadcom:<branch>` into `main`.
+**Status (2026-12-19):** **opened** on henmedia/layerling, all four mergeable: #2877 view-lock, #2878 axis-lock,
+#2879 wheel-steps, #2880 spacemouse (https://github.com/henmedia/layerling/pull/<n>). Pictures on the fork's `pr-media`
+branch (keep it until the PRs are closed). Next: answer review comments; when merged upstream, merge `main` into
+`my-mod` and drop the fork's own copies. Earlier note: Each goes to `henmedia/layerling` from `quadcom:<branch>` into `main`.
 Before opening: Adrian reads and OKs each text; the `[ ]` items under "Before opening" are done; screenshots added
 where marked. Base: upstream `main` at `9597eaf88` (1.208.0+34), merged into each branch 2026-12-19.
 
