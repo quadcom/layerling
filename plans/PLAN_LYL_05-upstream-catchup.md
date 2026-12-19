@@ -149,6 +149,8 @@ conflicts at once are harder to check than four small sets.
   presentation key test moved from X/Y to G/K). **PRs opened: #2877 view-lock, #2878 axis-lock, #2879 wheel-steps,
   #2880 spacemouse**, all mergeable. `my-mod` (the server) still has the 1.207 versions; bring it to 1.208 by merging
   `main` and the four branches when convenient (another session also works on `my-mod`).
+- 2026-12-19 (later): done. `my-mod` rebuilt on 1.208 from `main` + the four PR branches + lock wiring + fork files +
+  `thread-smoothness` (PLAN_LYL_06); old line joined with `merge -s ours`; `100fe6bad` runs on the server.
 
 ## Open
 

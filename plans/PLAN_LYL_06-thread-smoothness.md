@@ -1,7 +1,8 @@
 # PLAN_LYL_06: threads stay smooth at large diameters
 
 **Status (2026-12-19):** **built and tested** on branch `thread-smoothness` (`5109c6861`, from `main` 1.208.0+34),
-merged into the 1.208 `my-mod`. Not yet proven in a print. No upstream PR until Adrian has proven it.
+merged into the 1.208 `my-mod` (`100fe6bad`), pushed, image built, **running on the server**. Combined tests:
+typecheck OK, 13,693 unit tests pass. Not yet proven in a print. No upstream PR until Adrian has proven it.
 
 **Adrian's answers (2026-12-19):** (1) a thread with no saved Quality follows its size automatically (Recommended
 option chosen); (2) upstream PR: "save the PR for later when the solution is proven" - build it PR-ready on its own
