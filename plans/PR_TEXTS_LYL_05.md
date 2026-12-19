@@ -41,6 +41,7 @@ A held Front view: shown flat, the lock badge on the view cube's corner. A click
 - [x] `npm run typecheck`
 - [x] `npm test`: all pass (some mesh, CAD and upload tests can time out on a busy machine, on `main` too).
       New `tests/unit/viewLock.test.ts` (6 tests).
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
 - [x] Manually tested: scripted in headless Chrome (SwiftShader) on a dev server: a cube face locks, flattens and
       shows the badge; a right drag does not turn it; Esc, the badge and the same key go back to the exact earlier
       view; O while held keeps the lock; Home and a cube corner let go; no page errors.
@@ -91,6 +92,7 @@ The tape measure held to Z from the box's top corner: the height straight down t
 - [x] `npm run typecheck`
 - [x] `npm test`: all pass (a few time-outs under load pass when run alone, on `main` as on this branch).
       `tests/unit/axisLock.test.ts` has 10 tests, incl. non-Latin keyboards and the reserved keys.
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
 - [ ] Manually tested the affected workflow  <!-- tried on an earlier base; to be tried again on this one -->
 
 ## Notes
@@ -142,6 +144,7 @@ The height handle dragged to 24 mm on the 1 mm grid, then three wheel notches: 2
 - [x] `npm run typecheck`
 - [x] `npm test`: all pass (time-outs under load pass when run alone). `tests/unit/wheelValueStep.test.ts` and the
       i18n, guide and What's New tests.
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
 - [ ] Manually tested the affected workflow  <!-- tried on an earlier base; to be tried again on this one -->
 
 ## Notes
@@ -203,6 +206,7 @@ The 3D mouse settings in Firefox, connected through 3DxWare.
 - [x] `npm test`: all pass when run alone (some geometry and upload tests time out under load). New
       `tests/unit/navlib.test.ts` (client, camera, sketch, speed and reverse) and `tests/unit/spaceMouse3dxWay.test.ts`
       (which way wins, no double motion, separate reverse switches).
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
 - [x] Manually tested with a SpaceMouse Pro/Enterprise and 3DxWare 10 in Firefox on Windows
 
 ## Notes
@@ -223,7 +227,7 @@ The 3D mouse settings in Firefox, connected through 3DxWare.
 - [ ] Adrian OKs each text (and the three small choices: Esc order, P and the lock, X/Y/Z reserved).
 - [ ] Adrian tries axis lock, wheel steps and the SpaceMouse checklist on his server (1.207 build); tick "Manually
       tested" only for what he tried.
-- [ ] `npm run test:e2e` on each branch on the build box (CI runs it; not run yet).
+- [x] `npm run test:e2e` on the build box, 2026-12-19, on `my-mod` (all four together): 396 files, 3,058 tests pass.
 - [x] Screenshots taken 2026-12-19 (`.scratch/pr-shots/`, five on the build box, the 3D mouse one by Adrian in Firefox).
 - [ ] When opening: push them to an orphan branch `pr-media` of the fork, folder `pr-media/` (the links above point there).
 - [ ] Rebase each branch on upstream `main` if it moved; re-run typecheck and tests.
