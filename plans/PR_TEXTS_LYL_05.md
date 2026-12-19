@@ -145,7 +145,7 @@ The height handle dragged to 24 mm on the 1 mm grid, then three wheel notches: 2
 - [x] `npm test`: all pass (time-outs under load pass when run alone). `tests/unit/wheelValueStep.test.ts` and the
       i18n, guide and What's New tests.
 - [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
-- [ ] Manually tested the affected workflow  <!-- tried on an earlier base; to be tried again on this one -->
+- [x] Manually tested on the editor: handles, a dragged body and sketch drags
 
 ## Notes
 
@@ -225,8 +225,9 @@ The 3D mouse settings in Firefox, connected through 3DxWare.
 
 - [x] 2026-12-19 Adrian: "I tested the 3dxware and it works" (1.207 build on his server, Firefox).
 - [x] 2026-12-19 Adrian: "axis lock works" (1.207 build on his server).
-- [ ] Adrian OKs each text (and the three small choices: Esc order, P and the lock, X/Y/Z reserved).
-- [ ] Adrian tries axis lock, wheel steps and the SpaceMouse checklist on his server (1.207 build); tick "Manually
+- [x] 2026-12-19 Adrian: "keep your defaults and open the PRs, scroll steps works": texts OK; Esc order as upstream's
+      (tool first, then the lock), P lets go of the lock, X/Y/Z reserved; wheel steps tried on his server.
+- [x] Adrian tries axis lock, wheel steps and the SpaceMouse checklist on his server (1.207 build); tick "Manually
       tested" only for what he tried.
 - [x] `npm run test:e2e` on the build box, 2026-12-19, on `my-mod` (all four together): 396 files, 3,058 tests pass.
 - [x] Screenshots taken 2026-12-19 (`.scratch/pr-shots/`, five on the build box, the 3D mouse one by Adrian in Firefox).
