@@ -6,6 +6,12 @@
 option chosen); (2) upstream PR: "save the PR for later when the solution is proven" - build it PR-ready on its own
 branch from `main`, merge into `my-mod` for his server, open no PR until he has proven it in prints.
 
+**Progress (2026-12-19):** an agent builds branch `thread-smoothness` from `main` (1.208.0+34) in its own worktree, box
+project `layerling-thread`. Meanwhile `my-mod` is rebuilt on 1.208 as branch `my-mod-208` (worktree
+`.claude/worktrees/m208`): `main` + `axis-lock`, `wheel-steps`, `view-lock`, `spacemouse` (their 1.208 versions, as in
+PRs #2877-#2880) + the lock wired into 3DxWare + plans and the image workflow. Next: merge `thread-smoothness` into
+it, test, swap it in as `my-mod` (merge -s ours, no force push), push, server.
+
 ## The problem
 
 Adrian's "Light Shade v2" printed with flat spots and a noisy, ticking wall on his P1S. Measured from his STL
