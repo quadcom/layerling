@@ -232,5 +232,7 @@ The 3D mouse settings in Firefox, connected through 3DxWare.
 - [x] `npm run test:e2e` on the build box, 2026-12-19, on `my-mod` (all four together): 396 files, 3,058 tests pass.
 - [x] Screenshots taken 2026-12-19 (`.scratch/pr-shots/`, five on the build box, the 3D mouse one by Adrian in Firefox).
 - [ ] When opening: push them to an orphan branch `pr-media` of the fork, folder `pr-media/` (the links above point there).
-- [ ] Rebase each branch on upstream `main` if it moved; re-run typecheck and tests.
+- [ ] Upstream moved on to 1.208.0+34 (`9597eaf88`, 326 commits) and every branch conflicted (2-5 files). 2026-12-19:
+      `main` fast-forwarded and pushed; four agents merge `main` into each branch in their own worktrees and test on the
+      box (`layerling-pr-*`). Then: push the branches and `pr-media`, open the four PRs.
 - [ ] End each body with the Claude Code line (attribution rule).
