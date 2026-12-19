@@ -4,6 +4,9 @@
 features (`66fc02ffd`), pushed, image built, server updated (answers 200). Feature branches `axis-lock-2`,
 `wheel-steps-2`, `view-lock-2`, `spacemouse-2` pushed to origin, PR-ready. **Not done:** Adrian's try (incl. the real
 SpaceMouse checklist below); his three small decisions; PR texts shown to Adrian, then the four PRs opened.
+**Branch names (2026-12-19, Adrian: yes):** the ported branches took the original names; `axis-lock`, `wheel-steps`,
+`view-lock`, `spacemouse` now point at the 1.207 ports (locally and on origin), and the `-2` names are gone. The old
+1.91 branches live on inside tag `my-mod-1.91`. Below, "`<name>-2`" means the branch now called `<name>`.
 
 **Adrian's answers (2026-12-18):** "1 yes. 2 A. 3 yes, all" — (1) the approach below; (2) option (a): our 3DxWare
 route becomes a second way in upstream's own "3D mouse" setting, sharing its speed and reverse switches; (3) offer
