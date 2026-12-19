@@ -193,7 +193,7 @@ What's in it:
 - [x] `npm test`: all pass when run alone (some geometry and upload tests time out under load). New
       `tests/unit/navlib.test.ts` (client, camera, sketch, speed and reverse) and `tests/unit/spaceMouse3dxWay.test.ts`
       (which way wins, no double motion, separate reverse switches).
-- [ ] Manually tested the affected workflow  <!-- with a SpaceMouse Pro/Enterprise and 3DxWare 10 in Firefox on Windows -->
+- [x] Manually tested with a SpaceMouse Pro/Enterprise and 3DxWare 10 in Firefox on Windows
 
 ## Notes
 
@@ -209,6 +209,7 @@ What's in it:
 
 ## Before opening (for Claude)
 
+- [x] 2026-12-19 Adrian: "I tested the 3dxware and it works" (1.207 build on his server, Firefox).
 - [ ] Adrian OKs each text (and the three small choices: Esc order, P and the lock, X/Y/Z reserved).
 - [ ] Adrian tries axis lock, wheel steps and the SpaceMouse checklist on his server (1.207 build); tick "Manually
       tested" only for what he tried.
