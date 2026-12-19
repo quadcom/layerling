@@ -2,7 +2,7 @@
 
 **Status (2026-12-19):** drafts, **not opened**. Each goes to `henmedia/layerling` from `quadcom:<branch>` into `main`.
 Before opening: Adrian reads and OKs each text; the `[ ]` items under "Before opening" are done; screenshots added
-where marked. Base: upstream `main` at `60dc96211` (1.207.0+95); rebase if upstream moved on.
+where marked. Base: upstream `main` at `9597eaf88` (1.208.0+34), merged into each branch 2026-12-19.
 
 Order suggested: view lock, axis lock, wheel steps, 3D mouse (the 3D mouse PR is the largest; the others are
 independent of each other).
@@ -23,7 +23,7 @@ zooming still work. A small lock badge on the cube's corner shows it.
 - Letting go: Esc, the badge, or the same view button again go back to the view from before: its pivot, distance,
   zoom and projection.
 - Home, a corner, edge or drag of the view cube, the arrow keys, a saved view (7 to 0), looking onto the workplane
-  (P) and opening a design's own view let go of it where it is.
+  (P), the presentation's turntable and opening a design's own view let go of it where it is.
 - Switching the projection by hand (O) while held keeps that projection afterwards.
 - Shift with the held side's key only frames the selection, as before.
 - A view cube turn still running when a pan or zoom takes over is finished on its side first (`stopCameraTurn`), so a
@@ -41,7 +41,8 @@ A held Front view: shown flat, the lock badge on the view cube's corner. A click
 - [x] `npm run typecheck`
 - [x] `npm test`: all pass (some mesh, CAD and upload tests can time out on a busy machine, on `main` too).
       New `tests/unit/viewLock.test.ts` (6 tests).
-- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass, with all four of these PRs together (run before the merge of
+      1.208.0; CI runs it again).
 - [x] Manually tested: scripted in headless Chrome (SwiftShader) on a dev server: a cube face locks, flattens and
       shows the badge; a right drag does not turn it; Esc, the badge and the same key go back to the exact earlier
       view; O while held keeps the lock; Home and a cube corner let go; no page errors.
@@ -92,7 +93,8 @@ The tape measure held to Z from the box's top corner: the height straight down t
 - [x] `npm run typecheck`
 - [x] `npm test`: all pass (a few time-outs under load pass when run alone, on `main` as on this branch).
       `tests/unit/axisLock.test.ts` has 10 tests, incl. non-Latin keyboards and the reserved keys.
-- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass, with all four of these PRs together (run before the merge of
+      1.208.0; CI runs it again).
 - [x] Manually tested on the editor, incl. the tape measure
 
 ## Notes
@@ -100,6 +102,8 @@ The tape measure held to Z from the box's top corner: the height straight down t
 - **Keys of your own:** X, Y and Z are now listed in the shortcut list, so they are refused as keys of your own (added
   to `LISTED_ONLY_KEYS`, as J is). A key of your own runs first and would otherwise take the tap. A key of your own
   already set on plain X, Y or Z is dropped. Ctrl+X/Y/Z and Alt+X are not affected.
+- One upstream test changed: the presentation mode test used plain X and Y as keys of its own; it now uses G and K,
+  as X and Y are reserved here.
 - The new Arc tool has no axis lock yet.
 - The translations other than English were not checked by native speakers.
 ```
@@ -144,7 +148,8 @@ The height handle dragged to 24 mm on the 1 mm grid, then three wheel notches: 2
 - [x] `npm run typecheck`
 - [x] `npm test`: all pass (time-outs under load pass when run alone). `tests/unit/wheelValueStep.test.ts` and the
       i18n, guide and What's New tests.
-- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass, with all four of these PRs together (run before the merge of
+      1.208.0; CI runs it again).
 - [x] Manually tested on the editor: handles, a dragged body and sketch drags
 
 ## Notes
@@ -153,6 +158,8 @@ The height handle dragged to 24 mm on the 1 mm grid, then three wheel notches: 2
   Without anything held, the wheel zooms as before.
 - **Storage:** three new workspace settings with defaults; nothing else stored changes.
 - **Undo/redo:** a drag fine-tuned with the wheel is still one step, written when the drag ends.
+- The lift arrow adds the wheel's step after its new height snap, as the slide arrows do; Alt still turns the snap off.
+- Cmd counts as Ctrl on a Mac, as in `useWheelField.ts`.
 - The custom snap grid field is always in millimetres, so it now steps in millimetres in an inch workspace too.
 - The translations other than English were not checked by native speakers.
 ```
@@ -191,6 +198,8 @@ What's in it:
   turn round each part of 3DxWare's motion (shift, lift, zoom, tilt, twist); the default speed changes nothing.
 - While 3DxWare drives the view, the WebHID and game controller ways leave it alone, so one push never moves the view
   twice. The same guards as the other ways: not behind a dialog, during a drag or in a hidden tab.
+- In presentation mode 3DxWare's buttons run only the view commands and the presentation's own, as the keys do, and
+  the 3D mouse pauses the turntable while it moves the view, as a hand does.
 - **Settings, 3D mouse:** a "Through 3DxWare" switch with its status. On by default where the browser has no WebHID
   (Firefox, Safari); off in Chrome and Edge, so their users get no local network prompt unless they want this way.
 - Texts in all 27 languages, the guide's 3D mouse section and a What's New card.
@@ -206,7 +215,8 @@ The 3D mouse settings in Firefox, connected through 3DxWare.
 - [x] `npm test`: all pass when run alone (some geometry and upload tests time out under load). New
       `tests/unit/navlib.test.ts` (client, camera, sketch, speed and reverse) and `tests/unit/spaceMouse3dxWay.test.ts`
       (which way wins, no double motion, separate reverse switches).
-- [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
+- [x] `npm run test:e2e`: 396 files, 3,058 tests pass, with all four of these PRs together (run before the merge of
+      1.208.0; CI runs it again).
 - [x] Manually tested with a SpaceMouse Pro/Enterprise and 3DxWare 10 in Firefox on Windows
 
 ## Notes
