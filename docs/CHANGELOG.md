@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **X, Y and Z hold a move to one axis, as in Blender:** While a sketch line is drawn or a point, a line or a selection is dragged, a tap on X or Y keeps the line or the move on that axis until the click or the drop; in the 3D view the same goes for dragging a body. The tape measure takes X, Y and Z after its first point or while one of its ends is moved: the point stays on the axis through where it started, a corner or an edge under the pointer gives its place along it, faces no longer catch the pointer, and elsewhere the pointer picks the spot on the grid, so a part's height is measured from its top corner straight down to the plate. The same key again lets go; a dashed or coloured line and a badge at the top show the lock, and a tapped key wins over Shift, which works as before. The shortcut list names the keys, so they can no longer be given to a command of your own.
+
 - **Whole-project check, eighteenth pass, part 8 (surface patterns and AI bridge):** Surface patterns: spreading the cells of a pattern over a dense surface is 1.1 to 1.6 times faster (sphere 239 ms -> 147 ms, vase 2.2 s -> 2.1 s), with the same result; renaming an attachment through the AI bridge to the name it already has no longer saves the design again.
 
 - **Whole-project check, eighteenth pass, part 7 (edge steps and sketch handles):** Edge steps: changing an earlier rounding or chamfer finds its edges again after a later step has baked a turn or mirror into the body (before, matching by place could pick no edge or the wrong one); revolving and sweeping a sketch frees its intermediate kernel shapes as it goes (79 and 185 down to 8, the bodies unchanged).
