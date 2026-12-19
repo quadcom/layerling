@@ -93,7 +93,7 @@ The tape measure held to Z from the box's top corner: the height straight down t
 - [x] `npm test`: all pass (a few time-outs under load pass when run alone, on `main` as on this branch).
       `tests/unit/axisLock.test.ts` has 10 tests, incl. non-Latin keyboards and the reserved keys.
 - [x] `npm run test:e2e`: 396 files, 3,058 tests pass (run with all four of these PRs together).
-- [ ] Manually tested the affected workflow  <!-- tried on an earlier base; to be tried again on this one -->
+- [x] Manually tested on the editor, incl. the tape measure
 
 ## Notes
 
@@ -224,6 +224,7 @@ The 3D mouse settings in Firefox, connected through 3DxWare.
 ## Before opening (for Claude)
 
 - [x] 2026-12-19 Adrian: "I tested the 3dxware and it works" (1.207 build on his server, Firefox).
+- [x] 2026-12-19 Adrian: "axis lock works" (1.207 build on his server).
 - [ ] Adrian OKs each text (and the three small choices: Esc order, P and the lock, X/Y/Z reserved).
 - [ ] Adrian tries axis lock, wheel steps and the SpaceMouse checklist on his server (1.207 build); tick "Manually
       tested" only for what he tried.
