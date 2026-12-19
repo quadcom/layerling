@@ -4821,6 +4821,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.teeth": "Tanden",
   "prop.helixAngle": "Schuine tandhoek",
   "prop.quality": "Kwaliteit",
+  "prop.qualityFollowsSize": "Kwaliteit volgt de grootte",
   "prop.turns": "Windingen",
   "prop.wire": "Draad",
   "prop.springHand": "Windrichting",

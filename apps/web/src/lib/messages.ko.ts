@@ -4804,6 +4804,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "잇수",
   "prop.helixAngle": "비틀림각",
   "prop.quality": "품질",
+  "prop.qualityFollowsSize": "크기에 따라 품질 자동 조절",
   "prop.turns": "회전수",
   "prop.wire": "선 굵기",
   "prop.springHand": "감김 방향",

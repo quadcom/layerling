@@ -3411,7 +3411,8 @@ function applyMcpThreadSettings(
     threadAxialClearance: settings.axialClearance,
     threadDepth: settings.depth,
     threadFlankAngle: settings.flankAngle,
-    threadQuality: settings.quality,
+    // Unset, it follows the diameter (automaticThreadQuality).
+    threadQuality: shape.threadQuality === undefined ? undefined : settings.quality,
     threadHeadHeight: settings.headHeight,
     threadChamfer: settings.chamfer,
     threadChamferBottom: settings.chamferLow,

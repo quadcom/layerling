@@ -4812,6 +4812,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "歯数",
   "prop.helixAngle": "ねじれ角",
   "prop.quality": "品質",
+  "prop.qualityFollowsSize": "品質をサイズに合わせる",
   "prop.turns": "巻き数",
   "prop.wire": "線径",
   "prop.springHand": "巻き方向",

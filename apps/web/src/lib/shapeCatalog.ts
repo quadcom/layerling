@@ -57,7 +57,6 @@ import {
   DEFAULT_THREAD_HEAD,
   DEFAULT_THREAD_PITCH,
   DEFAULT_THREAD_PROFILE,
-  DEFAULT_THREAD_QUALITY,
   DEFAULT_THREAD_ROLE,
   normalizeThreadClearance,
   normalizeThreadBoltClearance,
@@ -1271,7 +1270,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       threadClearance: DEFAULT_THREAD_CLEARANCE,
       threadBoltClearance: DEFAULT_THREAD_BOLT_CLEARANCE,
       threadAxialClearance: DEFAULT_THREAD_AXIAL_CLEARANCE,
-      threadQuality: DEFAULT_THREAD_QUALITY,
+      // No Quality: a new thread's follows its diameter (automaticThreadQuality), so a large one stays round.
       threadChamfer: defaultThreadChamfer(DEFAULT_THREAD_PITCH, DEFAULT_THREAD_PROFILE, DEFAULT_THREAD_ROLE),
       threadHeadChamfer: 0,
     };
@@ -2356,7 +2355,7 @@ export function makeShapeFromAsset(
     threadAxialClearance: asset.kind === "thread" ? normalizeThreadAxialClearance(customization.threadAxialClearance ?? DEFAULT_THREAD_AXIAL_CLEARANCE, normalizeThreadPitch(customization.threadPitch ?? DEFAULT_THREAD_PITCH, threadDiameter ?? DEFAULT_THREAD_DIAMETER)) : undefined,
     threadDepth: asset.kind === "thread" ? customization.threadDepth : undefined,
     threadFlankAngle: asset.kind === "thread" ? customization.threadFlankAngle : undefined,
-    threadQuality: asset.kind === "thread" ? normalizeThreadQuality(customization.threadQuality ?? DEFAULT_THREAD_QUALITY) : undefined,
+    threadQuality: asset.kind === "thread" && customization.threadQuality !== undefined ? normalizeThreadQuality(customization.threadQuality) : undefined,
     threadHeadHeight: threadDefaults ? threadDefaults.headHeight : undefined,
     threadChamfer: threadDefaults ? threadDefaults.chamfer : undefined,
     threadChamferBottom: threadDefaults && customization.threadChamferBottom !== undefined ? threadDefaults.chamferLow : undefined,

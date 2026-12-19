@@ -48,7 +48,7 @@ Más ajustes:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} y {{ui:prop.rimChamfer}}:** Chaflanes en los extremos, para que la rosca empiece limpia y la cabeza no tenga una arista viva. Cada extremo de una varilla, una tuerca o un orificio roscado tiene su propio chaflán, así que arriba puede ser largo y abajo corto, o no haber ninguno. Un tornillo solo tiene uno, en la punta, con el nombre {{ui:prop.chamfer}}. En una tuerca o un orificio roscado, el chaflán es lo que la boca se abre más allá del diámetro exterior; el cono sigue a 45 grados hasta el núcleo de la rosca, así que no queda ningún escalón en el diámetro exterior.
 
 Al cambiar una rosca entre {{ui:thread.rod}} y {{ui:thread.bore}}, se conserva su longitud. Una tuerca y un tornillo empiezan con sus medidas normalizadas.
-- **{{ui:prop.quality}}:** La finura con la que se calcula la rosca. Cuanto más alta, más exacta, pero también más lenta.
+- **{{ui:prop.quality}}:** La finura con la que se dibuja la rosca: el número de columnas alrededor del círculo. Con {{ui:prop.qualityFollowsSize}} activado, como en una rosca nueva, sigue al diámetro igual que el número de lados de una forma redonda, así que una rosca grande también queda redonda; las pequeñas conservan 48. Al desactivarlo se puede fijar un valor propio, en pasos de 6 hasta 510. Cuanto más alta, más fina, pero también más lenta. Una rosca guardada con una versión anterior conserva sus 48 hasta que se activa {{ui:prop.qualityFollowsSize}}.
 
 Las roscas impresas son un mundo aparte. Antes de imprimir una pieza grande, haz primero de prueba una pareja de tornillo y tuerca y ajusta la holgura a tu impresora.
 

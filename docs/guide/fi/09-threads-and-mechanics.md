@@ -48,7 +48,7 @@ Lisää asetuksia:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} ja {{ui:prop.rimChamfer}}:** viisteet päissä, jotta kierre alkaa siististi eikä kannassa ole terävää reunaa. Kierretangon, mutterin ja kierteitetyn reiän kummallakin päällä on oma viisteensä, joten yläpää voi olla pitkä ja alapää lyhyt tai viisteetön. Ruuvissa on viiste vain kärjessään nimellä {{ui:prop.chamfer}}. Mutterissa ja kierteitetyssä reiässä viiste on tila, jolla suuaukko avautuu ulkohalkaisijan yli; kartio jatkuu 45 asteen kulmassa alas kierteen sydämeen asti, jotta ulkohalkaisijan kohdalle ei jää olaketta.
 
 Kierteen vaihtaminen tyyppien {{ui:thread.rod}} ja {{ui:thread.bore}} välillä säilyttää sen pituuden. Mutteri ja ruuvi alkavat vakiomitoistaan.
-- **{{ui:prop.quality}}:** kuinka tarkasti kierre lasketaan. Suurempi arvo on tarkempi, mutta hitaampi.
+- **{{ui:prop.quality}}:** kuinka tarkasti kierre piirretään: sarakkeiden määrä ympyrän ympäri. Kun {{ui:prop.qualityFollowsSize}} on päällä, kuten uudessa kierteessä, määrä seuraa halkaisijaa samoin kuin pyöreän muodon sivumäärä, joten suurikin kierre pysyy pyöreänä; pienet kierteet pitävät 48. Kytke se pois, jos haluat asettaa oman arvon, 6:n askelin 510:een asti. Suurempi arvo on tarkempi, mutta hitaampi. Vanhemmalla versiolla tallennettu kierre pitää 48 saraketta, kunnes kytket {{ui:prop.qualityFollowsSize}} päälle.
 
 Tulostetut kierteet ovat oma lukunsa. Tee ruuvi- ja mutteripari ensin koekappaleeksi ennen suuren osan tulostamista ja sovita väljyys tulostimellesi.
 

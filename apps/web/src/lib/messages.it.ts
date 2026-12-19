@@ -4886,6 +4886,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Denti",
   "prop.helixAngle": "Angolo dell'elica",
   "prop.quality": "Qualità",
+  "prop.qualityFollowsSize": "La qualità segue le dimensioni",
   "prop.turns": "Giri",
   "prop.wire": "Filo",
   "prop.springHand": "Avvolgimento",

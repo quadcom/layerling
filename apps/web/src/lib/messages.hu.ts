@@ -4810,6 +4810,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Fogszám",
   "prop.helixAngle": "Ferdeségi szög",
   "prop.quality": "Minőség",
+  "prop.qualityFollowsSize": "A minőség a mérettel változik",
   "prop.turns": "Menetszám",
   "prop.wire": "Huzal",
   "prop.springHand": "Tekercselés",

@@ -4804,6 +4804,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Tenner",
   "prop.helixAngle": "Skråvinkel",
   "prop.quality": "Kvalitet",
+  "prop.qualityFollowsSize": "Kvalitet følger størrelsen",
   "prop.turns": "Vindinger",
   "prop.wire": "Tråd",
   "prop.springHand": "Vikling",

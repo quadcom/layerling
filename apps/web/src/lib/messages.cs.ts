@@ -5054,6 +5054,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.teeth": "Počet zubů",
   "prop.helixAngle": "Úhel šroubovice",
   "prop.quality": "Kvalita",
+  "prop.qualityFollowsSize": "Kvalita podle rozměru",
   "prop.turns": "Počet závitů",
   "prop.wire": "Průměr drátu",
   "prop.springHand": "Směr vinutí",

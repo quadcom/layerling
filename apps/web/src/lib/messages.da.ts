@@ -5227,6 +5227,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Tænder",
   "prop.helixAngle": "Helixvinkel",
   "prop.quality": "Kvalitet",
+  "prop.qualityFollowsSize": "Kvalitet følger størrelsen",
   "prop.turns": "Omdrejninger",
   "prop.wire": "Tråd",
   "prop.springHand": "Vikling",

@@ -48,7 +48,7 @@ Flere indstillinger:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} og {{ui:prop.rimChamfer}}:** Faser i enderne så gevindet starter rent og hovedet ikke har nogen skarp kant. Hver ende af en stang, møtrik eller gevindhul har sin egen fas, så toppen kan være lang og bunden kort eller ingen. En skrue har kun én ved spidsen, mærket {{ui:prop.chamfer}}. På en møtrik eller gevindhul er fasen det rum munden åbner ud over yderdiameteren; keglen løber ved 45 grader ned til gevindkernen, så der ikke efterlades nogen hylde ved yderdiameteren.
 
 At skifte et gevind mellem {{ui:thread.rod}} og {{ui:thread.bore}} bevarer dets længde. En møtrik og en skrue starter fra deres standardmål.
-- **{{ui:prop.quality}}:** Hvor fint gevindet beregnes. Højere er mere nøjagtigt, men langsommere.
+- **{{ui:prop.quality}}:** Hvor fint gevindet tegnes: antallet af søjler rundt om cirklen. Med {{ui:prop.qualityFollowsSize}} slået til, som på et nyt gevind, følger det diameteren ligesom antallet af sider på en rund form, så et stort gevind også forbliver rundt; små gevind beholder 48. Slå det fra for at vælge dit eget antal, i trin af 6 op til 510. Højere er finere, men langsommere. Et gevind, der er gemt med en ældre version, beholder sine 48, indtil du slår {{ui:prop.qualityFollowsSize}} til.
 
 Printede gevind er et emne for sig. Lav skrue-møtrik-parret som test før du printer en stor del, og justér frirummet til din printer.
 

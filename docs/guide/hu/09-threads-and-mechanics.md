@@ -48,7 +48,7 @@ További beállítások:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} és {{ui:prop.rimChamfer}}:** Letörések a végeken, hogy a menet tisztán induljon, és a fejnek ne legyen éles éle. Egy menetes szár, anya vagy menetes furat mindkét végének saját letörése van, így a teteje lehet hosszú, az alja rövid vagy semmilyen. A csavarnak csak a hegyén van egy, {{ui:prop.chamfer}} felirattal. Anyán vagy menetes furaton a letörés az a hely, amennyivel a nyílás a külső átmérőn túl kitágul; a kúp 45 fokban fut tovább le a menetmagig, így a külső átmérőnél nem marad perem.
 
 Ha egy menetet {{ui:thread.rod}} és {{ui:thread.bore}} között váltasz, megtartja a hosszát. Az anya és a csavar a szabványos méreteiből indul.
-- **{{ui:prop.quality}}:** Milyen finoman számolódik a menet. A magasabb pontosabb, de lassabb.
+- **{{ui:prop.quality}}:** Milyen finoman rajzolódik a menet: az oszlopok száma a kör mentén. Ha a {{ui:prop.qualityFollowsSize}} be van kapcsolva, ahogy egy új menetnél, a szám az átmérőt követi, mint egy kerek forma oldalszáma, így egy nagy menet is kerek marad; a kis menetek megtartják a 48-at. Kapcsold ki, ha saját értéket szeretnél, 6-os lépésekben 510-ig. A magasabb finomabb, de lassabb. Egy régebbi verzióval mentett menet megtartja a 48-at, amíg be nem kapcsolod a {{ui:prop.qualityFollowsSize}} kapcsolót.
 
 A nyomtatott menetek külön témát érdemelnek. Mielőtt egy nagy alkatrészt nyomtatnál, előbb készíts próbaként egy csavar–anya párt, és igazítsd a hézagot a nyomtatódhoz.
 

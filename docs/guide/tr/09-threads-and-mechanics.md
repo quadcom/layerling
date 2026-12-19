@@ -48,7 +48,7 @@ Diğer ayarlar:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} ve {{ui:prop.rimChamfer}}:** Dişin temiz başlaması ve başın keskin kenarlı olmaması için uçlardaki pahlar. Bir çubuğun, somunun veya diş açılmış deliğin her iki ucunun kendi pahı vardır; böylece üst taraf uzun, alt taraf kısa veya pahsız olabilir. Vidanın ise yalnızca ucunda {{ui:prop.chamfer}} etiketli tek bir pahı bulunur. Somun veya diş açılmış delikte pah, ağzın dış çapın ötesine ne kadar açıldığını belirler; koni 45 derece açıyla diş dibine kadar iner, böylece dış çapta bir basamak kalmaz.
 
 Bir dişi {{ui:thread.rod}} ile {{ui:thread.bore}} arasında değiştirmek uzunluğunu korur. Somun ve vida kendi standart ölçülerinden başlar.
-- **{{ui:prop.quality}}:** Dişin ne kadar hassas hesaplanacağı. Daha yüksek değer daha kesindir ancak daha yavaştır.
+- **{{ui:prop.quality}}:** Dişin ne kadar ince çizileceği: çember boyunca sütun sayısı. {{ui:prop.qualityFollowsSize}} açıkken, yeni bir dişte olduğu gibi, bu sayı yuvarlak bir şeklin kenar sayısı gibi çapı takip eder; böylece büyük bir diş de yuvarlak kalır, küçük dişler 48'de kalır. Kendi değerinizi ayarlamak için kapatın; 6'lık adımlarla 510'ye kadar. Daha yüksek değer daha incedir ancak daha yavaştır. Eski bir sürümle kaydedilmiş bir diş, {{ui:prop.qualityFollowsSize}} açılana kadar 48 değerini korur.
 
 3B basılmış vida dişleri başlı başına ayrı bir konudur. Büyük bir parça basmadan önce vida ve somun çiftini test olarak basın ve boşluğu yazıcınıza göre ayarlayın.
 

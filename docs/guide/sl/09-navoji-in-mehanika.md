@@ -48,7 +48,7 @@ Dodatne nastavitve:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} in {{ui:prop.rimChamfer}}:** Posnetja na koncih, da navoj čisto zaide in glava nima ostrega roba. Vsak konec palice, matice ali navojne luknje ima svoje posnetje, zato je zgornje lahko dolgo, spodnje pa kratko ali ga sploh ni. Vijak ima samo eno, na konici, z oznako {{ui:prop.chamfer}}. Pri matici ali navojni luknji je posnetje prostor, za katerega se ustje odpre čez zunanji premer; stožec poteka pod 45 stopinj naprej do jedra navoja, zato na zunanjem premeru ne ostane stopnice.
 
 Preklop navoja med {{ui:thread.rod}} in {{ui:thread.bore}} ohrani njegovo dolžino. Matica in vijak se začneta pri svojih standardnih merah.
-- **{{ui:prop.quality}}:** Kako fino se navoj izračuna. Višje je natančneje, a počasneje.
+- **{{ui:prop.quality}}:** Kako fino se navoj nariše: število stolpcev okoli kroga. Ko je {{ui:prop.qualityFollowsSize}} vklopljeno, kot pri novem navoju, število sledi premeru tako kot število stranic okrogle oblike, zato tudi velik navoj ostane okrogel; majhni navoji obdržijo 48. Izklopite ga, da nastavite svojo vrednost, v korakih po 6 do 510. Višje je fineje, a počasneje. Navoj, shranjen s starejšo različico, obdrži svojih 48, dokler ne vklopite {{ui:prop.qualityFollowsSize}}.
 
 Natisnjeni navoji so poglavje zase. Pare vijaka in matice najprej naredi kot preizkus, preden natisneš velik del, in zračnost prilagodi svojemu tiskalniku.
 

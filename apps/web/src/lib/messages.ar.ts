@@ -5341,6 +5341,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.teeth": "الأسنان",
   "prop.helixAngle": "زاوية الحلزون",
   "prop.quality": "الجودة",
+  "prop.qualityFollowsSize": "الجودة تتبع الحجم",
   "prop.turns": "اللفات",
   "prop.wire": "السلك",
   "prop.springHand": "اتجاه اللف",

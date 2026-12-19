@@ -48,7 +48,7 @@ Więcej ustawień:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} i {{ui:prop.rimChamfer}}:** fazki na końcach, żeby gwint czysto się zaczynał, a łeb nie miał ostrej krawędzi. Każdy koniec pręta, nakrętki albo otworu gwintowanego ma własną fazkę, więc górna może być długa, a dolna krótka albo żadna. Śruba ma tylko jedną, na końcu, opisaną jako {{ui:prop.chamfer}}. Na nakrętce albo otworze gwintowanym fazka to miejsce, o które wlot otwiera się ponad średnicę zewnętrzną. Stożek biegnie pod kątem 45 stopni aż do rdzenia gwintu, więc na średnicy zewnętrznej nie zostaje żaden stopień.
 
 Przełączenie gwintu między {{ui:thread.rod}} a {{ui:thread.bore}} zachowuje jego długość. Nakrętka i śruba zaczynają od swoich wymiarów standardowych.
-- **{{ui:prop.quality}}:** jak dokładnie liczony jest gwint. Wyżej to dokładniej, ale wolniej.
+- **{{ui:prop.quality}}:** jak dokładnie rysowany jest gwint: liczba kolumn wokół okręgu. Gdy {{ui:prop.qualityFollowsSize}} jest włączone, jak w nowym gwincie, liczba zależy od średnicy, tak jak liczba boków okrągłego kształtu, więc także duży gwint pozostaje okrągły; małe gwinty zachowują 48. Wyłącz to, aby ustawić własną wartość, w krokach co 6 aż do 510. Wyżej to dokładniej, ale wolniej. Gwint zapisany w starszej wersji zachowuje swoje 48, dopóki nie włączysz {{ui:prop.qualityFollowsSize}}.
 
 Drukowane gwinty to osobny temat. Zanim wydrukujesz dużą część, zrób najpierw próbną parę śruby i nakrętki i dopasuj luz do swojej drukarki.
 

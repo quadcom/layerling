@@ -94,6 +94,7 @@ import {
   threadClearanceLimit,
   MAX_THREAD_DIAMETER,
   MAX_THREAD_QUALITY,
+  automaticThreadQuality,
   MIN_THREAD_CLEARANCE,
   MIN_THREAD_DIAMETER,
   MIN_THREAD_QUALITY,
@@ -6705,8 +6706,11 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
      * der richtigen Groesse, und der Kopf waechst mit, solange er auf seinem
      * Normmass steht.
      */
-    const applyThread = (patch: Partial<ThreadSettings>, nextLength?: number, resetHeight = false) => {
-      const next: ThreadSettings = { ...settings, ...patch };
+    const applyThread = (patch: Partial<ThreadSettings> & { qualityFollowsSize?: boolean }, nextLength?: number, resetHeight = false) => {
+      const { qualityFollowsSize, ...settingsPatch } = patch;
+      // A Quality left unset follows the diameter (automaticThreadQuality) and stays unset; one typed in stays.
+      const qualityFollows = qualityFollowsSize ?? (patch.quality === undefined && shape.threadQuality === undefined);
+      const next: ThreadSettings = { ...settings, ...settingsPatch };
       // "round" is a nut's shape only, as in threadSettings.
       if (next.role === "screw" && next.head === "round") next.head = "cylinder";
       next.diameter = normalizeThreadDiameter(next.diameter);
@@ -6720,7 +6724,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       if (patch.pitch !== undefined && patch.depth === undefined && settings.profile === "custom") next.depth = settings.depth * (next.pitch / settings.pitch);
       next.flankAngle = normalizeThreadFlankAngle(next.flankAngle);
       next.depth = normalizeThreadDepth(next.depth, next.pitch, next.diameter, next.flankAngle);
-      next.quality = normalizeThreadQuality(next.quality);
+      next.quality = qualityFollows ? automaticThreadQuality(next.diameter) : normalizeThreadQuality(next.quality);
       next.chamfer = normalizeThreadChamfer(next.chamfer, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       next.chamferLow = normalizeThreadChamfer(next.chamferLow, { role: next.role, diameter: next.diameter, pitch: next.pitch, profile: next.profile, clearance: next.clearance });
       const headBase = { role: next.role, head: next.head, diameter: next.diameter, pitch: next.pitch };
@@ -6778,7 +6782,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         // Only an own profile has them; a shape that had set them keeps them while another profile is chosen.
         threadDepth: next.profile === "custom" ? next.depth : shape.threadDepth,
         threadFlankAngle: next.profile === "custom" ? next.flankAngle : shape.threadFlankAngle,
-        threadQuality: next.quality,
+        threadQuality: qualityFollows ? undefined : next.quality,
         threadHeadHeight: next.headHeight,
         threadChamfer: next.chamfer,
         threadChamferBottom: next.chamferLow,
@@ -7169,14 +7173,23 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (chamferLow) => applyThread({ chamferLow }),
       });
     }
+    // Like the side count of a round shape: it follows the diameter until it is set, so a large thread stays round.
+    const qualityFollowsSize = shape.threadQuality === undefined;
     properties.push({
+      type: "toggle",
+      id: "qualityFollowsSize",
+      label: t("prop.qualityFollowsSize"),
+      value: qualityFollowsSize,
+      onChange: (follows) => applyThread({ qualityFollowsSize: follows }),
+    }, {
       id: "quality",
       label: t("prop.quality"),
       value: settings.quality,
       min: MIN_THREAD_QUALITY,
       max: MAX_THREAD_QUALITY,
       step: 6,
-      onChange: (quality) => applyThread({ quality }),
+      disabled: qualityFollowsSize,
+      onChange: (quality) => applyThread({ quality, qualityFollowsSize: false }),
     });
     return properties;
   }

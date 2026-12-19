@@ -48,7 +48,7 @@ Weitere Einstellungen:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} und {{ui:prop.rimChamfer}}:** Fasen an den Enden, damit das Gewinde sauber anläuft und der Kopf keine scharfe Kante hat. Jedes Ende von Stange, Mutter und Gewindeloch hat seine eigene Fase, oben kann sie also lang und unten kurz sein oder fehlen. Eine Schraube hat nur eine an der Spitze, sie heißt {{ui:prop.chamfer}}. Bei Mutter und Gewindeloch ist die Fase der Platz, um den sich die Mündung über den Außendurchmesser hinaus öffnet; der Kegel läuft unter 45 Grad weiter bis auf den Gewindekern, sodass am Außendurchmesser kein Absatz stehen bleibt.
 
 Beim Umschalten zwischen {{ui:thread.rod}} und {{ui:thread.bore}} bleibt die Länge erhalten. Mutter und Schraube beginnen mit ihren Normmaßen.
-- **{{ui:prop.quality}}:** Wie fein das Gewinde berechnet wird. Höher ist genauer, aber langsamer.
+- **{{ui:prop.quality}}:** Wie fein das Gewinde gezeichnet wird: die Zahl der Spalten rund um den Kreis. Ist {{ui:prop.qualityFollowsSize}} eingeschaltet, wie bei einem neuen Gewinde, folgt sie dem Durchmesser wie die Seitenzahl einer runden Form, so bleibt auch ein großes Gewinde rund; kleine Gewinde behalten 48. Schalte es aus, um eine eigene Zahl zu setzen, in Schritten von 6 bis 510. Höher ist feiner, aber langsamer. Ein Gewinde, das mit einer älteren Version gespeichert wurde, behält seine 48, bis du {{ui:prop.qualityFollowsSize}} einschaltest.
 
 Gedruckte Gewinde sind eine Sache für sich. Stelle die Pärchen aus Schraube und Mutter zuerst als Test her, bevor du ein großes Teil druckst, und passe das Spiel an deinen Drucker an.
 

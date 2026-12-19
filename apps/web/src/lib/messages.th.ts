@@ -4804,6 +4804,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "ฟัน",
   "prop.helixAngle": "มุมเกลียว",
   "prop.quality": "คุณภาพ",
+  "prop.qualityFollowsSize": "คุณภาพปรับตามขนาด",
   "prop.turns": "จำนวนรอบ",
   "prop.wire": "ลวด",
   "prop.springHand": "ทิศการพัน",

@@ -4804,6 +4804,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Diş sayısı",
   "prop.helixAngle": "Helis açısı",
   "prop.quality": "Kalite",
+  "prop.qualityFollowsSize": "Kalite boyutu takip eder",
   "prop.turns": "Tur",
   "prop.wire": "Tel",
   "prop.springHand": "Sarım yönü",

@@ -2164,7 +2164,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.threadQuality !== undefined) {
       const threadQuality = finiteNumber(definition.threadQuality, `${label}.threadQuality`);
-      if (!Number.isInteger(threadQuality) || threadQuality < 12 || threadQuality > 96) {
+      if (!Number.isInteger(threadQuality) || threadQuality < 12 || threadQuality > 510) {
         throw new Error(`${label}.threadQuality is outside the supported range`);
       }
     }

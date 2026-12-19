@@ -48,7 +48,7 @@ More settings:
 - **{{ui:prop.threadChamferTop}}, {{ui:prop.threadChamferBottom}}, {{ui:prop.headChamfer}} and {{ui:prop.rimChamfer}}:** Chamfers at the ends so the thread starts cleanly and the head has no sharp edge. Each end of a rod, nut or tapped hole has its own chamfer, so the top can be long and the bottom short or none. A screw has only one at its tip, labelled {{ui:prop.chamfer}}. On a nut or tapped hole the chamfer is the room the mouth opens beyond the outer diameter; the cone runs at 45 degrees on down to the thread core, so no ledge is left at the outer diameter.
 
 Switching a thread between {{ui:thread.rod}} and {{ui:thread.bore}} keeps its length. A nut and a screw start from their standard measures.
-- **{{ui:prop.quality}}:** How finely the thread is calculated. Higher is more exact, but slower.
+- **{{ui:prop.quality}}:** How finely the thread is drawn: the number of columns round the circle. With {{ui:prop.qualityFollowsSize}} on, as on a new thread, it follows the diameter like the side count of a round shape, so a large thread stays round too; small threads keep 48. Switch it off to set your own, in steps of 6 up to 510. Higher is finer, but slower. A thread saved with an older version keeps the 48 it had until you switch {{ui:prop.qualityFollowsSize}} on.
 
 Printed threads are a topic of their own. Make the screw-and-nut pair as a test first before you print a large part, and adjust the clearance to your printer.
 

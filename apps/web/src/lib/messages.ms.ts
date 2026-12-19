@@ -4804,6 +4804,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.teeth": "Gigi",
   "prop.helixAngle": "Sudut Heliks",
   "prop.quality": "Kualiti",
+  "prop.qualityFollowsSize": "Kualiti mengikut saiz",
   "prop.turns": "Pusingan",
   "prop.wire": "Wayar",
   "prop.springHand": "Arah lilitan",
