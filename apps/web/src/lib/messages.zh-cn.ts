@@ -4710,6 +4710,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "中心距",
   "prop.loftTiltX": "顶部倾斜，前/后",
   "prop.loftTiltZ": "顶部倾斜，左/右",
+  "prop.topTiltHint": "绕顶面中心倾斜顶面。每一层从上方看保持轮廓不变，因此壁厚在水平方向保持不变；底面保持平整。",
   "loft.round": "圆 / 椭圆",
   "loft.rectangle": "矩形",
   "loft.polygon": "多边形",

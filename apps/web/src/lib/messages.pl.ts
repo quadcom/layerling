@@ -5017,6 +5017,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.slotCentreDistance": "Rozstaw środków",
   "prop.loftTiltX": "Pochylenie góry, przód/tył",
   "prop.loftTiltZ": "Pochylenie góry, lewo/prawo",
+  "prop.topTiltHint": "Przechyla górną ścianę wokół jej środka. Każdy poziom zachowuje obrys widziany z góry, więc ścianka zachowuje szerokość; spód pozostaje płaski.",
   "loft.round": "Okrąg / elipsa",
   "loft.rectangle": "Prostokąt",
   "loft.polygon": "Wielokąt",

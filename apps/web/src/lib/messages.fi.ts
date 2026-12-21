@@ -4742,6 +4742,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Keskiöväli",
   "prop.loftTiltX": "Yläpään kallistus, eteen/taakse",
   "prop.loftTiltZ": "Yläpään kallistus, vasen/oikea",
+  "prop.topTiltHint": "Kallistaa yläpintaa sen keskikohdan ympäri. Jokainen korkeus säilyttää ylhäältä katsotun ääriviivansa, joten seinä säilyttää leveytensä; pohja pysyy tasaisena.",
   "loft.round": "Ympyrä / ellipsi",
   "loft.rectangle": "Suorakulmio",
   "loft.polygon": "Monikulmio",

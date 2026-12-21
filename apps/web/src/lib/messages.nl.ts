@@ -4759,6 +4759,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.slotCentreDistance": "Hartafstand",
   "prop.loftTiltX": "Kanteling bovenkant, voor/achter",
   "prop.loftTiltZ": "Kanteling bovenkant, links/rechts",
+  "prop.topTiltHint": "Kantelt het bovenvlak om zijn midden. Elke hoogte houdt zijn omtrek van bovenaf gezien, dus een wand houdt zijn breedte; de onderkant blijft vlak.",
   "loft.round": "Cirkel / ellips",
   "loft.rectangle": "Rechthoek",
   "loft.polygon": "Veelhoek",

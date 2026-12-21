@@ -5193,6 +5193,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.slotCentreDistance": "Расстояние между центрами",
   "prop.loftTiltX": "Наклон верха, вперёд/назад",
   "prop.loftTiltZ": "Наклон верха, влево/вправо",
+  "prop.topTiltHint": "Наклоняет верхнюю грань вокруг её середины. Каждый уровень сохраняет контур при виде сверху, поэтому стенка сохраняет ширину; низ остаётся плоским.",
   "loft.round": "Круг / эллипс",
   "loft.rectangle": "Прямоугольник",
   "loft.polygon": "Многоугольник",

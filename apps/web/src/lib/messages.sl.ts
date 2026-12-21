@@ -7331,6 +7331,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.slotCentreDistance": "Razmik središč",
   "prop.loftTiltX": "Nagib vrha, spredaj/zadaj",
   "prop.loftTiltZ": "Nagib vrha, levo/desno",
+  "prop.topTiltHint": "Nagne zgornjo ploskev okoli njene sredine. Vsaka višina ohrani obris, gledano od zgoraj, zato stena ohrani širino; spodnja stran ostane ravna.",
   "sketch.silhouetteHint": "Izpusti vsak obris, ki leži znotraj drugega: luknje in vse, kar leži v njih.",
   "status.sketchSilhouetteOn": "Skica je zgrajena brez lukenj",
   "status.sketchSilhouetteOff": "Skica je spet zgrajena z luknjami",
