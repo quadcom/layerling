@@ -1,7 +1,10 @@
 # PLAN_LYL_08: tilt a body's top, and a taper that starts at zero
 
-**Status (2026-12-21):** **planned, not built.** Waiting on Adrian: go-ahead, and the taper unit (percent
-recommended). Nothing on a branch yet.
+**Status (2026-12-21):** **built and tested, merged into `my-mod` (`06a4d75d6`), pushed, deploying.** Branches
+`taper-zero` (`a6cebb4b3`, Part B) and `top-tilt` (`4211b25e5`, Part A), each from `main` 1.210.0, full suite green
+on each (14,850 and 14,836 tests). Merged `my-mod`: typecheck + 11 nearest test files (81 tests) green. Not yet
+tried by Adrian in his design. No upstream PRs. Adrian (2026-12-21): "build both parts, yes" - to the question
+"Should I build both parts, with the taper in percent?", so the taper unit is **percent**.
 
 **Why:** Adrian's Light Shade (a hollow cone screwed onto a threaded base, 208 mm across, 83 mm tall) needs its top
 rim tilted and maybe shifted, with the wall keeping its thickness. Today he exports to Blender for that. While
@@ -36,6 +39,26 @@ working on it, the cone's overlapping size fields hid an oval and a phantom tape
   real number in the card.
 - Cones already oval or tapered: one **Make round** button (keeps the bottom and top seen on screen).
 
+## Progress (2026-12-21)
+
+- Part B on branch `taper-zero` (worktree `.claude/worktrees/taper`, box project `layerling`): `patchKeepingTaper` and
+  `patchKeepingConeRound` in `workplaneShapes.ts`, applied in `shapeWithInspectorPatch` (LayerlingEditor), so every
+  panel field, label, handle and MCP change goes through them; cone panel = Top Radius, Bottom Radius, Height (+ Make
+  round button on oval/tapered cones, `coneMadeRoundPatch`); Taper card in percent (ids `taperTop/BottomWidth/Length`,
+  centre-zero, -95..95, typed up to 900; all back to 0 clears the stored sizes). 3 new texts in 27 languages; labels
+  reuse `prop.topWidth` etc. + " (%)". New tests `tests/unit/taperStartsAtZero.test.ts` (12) pass; typecheck OK.
+  Full suite: 14,850 passed.
+- Part A on branch `top-tilt` (worktree `.claude/worktrees/tilt`, box project `layerling-thread`): fields
+  `extrudeTopTiltX/Z` (degrees, +-60, the sense of rotationX/Z), `shapeTopTiltLift` + `shapeDeformMinBands` (16 bands)
+  in `workplaneShapes.ts`, applied in `extrudeDeformOf`/`transformMesh` (editorMeshCore), the viewport's single-body
+  and grouped deform (viewportShapeObjects), the imported-mesh frame (ViewportOverlays) and the print-bed corners
+  (printBed); counts as twist/lean everywhere (`shapeHasExtrudeDeform`), so exact CAD falls back to the mesh and
+  keep-shape zones work (they use `extrudeDeformOf`). MCP: `layerling-mcp-tools.mjs` + settings keys. Card rows reuse
+  `prop.loftTiltX/Z` + " (°)", 1 new hint text in 27 languages. Tests `tests/unit/topTilt.test.ts` (5) pass;
+  typecheck OK. Full suite: 14,836 passed.
+- Known limit: the selection frame is the body's box; a tilted top's high side reaches above it (as a lean reaches
+  past it sideways).
+
 ## Evidence (2026-12-21, Adrian's `Light Shade v2.lyl`)
 
 - Hole cone: width 167.7, taperBottom 187.79, taperTop 171.70 -> bottom drawn at 187.79 whatever Bottom Radius says;
@@ -44,7 +67,5 @@ working on it, the cone's overlapping size fields hid an oval and a phantom tape
 
 ## Open
 
-- Adrian: go-ahead; percent or millimetres for the taper.
-- Build order once approved: B first (it fixes his design's confusion), then A. Each on its own branch from `main`,
-  merged into `my-mod`, tested on the build box, then the server.
+- Adrian to try: Make round on both Light Shade cones, then Top Tilt with a keep-shape zone over the thread.
 - Upstream PRs: only if Adrian wants them (Part B changes upstream's Taper card for every shape).
