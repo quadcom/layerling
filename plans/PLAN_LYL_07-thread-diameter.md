@@ -1,7 +1,7 @@
 # PLAN_LYL_07: threads wider than 160 mm
 
 **Status (2026-12-21):** **built and tested** on branch `thread-diameter` (`cd8fd4ed5` + fix `e59d0680a`, from
-`main` 1.210.0), merged into `my-mod` and pushed. Tests: full suite once (3 failures, all fixed), then the fixed
+`main` 1.210.0), merged into `my-mod`, pushed, image built, **running on the server** (`153d160f4`). Tests: full suite once (3 failures, all fixed), then the fixed
 tests + typecheck on the merged `my-mod` (Adrian asked to skip a second full run). No upstream PR yet: Adrian
 decides once he has used it.
 
@@ -33,6 +33,5 @@ defaults.
 
 ## Open
 
-- Push `my-mod`, wait for the image, update the server stack (routine in the stack notes).
-- 500 mm is a guess at "big enough"; Adrian can ask for more.
+- Not yet proven in Adrian's own design. 500 mm is a guess at "big enough"; Adrian can ask for more.
 - Upstream PR from `thread-diameter`: only if Adrian wants it.
