@@ -24,6 +24,16 @@ working on it, the cone's overlapping size fields hid an oval and a phantom tape
 - Note: the true wall thickness, measured square to a leaning side, gets thinner where a side leans more. Same as any
   shear; say so in the field's hint.
 
+## Part C: Bottom Tilt (asked 2026-12-21, after Part A was on the server)
+
+- Adrian: "The Top Tilt should have a corresponding bottom tilt. It only makes sense."
+- Idea: **Bottom Tilt, front/back** and **left/right** on the same card, the mirror of Top Tilt: lift = (1 - t) x the
+  tilt, so the top stays as it is and the bottom face slants; each level keeps its outline from above.
+- Open question for Adrian: where the slanted bottom sits. Recommended: it rests on its lowest point (the body is
+  lifted just enough that nothing goes below where its bottom was). Other way: it turns about its middle and half of
+  it dips below the plate.
+- Status: not built; waiting on that answer and a go-ahead.
+
 ## Part B: shape fields that don't overlap (Adrian's rule, see memory `fewer-overlapping-fields`)
 
 - **Cone:** only Top Radius, Bottom Radius, Height. No Width/Length fields. A size typed on the on-object X or Y
