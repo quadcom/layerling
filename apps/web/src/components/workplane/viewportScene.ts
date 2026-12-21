@@ -769,6 +769,38 @@ export function rebuildWorkplane(
  * when that lies on the plate. A workplane laid on a face stays, so the plate can be put away while working on the face;
  * that one has its own eye. Kept on the layer, so a rebuilt workplane hides its plates again.
  */
+/** The parts of a plate that only make sense from above: its see-through fill and the writing on it. */
+const PLATE_TOP_SIDE_NAMES = new Set(["WorkplaneBase", "WorkplaneBaseReference", "WorkplaneLabel", "WorkplanePrinterLabel"]);
+const plateFillPoint = new THREE.Vector3();
+const plateFillNormal = new THREE.Vector3();
+const plateFillTurn = new THREE.Quaternion();
+
+/**
+ * Seen from below, a plate keeps only its grid lines (Adrian, 2026-12-21): its fill and its writing go, so a body's
+ * underside is not looked at through a tinted sheet and mirrored letters. Each plate is judged on its own side - a
+ * workplane on a face too. Returns whether anything changed, so the caller can draw again.
+ */
+export function syncPlateUnderside(layer: THREE.Object3D | null | undefined, eye: THREE.Vector3) {
+  if (!layer) return false;
+  let changed = false;
+  for (const plate of layer.children) {
+    const surface = plate.children.find((child) => child.name === "WorkplaneBase" || child.name === "WorkplaneBaseReference");
+    if (!surface) continue;
+    surface.updateWorldMatrix(true, false);
+    surface.getWorldPosition(plateFillPoint);
+    surface.getWorldQuaternion(plateFillTurn);
+    // The plate is a flat mesh facing its own +z; turned to lie down, that is the plate's up.
+    plateFillNormal.set(0, 0, 1).applyQuaternion(plateFillTurn);
+    const fromAbove = plateFillNormal.dot(plateFillPoint.subVectors(eye, plateFillPoint)) >= 0;
+    plate.traverse((part) => {
+      if (!PLATE_TOP_SIDE_NAMES.has(part.name) || part.visible === fromAbove) return;
+      part.visible = fromAbove;
+      changed = true;
+    });
+  }
+  return changed;
+}
+
 export function showWorkplanePlates(layer: THREE.Object3D, visible: boolean) {
   layer.userData.platesHidden = !visible;
   layer.visible = true;
