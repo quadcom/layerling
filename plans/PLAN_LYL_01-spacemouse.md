@@ -48,6 +48,15 @@ part is by design (the old WebHID/game-controller readers are the fallback); whe
 what a live log in Chrome must show. Same day: upstream 1.210.0 merged into `my-mod` (`f2c6d4aa6`, local, **not pushed**),
 so Adrian's build has the same 3D mouse code as Jeff's; upstream had already merged our PRs #2877-#2880 on 2026-12-19.
 `my-mod` now differs from upstream in app code only by the thread-smoothness change (PLAN_LYL_06).
+**Adrian's decision (2026-12-21):** "If 3dxware is enabled, disable the game controller" (nobody uses a game controller
+and a 3D mouse at once). Built on branch `spacemouse-3dx-only` (cut from `main`, commit `897d6f56a`): with the box
+ticked, connected or not, no WebHID device is opened and no game controller is polled; unticked, both come back. WebHID
+is included too, since Chrome reopens a once-connected device on every load. Settings show 3DxWare's directions and speed
+as soon as the box is ticked. Type check clean, the 81 tests in the five 3D mouse files pass on the build box, and the two
+new tests fail on the old code. Merged into `my-mod` (`1228bb00f`), local, **not pushed**. Side effect to mention in any
+PR: Firefox and Safari have the box ticked by default, so there a mouse without 3DxWare is no longer read as a game
+controller until the box is unticked. Open: push + server image (Adrian's OK), Adrian to try it in Chrome, upstream
+PR and a reply on #2257 (Adrian's call).
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
