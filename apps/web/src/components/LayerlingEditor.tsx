@@ -215,7 +215,7 @@ import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
 import { applyOffsetResultsToShapes, finishOffsetCopy, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, shellSizingBody, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
+import { canonicalizeShape, patchKeepingConeRound, patchKeepingTaper, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, shellSizingBody, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset } from "@/lib/workplaneCentering";
@@ -1674,7 +1674,9 @@ function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<Wo
   // Unlocking the shape (#2517) clears every shape lock nested inside a group too.
   const base = cleanedPatch.shapeLocked === false ? clearShapeLock(shape) : shape;
   // A hinge sized the same in all three directions takes its pin and leaf along, from whatever way the size came (#2845).
-  const patch = hingeScaledPatch(base, cleanedPatch.shapeLocked === false ? { ...cleanedPatch, shapeLocked: undefined } : cleanedPatch);
+  const hingePatch = hingeScaledPatch(base, cleanedPatch.shapeLocked === false ? { ...cleanedPatch, shapeLocked: undefined } : cleanedPatch);
+  // A round cone stays round, and a body's taper keeps its share of the body whichever way the size came (Adrian, 2026-12-21).
+  const patch = patchKeepingTaper(base, patchKeepingConeRound(base, hingePatch));
   // Ein Bauwert an einem gedrehten Koerper heisst: neu bauen, nicht
   // das Netz verbiegen. Ein Zug am Anfasser trifft dagegen nur den
   // Rahmen und laesst das gebackene Netz in Ruhe.
