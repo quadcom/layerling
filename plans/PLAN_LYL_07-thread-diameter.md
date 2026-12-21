@@ -33,5 +33,9 @@ defaults.
 
 ## Open
 
+- Watch item (Adrian, 2026-12-21): a body under a thread "went out of proportion" while he changed the thread's
+  diameter, so the two passed through each other. Not reproduced: a probe showed rod and nut keep centre and bottom
+  through the Diameter field; only a screw with Grow from center on sinks (its head grows). Typing in the on-object
+  size labels grows from the opposite side. Adrian keeps watching; reopen if it happens again.
 - Not yet proven in Adrian's own design. 500 mm is a guess at "big enough"; Adrian can ask for more.
 - Upstream PR from `thread-diameter`: only if Adrian wants it.
