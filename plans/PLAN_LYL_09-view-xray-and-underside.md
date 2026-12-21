@@ -1,7 +1,8 @@
 # PLAN_LYL_09: X-ray view and a plate that fades from below
 
-**Status (2026-12-21):** **requested, not planned in detail, not built.** Adrian asked while PLAN_LYL_08 was being
-built. Next after PLAN_LYL_08, unless he says otherwise.
+**Status (2026-12-21):** **approved, building.** Adrian (2026-12-21): "all three" - to "Should I build all three
+view items now (this section fix, the plate fading from below, and the X-ray toggle)?". One branch each from `main`
+(`section-switch`, `plate-underside`, `xray-view`), merged into `my-mod`.
 
 ## Adrian's words (2026-12-21)
 
@@ -46,4 +47,4 @@ built. Next after PLAN_LYL_08, unless he says otherwise.
   stays lit while the cut is on. Still to find: what the open panel blocks (nothing in the click code refuses edits;
   check in headless Chromium whether the panel covers the view or Measure catches clicks).
 
-- Adrian: confirm the two ideas above before building (key for X-ray; how faint).
+- Defaults chosen while building (Adrian can change): see Progress.
