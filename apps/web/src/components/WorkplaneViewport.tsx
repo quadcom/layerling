@@ -11819,11 +11819,10 @@ export function WorkplaneViewport({
             offset: bounds.center,
           }));
         }
-      } else {
-        // The button closes its open panel and turns the cut off with it, as an off switch would; the X and Esc only
-        // hide the panel and keep the cut (#1101).
-        setSectionSettings((prev) => (prev.enabled ? { ...prev, enabled: false } : prev));
       }
+      // Pressed again, the button only puts its panel away and the cut stays, as with the X and Esc (Adrian,
+      // 2026-12-21): the panel stood in the way of the work it was opened for. The switch in the panel's title bar
+      // turns the cut off; the button stays lit while it is on. (#1101 had the button turn it off as well.)
       return next;
     });
   }, []);
