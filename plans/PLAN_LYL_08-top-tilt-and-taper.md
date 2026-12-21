@@ -1,6 +1,6 @@
 # PLAN_LYL_08: tilt a body's top, and a taper that starts at zero
 
-**Status (2026-12-21):** **built and tested, merged into `my-mod` (`06a4d75d6`), pushed, deploying.** Branches
+**Status (2026-12-21):** **built and tested, merged into `my-mod` (`06a4d75d6`), pushed, **on the server** since `d69abfe1c`.** Branches
 `taper-zero` (`a6cebb4b3`, Part B) and `top-tilt` (`4211b25e5`, Part A), each from `main` 1.210.0, full suite green
 on each (14,850 and 14,836 tests). Merged `my-mod`: typecheck + 11 nearest test files (81 tests) green. Not yet
 tried by Adrian in his design. No upstream PRs. Adrian (2026-12-21): "build both parts, yes" - to the question

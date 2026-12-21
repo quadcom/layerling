@@ -1,6 +1,6 @@
 # PLAN_LYL_09: X-ray view and a plate that fades from below
 
-**Status (2026-12-21):** **built and tested, merged into `my-mod` (`5dbd6d510`), pushed, deploying.** Full suite on
+**Status (2026-12-21):** **built and tested, merged into `my-mod` (`5dbd6d510`), pushed, **on the server** (`80abe6bd1`).** Full suite on
 the merged `my-mod`: 14,887 passed, 1 failed (`ag28FindingsC`: a custom key could take Alt+Z) - fixed on `xray-view`
 (`9f1d38982`, Alt+Z added to `LISTED_ONLY_KEYS`) and rechecked with typecheck. Not yet tried by Adrian. No PRs. Adrian (2026-12-21): "all three" - to "Should I build all three
 view items now (this section fix, the plate fading from below, and the X-ray toggle)?". One branch each from `main`
