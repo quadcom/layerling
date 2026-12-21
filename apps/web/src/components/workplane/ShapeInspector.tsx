@@ -96,6 +96,7 @@ import {
 import {
   threadClearanceLimit,
   MAX_THREAD_DIAMETER,
+  THREAD_DIAMETER_SLIDER_MAX,
   MAX_THREAD_QUALITY,
   MIN_THREAD_CLEARANCE,
   MIN_THREAD_DIAMETER,
@@ -7098,7 +7099,8 @@ function getShapePropertiesWithAppLimits(
         label: t("prop.diameter"),
         value: settings.diameter,
         min: MIN_THREAD_DIAMETER,
-        max: MAX_THREAD_DIAMETER,
+        max: THREAD_DIAMETER_SLIDER_MAX,
+        typedMax: MAX_THREAD_DIAMETER,
         step: 0.1,
         onChange: (diameter) => applyThread({ diameter }),
       },
