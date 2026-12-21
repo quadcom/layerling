@@ -6725,6 +6725,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Vinkelmåler: klikk på starten og slutten av en linje.",
   "status.protractorFlatFace": "Den flaten er buet: vinkelmåleren måler mellom flate flater.",
   "camera.sectionView": "Snittvisning",
+  "camera.xray": "Røntgen",
+  "camera.xrayHint": "Røntgen: se gjennom alle legemer, også grupper, hver del i sin egen farge. Bare visningen endres",
   "camera.sectionActive": "Snitt aktivt",
   "camera.sectionInactive": "Snitt inaktivt",
   "camera.sectionAxis": "Akse",

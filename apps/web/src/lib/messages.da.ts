@@ -6500,6 +6500,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Gradskive: klik på starten og slutningen af en linje.",
   "status.protractorFlatFace": "Den flade er krum: gradskiven måler mellem plane flader.",
   "camera.sectionView": "Snitvisning",
+  "camera.xray": "Røntgen",
+  "camera.xrayHint": "Røntgen: se gennem alle legemer, også grupper, hver del i sin egen farve. Kun visningen ændres",
   "camera.sectionActive": "Snit aktivt",
   "camera.sectionInactive": "Snit inaktivt",
   "camera.sectionAxis": "Akse",

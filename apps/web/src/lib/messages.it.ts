@@ -6807,6 +6807,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Goniometro: fai clic sull'inizio e sulla fine di una linea.",
   "status.protractorFlatFace": "Questa faccia è curva: il goniometro misura tra facce piane.",
   "camera.sectionView": "Vista in sezione",
+  "camera.xray": "Raggi X",
+  "camera.xrayHint": "Raggi X: vedere attraverso ogni corpo, gruppi compresi, ogni parte nel suo colore. Cambia solo la vista",
   "camera.sectionActive": "Sezione attiva",
   "camera.sectionInactive": "Sezione inattiva",
   "camera.sectionAxis": "Asse",

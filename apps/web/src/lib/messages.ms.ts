@@ -6725,6 +6725,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Jangka sudut: klik permulaan dan penghujung garisan.",
   "status.protractorFlatFace": "Permukaan itu melengkung: jangka sudut mengukur antara permukaan rata.",
   "camera.sectionView": "Paparan keratan",
+  "camera.xray": "Sinar-X",
+  "camera.xrayHint": "Sinar-X: lihat menembusi setiap jasad, termasuk kumpulan, setiap bahagian dalam warnanya sendiri. Hanya paparan berubah",
   "camera.sectionActive": "Keratan aktif",
   "camera.sectionInactive": "Keratan tidak aktif",
   "camera.sectionAxis": "Paksi",

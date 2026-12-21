@@ -6725,6 +6725,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Kulmamitta: napsauta viivan alkua ja loppua.",
   "status.protractorFlatFace": "Tuo pinta on kaareva: kulmamitta mittaa vain tasaisten pintojen välistä kulmaa.",
   "camera.sectionView": "Leikkauskuva",
+  "camera.xray": "Röntgen",
+  "camera.xrayHint": "Röntgen: näe jokaisen kappaleen läpi, myös ryhmien, jokainen osa omalla värillään. Vain näkymä muuttuu",
   "camera.sectionActive": "Leikkaus käytössä",
   "camera.sectionInactive": "Leikkaus pois käytöstä",
   "camera.sectionAxis": "Akseli",

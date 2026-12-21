@@ -6744,6 +6744,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.protractorAxes": "Gradenboog: klik op het begin en het einde van een lijn.",
   "status.protractorFlatFace": "Dat vlak is gebogen: de gradenboog meet tussen platte vlakken.",
   "camera.sectionView": "Doorsnede",
+  "camera.xray": "Röntgen",
+  "camera.xrayHint": "Röntgen: door elk object heen kijken, groepen inbegrepen, elk onderdeel in zijn eigen kleur. Alleen de weergave verandert",
   "camera.sectionActive": "Doorsnede actief",
   "camera.sectionInactive": "Doorsnede inactief",
   "camera.sectionAxis": "As",

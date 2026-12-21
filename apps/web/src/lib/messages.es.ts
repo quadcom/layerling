@@ -6824,6 +6824,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Transportador: haz clic en el inicio y el final de una línea.",
   "status.protractorFlatFace": "Esa cara es curva: el transportador mide entre caras planas.",
   "camera.sectionView": "Vista de sección",
+  "camera.xray": "Rayos X",
+  "camera.xrayHint": "Rayos X: ver a través de todos los cuerpos, grupos incluidos, cada pieza en su color. Solo cambia la vista",
   "camera.sectionActive": "Sección activa",
   "camera.sectionInactive": "Sección inactiva",
   "camera.sectionAxis": "Eje",

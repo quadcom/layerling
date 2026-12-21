@@ -6731,6 +6731,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Szögmérő: kattints egy vonal elejére és végére.",
   "status.protractorFlatFace": "Ez a lap görbe: a szögmérő sík lapok között mér.",
   "camera.sectionView": "Metszeti nézet",
+  "camera.xray": "Röntgen",
+  "camera.xrayHint": "Röntgen: minden testen átlátni, a csoportokon is, minden alkatrész a saját színében. Csak a nézet változik",
   "camera.sectionActive": "Metszet aktív",
   "camera.sectionInactive": "Metszet inaktív",
   "camera.sectionAxis": "Tengely",

@@ -6743,6 +6743,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.protractorAxes": "Winkelmesser: Anfang und Ende einer Linie anklicken.",
   "status.protractorFlatFace": "Diese Fläche ist gewölbt: Der Winkelmesser misst zwischen ebenen Flächen.",
   "camera.sectionView": "Schnittansicht",
+  "camera.xray": "Röntgen",
+  "camera.xrayHint": "Röntgen: durch jeden Körper sehen, auch Gruppen, jedes Teil in seiner Farbe. Nur die Ansicht ändert sich",
   "camera.sectionActive": "Schnitt aktiv",
   "camera.sectionInactive": "Schnitt inaktiv",
   "camera.sectionAxis": "Achse",

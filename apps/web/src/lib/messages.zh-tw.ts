@@ -6733,6 +6733,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "量角器：點擊線的起點和終點。",
   "status.protractorFlatFace": "這個面是曲面：量角器只在平面之間量測。",
   "camera.sectionView": "剖視圖",
+  "camera.xray": "X 光",
+  "camera.xrayHint": "X 光：透視所有物體（包括群組），每個零件顯示自身顏色。僅改變檢視",
   "camera.sectionActive": "剖視已啟用",
   "camera.sectionInactive": "剖視未啟用",
   "camera.sectionAxis": "軸",

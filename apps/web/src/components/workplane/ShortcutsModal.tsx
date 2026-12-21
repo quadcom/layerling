@@ -168,6 +168,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Home"], label: "shortcuts.resetView" },
       { combos: ["F", "Shift+F"], label: "shortcuts.focusSelection" },
       { combos: ["O"], label: "shortcuts.projection" },
+      { combos: ["Alt+Z"], label: "camera.xray" },
       { combos: ["Q"], label: "shortcuts.toggleDimensions" },
       { combos: ["Shift+Q"], label: "shortcuts.toggleHandles" },
       { combos: ["V"], label: "shortcuts.showAllDetails" },

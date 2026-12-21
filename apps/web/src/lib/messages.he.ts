@@ -6891,6 +6891,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "מד זווית: לחיצה על תחילת הקו ועל סופו.",
   "status.protractorFlatFace": "הפאה הזו מעוקלת: מד הזווית מודד בין פאות שטוחות.",
   "camera.sectionView": "תצוגת חתך",
+  "camera.xray": "רנטגן",
+  "camera.xrayHint": "רנטגן: לראות דרך כל גוף, כולל קבוצות, כל חלק בצבע שלו. רק התצוגה משתנה",
   "camera.sectionActive": "החתך פעיל",
   "camera.sectionInactive": "החתך לא פעיל",
   "camera.sectionAxis": "ציר",

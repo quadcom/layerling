@@ -7056,6 +7056,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "Kątomierz: kliknij początek i koniec linii.",
   "status.protractorFlatFace": "Ta ściana jest zakrzywiona: kątomierz mierzy między płaskimi ścianami.",
   "camera.sectionView": "Widok przekroju",
+  "camera.xray": "Rentgen",
+  "camera.xrayHint": "Rentgen: widok przez każdą bryłę, także grupy, każda część w swoim kolorze. Zmienia się tylko widok",
   "camera.sectionActive": "Przekrój włączony",
   "camera.sectionInactive": "Przekrój wyłączony",
   "camera.sectionAxis": "Oś",

@@ -46,6 +46,7 @@ export const VIEW_BAR_BUTTONS = [
   { id: "workplaneVisible", label: "camera.hideFaceWorkplane" },
   { id: "workplaneReset", label: "camera.resetWorkplane" },
   { id: "section", label: "camera.sectionView" },
+  { id: "xray", label: "camera.xray" },
   { id: "tape", label: "camera.tapeTools" },
   { id: "cornerRuler", label: "camera.cornerRulerTool" },
   { id: "protractor", label: "camera.protractor" },

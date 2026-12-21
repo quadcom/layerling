@@ -6725,6 +6725,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Transferidor: clica no início e no fim de uma linha.",
   "status.protractorFlatFace": "Essa face é curva: o transferidor mede entre faces planas.",
   "camera.sectionView": "Vista em corte",
+  "camera.xray": "Raio X",
+  "camera.xrayHint": "Raio X: ver através de cada corpo, grupos incluídos, cada peça na sua cor. Só a vista muda",
   "camera.sectionActive": "Corte ativo",
   "camera.sectionInactive": "Corte inativo",
   "camera.sectionAxis": "Eixo",
