@@ -15,7 +15,7 @@ import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrate
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
-import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER } from "@/lib/threadGeometry";
+import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER } from "@/lib/threadDiameterLimits";
 import { curvedTextMovedOver } from "@/lib/textGeometry";
 import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { SURFACE_TEXTURE_DEFAULTS } from "@/lib/surfaceTexture";
