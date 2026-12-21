@@ -6821,6 +6821,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Gradskiva: klicka på början och slutet av en linje.",
   "status.protractorFlatFace": "Den ytan är böjd: gradskivan mäter mellan plana ytor.",
   "camera.sectionView": "Snittvy",
+  "camera.xray": "Röntgen",
+  "camera.xrayHint": "Röntgen: se genom varje kropp, även grupper, varje del i sin egen färg. Bara vyn ändras",
   "camera.sectionActive": "Snitt aktivt",
   "camera.sectionInactive": "Snitt inaktivt",
   "camera.sectionAxis": "Axel",

@@ -6730,6 +6730,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "ไม้โปรแทรกเตอร์: คลิกจุดเริ่มต้นและจุดสิ้นสุดของเส้น",
   "status.protractorFlatFace": "ผิวหน้านี้โค้ง: ไม้โปรแทรกเตอร์วัดได้เฉพาะระหว่างผิวหน้าเรียบ",
   "camera.sectionView": "มุมมองตัดขวาง",
+  "camera.xray": "เอกซเรย์",
+  "camera.xrayHint": "เอกซเรย์: มองทะลุทุกชิ้นงาน รวมถึงกลุ่ม แต่ละชิ้นส่วนแสดงด้วยสีของตัวเอง เปลี่ยนเฉพาะมุมมองเท่านั้น",
   "camera.sectionActive": "เปิดการตัดขวางอยู่",
   "camera.sectionInactive": "ปิดการตัดขวางอยู่",
   "camera.sectionAxis": "แกน",

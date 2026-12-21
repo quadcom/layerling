@@ -6730,6 +6730,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "Açıölçer: bir çizginin başlangıcına ve sonuna tıklayın.",
   "status.protractorFlatFace": "Bu yüzey eğri: açıölçer düz yüzeyler arasında ölçüm yapar.",
   "camera.sectionView": "Kesit görünümü",
+  "camera.xray": "Röntgen",
+  "camera.xrayHint": "Röntgen: gruplar dahil her gövdenin içini gör, her parça kendi renginde. Yalnızca görünüm değişir",
   "camera.sectionActive": "Kesit etkin",
   "camera.sectionInactive": "Kesit etkin değil",
   "camera.sectionAxis": "Eksen",

@@ -6911,6 +6911,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "Raportor: fă clic pe începutul și sfârșitul unei linii.",
   "status.protractorFlatFace": "Fața aceea este curbă: raportorul măsoară între fețe plane.",
   "camera.sectionView": "Vedere în secțiune",
+  "camera.xray": "Raze X",
+  "camera.xrayHint": "Raze X: vezi prin fiecare corp, inclusiv grupuri, fiecare piesă în culoarea ei. Se schimbă doar vederea",
   "camera.sectionActive": "Secțiune activă",
   "camera.sectionInactive": "Secțiune inactivă",
   "camera.sectionAxis": "Axă",

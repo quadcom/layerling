@@ -6749,6 +6749,8 @@ export const MESSAGES_EN = {
   "status.protractorAxes": "Protractor: click the start and the end of a line.",
   "status.protractorFlatFace": "That face is curved: the protractor measures between flat faces.",
   "camera.sectionView": "Section view",
+  "camera.xray": "X-ray",
+  "camera.xrayHint": "X-ray: see through every body, groups included, each part in its own colour. Only the view changes",
   "camera.sectionActive": "Section active",
   "camera.sectionInactive": "Section inactive",
   "camera.sectionAxis": "Axis",

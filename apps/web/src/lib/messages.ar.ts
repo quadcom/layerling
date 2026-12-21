@@ -7284,6 +7284,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "المنقلة: انقر على بداية الخط ونهايته.",
   "status.protractorFlatFace": "هذا الوجه منحنٍ: المنقلة تقيس بين وجوه مستوية.",
   "camera.sectionView": "عرض المقطع",
+  "camera.xray": "أشعة سينية",
+  "camera.xrayHint": "أشعة سينية: رؤية عبر كل جسم، بما في ذلك المجموعات، وكل جزء بلونه. يتغير العرض فقط",
   "camera.sectionActive": "المقطع مُفعّل",
   "camera.sectionInactive": "المقطع غير مُفعّل",
   "camera.sectionAxis": "المحور",

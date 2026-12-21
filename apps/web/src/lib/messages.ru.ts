@@ -7190,6 +7190,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.protractorAxes": "Транспортир: щёлкните начало и конец линии.",
   "status.protractorFlatFace": "Эта грань кривая: транспортир измеряет между плоскими гранями.",
   "camera.sectionView": "Вид в разрезе",
+  "camera.xray": "Рентген",
+  "camera.xrayHint": "Рентген: видеть сквозь каждое тело, включая группы, каждая деталь своим цветом. Меняется только вид",
   "camera.sectionActive": "Разрез включён",
   "camera.sectionInactive": "Разрез выключен",
   "camera.sectionAxis": "Ось",

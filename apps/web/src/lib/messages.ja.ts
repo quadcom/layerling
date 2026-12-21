@@ -6738,6 +6738,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "分度器：線の始点と終点をクリックします。",
   "status.protractorFlatFace": "その面は曲がっています。分度器は平らな面の間を測ります。",
   "camera.sectionView": "断面表示",
+  "camera.xray": "X線",
+  "camera.xrayHint": "X線：グループを含むすべての本体を透かして表示し、各パーツを固有の色で表示します。表示のみが変わります",
   "camera.sectionActive": "断面表示オン",
   "camera.sectionInactive": "断面表示オフ",
   "camera.sectionAxis": "軸",

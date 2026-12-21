@@ -6909,6 +6909,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "camera.hideMeasurements": "Skrýt měření",
   "camera.showMeasurements": "Zobrazit měření",
   "camera.sectionView": "Pohled v řezu",
+  "camera.xray": "Rentgen",
+  "camera.xrayHint": "Rentgen: průhled všemi tělesy včetně skupin, každý díl ve vlastní barvě. Mění se jen zobrazení",
   "camera.sectionActive": "Řez je aktivní",
   "camera.sectionInactive": "Řez je vypnutý",
   "camera.sectionAxis": "Osa",

@@ -6730,6 +6730,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.protractorAxes": "각도기: 선의 시작점과 끝점을 클릭하세요.",
   "status.protractorFlatFace": "곡면입니다. 각도기는 평평한 면 사이의 각도만 측정할 수 있습니다.",
   "camera.sectionView": "단면 보기",
+  "camera.xray": "X선",
+  "camera.xrayHint": "X선: 그룹을 포함한 모든 본체를 투시하고 각 부품을 고유 색상으로 표시합니다. 보기만 바뀝니다",
   "camera.sectionActive": "단면 활성화됨",
   "camera.sectionInactive": "단면 비활성화됨",
   "camera.sectionAxis": "축",
