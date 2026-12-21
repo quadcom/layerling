@@ -36,6 +36,12 @@ built. Next after PLAN_LYL_08, unless he says otherwise.
 
 ## Open
 
-- Adrian: what exactly stops working with the section view on (selecting a part, dragging it, the side panel)?
+- Answered (Adrian, 2026-12-21): "turning on split view [the section view] shows the split but the split control UI
+  blocks any other actions from happening. Turning it off closes the display but also disables the tool."
+  Code: the camera-bar button opens the panel and turns the cut on; pressed again it closes the panel AND turns the
+  cut off (`toggleSectionView`, #1101). The panel's X and Esc only hide the panel and keep the cut. Told Adrian.
+  Fix idea: the button only shows/hides the panel; the panel's Active switch alone turns the cut off; the button
+  stays lit while the cut is on. Still to find: what the open panel blocks (nothing in the click code refuses edits;
+  check in headless Chromium whether the panel covers the view or Measure catches clicks).
 
 - Adrian: confirm the two ideas above before building (key for X-ray; how faint).
