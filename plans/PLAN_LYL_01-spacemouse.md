@@ -55,8 +55,15 @@ is included too, since Chrome reopens a once-connected device on every load. Set
 as soon as the box is ticked. Type check clean, the 81 tests in the five 3D mouse files pass on the build box, and the two
 new tests fail on the old code. Merged into `my-mod` (`1228bb00f`), local, **not pushed**. Side effect to mention in any
 PR: Firefox and Safari have the box ticked by default, so there a mouse without 3DxWare is no longer read as a game
-controller until the box is unticked. Open: push + server image (Adrian's OK), Adrian to try it in Chrome, upstream
-PR and a reply on #2257 (Adrian's call).
+controller until the box is unticked. Pushed and deployed (server runs `ba21064e2`, 2026-12-21).
+**Safety net (Adrian's OK, 2026-12-21):** Adrian first wanted 3DxWare only in Firefox (Chrome works through the game
+controller; in Firefox the game controller gives nothing, Probe 1). Kept in Chrome instead, as opt-in (henmedia offered it
+to Jeff for his flipping axes; Safari has no WebHID). Commit `f6c431231`: 3DxWare holds the mouse only while connected
+or during the first look (`spaceMouseDriverClaimsMouse`); not found, WebHID and the game controller are read again, and
+a later look on focus does not take the mouse away until 3DxWare answers. Defaults unchanged. 88 tests in the 3D mouse
+files pass on the build box. Merged into `my-mod` (`f3ed098e9`), local. Idea parked: a "3DxWare found, use it?" notice
+(quiet check in Firefox/Safari; in Chrome only after a click, as Chrome may ask about local network access).
+Open: push + deploy, Adrian to try it in Chrome, upstream PR and a reply on #2257 (Adrian's call).
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
