@@ -1,69 +1,15 @@
 [
   {
     "title": {
-      "en": "Hold a move to one axis with X, Y and Z",
-      "da": "Hold en flytning på én akse med X, Y og Z",
-      "de": "Eine Bewegung mit X, Y und Z auf einer Achse halten"
+      "en": "Choose once for every design: flush faces and view cube",
+      "de": "Einmal wählen für alle Entwürfe: bündige Flächen und Ansichtswürfel"
     },
     "body": {
-      "en": "As in Blender: while you draw a sketch line or drag a point, tap X or Y and the line or the move keeps to that axis until you click or let go. The tape measure takes X, Y and Z after its first point or while you move one: tap Z on the top corner of a part and click the plate to measure its height, without the faces in between catching the pointer. Dragging a body takes X and Y. The same key again lets go, and a coloured line and a note at the top show the lock. Holding Shift works as before.",
-      "da": "Som i Blender: mens du tegner en skitselinje eller trækker et punkt, trykker du på X eller Y, og linjen eller flytningen holder sig til den akse, til du klikker eller slipper. Målebåndet tager X, Y og Z efter det første punkt, eller mens du flytter et: tryk på Z på det øverste hjørne af en del og klik på pladen for at måle dens højde, uden at fladerne imellem fanger markøren. Når du trækker et legeme, virker X og Y. Samme tast igen slipper, og en farvet linje og en besked foroven viser låsen. Shift holdt nede virker som før.",
-      "de": "Wie in Blender: Während du eine Skizzenlinie zeichnest oder einen Punkt ziehst, tippst du X oder Y an, und die Linie oder die Bewegung bleibt auf dieser Achse, bis du klickst oder loslässt. Das Maßband nimmt X, Y und Z nach seinem ersten Punkt oder beim Verschieben eines Punkts: Tippe an der oberen Ecke eines Teils Z an und klicke auf die Platte, um seine Höhe zu messen, ohne dass Flächen dazwischen den Zeiger fangen. Beim Ziehen eines Körpers gelten X und Y. Dieselbe Taste noch einmal gibt frei, und eine farbige Linie und ein Hinweis oben zeigen die Sperre. Gehaltenes Umschalt wirkt wie bisher."
+      "en": "Flush faces and View cube sides lock the view now hold for every design in this browser, older ones included. Change them once in the settings; designs and files no longer bring their own values.",
+      "de": "„Bündige Flächen“ und „Seiten im Ansichtswürfel halten die Ansicht fest“ gelten jetzt für alle Entwürfe in diesem Browser, auch für ältere. Einmal in den Einstellungen umstellen genügt; Entwürfe und Dateien bringen keine eigenen Werte mehr mit."
     },
-    "guide": [
-      {
-        "section": "tapeMeasure"
-      },
-      {
-        "section": "sketchDrawing"
-      }
-    ],
-    "topic": {
-      "en": "Editing and measuring",
-      "da": "Redigering og måling",
-      "de": "Bearbeiten und Messen"
-    }
-  },
-  {
-    "title": {
-      "en": "The mouse wheel for fine steps",
-      "da": "Musehjulet til fine trin",
-      "de": "Das Mausrad für feine Schritte"
-    },
-    "body": {
-      "en": "While you hold a handle, drag a body or a sketch point, or draw a sketch line, the mouse wheel now makes it a little longer or shorter instead of zooming: 0.01 mm a notch, 0.1 mm with Shift, and a turn handle turns 0.1° a notch. What the wheel added stays until you let go. In a sketch, hold Z while you turn the wheel to zoom. Number fields that did not take the wheel yet, such as the size boxes beside a body, now take it too once clicked into. The steps are set under Measurement in the settings.",
-      "da": "Mens du holder et håndtag, trækker et legeme eller et skitsepunkt eller tegner en skitselinje, gør musehjulet det nu lidt længere eller kortere i stedet for at zoome: 0,01 mm pr. hak, 0,1 mm med Shift, og et drejehåndtag drejer 0,1° pr. hak. Det, hjulet har lagt til, bliver, indtil du slipper. I en skitse holder du Z, mens du drejer hjulet, for at zoome. Talfelter, der endnu ikke tog imod hjulet, for eksempel målfelterne ved siden af et legeme, gør det nu også, når du har klikket i dem. Trinene indstilles under Mål i indstillingerne.",
-      "de": "Während du einen Griff hältst, einen Körper oder einen Skizzenpunkt ziehst oder eine Skizzenlinie zeichnest, macht das Mausrad es jetzt ein wenig länger oder kürzer, statt zu zoomen: 0,01 mm je Raste, 0,1 mm mit Umschalt, und ein Drehgriff dreht 0,1° je Raste. Was das Rad hinzugefügt hat, bleibt, bis du loslässt. In einer Skizze hältst du Z, während du das Rad drehst, um zu zoomen. Zahlenfelder, die das Rad noch nicht kannten, etwa die Maßfelder neben einem Körper, nehmen es jetzt auch, sobald du hineingeklickt hast. Die Schritte stellst du unter Maße in den Einstellungen ein."
-    },
-    "guide": [
-      {
-        "chapter": "shapes"
-      },
-      {
-        "section": "sketchDrawing"
-      }
-    ],
-    "topic": {
-      "en": "Interface",
-      "da": "Brugerflade",
-      "de": "Oberfläche"
-    }
-  },
-  {
-    "title": {
-      "en": "3D mouse through 3DxWare, in every browser",
-      "da": "3D-mus via 3DxWare, i alle browsere",
-      "de": "3D-Maus über 3DxWare, in jedem Browser"
-    },
-    "body": {
-      "en": "With 3DxWare, 3Dconnexion's driver, the 3D mouse now also works in Firefox and Safari, through the driver's own local server. Tick Through 3DxWare under 3D mouse in the settings; in Firefox and Safari it is on from the start. While 3DxWare is connected, it moves the view, and the mouse is not read over WebHID or as a game controller as well, so the view never moves twice. The 3D mouse speed and the reversed directions work on top of 3DxWare's own settings. The mouse's buttons can run layerling's commands: 3DxWare's settings list layerling's toolbar and the views under Layerling. The view can also be turned on over the top, and in a sketch and in Simplify mesh the cap moves the view there.",
-      "da": "Med 3DxWare, driveren fra 3Dconnexion, virker 3D-musen nu også i Firefox og Safari via driverens egen lokale server. Sæt hak i Via 3DxWare under 3D-mus i indstillingerne; i Firefox og Safari er det slået til fra starten. Mens 3DxWare er forbundet, flytter det visningen, og musen læses ikke også via WebHID eller som spillecontroller, så visningen aldrig flytter sig dobbelt. 3D-musens hastighed og de vendte retninger virker oven på 3DxWares egne indstillinger. Musens knapper kan køre layerlings kommandoer: 3DxWares indstillinger viser layerlings værktøjslinje og visningerne under Layerling. Visningen kan også drejes videre over toppen, og i en skitse og i Forenkl mesh flytter kappen visningen dér.",
-      "de": "Mit 3DxWare, dem Treiber von 3Dconnexion, arbeitet die 3D-Maus jetzt auch in Firefox und Safari, über den eigenen lokalen Server des Treibers. Hake in den Einstellungen unter 3D-Maus Über 3DxWare an; in Firefox und Safari ist es von Anfang an an. Solange 3DxWare verbunden ist, bewegt es die Ansicht, und die Maus wird nicht zusätzlich über WebHID oder als Spielcontroller gelesen, so bewegt sich die Ansicht nie doppelt. Die Geschwindigkeit der 3D-Maus und die umgekehrten Richtungen wirken zusätzlich zu den Einstellungen von 3DxWare. Die Tasten der Maus können Befehle von layerling ausführen: Die Einstellungen von 3DxWare zeigen unter Layerling die Werkzeugleiste von layerling und die Ansichten. Die Ansicht lässt sich auch über den Scheitel hinaus drehen, und in einer Skizze und in Netz vereinfachen bewegt die Kappe dort die Ansicht."
-    },
-    "topic": {
-      "en": "Interface",
-      "da": "Brugerflade",
-      "de": "Oberfläche"
+    "guide": {
+      "section": "settingsAppearance"
     }
   }
 ]

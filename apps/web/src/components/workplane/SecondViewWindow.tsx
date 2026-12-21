@@ -7,8 +7,11 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
+  cameraMaxDistanceOf,
+  cameraSceneSpanOf,
   fitCameraDepthRange,
   frameBounds,
+  orthographicZoomRange,
   resetCamera,
   selectionBounds,
   setCameraToViewFace,
@@ -168,7 +171,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       pendingCloseTimers.delete(popup);
     }
     const remember = () => {
-      if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      if (popup.closed) return;
+      try {
+        writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
+      } catch {
+        // Cross-origin popup: keep closing cleanly without storing placement.
+      }
     };
     const closeWithEditor = () => {
       remember();
@@ -246,8 +254,12 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       setContainer(null);
       const timer = window.setTimeout(() => {
         if (pendingCloseTimers.get(popup) === timer) pendingCloseTimers.delete(popup);
-        if (!popup.closed) writeSecondViewPlacement(localStorageOrNull(), placementOf(popup));
-        popup.close();
+        remember();
+        try {
+          popup.close();
+        } catch {
+          // Popup already gone or inaccessible.
+        }
       });
       pendingCloseTimers.set(popup, timer);
     };
@@ -257,7 +269,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
   useEffect(() => {
     const host = hostRef.current;
     const main = threeRef.current;
-    if (!container || !host || !main) return;
+    if (!container || !host || !main || popup.closed) return;
 
     const canvas = popup.document.createElement("canvas");
     installSafariBufferUploads();
@@ -287,7 +299,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     syncSecondViewControlSettings(controls, main);
     controls.target.copy(main.controls.target);
     controls.update();
-    const rig: CameraRig = { renderer, camera, controls, needsRender: true, focusReach: null };
+    const rig: CameraRig = { renderer, camera, controls, needsRender: true, focusReach: null, sceneSpan: main.sceneSpan };
     rigRef.current = rig;
     setOrthographic(camera instanceof THREE.OrthographicCamera);
 
@@ -388,6 +400,17 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       const state = threeRef.current;
       if (!state) return;
       syncSecondViewControlSettings(controls, state);
+      const mainSpan = cameraSceneSpanOf(state);
+      const mainMaxDistance = cameraMaxDistanceOf(state);
+      rig.sceneSpan = mainSpan;
+      if (controls.maxDistance !== mainMaxDistance) {
+        controls.maxDistance = mainMaxDistance;
+        if (rig.camera instanceof THREE.OrthographicCamera) {
+          const range = orthographicZoomRange(rig.camera, mainMaxDistance);
+          controls.minZoom = range.min;
+          controls.maxZoom = range.max;
+        }
+      }
       const now = performance.now();
       const turning = stepCameraTurn(rig, now);
       controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
@@ -405,7 +428,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       renderer.clippingPlanes = state.renderer.clippingPlanes;
       // The handles and guides stand where the 3D view's camera needs them; this view shows the design.
       rig.camera.layers.mask = state.camera.layers.mask & ~(1 << RENDER_LAYER_HELPERS);
-      fitCameraDepthRange(rig.camera, controls.target);
+      fitCameraDepthRange(rig.camera, controls.target, mainSpan);
       rig.camera.updateMatrixWorld();
       syncViewCube(rig, cubeRef.current);
       const plateVisible = state.workplaneLayer.visible;

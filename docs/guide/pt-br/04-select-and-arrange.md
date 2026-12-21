@@ -60,7 +60,7 @@ Segure [[Shift]] ao arrastar para manter o movimento em um só eixo: a forma seg
 
 Ou puxe a seta vermelha ou a verde no topo da seleção: ela move só ao longo de X ou de Y, e a forma acompanha o mouse nessa linha mesmo em uma vista baixa, onde um arraste livre escapa para longe. As setas encaixam como um arraste comum, [[Alt]] solta o encaixe, e depois você pode clicar na distância movida e digitar o valor exato.
 
-Com [[Alt]] já pressionado quando o arraste começa, você arrasta uma cópia, como no Tinkercad: a forma fica onde está e a cópia cai onde você soltar. Pressionar [[Alt]] só no meio do caminho pausa o encaixe; a forma segue então apenas a grade. Uma cópia também só encaixa depois que você solta [[Alt]] no caminho. Para desligar o encaixe de vez, use o menu da grade no canto inferior direito ({{ui:inspector.objectSnap}}) ou as configurações. No plano de trabalho normal, mover e as alças laterais e de canto encaixam; erguer e a alça da face superior, não.
+Com [[Alt]] já pressionado quando o arraste começa, você arrasta uma cópia, como no Tinkercad: a forma fica onde está e a cópia cai onde você soltar. Pressionar [[Alt]] só no meio do caminho pausa o encaixe; a forma segue então apenas a grade. Uma cópia também só encaixa depois que você solta [[Alt]] no caminho. Para desligar o encaixe de vez, use o menu da grade no canto inferior direito ({{ui:inspector.objectSnap}}) ou as configurações. No plano de trabalho normal, mover, as alças laterais e de canto, erguer com a seta azul e as alças de altura nas faces superior e inferior encaixam: erguer e as alças de altura encaixam em altura na base, no meio e no topo de outros corpos (com um contorno nessa altura e um plano translúcido quando {{ui:inspector.snapHighlight}} está ligado); [[Alt]] pausa o encaixe ao erguer, e {{ui:inspector.keepProportions}} o desliga nas alças de altura.
 
 ## Alinhando
 
@@ -219,6 +219,8 @@ Cada alojamento é um buraco comum agrupado com a sua peça, como o furo do inse
 
 Para engrossar uma parede, criar um ressalto sobre uma face ou recortar uma cavidade nela, a ferramenta {{ui:faceTool.title}} atua sobre uma face plana, ou sobre várias de um mesmo corpo ao mesmo tempo. Ela funciona também em um STL importado, onde não há esboço para alterar. Selecione exatamente um corpo e clique em {{ui:faceTool.title}} na área {{ui:editor.section.mirrorPattern}} da barra de opções, ao lado do Padrão de furos. Você também pode clicar com o botão direito no corpo, ou encontrá-la com [[Ctrl]]+[[K]].
 
+![A janela da ferramenta Face depois de escolher uma face de uma caixa: direção para fora ou para dentro, recuo, raio dos cantos, profundidade e o botão Criar.](shot:face-tool)
+
 1. Clique em uma face plana do corpo. Como no padrão de furos, toda a face plana ao redor do seu clique conta; uma face curva não funciona aqui, nem uma parede redonda. Em um grupo de união ou conjunto, a face continua através das peças que se tocam, como no padrão de furos. A escolha continua aberta: um clique em outra face do corpo a adiciona, e um clique em uma face já escolhida, ou na parte mostrada saindo dela, a remove novamente. Uma única face já basta.
 2. Na janela, para todas as faces escolhidas ao mesmo tempo:
    - **{{ui:faceTool.direction}}:** escolha {{ui:faceTool.direction.out}} para material saindo da face ou {{ui:faceTool.direction.in}} para uma cavidade recortada nela. Uma cavidade não vai mais fundo do que o corpo atrás da face; em um corpo vazado, ela ainda pode alcançar o espaço interno. Com várias faces, todas as cavidades têm a mesma profundidade, então a face com menos material atrás dela define o limite.
@@ -242,6 +244,8 @@ Quando todas as peças selecionadas são do mesmo tipo, como vários cilindros o
 ## Redimensionando por porcentagem
 
 Para aumentar ou diminuir uma ou várias peças na mesma proporção, por exemplo todas as peças de um arquivo de impressão em 20 %, use {{ui:scalePercent.title}}. Selecione as peças, clique com o botão direito nelas e escolha {{ui:scalePercent.title}}, ou pesquise com [[Ctrl]]+[[K]].
+
+![A janela Redimensionar por porcentagem com duas peças selecionadas: Porcentagem ou Escala, o novo tamanho e Juntas ou Cada uma no lugar.](shot:scale-percent)
 
 Em {{ui:scalePercent.percent}}, você digita o novo tamanho como porcentagem do atual: 120 % é um quinto maior, 50 % é metade do tamanho. Largura, profundidade e altura mudam por igual, mantendo as proporções. A base fica onde está, para nada afundar na mesa.
 

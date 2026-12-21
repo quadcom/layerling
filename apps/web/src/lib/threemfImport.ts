@@ -40,7 +40,7 @@ const MILLIMETRES_PER_UNIT = new Map([["micron", 0.001], ["millimeter", 1], ["ce
 
 function modelUnitScale(doc: Document) {
   // No unit, or one the specification does not know, is millimetres: as the file was read so far.
-  return MILLIMETRES_PER_UNIT.get(doc.documentElement?.getAttribute("unit") ?? "") ?? 1;
+  return MILLIMETRES_PER_UNIT.get((doc.documentElement?.getAttribute("unit") ?? "").trim().toLowerCase()) ?? 1;
 }
 
 /**
@@ -89,8 +89,10 @@ type ModelPart = {
   properties: PropertyGroups;
   unitScale: number;
   saved: boolean;
+  fastAttrPrefix: string;
   fastVertices: Map<string, FastVertices>;
   fastTriangles: Map<string, FastTriangles>;
+  validatedObjects: Set<Element>;
 };
 
 export type ThreeMfReadOptions = {
@@ -112,8 +114,8 @@ const MAX_COMPONENT_DEPTH = 16;
  */
 const MAX_COMPONENT_VISITS = 20_000;
 const MAX_GATHERED_TRIANGLES = 10_000_000;
-/** The files of a package that are read: model files (in any folder, as p:path names them) and the slicers' notes. */
-const THREE_MF_READ_ENTRY = /(\.model$)|(^metadata\/[^/]+\.(config|xml)$)/i;
+/** The files of a package that are read: model files (in any folder, as p:path names them), package rels, and the slicers' notes. */
+const THREE_MF_READ_ENTRY = /(\.model$)|(^metadata\/[^/]+\.(config|xml)$)|(^_rels\/\.rels$)/i;
 /** What the files read may unpack to together, as their directory claims it. */
 const THREE_MF_UNPACKED_BYTES = 1024 * 1024 * 1024;
 const tooManyParts = () => new Error("3MF file repeats its parts more often than can be read");
@@ -369,6 +371,9 @@ function parseFastTrianglesBlock(xml: string, from: number, to: number, saved: b
 function stripFastMeshBlocks(xml: string, saved: boolean) {
   const fastVertices = new Map<string, FastVertices>();
   const fastTriangles = new Map<string, FastTriangles>();
+  // Pick a sentinel attribute prefix absent from the untrusted XML so crafted markup cannot spoof a fast block id.
+  let fastAttrPrefix = "data-lyl-fast";
+  while (xml.includes(fastAttrPrefix)) fastAttrPrefix += "x";
   const chunks: string[] = [];
   let cursor = 0;
   let pos = 0;
@@ -425,7 +430,7 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
       if (parsed) {
         const id = String(nextId++);
         fastVertices.set(id, parsed);
-        chunks.push(xml.slice(cursor, lt), `<vertices data-lyl-v="${id}"/>`);
+        chunks.push(xml.slice(cursor, lt), `<vertices ${fastAttrPrefix}-v="${id}"/>`);
         cursor = closeAt + closeTag.length;
       }
     } else {
@@ -433,16 +438,16 @@ function stripFastMeshBlocks(xml: string, saved: boolean) {
       if (parsed) {
         const id = String(nextId++);
         fastTriangles.set(id, parsed);
-        chunks.push(xml.slice(cursor, lt), `<triangles data-lyl-t="${id}"/>`);
+        chunks.push(xml.slice(cursor, lt), `<triangles ${fastAttrPrefix}-t="${id}"/>`);
         cursor = closeAt + closeTag.length;
       }
     }
     pos = closeAt + closeTag.length;
   }
 
-  if (!chunks.length) return { xml, fastVertices, fastTriangles };
+  if (!chunks.length) return { xml, fastVertices, fastTriangles, fastAttrPrefix };
   chunks.push(xml.slice(cursor));
-  return { xml: chunks.join(""), fastVertices, fastTriangles };
+  return { xml: chunks.join(""), fastVertices, fastTriangles, fastAttrPrefix };
 }
 
 function parseXmlString(xml: string, what: string) {
@@ -459,14 +464,24 @@ function parseXml(bytes: Uint8Array, what: string) {
 function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPart {
   const saved = options.saved === true;
   const rawXml = new TextDecoder("utf-8").decode(bytes);
-  const { xml, fastVertices, fastTriangles } = stripFastMeshBlocks(rawXml, saved);
+  const { xml, fastVertices, fastTriangles, fastAttrPrefix } = stripFastMeshBlocks(rawXml, saved);
   const doc = parseXmlString(xml, "3MF XML");
   const objects = new Map<string, Element>();
   doc.querySelectorAll("object").forEach((el) => {
     const id = el.getAttribute("id");
     if (id) objects.set(id, el);
   });
-  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc), saved, fastVertices, fastTriangles };
+  return {
+    doc,
+    objects,
+    properties: parseProperties(doc),
+    unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc),
+    saved,
+    fastAttrPrefix,
+    fastVertices,
+    fastTriangles,
+    validatedObjects: new Set(),
+  };
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
@@ -474,9 +489,53 @@ function normalizePackagePath(path: string) {
   return path.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
 }
 
+function collapsePackagePath(path: string) {
+  const parts: string[] = [];
+  for (const segment of path.split("/")) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") {
+      if (!parts.length) return null;
+      parts.pop();
+      continue;
+    }
+    parts.push(segment);
+  }
+  return parts.join("/").toLowerCase();
+}
+
+function decodePackagePath(path: string) {
+  if (!path.includes("%")) return path;
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+/** Resolves an internal 3MF path (absolute, relative to `fromPartPath`, or percent-encoded) against the package entries. */
+function resolvePackagePath(rawPath: string, fromPartPath: string, keyByLowerCase: ReadonlyMap<string, string>): string | null {
+  const slashPath = rawPath.replace(/\\/g, "/");
+  const isAbsolute = slashPath.startsWith("/");
+  const baseDir = !isAbsolute && fromPartPath.includes("/") ? fromPartPath.slice(0, fromPartPath.lastIndexOf("/") + 1) : "";
+  for (const candidate of [slashPath, decodePackagePath(slashPath)]) {
+    const direct = normalizePackagePath(candidate);
+    if (keyByLowerCase.has(direct)) return direct;
+    const collapsed = collapsePackagePath(isAbsolute ? candidate : `${baseDir}${candidate}`);
+    if (collapsed && keyByLowerCase.has(collapsed)) return collapsed;
+  }
+  return null;
+}
+
+/** The raw production extension p:path attribute on a <component> or <item>. */
+function rawComponentPath(element: Element): string | null {
+  return element.getAttribute("p:path")
+    ?? element.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path")
+    ?? null;
+}
+
 /** The production extension's p:path, which names another model file of the package. */
 function componentPath(component: Element): string | null {
-  const path = component.getAttribute("p:path") ?? component.getAttributeNS("http://schemas.microsoft.com/3dmanufacturing/production/2015/06", "path");
+  const path = rawComponentPath(component);
   return path ? normalizePackagePath(path) : null;
 }
 
@@ -718,14 +777,44 @@ function extractObjectMesh(
 
   const unitScale = part.unitScale;
   const verticesEl = meshEl.querySelector("vertices");
-  const fastV = verticesEl ? part.fastVertices.get(verticesEl.getAttribute("data-lyl-v") ?? "") : undefined;
+  const fastV = verticesEl ? part.fastVertices.get(verticesEl.getAttribute(`${part.fastAttrPrefix}-v`) ?? "") : undefined;
   const vertexEls = fastV ? null : meshEl.querySelectorAll("vertices > vertex");
-  // Three numbers per vertex in one list, already turned to layerling's Y up (zUpToLayerling): a list per vertex
-  // and three more per triangle were millions of small arrays for a large mesh.
   const vertexCount = fastV ? fastV.count : vertexEls!.length;
-  const vertices = new Float64Array(vertexCount * 3);
+
+  const trianglesEl = meshEl.querySelector("triangles");
+  const fastT = trianglesEl ? part.fastTriangles.get(trianglesEl.getAttribute(`${part.fastAttrPrefix}-t`) ?? "") : undefined;
+  const triangleEls = fastT ? null : meshEl.querySelectorAll("triangles > triangle");
+  const triangleCount = fastT ? fastT.count : triangleEls!.length;
+
   const plain = isIdentity(transform);
-  for (let i = 0; i < vertexCount; i++) {
+  // Check raw vertex finiteness once per object so unreferenced non-finite vertices are still rejected on first visit
+  // without re-scanning thousands of unreferenced vertices on every repeated item/component instance.
+  const sparse = vertexCount > triangleCount * 3;
+  if (sparse && !part.validatedObjects.has(objectEl)) {
+    for (let i = 0; i < vertexCount; i += 1) {
+      let x: number, y: number, z: number;
+      if (fastV) {
+        x = fastV.coords[i * 3] * unitScale;
+        y = fastV.coords[i * 3 + 1] * unitScale;
+        z = fastV.coords[i * 3 + 2] * unitScale;
+      } else {
+        const el = vertexEls![i];
+        x = requiredAttrNumber(el, "x", part.saved) * unitScale;
+        y = requiredAttrNumber(el, "y", part.saved) * unitScale;
+        z = requiredAttrNumber(el, "z", part.saved) * unitScale;
+      }
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+        throw new Error("3MF contains a non-finite vertex");
+      }
+    }
+    part.validatedObjects.add(objectEl);
+  }
+  if (!plain && vertexCount > 0 && transform.some((entry) => !Number.isFinite(entry))) {
+    throw new Error("3MF contains a non-finite vertex");
+  }
+  if (triangleCount === 0) return;
+
+  const transformVertexAt = (i: number): [number, number, number] => {
     let x: number, y: number, z: number;
     if (fastV) {
       x = fastV.coords[i * 3] * unitScale;
@@ -750,9 +839,42 @@ function extractObjectMesh(
     if (!Number.isFinite(zx) || !Number.isFinite(zy) || !Number.isFinite(zz)) {
       throw new Error("3MF contains a non-finite vertex");
     }
-    vertices[i * 3] = zx;
-    vertices[i * 3 + 1] = zy;
-    vertices[i * 3 + 2] = zz;
+    return [zx, zy, zz];
+  };
+
+  // Three numbers per vertex in one list, already turned to layerling's Y up (zUpToLayerling): a list per vertex
+  // and three more per triangle were millions of small arrays for a large mesh. When most vertices are unreferenced,
+  // transform only the vertices referenced by triangles so repeated instancing stays linear in emitted triangles.
+  let vertices: Float64Array | null = null;
+  if (!sparse) {
+    vertices = new Float64Array(vertexCount * 3);
+    for (let i = 0; i < vertexCount; i++) {
+      let x: number, y: number, z: number;
+      if (fastV) {
+        x = fastV.coords[i * 3] * unitScale;
+        y = fastV.coords[i * 3 + 1] * unitScale;
+        z = fastV.coords[i * 3 + 2] * unitScale;
+      } else {
+        const el = vertexEls![i];
+        x = requiredAttrNumber(el, "x", part.saved) * unitScale;
+        y = requiredAttrNumber(el, "y", part.saved) * unitScale;
+        z = requiredAttrNumber(el, "z", part.saved) * unitScale;
+      }
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+        throw new Error("3MF contains a non-finite vertex");
+      }
+      const tx = plain ? x : transform[0] * x + transform[3] * y + transform[6] * z + transform[9];
+      const ty = plain ? y : transform[1] * x + transform[4] * y + transform[7] * z + transform[10];
+      const tz = plain ? z : transform[2] * x + transform[5] * y + transform[8] * z + transform[11];
+      const zx = tx, zy = tz, zz = -ty;
+      if (!Number.isFinite(zx) || !Number.isFinite(zy) || !Number.isFinite(zz)) {
+        throw new Error("3MF contains a non-finite vertex");
+      }
+      vertices[i * 3] = zx;
+      vertices[i * 3 + 1] = zy;
+      vertices[i * 3 + 2] = zz;
+    }
+    part.validatedObjects.add(objectEl);
   }
   // A mirroring transform (the item's and the components' taken together) turns every triangle to look inwards:
   // its corners are read the other way round, so the body is not inside out.
@@ -781,21 +903,33 @@ function extractObjectMesh(
     return color ? { key: `rgb:${color}`, color } : { key: `filament:${extruder}`, color: undefined };
   };
 
-  const trianglesEl = meshEl.querySelector("triangles");
-  const fastT = trianglesEl ? part.fastTriangles.get(trianglesEl.getAttribute("data-lyl-t") ?? "") : undefined;
-  const triangleEls = fastT ? null : meshEl.querySelectorAll("triangles > triangle");
-  const triangleCount = fastT ? fastT.count : triangleEls!.length;
   // The slicer's volume of each triangle, looked up once: the first entry whose range holds it, as find() gave,
-  // without walking all volumes again for every triangle (Antigravity, round 40). Filled from the last entry to the
-  // first, so where ranges overlap the earlier entry wins.
+  // using disjoint-set next-unfilled jumps so each triangle is assigned at most once (O(V + T) instead of O(V * T)).
   let volumeOf: Int32Array | null = null;
   if (volumes?.length) {
     volumeOf = new Int32Array(triangleCount).fill(-1);
-    for (let index = volumes.length - 1; index >= 0; index--) {
+    const nextUnfilled = new Int32Array(triangleCount + 1);
+    for (let i = 0; i <= triangleCount; i += 1) nextUnfilled[i] = i;
+    const findNext = (start: number) => {
+      let root = start;
+      while (root < triangleCount && nextUnfilled[root] !== root) root = nextUnfilled[root];
+      let cur = start;
+      while (cur !== root) {
+        const next = nextUnfilled[cur];
+        nextUnfilled[cur] = root;
+        cur = next;
+      }
+      return root;
+    };
+    for (let index = 0; index < volumes.length; index += 1) {
       const { first, last } = volumes[index];
       const from = Math.max(0, Math.ceil(first));
       const to = Math.min(triangleCount - 1, Math.floor(last));
-      for (let i = from; i <= to; i++) volumeOf[i] = index;
+      if (from > to) continue;
+      for (let i = findNext(from); i <= to; i = findNext(i + 1)) {
+        volumeOf[i] = index;
+        nextUnfilled[i] = i + 1;
+      }
     }
   }
   const objectOwn = colorFor(objectPid, objectPindex);
@@ -835,11 +969,19 @@ function extractObjectMesh(
     // Ein Modifier aus PrusaSlicer steckt im selben Netz; er druckt nicht.
     const volume = volumeOf && volumeOf[i] >= 0 ? volumes![volumeOf[i]] : undefined;
     if (volume?.skip) continue;
-    out.positions.push(
-      vertices[v1 * 3], vertices[v1 * 3 + 1], vertices[v1 * 3 + 2],
-      vertices[v2 * 3], vertices[v2 * 3 + 1], vertices[v2 * 3 + 2],
-      vertices[v3 * 3], vertices[v3 * 3 + 1], vertices[v3 * 3 + 2],
-    );
+    if (out.positions.length >= MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
+    if (vertices) {
+      out.positions.push(
+        vertices[v1 * 3], vertices[v1 * 3 + 1], vertices[v1 * 3 + 2],
+        vertices[v2 * 3], vertices[v2 * 3 + 1], vertices[v2 * 3 + 2],
+        vertices[v3 * 3], vertices[v3 * 3 + 1], vertices[v3 * 3 + 2],
+      );
+    } else {
+      const p1c = transformVertexAt(v1);
+      const p2c = transformVertexAt(v2);
+      const p3c = transformVertexAt(v3);
+      out.positions.push(p1c[0], p1c[1], p1c[2], p2c[0], p2c[1], p2c[2], p3c[0], p3c[1], p3c[2]);
+    }
     out.items.push(context.item);
 
     // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus
@@ -894,7 +1036,9 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     objectEl.querySelectorAll(":scope > components > component").forEach((comp) => {
       const compId = comp.getAttribute("objectid");
       if (!compId) return;
-      const externalPath = componentPath(comp);
+      const rawPath = rawComponentPath(comp);
+      const externalPath = rawPath ? resolvePackagePath(rawPath, partPath, keyByLowerCase) : null;
+      if (rawPath && !externalPath) return;
       const targetPath = externalPath ?? partPath;
       const targetPart = externalPath ? partFor(externalPath) : part;
       const compObj = targetPart?.objects.get(compId);
@@ -937,13 +1081,18 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     if (!objectId) continue;
     const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform")), main.unitScale);
 
-    const objectEl = main.objects.get(objectId);
-    if (!objectEl) continue;
+    const rawPath = rawComponentPath(item);
+    const externalPath = rawPath ? resolvePackagePath(rawPath, mainPath, keyByLowerCase) : null;
+    if (rawPath && !externalPath) continue;
+    const targetPath = externalPath ?? mainPath;
+    const targetPart = externalPath ? partFor(externalPath) : main;
+    const objectEl = targetPart?.objects.get(objectId);
+    if (!targetPart || !objectEl) continue;
 
     // Skip support / other structural types
     if (!printable(objectEl)) continue;
 
-    addObject(main, mainPath, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
+    addObject(targetPart, targetPath, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
   }
 
   return out;
@@ -999,10 +1148,29 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
     throw new Error("3MF file could not be unzipped — is the file corrupt?");
   }
 
-  // 2. Find the model file (case-insensitive; may be in a subdirectory)
-  const modelKey = Object.keys(files).find(
-    (k) => normalizePackagePath(k) === "3d/3dmodel.model",
-  );
+  // 2. Find the model file (case-insensitive; fall back to OPC _rels/.rels start part if the default path is absent)
+  const keyByLowerCase = new Map(Object.keys(files).map((k) => [normalizePackagePath(k), k]));
+  let modelKey = keyByLowerCase.get("3d/3dmodel.model");
+  if (!modelKey) {
+    const relsKey = keyByLowerCase.get("_rels/.rels");
+    if (relsKey) {
+      try {
+        const relsDoc = parseXml(files[relsKey], "_rels/.rels");
+        for (const rel of elementsByLocalName(relsDoc, "Relationship")) {
+          const type = (rel.getAttribute("Type") ?? "").trim().toLowerCase();
+          if (type !== "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel") continue;
+          const target = rel.getAttribute("Target");
+          const resolved = target ? resolvePackagePath(target, "", keyByLowerCase) : null;
+          if (resolved) {
+            modelKey = keyByLowerCase.get(resolved);
+            break;
+          }
+        }
+      } catch {
+        // Invalid _rels/.rels falls through to the existing missing-model error below.
+      }
+    }
+  }
   if (!modelKey) throw new Error("3MF file does not contain 3D/3dmodel.model");
 
   // 3. Parse XML and gather all triangles with their colours

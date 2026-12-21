@@ -60,7 +60,7 @@ Tahan [[Shift]] semasa menyeret untuk mengekalkan pergerakan pada satu paksi: be
 
 Atau tarik anak panah merah atau hijau di atas pilihan: ia bergerak sepanjang X atau sepanjang Y sahaja, dan bentuk mengikut tetikus di sepanjang garisan itu walaupun dalam paparan rendah, di mana seretan bebas melencong jauh. Anak panah melekat seperti seretan biasa, [[Alt]] melepaskannya, dan selepas itu anda boleh mengklik jarak yang digerakkan dan menaip nilai yang tepat.
 
-Dengan [[Alt]] sudah ditekan ketika seretan bermula, anda menyeret satu salinan, seperti dalam Tinkercad: bentuk asal kekal di tempatnya dan salinan mendarat di tempat anda melepaskannya. Menekan [[Alt]] hanya di tengah jalan menjeda lekapan; bentuk kemudian hanya mengikut grid. Salinan juga hanya melekat setelah anda melepaskan [[Alt]] di tengah jalan. Untuk mematikan lekapan secara kekal, gunakan menu grid di bahagian kanan bawah ({{ui:inspector.objectSnap}}) atau tetapan. Pada satah kerja biasa, menggerakkan serta pemegang sisi dan bucu akan melekat; mengangkat dan pemegang pada permukaan atas tidak.
+Dengan [[Alt]] sudah ditekan ketika seretan bermula, anda menyeret satu salinan, seperti dalam Tinkercad: bentuk asal kekal di tempatnya dan salinan mendarat di tempat anda melepaskannya. Menekan [[Alt]] hanya di tengah jalan menjeda lekapan; bentuk kemudian hanya mengikut grid. Salinan juga hanya melekat setelah anda melepaskan [[Alt]] di tengah jalan. Untuk mematikan lekapan secara kekal, gunakan menu grid di bahagian kanan bawah ({{ui:inspector.objectSnap}}) atau tetapan. Pada satah kerja biasa, menggerakkan, pemegang sisi dan bucu, mengangkat dengan anak panah biru serta pemegang ketinggian pada permukaan atas dan bawah semuanya melekat: mengangkat dan pemegang ketinggian melekat secara menegak pada bahagian bawah, tengah dan atas jasad lain (dengan garis luar pada ketinggian itu dan satah lut cahaya apabila {{ui:inspector.snapHighlight}} dihidupkan); [[Alt]] menjeda lekapan semasa mengangkat, dan {{ui:inspector.keepProportions}} mematikannya pada pemegang ketinggian.
 
 ## Menjajar
 
@@ -219,6 +219,8 @@ Setiap poket ialah lubang biasa yang dikumpulkan bersama bahagiannya, sama seper
 
 Untuk dinding yang lebih tebal, pad timbul pada sesuatu muka atau poket yang dipotong ke dalamnya, alat {{ui:faceTool.title}} berfungsi pada satu muka rata, atau pada beberapa muka daripada satu jasad serentak. Ia juga berfungsi pada STL yang diimport, apabila tiada lakaran untuk diubah. Pilih tepat satu jasad dan klik {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}} pada reben, di sebelah corak lubang. Anda juga boleh klik kanan pada jasad tersebut, atau mencarinya dengan [[Ctrl]]+[[K]].
 
+![Tetingkap alat Permukaan selepas satu permukaan kotak dipilih: arah ke luar atau ke dalam, sorong masuk, jejari penjuru, kedalaman dan butang Cipta.](shot:face-tool)
+
 1. Klik satu muka rata pada jasad. Seperti corak lubang, keseluruhan muka rata di sekeliling klik anda dikira; muka melengkung tidak berfungsi di sini, begitu juga dinding bulat. Pada kumpulan atau himpunan, muka tersebut bersambung merentasi bahagian yang bertemu, seperti corak lubang. Pemilihan kekal terbuka: klik pada muka lain pada jasad akan menambahnya, dan klik pada muka yang sudah dipilih, atau pada bahagian yang ditunjukkan keluar daripadanya, akan mengeluarkannya semula. Satu muka sudah memadai.
 2. Di dalam tetingkap, untuk semua muka yang dipilih serentak:
    - **{{ui:faceTool.direction}}:** pilih {{ui:faceTool.direction.out}} untuk bahan yang menonjol di atas muka atau {{ui:faceTool.direction.in}} untuk poket yang dipotong ke dalamnya. Poket tidak akan pergi lebih dalam daripada jasad di belakang muka itu; pada jasad berongga ia masih boleh menembusi ke rongga. Dengan beberapa muka, semua poket mempunyai kedalaman yang sama, jadi muka dengan jasad paling nipis di belakangnya menentukan had.
@@ -242,6 +244,8 @@ Apabila semua bahagian yang dipilih adalah daripada satu jenis, seperti beberapa
 ## Menskala mengikut peratus
 
 Untuk menjadikan satu atau beberapa bahagian lebih besar atau lebih kecil mengikut kadar yang sama, contohnya semua bahagian fail cetakan sebanyak 20 %, gunakan {{ui:scalePercent.title}}. Pilih bahagian-bahagian tersebut, klik kanan padanya dan pilih {{ui:scalePercent.title}}, atau carinya dengan [[Ctrl]]+[[K]].
+
+![Tetingkap Skala mengikut peratus untuk dua bahagian terpilih: Peratus atau Skala model, saiz baharu dan Bersama-sama atau Setiap bahagian di tempatnya.](shot:scale-percent)
 
 Di bawah {{ui:scalePercent.percent}} anda taip saiz baharu sebagai peratusan daripada saiz semasa: 120 % ialah seperlima lebih besar, 50 % separuh saiz. Lebar, kedalaman dan tinggi berubah secara sekata, jadi perkadaran kekal. Bahagian bawah kekal di tempatnya, supaya tiada apa yang tenggelam ke dalam plat.
 

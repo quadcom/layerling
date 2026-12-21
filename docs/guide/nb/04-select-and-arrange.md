@@ -60,7 +60,7 @@ Hold inne [[Shift]] mens du drar for å holde flyttingen langs én akse: formen 
 
 Eller dra i den røde eller den grønne pilen øverst på utvalget: da flyttes det bare langs X eller langs Y, og formen følger musepekeren langs den linjen selv i en lav visning, der et fritt drag lett stikker langt av gårde. Pilene fester seg på samme måte som et vanlig drag, [[Alt]] slipper taket, og etterpå kan du klikke på den flyttede avstanden og skrive inn den nøyaktige verdien.
 
-Hvis du allerede holder inne [[Alt]] når draget begynner, drar du ut en kopi, som i Tinkercad: formen blir stående der den er, og kopien lander der du slipper. Trykker du [[Alt]] først underveis, settes festingen på pause; formen følger da bare rutenettet. Også en kopi fester seg først når du slipper [[Alt]] underveis. For å slå av festingen permanent bruker du rutenettmenyen nederst til høyre ({{ui:inspector.objectSnap}}) eller innstillingene. På det vanlige arbeidsplanet fester flytting samt side- og hjørnehåndtakene seg; løfting og håndtaket på toppflaten gjør det ikke.
+Hvis du allerede holder inne [[Alt]] når draget begynner, drar du ut en kopi, som i Tinkercad: formen blir stående der den er, og kopien lander der du slipper. Trykker du [[Alt]] først underveis, settes festingen på pause; formen følger da bare rutenettet. Også en kopi fester seg først når du slipper [[Alt]] underveis. For å slå av festingen permanent bruker du rutenettmenyen nederst til høyre ({{ui:inspector.objectSnap}}) eller innstillingene. På det vanlige arbeidsplanet fester flytting, side- og hjørnehåndtakene samt løfting med den blå pilen og høydehåndtakene på topp- og undersiden seg: løfting og høydehåndtak fester i høyden til bunn, midte og topp på andre kropper (med et omriss i den høyden og et gjennomsiktig plan når {{ui:inspector.snapHighlight}} er på); [[Alt]] setter festingen på pause under løfting, og {{ui:inspector.keepProportions}} slår den av på høydehåndtakene.
 
 ## Justere
 
@@ -219,6 +219,8 @@ Hver lomme er et vanlig hull gruppert med delen sin, slik hullet til gjengeinnsa
 
 For en tykkere vegg, en opphøyd pute på en flate eller en lomme skåret inn i den, fungerer verktøyet {{ui:faceTool.title}} på én flat flate, eller på flere flater på ett legeme samtidig. Det fungerer også på en importert STL-fil, der det ikke finnes noen skisse å endre. Velg nøyaktig ett legeme og klikk på {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}} i verktøybåndet, ved siden av hullmønsteret. Du kan også høyreklikke på legemet, eller finne det med [[Ctrl]]+[[K]].
 
+![Vinduet Flateverktøy etter at en flate på en boks er valgt: retning ut eller inn, innrykk, hjørneradius, dybde og knappen Opprett.](shot:face-tool)
+
 1. Klikk på en flat flate på legemet. Som ved hullmønsteret teller hele den flate flaten rundt klikket ditt; en buet flate fungerer ikke her, og heller ikke en rund vegg. På en gruppe eller bunt går flaten videre over deler som møtes, som ved hullmønsteret. Valget forblir åpent: et klikk på en annen flate på legemet legger den til, og et klikk på en allerede valgt flate, eller på delen som vises stikkende ut fra den, tar den bort igjen. Én flate er nok.
 2. I vinduet, for alle valgte flater samtidig:
    - **{{ui:faceTool.direction}}:** Velg {{ui:faceTool.direction.out}} for materiale som bygger ut fra flaten, eller {{ui:faceTool.direction.in}} for en lomme som skjæres inn i den. En lomme går ikke dypere enn legemet bak flaten; på et hult legeme kan den fortsatt nå hulrommet. Når flere flater er valgt, blir alle lommene like dype, så flaten med minst materiale bak seg setter grensen.
@@ -242,6 +244,8 @@ Når alle valgte deler er av samme slag, for eksempel flere sylindere eller fler
 ## Skalere i prosent
 
 For å gjøre én eller flere deler større eller mindre med samme andel, for eksempel alle delene i en utskriftsfil med 20 %, bruker du {{ui:scalePercent.title}}. Velg delene, høyreklikk på dem og velg {{ui:scalePercent.title}}, eller søk det opp med [[Ctrl]]+[[K]].
+
+![Vinduet Skaler i prosent for to valgte deler: Prosent eller Modellmålestokk, den nye størrelsen og Samlet eller Hver på sin plass.](shot:scale-percent)
 
 Under {{ui:scalePercent.percent}} skriver du inn den nye størrelsen som en prosentandel av den nåværende: 120 % er en femdel større, 50 % er halv størrelse. Bredde, dybde og høyde endres likt, slik at proporsjonene bevares. Bunnen blir stående der den er, så ingenting synker ned i utskriftsplaten.
 

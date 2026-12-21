@@ -234,6 +234,8 @@ Piste näyttää lajinsa muodollaan: **ympyrä** on pehmeä piste, **neliö** on
 
 Kun {{ui:sketch.select}} on valittuna, [[Alt]] ja napsautus pisteessä muuttaa kulman tasaiseksi pisteeksi ja tasaisen tai erotetun pisteen takaisin kulmaksi. Pidä [[Alt]] painettuna, kun tartut kahvaan: kahvat erotetaan ja vain se puoli liikkuu. [[8]] erottaa valittujen tasaisten pisteiden kahvat.
 
+Kun {{ui:sketch.select}} on valittuna, pidä [[Alt]] painettuna ja vedä mistä tahansa viivan kohdalta taivuttaaksesi suoran sivun suoraan kaareksi tai muokataksesi kaarta reaaliaikaisella esikatselulla; päätepisteet pysyvät paikallaan ja kahvat säätyvät automaattisesti (tasaisissa pisteissä vastakkaiset kahvat pysyvät samalla linjalla). Vapautus tallentuu yhtenä kumousaskeleena, [[Esc]] peruuttaa vedon, ja tavallinen veto siirtää viivaa edelleen.
+
 Arvot voi myös kirjoittaa suoraan. Valitun pisteen kohdalla palkissa näkyvät kentät {{ui:sketch.selectionX}} ja {{ui:sketch.selectionY}}: pisteen sijainti millimetreinä luonnoksen origosta, ja Y kasvaa ylöspäin. Napsauta kahvaa, niin palkissa näkyvät niiden sijaan kentät {{ui:sketch.handleX}} ja {{ui:sketch.handleY}}: kahvan sijainti omasta pisteestään mitattuna. Pehmeässä pisteessä vastakkainen kahva kääntyy mukana. Anna toisen puolen vastaavalle kahvalle sama Y ja vastakkaismerkkinen X, niin kaaresta tulee täysin peilattu; toiminto {{ui:sketch.mirror}} peilaa koko puoliskon kerralla.
 
 Jos haluat kohdistaa kaksi suoraa viivaa toisiinsa, valitse käännettävä viiva ja napsauta palkissa {{ui:sketch.makeParallel}} tai {{ui:sketch.makePerpendicular}}, ja napsauta sitten toista viivaa. Valittu viiva kääntyy toisen päätepisteensä ympäri, kunnes se on yhdensuuntainen tai suorassa kulmassa toiseen viivaan nähden lähtökulmasta riippumatta, ja säilyttää pituutensa; toinen viiva pysyy paikallaan. Suljetun ääriviivan suoralla sivulla koko muoto kääntyy kyseisen pään ympäri, jotta sen muoto säilyy. Jos viivat kohtaavat kulmassa, se kääntyy kyseisen kulman ympäri. Tämä on kertaluonteinen vaihe: mitään ei jää linkitetyksi, joten kumpaakin viivaa voi siirtää jälkikäteen.
@@ -352,6 +354,8 @@ Seinämät viettävät nyt sekä ulko- että sisäpuolelta. Kavennus skaalaa kok
 
 Toiminnolla {{ui:sketch.addImage}} asetat valokuvan tai piirustuksen luonnoksen alle ja jäljennät sen milloin tahansa, myös ennen ensimmäistä viivaa. Voit säätää sen kokoa, peittävyyttä ja sijaintia. Kun kuva on oikealla paikallaan, lukitse se näppäinyhdistelmällä [[Ctrl]]+[[L]], jottet siirrä sitä vahingossa piirtäessäsi. Lukittu kuva ei ole tiellä: napsautukset menevät sen läpi, joten voit valita sen päältä viivoja ja pisteitä sekä vetää niiden yli valintakehyksen. Kulmassa oleva riippulukko avaa lukituksen yhdellä napsautuksella; [[Alt]]+napsautus valitsee kuvan avaamatta lukitusta. Jos oikeassa reunassa olevat kuvan asetukset peittävät kuvaa, vedä ne sivuun otsikkopalkista; otsikkopalkin kaksoisnapsautus telakoi ne takaisin.
 
+{{ui:sketch.imageBrightness}} ja {{ui:sketch.imageContrast}} helpottavat haalean tai tumman valokuvan jäljentämistä käsin. Ne muuttavat vain näyttöä, eivät itse kuvaa eivätkä sitä, mitä automaattinen jäljitys lukee.
+
 Kohdassa {{ui:sketch.imageAlign}} suoristat valokuvan, jota ei ole otettu kohtisuoraan:
 
 - **{{ui:sketch.imageRotation}}:** Käännä kuvaa sen keskipisteen ympäri kulmien ulkopuolella olevilla kaarevilla nuolilla tai asteina numerona. Näppäimellä [[Shift]] nuolet kohdistuvat 15° askelin. Kääntäessä näkyvän renkaan sisäpuolella ne kohdistuvat 22,5° askelin ja ulkopuolella kokonaisina asteina.
@@ -387,7 +391,7 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |
 | [[X]], [[Y]] | piirrettäessä tai vedettäessä: pidä viiva tai siirto sillä akselilla; sama näppäin uudelleen vapauttaa |
 | hiiren rulla | piirrettäessä tai vedettäessä: hieman pidempi tai lyhyempi; [[Z]] painettuna: zoomaus |
-| [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin; kun {{ui:sketch.select}} on valittuna: pisteen napsautus vaihtaa kulman ja tasaisen pisteen välillä, kahvan vetäminen erottaa kahvat |
+| [[Alt]] | pistettä asetettaessa tai vedettäessä: vain ruudukolla, ei tarttumista kulmiin tai keskikohtiin; kun {{ui:sketch.select}} on valittuna: pisteen napsautus vaihtaa kulman ja tasaisen pisteen välillä, kahvan vetäminen erottaa kahvat, viivan vetäminen taivuttaa sen kaareksi |
 | numero, [[<]], [[Tab]], [[Enter]] | piirrettäessä: syötä ja vahvista seuraavan viivan pituus ja kulma |
 | [[1]]–[[5]] | kun ei piirretä: valitse {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} tai {{ui:sketch.freehand}}; työkalulla {{ui:sketch.select}} valinnan kanssa [[1]]–[[3]] muuttavat suoraksi/kulmaksi, kaareksi tai pehmeäksi |
 | [[6]], [[7]], [[8]] | kun ei piirretä: kytke {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} ja {{ui:sketch.bezierSplit}} päälle tai pois; [[8]] erottaa valittujen tasaisten pisteiden kahvat |

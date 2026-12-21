@@ -234,6 +234,8 @@ A pont az alakjával mutatja a fajtáját: a **kör** sima pont, a **négyzet** 
 
 A {{ui:sketch.select}} eszközzel az [[Alt]] és egy kattintás egy ponton a sarkot simított ponttá, a simított vagy szétválasztott pontot pedig ismét sarokká alakítja. Ha egy fogantyú megfogásakor lenyomva tartod az [[Alt]] billentyűt, a két fogantyú szétválik, és csak az az oldal mozog. A [[8]] a kijelölt simított pontok fogantyúit választja szét.
 
+A {{ui:sketch.select}} eszközzel tartsd lenyomva az [[Alt]] billentyűt, és húzz egy vonalat bárhol, hogy egy egyenes oldalt közvetlenül görbévé hajlíts vagy egy meglévő görbét élő előnézettel átformálj; a végpontok helyben maradnak, a fogantyúk automatikusan igazodnak (a simított pontokon egy egyenesben maradnak). Elengedéskor egyetlen visszavonási lépésként mentődik, az [[Esc]] megszakítja, a sima húzás pedig továbbra is mozgatja a vonalat.
+
 Az értékek be is írhatók. Egy kijelölt pont a sávban {{ui:sketch.selectionX}} és {{ui:sketch.selectionY}} mezőt mutat: hol van, mm-ben a vázlat origójától, az Y felfelé nő. Kattints egy fogantyúra, és a sáv helyette {{ui:sketch.handleX}} és {{ui:sketch.handleY}} mezőt mutat: hol van a fogantyú a saját pontjától. Sima pontnál a szemközti fogantyú vele fordul. Add a másik oldalon a megfelelő fogantyúnak ugyanazt az Y-t és ellentétes előjelű X-et, és a görbe pontosan tükrözve jön ki; a {{ui:sketch.mirror}} egy egész felet tükröz egyszerre.
 
 Két egyenes vonal összeigazításához jelöld ki azt, amelyiknek fordulnia kell, kattints a sávban a {{ui:sketch.makeParallel}} vagy a {{ui:sketch.makePerpendicular}} gombra, majd a másik vonalra. A kijelölt vonal az egyik vége körül elfordul, amíg párhuzamos vagy merőleges nem lesz a másikra, bármilyen szögben, és megtartja a hosszát; a másik vonal a helyén marad. Egy zárt körvonal egyenes oldalán az egész alakzat elfordul e végpont körül, így megőrzi az alakját. Ha a két vonal egy sarokban találkozik, a sarok körül fordul. Ez egyszeri lépés: semmi sem marad összekapcsolva, így utána bármelyik vonal szabadon mozgatható.
@@ -352,6 +354,8 @@ A falak most kívül és belül is lejtenek. A kúposítás az egész körvonala
 
 A {{ui:sketch.addImage}} segítségével egy fényképet vagy rajzot teszel a vázlat alá, és körberajzolod. Beállíthatod a méretét, az átlátszatlanságát és a helyzetét. Ha a kép a helyén van, zárold a [[Ctrl]]+[[L]] billentyűkkel, hogy rajzolás közben véletlenül se mozdítsd el. A zárolt kép nincs útban: a kattintások átmennek rajta, így a rajta lévő vonalakat és pontokat kiválaszthatod, és keretet húzhatsz föléjük. A sarkában lévő lakatra kattintva feloldod; az [[Alt]] nyomva tartásával kattintva feloldás nélkül jelölöd ki. Ha a jobb szélen lévő beállításai eltakarják a képet, húzd el őket a címsoruknál fogva; egy dupla kattintás rajta újra rögzíti őket.
 
+A {{ui:sketch.imageBrightness}} és a {{ui:sketch.imageContrast}} megkönnyíti a kifakult vagy sötét fotó kézi átrajzolását. Csak a megjelenítést módosítják, magát a képet és az automatikus körvonalkövetés bemenetét nem.
+
 Az {{ui:sketch.imageAlign}} alatt egy nem egyenesen készült fényképet igazítasz be:
 
 - **{{ui:sketch.imageRotation}}:** A kép elforgatása a közepe körül, a sarkainál lévő ívelt nyilakkal vagy fokban megadott számként. [[Shift]] billentyűvel a nyilak 15°-os lépésekben illeszkednek. A forgatáskor megjelenő gyűrűn belül 22,5°-os lépésekben illeszkednek, kívüle egész fokokban.
@@ -387,7 +391,7 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
 | [[X]], [[Y]] | rajzolás vagy húzás közben: a vonal vagy a mozgás azon a tengelyen marad; ugyanaz a billentyű újra felold |
 | egérgörgő | rajzolás vagy húzás közben: kicsit hosszabb vagy rövidebb; nyomva tartott [[Z]] mellett: nagyítás |
-| [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat |
+| [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat, vonal húzása görbévé hajlítja |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |
 | [[6]], [[7]], [[8]] | amikor nem rajzolsz: {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} és {{ui:sketch.bezierSplit}} ki- vagy bekapcsolása; [[8]] a kijelölt simított pontok fogantyúit választja szét |

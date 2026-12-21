@@ -234,6 +234,8 @@ A point shows its kind in its shape: a **circle** is a smooth point, a **square*
 
 With {{ui:sketch.select}}, [[Alt]] and a click on a point turns a corner into a smooth point and a smooth or split one back into a corner. Hold [[Alt]] as you grab a handle and the two handles split, so only that side moves. [[8]] splits the handles of the selected smooth points.
 
+With {{ui:sketch.select}}, hold [[Alt]] and drag anywhere along a line to bend a straight side directly into a curve or reshape an existing curve with a live preview; the end points stay put and the handles adjust automatically (smooth points keep their opposite handles in line). Releasing commits in one undo step, [[Esc]] cancels the drag, and a plain drag still moves the line.
+
 Values can be typed too. A selected point shows {{ui:sketch.selectionX}} and {{ui:sketch.selectionY}} in the bar: where it lies, in mm from the sketch's origin, with Y counting up. Click a handle and the bar shows {{ui:sketch.handleX}} and {{ui:sketch.handleY}} instead: where the handle lies from its own point. On a smooth point the opposite handle turns along. Give the matching handle on the other side the same Y and the X with the opposite sign, and the curve comes out exactly mirrored; {{ui:sketch.mirror}} mirrors a whole half at once.
 
 To line up two straight lines, select the one that should turn and click {{ui:sketch.makeParallel}} or {{ui:sketch.makePerpendicular}} in the bar, then click the other line. The selected line turns about one of its ends until it runs parallel or at a right angle to the other one, whatever the angle, and keeps its length; the other line stays where it is. On a straight side of a closed outline, the whole shape turns about that end so its form stays intact. Where the two lines meet at a corner, it turns about that corner. It is a one-time step: nothing stays linked, so either line can be moved afterwards.
@@ -352,6 +354,8 @@ The walls now slope outside and inside. Taper scales the whole outline, so this 
 
 With {{ui:sketch.addImage}} you put a photo or a drawing under the sketch and trace it, at any time, also before the first line. You can set its size, opacity and position. Once the picture sits right, lock it with [[Ctrl]]+[[L]] so you do not move it by accident while drawing. A locked image is out of the way: clicks go through it, so you can pick lines and points on top of it and drag a frame over them. The padlock in its corner unlocks it with one click; [[Alt]]+click selects it without unlocking it. If its settings at the right edge cover the picture, drag them away by their title bar; a double-click on it docks them again.
 
+{{ui:sketch.imageBrightness}} and {{ui:sketch.imageContrast}} make a washed-out or dark photo easier to trace by hand. They only change how the picture is shown, not the picture itself or what {{ui:sketch.traceImage}} reads.
+
 Under {{ui:sketch.imageAlign}} you line up a photo that was not taken straight:
 
 - **{{ui:sketch.imageRotation}}:** Turn the picture about its centre, with the curved arrows beyond its corners or as a number in degrees. With [[Shift]] the arrows snap in 15° steps. Inside the ring that appears while turning they snap to 22.5°, outside it to whole degrees.
@@ -387,7 +391,7 @@ The tree beside a house, a figure before a busy background – where no colour t
 | [[Shift]] | while drawing: snap the line in 15° steps; while dragging: keep movement on one axis |
 | [[X]], [[Y]] | while drawing or dragging: keep the line or the move on that axis; the same key again lets go |
 | mouse wheel | while drawing or dragging: a little longer or shorter; with [[Z]] held: zoom |
-| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles |
+| [[Alt]] | while setting or dragging a point: on the grid only, no snapping to corners and middles; with {{ui:sketch.select}}: click a point to switch between corner and smooth, drag a handle to split the handles, drag a line to bend it into a curve |
 | digit, [[<]], [[Tab]], [[Enter]] | while drawing: type and set the length and angle of the next line |
 | [[1]] to [[5]] | while not drawing: pick {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} or {{ui:sketch.freehand}}; with {{ui:sketch.select}} and a selection, [[1]]–[[3]] make straight/corner, curve or smooth |
 | [[6]], [[7]], [[8]] | while not drawing: toggle {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} and {{ui:sketch.bezierSplit}}; [[8]] splits the handles of the selected smooth points |

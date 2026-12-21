@@ -234,6 +234,8 @@ Sebuah titik menunjukkan jenisnya melalui bentuknya: **bulatan** ialah titik lic
 
 Dengan {{ui:sketch.select}}, [[Alt]] dan klik pada titik menukar sudut menjadi titik licin, dan titik licin atau dipisahkan kembali menjadi sudut. Tahan [[Alt]] semasa memegang pemegang: kedua-dua pemegang berpisah dan hanya sebelah itu bergerak. [[8]] memisahkan pemegang titik licin yang dipilih.
 
+Dengan {{ui:sketch.select}}, tahan [[Alt]] dan seret di mana-mana sepanjang garisan untuk membengkokkan sisi lurus terus menjadi lengkung atau membentuk semula lengkung dengan pratonton langsung; titik hujung kekal di tempatnya dan pemegang dilaraskan secara automatik (titik licin mengekalkan pemegang bertentangan sebaris). Melepaskan menyimpan sebagai satu langkah buat asal, [[Esc]] membatalkan, dan seretan biasa masih menggerakkan garisan.
+
 Nilai boleh ditaip juga. Titik yang dipilih menunjukkan {{ui:sketch.selectionX}} dan {{ui:sketch.selectionY}} pada bar: kedudukannya dalam mm dari titik asal lakaran, dengan Y mengira ke atas. Klik satu pemegang dan bar menunjukkan {{ui:sketch.handleX}} dan {{ui:sketch.handleY}} pula: kedudukan pemegang dari titiknya sendiri. Pada titik licin, pemegang bertentangan ikut berpusing. Berikan pemegang padanan di sebelah satu lagi nilai Y yang sama dan nilai X dengan tanda bertentangan, dan lengkung terhasil terpantul dengan tepat; {{ui:sketch.mirror}} memantulkan seluruh separuh sekaligus.
 
 Untuk menjajarkan dua garis lurus, pilih garis yang patut diputar dan klik {{ui:sketch.makeParallel}} atau {{ui:sketch.makePerpendicular}} pada bar, kemudian klik garis yang satu lagi. Garis yang dipilih berputar mengelilingi salah satu hujungnya sehingga ia selari atau bersudut tegak dengan garis yang satu lagi, walau apa pun sudutnya, dan mengekalkan panjangnya; garis yang satu lagi kekal di tempatnya. Pada sisi lurus garis luar tertutup, keseluruhan bentuk berputar mengelilingi hujung itu supaya bentuknya kekal utuh. Apabila kedua-dua garis bertemu pada satu bucu, ia berputar mengelilingi bucu itu. Ia adalah langkah sekali sahaja: tiada apa yang kekal berpaut, jadi mana-mana garis boleh dialihkan selepas itu.
@@ -352,6 +354,8 @@ Dinding kini condong di luar dan di dalam. Tirus menskalakan keseluruhan garisan
 
 Dengan {{ui:sketch.addImage}}, anda meletakkan foto atau lukisan di bawah lakaran dan menyurihnya pada bila-bila masa, termasuk sebelum garisan pertama. Anda boleh menetapkan saiz, kelegapan dan kedudukannya. Apabila gambar sudah terletak dengan betul, kuncinya dengan [[Ctrl]]+[[L]] supaya anda tidak menggerakkannya secara tidak sengaja semasa melukis. Imej yang dikunci tidak akan menghalang: klik akan menembusinya, jadi anda boleh memilih garisan dan titik di atasnya serta menyeret bingkai pilihan merangkuminya. Ikon mangga di bucunya membuka kunci dengan satu klik; [[Alt]]+klik memilihnya tanpa membuka kunci. Jika tetapannya di tepi kanan menutupi gambar, seret tetapan itu ke tepi melalui bar tajuknya; klik dua kali pada bar tajuk tersebut untuk melabuhkannya semula.
 
+{{ui:sketch.imageBrightness}} dan {{ui:sketch.imageContrast}} memudahkan anda menjejak foto yang pudar atau gelap dengan tangan. Kedua-duanya hanya mengubah paparan, bukan gambar itu sendiri atau apa yang dibaca oleh jejakan automatik.
+
 Di bawah {{ui:sketch.imageAlign}}, anda menjajarkan foto yang tidak diambil secara lurus:
 
 - **{{ui:sketch.imageRotation}}:** Putar gambar mengelilingi pusatnya, menggunakan anak panah melengkung di luar bucunya atau sebagai nombor dalam darjah. Dengan [[Shift]], anak panah melekat dalam langkah 15°. Di dalam gelang yang muncul semasa memutar, ia melekat pada 22.5°, manakala di luarnya pada darjah bulat.
@@ -387,7 +391,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
 | [[X]], [[Y]] | semasa melukis atau menyeret: kekalkan garisan atau gerakan pada paksi itu; kekunci yang sama sekali lagi melepaskannya |
 | roda tetikus | semasa melukis atau menyeret: sedikit lebih panjang atau pendek; dengan [[Z]] ditahan: zum |
-| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang |
+| [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang, seret garisan membengkokkannya menjadi lengkung |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |
 | [[6]], [[7]], [[8]] | semasa tidak melukis: togol {{ui:sketch.construction}}, {{ui:sketch.fromMiddle}} dan {{ui:sketch.bezierSplit}}; [[8]] memisahkan pemegang titik licin yang dipilih |
