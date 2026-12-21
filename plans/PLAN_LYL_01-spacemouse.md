@@ -31,6 +31,24 @@ that box (host `targetLimits`), as the wheel's `pivotKeptAhead` does. Tests pass
 `my-mod` locally; **not pushed, not tried with the real SpaceMouse.** If it still stops, next step: log 3DxWare's
 `view.target` and the camera each frame to see what it really sends.
 
+**Runaway speed report (upstream issue henmedia/layerling#2257, 2026-12-21):** Jeff-Haas (SpaceMouse Compact,
+Windows 11, 3DxWare 10.9.16, likely Chrome/the desktop app) tried "Through 3DxWare" after upstream merged our
+`08a0e7e68`: more than a light tap sends the view flying, in every direction (twist slower but jumpy); the speed in
+Layerling and in 3DxWare make no difference; unticking "Through 3DxWare" fixes it. henmedia pinged `quadcom` for ideas.
+Code on `my-mod` and `upstream/main` is the same. Checked: the old WebHID and game-controller readers do stop while
+3DxWare is connected (`spaceMouseDriverActive()` in `useSpaceMouse.ts`), so a double move from them is unlikely
+(Adrian's first guess). Leading guess, not proven: 3DxWare may build each frame's `view.affine` from its own copy of
+the camera rather than reading ours again; `applyAffine` then takes the whole gap between its copy and our camera
+(speed factor, reversed directions, dropped roll, target moves) as new motion each frame, which can grow without
+bound, and would also explain why the speed setting does nothing. Other suspects: `frame.timingSource` 0 with
+`frame.time` in ms, and `view.extents` reporting `camera.far` for a perspective view. Next: reproduce on Adrian's
+SpaceMouse in Chrome with a per-frame log of what 3DxWare reads and writes. Adrian's call whether to reply on the issue.
+Adrian's own guess (2026-12-21): with the box off the mouse still works, so something else takes the NDOF input. That
+part is by design (the old WebHID/game-controller readers are the fallback); whether they also run with the box on is
+what a live log in Chrome must show. Same day: upstream 1.210.0 merged into `my-mod` (`f2c6d4aa6`, local, **not pushed**),
+so Adrian's build has the same 3D mouse code as Jeff's; upstream had already merged our PRs #2877-#2880 on 2026-12-19.
+`my-mod` now differs from upstream in app code only by the thread-smoothness change (PLAN_LYL_06).
+
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
