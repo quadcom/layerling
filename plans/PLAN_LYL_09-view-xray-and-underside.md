@@ -1,6 +1,8 @@
 # PLAN_LYL_09: X-ray view and a plate that fades from below
 
-**Status (2026-12-21):** **approved, building.** Adrian (2026-12-21): "all three" - to "Should I build all three
+**Status (2026-12-21):** **built and tested, merged into `my-mod` (`5dbd6d510`), pushed, deploying.** Full suite on
+the merged `my-mod`: 14,887 passed, 1 failed (`ag28FindingsC`: a custom key could take Alt+Z) - fixed on `xray-view`
+(`9f1d38982`, Alt+Z added to `LISTED_ONLY_KEYS`) and rechecked with typecheck. Not yet tried by Adrian. No PRs. Adrian (2026-12-21): "all three" - to "Should I build all three
 view items now (this section fix, the plate fading from below, and the X-ray toggle)?". One branch each from `main`
 (`section-switch`, `plate-underside`, `xray-view`), merged into `my-mod`.
 
@@ -34,6 +36,23 @@ view items now (this section fix, the plate fading from below, and the X-ray tog
 - Section view + editing: a first read of `WorkplaneViewport.tsx` found no rule that refuses edits while the cut is on
   (the cut is `sectionSettings.enabled`; its panel is `sectionViewOpen`; Esc leaves it, `shortcuts.leaveMode`). Needs
   Adrian's exact steps, or a headless-Chromium check, to see what blocks him: clicking a body, a handle, or the panel.
+
+## Progress (2026-12-21)
+
+- `section-switch` (`eb013499a`): `toggleSectionView` no longer turns the cut off; the button only shows/hides the
+  panel, the panel's Active switch turns the cut off, the button stays lit while it is on. The open panel itself
+  covers nothing beyond its 285 px box (`.section-tool-popover`); no headless check was made.
+- `plate-underside` (`cae686964`): `syncPlateUnderside` (viewportScene.ts), called each drawn frame after the camera
+  moves: a plate's fill (`WorkplaneBase*`) and writing (`WorkplaneLabel`, `WorkplanePrinterLabel`) hide while the
+  camera is on its underside, judged per plate by its own normal; grid lines, axis arrows stay. Test
+  `plateUnderside.test.ts`.
+- `xray-view` (`7c56eb43f`): `xrayLook` (lib/xrayView.ts) applied to the viewport's shapes in LayerlingEditor:
+  every solid `transparent`, every group also `multicolor`; holes and hidden bodies untouched; never saved. Alt+Z
+  (Blender's key; X alone locks a drag to an axis) and a glasses button after the section button in the view bar
+  (`VIEW_BAR_BUTTONS` id `xray`, can be taken out of the bar). Texts `camera.xray`, `camera.xrayHint` in 27
+  languages. Test `xrayView.test.ts`.
+- Defaults chosen: X-ray uses the existing see-through strength (`TRANSPARENT_SOLID_OPACITY`); the plate's fill and
+  writing hide fully from below.
 
 ## Open
 
