@@ -5,6 +5,7 @@ import type { ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole } f
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
+import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER } from "@/lib/threadDiameterLimits";
 
 export const DEFAULT_THREAD_ROLE: ThreadRole = "rod";
 export const DEFAULT_THREAD_HEAD: ThreadHead = "cylinder";
@@ -23,14 +24,7 @@ export const DEFAULT_THREAD_CLEARANCE = 0.4;
 export const LEGACY_THREAD_CLEARANCE = 0.2;
 export const DEFAULT_THREAD_QUALITY = 48;
 
-export const MIN_THREAD_DIAMETER = 1;
-/**
- * Typed, a thread may be as wide as a large jar lid or a pipe fitting; the slider still ends at
- * THREAD_DIAMETER_SLIDER_MAX so small sizes stay easy to pick. Pitch, depth, nut size and Quality all follow the
- * diameter, and MAX_THREAD_VERTICES keeps a wide, tall thread from running away.
- */
-export const MAX_THREAD_DIAMETER = 500;
-export const THREAD_DIAMETER_SLIDER_MAX = 160;
+export { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER, THREAD_DIAMETER_SLIDER_MAX } from "@/lib/threadDiameterLimits";
 export const MIN_THREAD_PITCH = 0.2;
 export const MAX_THREAD_PITCH = 12;
 export const MIN_THREAD_CLEARANCE = 0;
