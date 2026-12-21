@@ -64,7 +64,7 @@ a later look on focus does not take the mouse away until 3DxWare answers. Defaul
 files pass on the build box. Merged into `my-mod` (`f3ed098e9`), local. Idea parked: a "3DxWare found, use it?" notice
 (quiet check in Firefox/Safari; in Chrome only after a click, as Chrome may ask about local network access).
 Pushed and deployed (server runs `30e89c4a5`). **Adrian, 2026-12-21: "It's working in chrome properly now"** (Through 3DxWare ticked, no runaway). Open: upstream PR and a reply on #2257 (Adrian's call).
-New quirk (Adrian, 2026-12-21): with no roll the horizon still looks tilted, because the perspective is centred on the whole viewport while panels cover its right side, so models sit left of centre and their lines run to a vanishing point off to the right. Idea: shift the lens (three.js `setViewOffset`) so the view centres on the open area; not built.
+New quirk (Adrian, 2026-12-21): with no roll the horizon still looks tilted, because the perspective is centred on the whole viewport while the properties panel covers its right side. **Built** on branch `centre-view` (cut from `main`, commit `20cbdd861`): lens shift (`setViewOffset`) to the open area's middle, following the panel with a glide (Adrian chose "follow the panel" over a fixed shift), setting "Centre the view on the open area" on by default as a view habit, texts in 27 languages, guide paragraph in 27 languages, What's New card. Full suite passes on the build box (14,837 tests); checked in headless SwiftShader Chrome on the box. **Upstream PR henmedia/layerling#2927** (Adrian: "submit as PR"). Merged into `my-mod` locally, not pushed.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
