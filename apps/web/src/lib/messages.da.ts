@@ -5182,6 +5182,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Centerafstand",
   "prop.loftTiltX": "Tophældning, for/bag",
   "prop.loftTiltZ": "Tophældning, venstre/højre",
+  "prop.topTiltHint": "Vipper topfladen om dens midte. Hvert niveau beholder sit omrids set ovenfra, så en væg beholder sin bredde; bunden forbliver flad.",
   "loft.round": "Cirkel / ellipse",
   "loft.rectangle": "Rektangel",
   "loft.polygon": "Polygon",

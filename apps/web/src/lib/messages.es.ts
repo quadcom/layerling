@@ -4839,6 +4839,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Entre centros",
   "prop.loftTiltX": "Inclinación frontal",
   "prop.loftTiltZ": "Inclinación lateral",
+  "prop.topTiltHint": "Inclina la cara superior alrededor de su centro. Cada nivel conserva su contorno visto desde arriba, así que una pared conserva su ancho; la base queda plana.",
   "loft.round": "Círculo / elipse",
   "loft.rectangle": "Rectángulo",
   "loft.polygon": "Polígono",

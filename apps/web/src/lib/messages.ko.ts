@@ -4742,6 +4742,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "중심 간 거리",
   "prop.loftTiltX": "상단 기울기 (앞/뒤)",
   "prop.loftTiltZ": "상단 기울기 (좌/우)",
+  "prop.topTiltHint": "윗면을 중심을 기준으로 기울입니다. 각 높이는 위에서 본 윤곽을 유지하므로 벽 두께가 유지되고 바닥은 평평하게 남습니다.",
   "loft.round": "원 / 타원",
   "loft.rectangle": "직사각형",
   "loft.polygon": "다각형",

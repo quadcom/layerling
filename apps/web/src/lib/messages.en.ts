@@ -4759,6 +4759,7 @@ export const MESSAGES_EN = {
   "prop.slotCentreDistance": "Centre Distance",
   "prop.loftTiltX": "Top Tilt, Front/Back",
   "prop.loftTiltZ": "Top Tilt, Left/Right",
+  "prop.topTiltHint": "Tilts the top face about its middle. Each level keeps its outline seen from above, so a wall keeps its width across; the bottom stays flat.",
   "loft.round": "Circle / ellipse",
   "loft.rectangle": "Rectangle",
   "loft.polygon": "Polygon",

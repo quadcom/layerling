@@ -19,7 +19,7 @@ import { capturePointer } from "@/lib/pointerCapture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
-import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { extrudeTwistPivot, shapeTopTiltLift, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -3005,6 +3005,7 @@ function importedShapeProjectionBounds(
     const depthScale = tapered ? shapeTaperScaleAt(shape, normalizedHeight, "depth") : 1;
     let localX = positions[index] * scaleX * widthScale;
     let localZ = positions[index + 2] * scaleZ * depthScale;
+    let lift = 0;
     if (deformed) {
       const deform = shapeExtrudeDeformAt(shape, normalizedHeight);
       const cos = Math.cos(deform.twistRadians);
@@ -3015,9 +3016,11 @@ function importedShapeProjectionBounds(
       const twistedZ = pivotZ + aboutX * sin + aboutZ * cos;
       localX = twistedX + deform.offsetX;
       localZ = twistedZ + deform.offsetZ;
+      // The top tilt lifts by the place across before the lean, as meshForShape does.
+      lift = shapeTopTiltLift(shape, normalizedHeight, twistedX, twistedZ);
     }
     point
-      .set(localX * mirrorX, (localY - shape.height / 2) * mirrorY, localZ * mirrorZ)
+      .set(localX * mirrorX, (localY + lift - shape.height / 2) * mirrorY, localZ * mirrorZ)
       .applyQuaternion(quaternion);
     projected.set(point.dot(xAxis), point.dot(yAxis), point.dot(zAxis));
     min.min(projected);

@@ -5012,6 +5012,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.slotCentreDistance": "Vzdálenost středů",
   "prop.loftTiltX": "Náklon horního profilu vpřed/vzad",
   "prop.loftTiltZ": "Náklon horního profilu vlevo/vpravo",
+  "prop.topTiltHint": "Nakloní horní plochu kolem jejího středu. Každá výška si zachová obrys při pohledu shora, takže stěna si drží šířku; spodek zůstane rovný.",
   "loft.round": "Kružnice / elipsa",
   "loft.rectangle": "Obdélník",
   "loft.polygon": "Mnohoúhelník",

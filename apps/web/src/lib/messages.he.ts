@@ -4905,6 +4905,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.slotCentreDistance": "מרחק מרכזים",
   "prop.loftTiltX": "הטיה עליונה, קדימה/אחורה",
   "prop.loftTiltZ": "הטיה עליונה, שמאל/ימין",
+  "prop.topTiltHint": "מטה את הפאה העליונה סביב מרכזה. כל גובה שומר על קו המתאר שלו במבט מלמעלה, כך שקיר שומר על רוחבו; התחתית נשארת שטוחה.",
   "loft.round": "עיגול / אליפסה",
   "loft.rectangle": "מלבן",
   "loft.polygon": "מצולע",

@@ -4920,6 +4920,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.slotCentreDistance": "Distanța dintre centre",
   "prop.loftTiltX": "Înclinarea părții de sus, față/spate",
   "prop.loftTiltZ": "Înclinarea părții de sus, stânga/dreapta",
+  "prop.topTiltHint": "Înclină fața de sus în jurul mijlocului ei. Fiecare nivel își păstrează conturul văzut de sus, deci un perete își păstrează lățimea; baza rămâne plată.",
   "loft.round": "Cerc / elipsă",
   "loft.rectangle": "Dreptunghi",
   "loft.polygon": "Poligon",

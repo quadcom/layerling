@@ -4831,6 +4831,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Centrumavstånd",
   "prop.loftTiltX": "Topplutning, fram/bak",
   "prop.loftTiltZ": "Topplutning, vänster/höger",
+  "prop.topTiltHint": "Lutar toppytan kring dess mitt. Varje nivå behåller sin kontur sedd ovanifrån, så en vägg behåller sin bredd; botten förblir plan.",
   "loft.round": "Cirkel / ellips",
   "loft.rectangle": "Rektangel",
   "loft.polygon": "Polygon",

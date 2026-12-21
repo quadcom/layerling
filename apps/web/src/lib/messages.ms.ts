@@ -4742,6 +4742,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Jarak Pusat",
   "prop.loftTiltX": "Kecondongan Atas, Depan/Belakang",
   "prop.loftTiltZ": "Kecondongan Atas, Kiri/Kanan",
+  "prop.topTiltHint": "Mencondongkan muka atas pada bahagian tengahnya. Setiap aras mengekalkan garis luarnya dilihat dari atas, jadi dinding mengekalkan lebarnya; bahagian bawah kekal rata.",
   "loft.round": "L bulat / elips",
   "loft.rectangle": "Segi Empat Tepat",
   "loft.polygon": "Poligon",

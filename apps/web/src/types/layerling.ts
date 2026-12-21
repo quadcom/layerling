@@ -1578,6 +1578,8 @@ export type ParametricSource = {
   extrudeTwist?: number;
   extrudeTopOffsetX?: number;
   extrudeTopOffsetZ?: number;
+  extrudeTopTiltX?: number;
+  extrudeTopTiltZ?: number;
   slopeEnd?: number;
   slopeSide?: "back" | "front" | "left" | "right";
   slopeCurve?: number;
@@ -1739,6 +1741,14 @@ export type WorkplaneShape = {
   extrudeTopOffsetX?: number;
   /** Shifts the top face along the shape's local Z axis, in mm. */
   extrudeTopOffsetZ?: number;
+  /**
+   * Top tilt (Adrian, 2026-12-21): the top face turned about its own middle, in degrees, about the shape's local X axis
+   * (front/back, the sense of rotationX) and its local Z axis (left/right, the sense of rotationZ). Every point is lifted
+   * by its height's share of the tilt, so each level keeps its outline seen from above and a wall keeps its width
+   * across; the bottom stays flat.
+   */
+  extrudeTopTiltX?: number;
+  extrudeTopTiltZ?: number;
   /**
    * Slope along: the height of the top at the far end, in mm. The kept
    * end stays at the body's height; missing or equal to the height means no slope.

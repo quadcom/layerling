@@ -646,7 +646,7 @@ import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
-import { clearedTaperPatch, coneMadeRoundPatch, coneNeedsMakingRound, taperPercentOf, taperSizeForPercent, isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { EXTRUDE_TILT_MAX, clearedTaperPatch, coneMadeRoundPatch, coneNeedsMakingRound, taperPercentOf, taperSizeForPercent, isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -9469,6 +9469,28 @@ export function ShapeInspector({
       step: 0.5,
       onChange: (extrudeTopOffsetZ) => onUpdate({ extrudeTopOffsetZ }),
     },
+    // Top tilt (Adrian, 2026-12-21): the top face turned about its middle, each level keeping its outline, so a lamp
+    // shade's rim can slant and its wall keeps its width. The labels are the Transition's, which tilts its top too.
+    {
+      id: "extrudeTopTiltX",
+      label: `${t("prop.loftTiltX")} (°)`,
+      value: shape.extrudeTopTiltX ?? 0,
+      min: -EXTRUDE_TILT_MAX,
+      max: EXTRUDE_TILT_MAX,
+      step: 0.5,
+      hint: t("prop.topTiltHint"),
+      onChange: (extrudeTopTiltX) => onUpdate({ extrudeTopTiltX: extrudeTopTiltX || undefined }),
+    },
+    {
+      id: "extrudeTopTiltZ",
+      label: `${t("prop.loftTiltZ")} (°)`,
+      value: shape.extrudeTopTiltZ ?? 0,
+      min: -EXTRUDE_TILT_MAX,
+      max: EXTRUDE_TILT_MAX,
+      step: 0.5,
+      hint: t("prop.topTiltHint"),
+      onChange: (extrudeTopTiltZ) => onUpdate({ extrudeTopTiltZ: extrudeTopTiltZ || undefined }),
+    },
   ];
   /*
    * Slope along (slopeAlong.ts): the far end's height in millimetres and as an
@@ -14640,7 +14662,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       ["taperBottomLength", 0],
       ["taperBottomWidth", 0],
     ]);
-    const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0]]);
+    const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0], ["extrudeTopTiltX", 0], ["extrudeTopTiltZ", 0]]);
     // A Gridfinity bin's compartments card (#554): the counts, the dividers' thickness and a height saved as the default (#1560), not the labels of one bin.
     let compartments: Map<string, number | string | boolean> | null = null;
     if (fresh.kind === "gridfinity") {

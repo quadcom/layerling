@@ -4758,6 +4758,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.slotCentreDistance": "Mittenabstand",
   "prop.loftTiltX": "Neigung oben, vorn/hinten",
   "prop.loftTiltZ": "Neigung oben, links/rechts",
+  "prop.topTiltHint": "Neigt die obere Fläche um ihre Mitte. Jede Höhe behält ihren Umriss von oben gesehen, eine Wand behält also ihre Breite; die Unterseite bleibt eben.",
   "loft.round": "Kreis / Ellipse",
   "loft.rectangle": "Rechteck",
   "loft.polygon": "Vieleck",

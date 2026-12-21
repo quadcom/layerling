@@ -5285,6 +5285,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.slotCentreDistance": "المسافة بين المركزين",
   "prop.loftTiltX": "ميل الأعلى، أمام/خلف",
   "prop.loftTiltZ": "ميل الأعلى، يسار/يمين",
+  "prop.topTiltHint": "يميل الوجه العلوي حول منتصفه. يحتفظ كل مستوى بمحيطه كما يُرى من الأعلى، فيبقى عرض الجدار كما هو؛ وتبقى القاعدة مستوية.",
   "loft.round": "دائرة / شكل بيضاوي",
   "loft.rectangle": "مستطيل",
   "loft.polygon": "مضلع",

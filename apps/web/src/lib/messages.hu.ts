@@ -4748,6 +4748,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Középponttávolság",
   "prop.loftTiltX": "Felső döntés, elöl/hátul",
   "prop.loftTiltZ": "Felső döntés, balra/jobbra",
+  "prop.topTiltHint": "A felső lapot a közepe körül dönti meg. Minden szint megtartja felülnézeti körvonalát, így a fal megtartja szélességét; az alja sík marad.",
   "loft.round": "Kör / ellipszis",
   "loft.rectangle": "Téglalap",
   "loft.polygon": "Sokszög",

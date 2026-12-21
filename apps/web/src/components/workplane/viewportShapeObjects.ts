@@ -93,7 +93,7 @@ import {
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
-import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, shapeDeformMinBands, shapeTopTiltLift, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -458,6 +458,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     twistPivot: extrudeTwistPivot(shape) ? [shape.rotationPivot![0], shape.rotationPivot![2]] : undefined,
     extrudeTopOffsetX: shape.extrudeTopOffsetX,
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
+    extrudeTopTiltX: shape.extrudeTopTiltX,
+    extrudeTopTiltZ: shape.extrudeTopTiltZ,
     slopeEnd: shape.slopeEnd,
     slopeSide: shape.slopeSide,
     slopeCurve: shape.slopeCurve,
@@ -1116,7 +1118,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     ? { end: shape.slopeEnd, side: shape.slopeSide, curve: shape.slopeCurve, from: shape.slopeFrom, sides: [shape.sideDrop, shape.sideCurve], narrow: [shape.narrowEnd, shape.narrowSide, shape.narrowCurve, shape.narrowStart, shape.narrowBoth], span: shape.slopeSpan }
     : null;
   const deform = shapeHasExtrudeDeform(shape) || slope
-    ? { twist: shape.extrudeTwist, offsetX: shape.extrudeTopOffsetX, offsetZ: shape.extrudeTopOffsetZ, slope, pivot: extrudeTwistPivot(shape) }
+    ? { twist: shape.extrudeTwist, offsetX: shape.extrudeTopOffsetX, offsetZ: shape.extrudeTopOffsetZ, tiltX: shape.extrudeTopTiltX, tiltZ: shape.extrudeTopTiltZ, slope, pivot: extrudeTwistPivot(shape) }
     : null;
   if (shape.groupedShapes?.length && !shape.importedMesh) {
     return JSON.stringify({
@@ -1268,6 +1270,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     twistPivot: extrudeTwistPivot(shape),
     extrudeTopOffsetX: shape.extrudeTopOffsetX,
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
+    extrudeTopTiltX: shape.extrudeTopTiltX,
+    extrudeTopTiltZ: shape.extrudeTopTiltZ,
     slopeEnd: shape.slopeEnd,
     slopeSide: shape.slopeSide,
     slopeCurve: shape.slopeCurve,
@@ -3205,6 +3209,8 @@ function shapeWithoutDeform(shape: WorkplaneShape): WorkplaneShape {
     extrudeTwist: undefined,
     extrudeTopOffsetX: undefined,
     extrudeTopOffsetZ: undefined,
+    extrudeTopTiltX: undefined,
+    extrudeTopTiltZ: undefined,
     slopeEnd: undefined,
     sideDrop: undefined,
     narrowEnd: undefined,
@@ -4344,14 +4350,15 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
   const box = tapered.boundingBox;
   if (!box || !tapered.getAttribute("position")) return tapered;
   // A twist needs vertices partway up to turn; a box or prism has none between its ends (#184).
-  const bands = twistBandCount(shape.extrudeTwist ?? 0);
+  // A top tilt needs them too: a side from bottom to top is lifted more the higher it gets.
+  const bands = twistBandCount(shape.extrudeTwist ?? 0, shapeDeformMinBands(shape));
   // (An image plate keeps its material groups for the picture; it is left as it was.)
   if (bands > 1 && !shape.imagePlate) {
     const flat = tapered.index ? tapered.toNonIndexed() : tapered;
     const sliced = new THREE.BufferGeometry();
     // Lengths across are judged in millimetres, also for a unit body stretched afterwards.
     const mm: [number, number, number] = meshScale ? [Math.max(1e-6, meshScale.x), Math.max(1e-6, meshScale.y), Math.max(1e-6, meshScale.z)] : [1, 1, 1];
-    sliced.setAttribute("position", new THREE.BufferAttribute(positionsForTwist(flat.getAttribute("position").array, box.min.y, box.max.y, shape.extrudeTwist ?? 0, mm), 3));
+    sliced.setAttribute("position", new THREE.BufferAttribute(positionsForTwist(flat.getAttribute("position").array, box.min.y, box.max.y, shape.extrudeTwist ?? 0, mm, shapeDeformMinBands(shape)), 3));
     if (flat !== tapered) flat.dispose();
     if (!tapered.userData.cached) tapered.dispose();
     tapered = sliced;
@@ -4383,16 +4390,21 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
     const depthScale = shapeTaperScaleAt(shape, normalizedHeight, "depth");
     let localX = centerX + (position.getX(index) - centerX) * widthScale;
     let localZ = centerZ + (position.getZ(index) - centerZ) * depthScale;
+    let lift = 0;
     if (deformed) {
       const deform = shapeExtrudeDeformAt(shape, normalizedHeight);
       const cos = Math.cos(deform.twistRadians);
       const sin = Math.sin(deform.twistRadians);
       const relativeX = (localX - twistX) * scaleX;
       const relativeZ = (localZ - twistZ) * scaleZ;
-      localX = twistX + (relativeX * cos - relativeZ * sin + deform.offsetX) / scaleX;
-      localZ = twistZ + (relativeX * sin + relativeZ * cos + deform.offsetZ) / scaleZ;
+      const turnedX = relativeX * cos - relativeZ * sin;
+      const turnedZ = relativeX * sin + relativeZ * cos;
+      // The top tilt, in millimetres about the middle of the top as it leans (as meshForShape's extrudeDeformOf).
+      lift = shapeTopTiltLift(shape, normalizedHeight, turnedX + (twistX - centerX) * scaleX, turnedZ + (twistZ - centerZ) * scaleZ) / scaleY;
+      localX = twistX + (turnedX + deform.offsetX) / scaleX;
+      localZ = twistZ + (turnedZ + deform.offsetZ) / scaleZ;
     }
-    position.setXYZ(index, localX, y, localZ);
+    position.setXYZ(index, localX, y + lift, localZ);
   }
   position.needsUpdate = true;
   // A slope along (slopeAlong.ts) lowers the top towards one end, after the taper and the twist.
@@ -4445,8 +4457,15 @@ export function applyGroupedContentTaper(content: THREE.Group, shape: WorkplaneS
       const sin = Math.sin(deform.twistRadians);
       const relativeX = point.x - twistX;
       const relativeZ = point.z - twistZ;
-      point.x = twistX + relativeX * cos - relativeZ * sin + deform.offsetX;
-      point.z = twistZ + relativeX * sin + relativeZ * cos + deform.offsetZ;
+      const turnedX = twistX + relativeX * cos - relativeZ * sin;
+      const turnedZ = twistZ + relativeX * sin + relativeZ * cos;
+      // The top tilt, worked out in millimetres: the content is stretched to the group's size (content.scale).
+      const mmX = Math.max(1e-6, content.scale.x);
+      const mmY = Math.max(1e-6, content.scale.y);
+      const mmZ = Math.max(1e-6, content.scale.z);
+      point.y += shapeTopTiltLift(shape, normalizedHeight, (turnedX - centerX) * mmX, (turnedZ - centerZ) * mmZ) / mmY;
+      point.x = turnedX + deform.offsetX;
+      point.z = turnedZ + deform.offsetZ;
     }
   };
   // A twist needs vertices partway up to turn, as on a single body (#184): the parts are cut into
@@ -4454,12 +4473,15 @@ export function applyGroupedContentTaper(content: THREE.Group, shape: WorkplaneS
   // twisted bundle stayed straight bars, the bundle was drawn narrower than it is, and grouped
   // with plates the plates were stretched to fill its true width (#1419).
   const twist = deformed ? shape.extrudeTwist ?? 0 : 0;
-  const bands = twistBandCount(twist);
+  // A top tilt needs them too, as on a single body.
+  const minBands = deformed ? shapeDeformMinBands(shape) : 1;
+  const bands = twistBandCount(twist, minBands);
   const twistBands: GroupedTwistBands | null = bands > 1
     ? {
         minY: baseBounds.min.y,
         maxY: baseBounds.max.y,
         twist,
+        minBands,
         levels: bandLevels(baseBounds.min.y, baseBounds.max.y, bands),
         // Lengths across are judged in millimetres: the content is stretched to the group's size.
         mm: [content.scale.x, content.scale.y, content.scale.z],
@@ -4521,6 +4543,7 @@ type GroupedTwistBands = {
   minY: number;
   maxY: number;
   twist: number;
+  minBands: number;
   levels: number[];
   mm: [number, number, number];
   edgeLength: number;
@@ -4555,7 +4578,7 @@ function bandedMeshGeometry(
   let total = 0;
   ranges.forEach((range) => {
     const end = Math.min(position.count, range.start + range.count);
-    const piece = positionsForTwist(inContent.subarray(range.start * 3, end * 3), bands.minY, bands.maxY, bands.twist, bands.mm);
+    const piece = positionsForTwist(inContent.subarray(range.start * 3, end * 3), bands.minY, bands.maxY, bands.twist, bands.mm, bands.minBands);
     pieces.push(piece);
     groups.push({ start: total, count: piece.length / 3, materialIndex: range.materialIndex ?? 0 });
     total += piece.length / 3;

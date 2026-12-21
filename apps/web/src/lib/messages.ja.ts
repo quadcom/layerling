@@ -4750,6 +4750,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "中心距離",
   "prop.loftTiltX": "上面の傾き（前後）",
   "prop.loftTiltZ": "上面の傾き（左右）",
+  "prop.topTiltHint": "上面をその中心を軸に傾けます。各高さは上から見た輪郭を保つため、壁の幅は変わらず、底面は平らなままです。",
   "loft.round": "円 / 楕円",
   "loft.rectangle": "長方形",
   "loft.polygon": "多角形",

@@ -491,6 +491,8 @@ export const UNDEFORMED_PATCH: Partial<WorkplaneShape> = {
   extrudeTwist: undefined,
   extrudeTopOffsetX: undefined,
   extrudeTopOffsetZ: undefined,
+  extrudeTopTiltX: undefined,
+  extrudeTopTiltZ: undefined,
 };
 
 /** Whether the body has a taper, twist or lean that keep-shape zones can be applied to. */

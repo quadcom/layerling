@@ -16,9 +16,11 @@ type Face = [number, number, number];
 export const TWIST_BAND_STEP = 2.5;
 
 /** How many bands a twist needs, 1 for none. */
-export function twistBandCount(twistDegrees: number) {
+export function twistBandCount(twistDegrees: number, minBands = 1) {
   const twist = Math.abs(Number.isFinite(twistDegrees) ? twistDegrees : 0);
-  return twist < 1e-6 ? 1 : Math.max(2, Math.ceil(twist / TWIST_BAND_STEP));
+  const bands = twist < 1e-6 ? 1 : Math.max(2, Math.ceil(twist / TWIST_BAND_STEP));
+  // A top tilt asks for bands of its own (shapeDeformMinBands), with or without a twist.
+  return Math.max(bands, Math.max(1, Math.round(minBands)));
 }
 
 /** The cutting heights between `minY` and `maxY` for that many bands. */
@@ -200,14 +202,14 @@ export function subdivideLongEdges(
 }
 
 /** Bands and short edges together: a mesh ready to be twisted by `twistDegrees` over its height. */
-export function meshForTwist(vertices: readonly Vec3[], faces: readonly Face[], minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1]) {
-  const sliced = sliceMeshAtHeights(vertices, faces, bandLevels(minY, maxY, twistBandCount(twistDegrees)));
+export function meshForTwist(vertices: readonly Vec3[], faces: readonly Face[], minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1], minBands = 1) {
+  const sliced = sliceMeshAtHeights(vertices, faces, bandLevels(minY, maxY, twistBandCount(twistDegrees, minBands)));
   const height = (maxY - minY) * scale[1];
   return subdivideLongEdges(sliced.vertices, sliced.faces, twistEdgeLength(twistDegrees, height), scale);
 }
 
 /** The same for a flat list of triangle corners; returns a flat list again. */
-export function positionsForTwist(positions: ArrayLike<number>, minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1]) {
+export function positionsForTwist(positions: ArrayLike<number>, minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1], minBands = 1) {
   const vertices: Vec3[] = [];
   const faces: Face[] = [];
   for (let index = 0; index + 8 < positions.length; index += 9) {
@@ -217,7 +219,7 @@ export function positionsForTwist(positions: ArrayLike<number>, minY: number, ma
     vertices.push([positions[index + 6], positions[index + 7], positions[index + 8]]);
     faces.push([base, base + 1, base + 2]);
   }
-  const mesh = meshForTwist(vertices, faces, minY, maxY, twistDegrees, scale);
+  const mesh = meshForTwist(vertices, faces, minY, maxY, twistDegrees, scale, minBands);
   const flat = new Float32Array(mesh.faces.length * 9);
   mesh.faces.forEach((face, faceIndex) => face.forEach((vertex, corner) => flat.set(mesh.vertices[vertex], faceIndex * 9 + corner * 3)));
   return flat;

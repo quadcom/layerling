@@ -4742,6 +4742,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Merkezler arası mesafe",
   "prop.loftTiltX": "Üst eğim, ön/arka",
   "prop.loftTiltZ": "Üst eğim, sol/sağ",
+  "prop.topTiltHint": "Üst yüzü ortası etrafında eğer. Her seviye yukarıdan görünen dış hattını korur, böylece bir duvar genişliğini korur; taban düz kalır.",
   "loft.round": "Daire / elips",
   "loft.rectangle": "Dikdörtgen",
   "loft.polygon": "Çokgen",

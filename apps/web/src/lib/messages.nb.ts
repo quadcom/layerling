@@ -4742,6 +4742,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "Senteravstand",
   "prop.loftTiltX": "Topphelning, foran/bak",
   "prop.loftTiltZ": "Topphelning, venstre/høyre",
+  "prop.topTiltHint": "Vipper toppflaten om midten. Hvert nivå beholder omrisset sett ovenfra, så en vegg beholder bredden; bunnen forblir flat.",
   "loft.round": "Sirkel / ellipse",
   "loft.rectangle": "Rektangel",
   "loft.polygon": "Polygon",

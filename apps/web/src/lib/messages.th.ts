@@ -4742,6 +4742,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.slotCentreDistance": "ระยะระหว่างศูนย์กลาง",
   "prop.loftTiltX": "การเอียงด้านบน หน้า/หลัง",
   "prop.loftTiltZ": "การเอียงด้านบน ซ้าย/ขวา",
+  "prop.topTiltHint": "เอียงผิวด้านบนรอบจุดกึ่งกลาง แต่ละระดับคงรูปร่างเมื่อมองจากด้านบน ผนังจึงคงความกว้างไว้ ส่วนฐานยังคงเรียบ",
   "loft.round": "วงกลม / วงรี",
   "loft.rectangle": "สี่เหลี่ยม",
   "loft.polygon": "รูปหลายเหลี่ยม",
