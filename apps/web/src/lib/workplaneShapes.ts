@@ -336,6 +336,126 @@ export function shapeHasTaper(shape: WorkplaneShape) {
   return Math.abs(taper.topWidth - width) > 1e-6 || Math.abs(taper.topDepth - depth) > 1e-6 || Math.abs(taper.bottomWidth - width) > 1e-6 || Math.abs(taper.bottomDepth - depth) > 1e-6;
 }
 
+const TAPER_FIELDS = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "taperTopScale", "taperBottomScale"] as const;
+
+/** The taper written down as sizes of its own: they no longer follow the body by themselves. */
+function shapeStoresTaper(shape: WorkplaneShape) {
+  return TAPER_FIELDS.some((key) => shape[key] !== undefined);
+}
+
+/**
+ * A change of a body's size keeps its taper as it was (Adrian, 2026-12-21). The taper's sizes are stored in
+ * millimetres; a size change that left them behind turned them into a taper nobody had asked for - a cone whose
+ * bottom stayed put and whose top moved when its bottom radius was changed. Each taper size goes with the side it
+ * belongs to, so the share of the body it narrows or widens stays the same; a change that sets the taper itself is
+ * passed on as it is. A body left with no taper at all gets its sizes back from the body itself, so nothing is stored
+ * that could go stale.
+ */
+export function patchKeepingTaper(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (!shapeSupportsTaper(shape.kind) || !shapeStoresTaper(shape)) return patch;
+  if (TAPER_FIELDS.some((key) => key in patch)) return patch;
+  if (!("width" in patch) && !("depth" in patch) && !("size" in patch)) return patch;
+  const draft = { ...shape, ...patch } as WorkplaneShape;
+  const scaleX = shapeWidth(draft) / Math.max(MIN_TAPER_DIMENSION, shapeWidth(shape));
+  const scaleZ = shapeDepth(draft) / Math.max(MIN_TAPER_DIMENSION, shapeDepth(shape));
+  if (!shapeHasTaper(shape)) return { ...patch, ...TAPER_CLEARED };
+  if (Math.abs(scaleX - 1) < 1e-9 && Math.abs(scaleZ - 1) < 1e-9) return patch;
+  const taper = shapeTaperDimensions(shape);
+  return {
+    ...patch,
+    taperTopWidth: Math.max(MIN_TAPER_DIMENSION, taper.topWidth * scaleX),
+    taperBottomWidth: Math.max(MIN_TAPER_DIMENSION, taper.bottomWidth * scaleX),
+    taperTopDepth: Math.max(MIN_TAPER_DIMENSION, taper.topDepth * scaleZ),
+    taperBottomDepth: Math.max(MIN_TAPER_DIMENSION, taper.bottomDepth * scaleZ),
+    taperTopScale: undefined,
+    taperBottomScale: undefined,
+  };
+}
+
+const TAPER_CLEARED: Partial<WorkplaneShape> = {
+  taperTopWidth: undefined,
+  taperTopDepth: undefined,
+  taperBottomWidth: undefined,
+  taperBottomDepth: undefined,
+  taperTopScale: undefined,
+  taperBottomScale: undefined,
+};
+
+/** How much one end of the taper narrows (below 0) or widens (above 0) the body, in percent of the body's own size. */
+export function taperPercentOf(taperSize: number, bodySize: number) {
+  return (taperSize / Math.max(MIN_TAPER_DIMENSION, bodySize) - 1) * 100;
+}
+
+/** The taper size for a percentage of the body's own size; never less than the smallest size a tapered edge takes. */
+export function taperSizeForPercent(percent: number, bodySize: number) {
+  return Math.max(MIN_TAPER_DIMENSION, bodySize * (1 + percent / 100));
+}
+
+/** The taper patch that takes every stored taper size away: the body is drawn as it is built. */
+export function clearedTaperPatch(): Partial<WorkplaneShape> {
+  return { ...TAPER_CLEARED };
+}
+
+function coneIsRound(shape: WorkplaneShape) {
+  return Math.abs(shapeWidth(shape) - shapeDepth(shape)) < 1e-6;
+}
+
+/**
+ * A round cone stays round (Adrian, 2026-12-21): a size typed at its X or Y mark, or a pull at one side, sets its
+ * bottom circle both ways, as its Bottom Radius does. Before, it took the one direction and the cone went oval
+ * without anyone seeing it. A cone already oval (from an older design) keeps taking each direction on its own until
+ * it is made round. The bottom radius follows the new size, as everywhere else it changes.
+ */
+export function patchKeepingConeRound(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "cone" || !coneIsRound(shape)) return patch;
+  const widthSet = "width" in patch && patch.width !== undefined;
+  const depthSet = "depth" in patch && patch.depth !== undefined;
+  if (!widthSet && !depthSet) return patch;
+  const width = shapeWidth(shape);
+  const nextWidth = widthSet ? (patch.width as number) : width;
+  const nextDepth = depthSet ? (patch.depth as number) : width;
+  if (Math.abs(nextWidth - nextDepth) < 1e-6) return patch;
+  // Both set but apart (a pull at a corner): the one that moved further wins.
+  const diameter = !depthSet || (widthSet && Math.abs(nextWidth - width) >= Math.abs(nextDepth - width)) ? nextWidth : nextDepth;
+  const next: Partial<WorkplaneShape> = { ...patch, width: diameter, depth: diameter, size: diameter };
+  if (shape.baseRadius !== 0 && !("baseRadius" in patch)) next.baseRadius = diameter / 2;
+  return next;
+}
+
+/**
+ * What a cone looks like from its sizes, its oval and its taper together, in millimetres: the diameters of its bottom
+ * and its top across (x) and along (z). A cone from an older design can be oval and carry a taper that its radii do
+ * not show.
+ */
+export function coneSeenDiameters(shape: WorkplaneShape) {
+  const width = Math.max(MIN_TAPER_DIMENSION, shapeWidth(shape));
+  const taper = shapeTaperDimensions(shape);
+  const baseRadius = shape.baseRadius ?? width / 2;
+  const topRadius = shape.topRadius ?? 0;
+  return {
+    bottomX: (2 * baseRadius * taper.bottomWidth) / width,
+    bottomZ: (2 * baseRadius * taper.bottomDepth) / width,
+    topX: (2 * topRadius * taper.topWidth) / width,
+    topZ: (2 * topRadius * taper.topDepth) / width,
+  };
+}
+
+/** Whether the cone is oval or carries a taper, so its radii do not tell what is seen. */
+export function coneNeedsMakingRound(shape: WorkplaneShape) {
+  return shape.kind === "cone" && shape.baseRadius !== 0 && (!coneIsRound(shape) || shapeHasTaper(shape));
+}
+
+/**
+ * "Make round": the cone round, with no taper, its bottom and its top as wide as they are seen (an oval's two ways
+ * averaged). Its place and its height stay.
+ */
+export function coneMadeRoundPatch(shape: WorkplaneShape): Partial<WorkplaneShape> {
+  const seen = coneSeenDiameters(shape);
+  const bottom = Math.max(MIN_TAPER_DIMENSION, (seen.bottomX + seen.bottomZ) / 2);
+  const top = Math.max(0, (seen.topX + seen.topZ) / 2);
+  return { width: bottom, depth: bottom, size: bottom, baseRadius: bottom / 2, topRadius: top / 2, ...TAPER_CLEARED };
+}
+
 export function shapeOverallFootprintDimensions(shape: WorkplaneShape) {
   if (!shapeHasTaper(shape)) {
     return { width: shapeWidth(shape), depth: shapeDepth(shape) };

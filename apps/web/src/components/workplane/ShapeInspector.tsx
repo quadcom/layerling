@@ -646,7 +646,7 @@ import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
-import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { clearedTaperPatch, coneMadeRoundPatch, coneNeedsMakingRound, taperPercentOf, taperSizeForPercent, isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
@@ -2711,14 +2711,6 @@ function getShapePropertiesWithAppLimits(
   };
   const setWidth = (value: number) => onUpdate(widthPatch(value), { resizeAxis: "width" });
   const setDepth = (value: number) => onUpdate(depthPatch(value), { resizeAxis: "depth" });
-  const setConeWidth = (value: number) => {
-    const patch = widthPatch(value);
-    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip, and its top, the only circle it has,
-    // follows the width as it does at the handles.
-    patch.baseRadius = shape.baseRadius === 0 ? 0 : Math.max(MIN_SHAPE_SIZE, (patch.width ?? baseWidth) / 2);
-    if (shape.baseRadius === 0 && shape.topRadius !== undefined) patch.topRadius = shape.topRadius * ((patch.width ?? baseWidth) / Math.max(MIN_SHAPE_SIZE, baseWidth));
-    onUpdate(patch, { resizeAxis: "width" });
-  };
   // One diameter, both ways: a tapered round body's taper scales in width and depth alike, or it went oval.
   const roundPatch = (value: number): Partial<WorkplaneShape> => {
     const patch = { ...depthPatch(value), ...widthPatch(value) };
@@ -6153,9 +6145,28 @@ function getShapePropertiesWithAppLimits(
         // Width and length are the base circle's; a top wider than the base reaches past them (#1477).
         ...((shape.topRadius ?? 0) > (shape.baseRadius ?? baseWidth / 2) ? { hint: t("prop.coneTopRadiusHint") } : {}),
       },
-      { id: "baseRadius", label: t("prop.baseRadius"), value: shape.baseRadius ?? baseWidth / 2, min: MIN_SHAPE_SIZE, max: 80, onChange: setBaseRadius },
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setConeWidth },
+      {
+        id: "baseRadius",
+        label: t("prop.baseRadius"),
+        value: shape.baseRadius ?? baseWidth / 2,
+        min: MIN_SHAPE_SIZE,
+        max: 80,
+        onChange: setBaseRadius,
+        // An oval cone, or one with a taper of its own from an older design, does not look like its radii: one button
+        // makes it round, as large as it is seen (Adrian, 2026-12-21).
+        ...(coneNeedsMakingRound(shape)
+          ? {
+              warning: t("prop.coneMakeRoundHint"),
+              after: (disabled: boolean) => (
+                <button className="inspector-action-button" type="button" disabled={disabled} data-testid="cone-make-round" onClick={() => onUpdate(coneMadeRoundPatch(shape))}>
+                  <span>{t("prop.coneMakeRound")}</span>
+                </button>
+              ),
+            }
+          : {}),
+      },
+      // Top radius, bottom radius and height are the whole cone (Adrian, 2026-12-21): its width and length were the
+      // bottom circle told a second way, and each could set it apart from the radius and make the cone oval.
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       ...roundSideProperties(shape, width, depth, onUpdate),
     ];
@@ -9365,10 +9376,10 @@ export function ShapeInspector({
   const textFillMore = shape.kind === "text" ? properties.filter((property) => TEXT_FILL_MORE_IDS.has(property.id)) : [];
   const textFillEnd = primaryProperties.reduce((end, property, index) => (TEXT_FILL_IN_VIEW_IDS.has(property.id) ? index + 1 : end), 0);
   // Keep proportions goes right under the last size slider it governs, not above the whole list.
-  const showKeepProportions = Boolean(onProportionLockChange) && primaryProperties.some((property) => property.id === "height") && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize"].includes(property.id));
+  const showKeepProportions = Boolean(onProportionLockChange) && primaryProperties.some((property) => property.id === "height") && primaryProperties.some((property) => ["width", "length", "diameter", "outerDiameter", "starOuterSize", "baseRadius"].includes(property.id));
   // A counterbore's length below the head (#1670) is its height told another way, so it stays with Total length.
   // A building part's own width, height and relief follow the switch too (Discussion #2855), so it stands under them.
-  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief"].includes(property.id) ? index : last), -1) + 1;
+  const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "baseRadius", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief"].includes(property.id) ? index : last), -1) + 1;
   const threadProperties = isThread
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
@@ -9385,39 +9396,36 @@ export function ShapeInspector({
   const taperKeepsProportions = shape.taperKeepProportions === true;
   const taperPartner = (changed: number, before: number, partner: number) =>
     taperKeepsProportions ? Math.min(taperDimensionMax, Math.max(MIN_SHAPE_SIZE, partner * (changed / Math.max(MIN_SHAPE_SIZE, before)))) : partner;
-  const taperProperties: ShapePropertyConfig[] = shapeIgnoresTaper ? [] : [
-    {
-      id: "topLength",
-      label: t("prop.topLength"),
-      value: taper.topDepth,
-      min: MIN_SHAPE_SIZE,
-      max: taperDimensionMax,
-      onChange: (taperTopDepth) => onUpdate({ taperTopDepth, taperTopWidth: taperPartner(taperTopDepth, taper.topDepth, taper.topWidth), taperTopScale: undefined }),
-    },
-    {
-      id: "topWidth",
-      label: t("prop.topWidth"),
-      value: taper.topWidth,
-      min: MIN_SHAPE_SIZE,
-      max: taperDimensionMax,
-      onChange: (taperTopWidth) => onUpdate({ taperTopWidth, taperTopDepth: taperPartner(taperTopWidth, taper.topWidth, taper.topDepth), taperTopScale: undefined }),
-    },
-    {
-      id: "bottomLength",
-      label: t("prop.bottomLength"),
-      value: taper.bottomDepth,
-      min: MIN_SHAPE_SIZE,
-      max: taperDimensionMax,
-      onChange: (taperBottomDepth) => onUpdate({ taperBottomDepth, taperBottomWidth: taperPartner(taperBottomDepth, taper.bottomDepth, taper.bottomWidth), taperBottomScale: undefined }),
-    },
-    {
-      id: "bottomWidth",
-      label: t("prop.bottomWidth"),
-      value: taper.bottomWidth,
-      min: MIN_SHAPE_SIZE,
-      max: taperDimensionMax,
-      onChange: (taperBottomWidth) => onUpdate({ taperBottomWidth, taperBottomDepth: taperPartner(taperBottomWidth, taper.bottomWidth, taper.bottomDepth), taperBottomScale: undefined }),
-    },
+  const taperProperties: ShapePropertyConfig[] = shapeIgnoresTaper ? [] : (() => {
+    /*
+     * The taper as a change of the body's own size, in percent (Adrian, 2026-12-21): 0 is no taper, below 0 narrows,
+     * above 0 widens, the slider's middle at 0. It used to show the end's size in millimetres, a copy of the body's own
+     * size until set, which read as a second size of the body. Stored as before (sizes in millimetres), so a design
+     * still opens everywhere; every size change keeps the share (patchKeepingTaper).
+     */
+    const bodyWidth = shapeWidth(shape);
+    const bodyDepth = shapeDepth(shape);
+    const percentRow = (id: string, label: MessageKey, size: number, body: number, set: (size: number) => Partial<WorkplaneShape>): ShapePropertyConfig => ({
+      id,
+      label: `${t(label)} (%)`,
+      value: Math.round(taperPercentOf(size, body) * 100) / 100,
+      min: -95,
+      max: 95,
+      typedMax: 900,
+      step: 1,
+      hint: t("prop.taperPercentHint"),
+      onChange: (percent) => {
+        const patch = set(Math.min(taperDimensionMax, taperSizeForPercent(percent, body)));
+        const next = { ...shape, ...patch } as WorkplaneShape;
+        // Every end back at 0: nothing is kept that could go stale.
+        onUpdate(shapeHasTaper(next) ? patch : clearedTaperPatch());
+      },
+    });
+    return [
+      percentRow("taperTopLength", "prop.topLength", taper.topDepth, bodyDepth, (taperTopDepth) => ({ taperTopDepth, taperTopWidth: taperPartner(taperTopDepth, taper.topDepth, taper.topWidth), taperTopScale: undefined })),
+      percentRow("taperTopWidth", "prop.topWidth", taper.topWidth, bodyWidth, (taperTopWidth) => ({ taperTopWidth, taperTopDepth: taperPartner(taperTopWidth, taper.topWidth, taper.topDepth), taperTopScale: undefined })),
+      percentRow("taperBottomLength", "prop.bottomLength", taper.bottomDepth, bodyDepth, (taperBottomDepth) => ({ taperBottomDepth, taperBottomWidth: taperPartner(taperBottomDepth, taper.bottomDepth, taper.bottomWidth), taperBottomScale: undefined })),
+      percentRow("taperBottomWidth", "prop.bottomWidth", taper.bottomWidth, bodyWidth, (taperBottomWidth) => ({ taperBottomWidth, taperBottomDepth: taperPartner(taperBottomWidth, taper.bottomWidth, taper.bottomDepth), taperBottomScale: undefined })),
     {
       type: "toggle",
       id: "taperKeepProportions",
@@ -9425,7 +9433,8 @@ export function ShapeInspector({
       value: taperKeepsProportions,
       onChange: (keep) => onUpdate({ taperKeepProportions: keep || undefined }),
     },
-  ];
+    ];
+  })();
   /*
    * Twist and lean take the same shapes taper does - shapeIgnoresTaper
    * already answers that question, so this reuses it rather than asking
@@ -14624,12 +14633,12 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       if (!main.has("flare")) main.set("flare", false);
       if (!main.has("flareStyle")) main.set("flareStyle", fresh.flareChamfer ? "chamfer" : "fillet");
     }
-    const taperSize = shapeTaperDimensions(fresh);
     const taper = new Map<string, number | string | boolean>([
-      ["topLength", taperSize.topDepth],
-      ["topWidth", taperSize.topWidth],
-      ["bottomLength", taperSize.bottomDepth],
-      ["bottomWidth", taperSize.bottomWidth],
+      // In percent of the body's own size: a new body has none.
+      ["taperTopLength", 0],
+      ["taperTopWidth", 0],
+      ["taperBottomLength", 0],
+      ["taperBottomWidth", 0],
     ]);
     const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0]]);
     // A Gridfinity bin's compartments card (#554): the counts, the dividers' thickness and a height saved as the default (#1560), not the labels of one bin.
