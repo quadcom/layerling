@@ -40,7 +40,9 @@ built. Next after PLAN_LYL_08, unless he says otherwise.
   blocks any other actions from happening. Turning it off closes the display but also disables the tool."
   Code: the camera-bar button opens the panel and turns the cut on; pressed again it closes the panel AND turns the
   cut off (`toggleSectionView`, #1101). The panel's X and Esc only hide the panel and keep the cut. Told Adrian.
-  Fix idea: the button only shows/hides the panel; the panel's Active switch alone turns the cut off; the button
+  Decided (Adrian, 2026-12-21): "the tool control panel should have an on/off toggle so that you can click the tool
+  off on the tool palette" - the panel's own switch turns the cut on and off; the tool palette (view-bar) button
+  only opens and closes the panel. Fix idea: the button only shows/hides the panel; the panel's Active switch alone turns the cut off; the button
   stays lit while the cut is on. Still to find: what the open panel blocks (nothing in the click code refuses edits;
   check in headless Chromium whether the panel covers the view or Measure catches clicks).
 
