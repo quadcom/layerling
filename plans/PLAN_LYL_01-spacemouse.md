@@ -63,7 +63,8 @@ or during the first look (`spaceMouseDriverClaimsMouse`); not found, WebHID and 
 a later look on focus does not take the mouse away until 3DxWare answers. Defaults unchanged. 88 tests in the 3D mouse
 files pass on the build box. Merged into `my-mod` (`f3ed098e9`), local. Idea parked: a "3DxWare found, use it?" notice
 (quiet check in Firefox/Safari; in Chrome only after a click, as Chrome may ask about local network access).
-Pushed and deployed (server runs `30e89c4a5`). Open: Adrian to try it in Chrome, upstream PR and a reply on #2257 (Adrian's call).
+Pushed and deployed (server runs `30e89c4a5`). **Adrian, 2026-12-21: "It's working in chrome properly now"** (Through 3DxWare ticked, no runaway). Open: upstream PR and a reply on #2257 (Adrian's call).
+New quirk (Adrian, 2026-12-21): with no roll the horizon still looks tilted, because the perspective is centred on the whole viewport while panels cover its right side, so models sit left of centre and their lines run to a vanishing point off to the right. Idea: shift the lens (three.js `setViewOffset`) so the view centres on the open area; not built.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
