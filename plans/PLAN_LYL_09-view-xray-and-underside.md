@@ -54,6 +54,10 @@ view items now (this section fix, the plate fading from below, and the X-ray tog
 - Defaults chosen: X-ray uses the existing see-through strength (`TRANSPARENT_SOLID_OPACITY`); the plate's fill and
   writing hide fully from below.
 
+- 2026-12-22: upstream 1.211.0 has its own answer, #2962 "Workplane opacity seen from below is adjustable" (a
+  setting; 0 hides the fill). Taken in `my-mod` instead of our `plate-underside` (its code and test removed there);
+  the branch stays only as a record, no PR.
+
 ## Open
 
 - Answered (Adrian, 2026-12-21): "turning on split view [the section view] shows the split but the split control UI
