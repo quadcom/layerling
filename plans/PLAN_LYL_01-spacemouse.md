@@ -79,6 +79,11 @@ back each frame. Not settled without data. Built branch `navlib-trace` (from `ma
 (localStorage `layerling.navlibTrace` = "1", reload; `layerlingNavlibTrace()` in the console gives the last 4000
 reads/writes as JSON), merged into `my-mod`. Next: Adrian tries Jeff's setting (speed slider far left, Through 3DxWare,
 Chrome and Firefox, the 3D view and a sketch pan) with the trace on and sends the JSON; then fix from what it shows.
+**Decided (Adrian, 2026-12-22):** Jeff cannot load Adrian's server and Adrian has not Jeff's hardware, so a diagnostic
+goes upstream: a "3D mouse report" button in the 3D mouse settings (record ~10 s, save a file: setup, what the page
+tells 3DxWare, each 3DxWare frame's step from our camera and from 3DxWare's own last one, whether it read our camera
+first, the steps applied, speeds in deg/s and mm/s, and the same measured without 3DxWare). Adrian: "Yes and submit
+the pr". Branch `spacemouse-report` from the latest `upstream/main`; replaces the console-only `navlib-trace` in my-mod.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
