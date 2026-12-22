@@ -272,6 +272,13 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     ],
   },
   {
+    title: "camera.sectionView",
+    mode: "geometry",
+    shortcuts: [
+      { combos: ["[ / ]", "Shift+[ / ]", "Alt+Wheel"], label: "shortcuts.sectionDepth" },
+    ],
+  },
+  {
     title: "paint.title",
     mode: "geometry",
     shortcuts: [
