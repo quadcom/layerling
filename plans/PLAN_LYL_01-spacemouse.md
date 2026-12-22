@@ -66,6 +66,13 @@ files pass on the build box. Merged into `my-mod` (`f3ed098e9`), local. Idea par
 Pushed and deployed (server runs `30e89c4a5`). **Adrian, 2026-12-21: "It's working in chrome properly now"** (Through 3DxWare ticked, no runaway; he never saw the runaway himself, as he rarely uses Chrome). **Upstream PR henmedia/layerling#2928** and a reply on #2257 asking Jeff to confirm after release (both 2026-12-21). Open: Jeff's answer; if it still runs away, next suspect is `navlibCamera.ts` (per-frame log).
 New quirk (Adrian, 2026-12-21): with no roll the horizon still looks tilted, because the perspective is centred on the whole viewport while the properties panel covers its right side. **Built** on branch `centre-view` (cut from `main`, commit `20cbdd861`): lens shift (`setViewOffset`) to the open area's middle, following the panel with a glide (Adrian chose "follow the panel" over a fixed shift), setting "Centre the view on the open area" on by default as a view habit, texts in 27 languages, guide paragraph in 27 languages, What's New card. Full suite passes on the build box (14,837 tests); checked in headless SwiftShader Chrome on the box. **Upstream PR henmedia/layerling#2927** (Adrian: "submit as PR"). Merged into `my-mod`, pushed and deployed (server runs `67fdd505f`, 2026-12-21).
 
+**Re-opened (Adrian, 2026-12-22):** "We have to also re-investigate the speed issue reported earlier ... they are still
+happening even though we couldn't recreate the issue." Latest on #2257 (after 1.211.0, which has PR #2928): Jeff sees
+the view move about 6-7x faster with Through 3DxWare than without, even with the speed slider at its left end (0.25);
+"barely controllable". henmedia suggested a lower base factor. Also open from Jeff's Firefox test on 1.210.0: in the
+sketch with Through 3DxWare only zoom works, the cap does not slide the plate. Investigation: see below this paragraph
+as it goes.
+
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
