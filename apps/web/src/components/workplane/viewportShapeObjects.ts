@@ -93,7 +93,7 @@ import {
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
-import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, shapeDeformMinBands, shapeTopTiltLift, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, shapeDeformMinBands, shapeTiltLift, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -460,6 +460,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
     extrudeTopTiltX: shape.extrudeTopTiltX,
     extrudeTopTiltZ: shape.extrudeTopTiltZ,
+    extrudeBottomTiltX: shape.extrudeBottomTiltX,
+    extrudeBottomTiltZ: shape.extrudeBottomTiltZ,
     slopeEnd: shape.slopeEnd,
     slopeSide: shape.slopeSide,
     slopeCurve: shape.slopeCurve,
@@ -1118,7 +1120,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     ? { end: shape.slopeEnd, side: shape.slopeSide, curve: shape.slopeCurve, from: shape.slopeFrom, sides: [shape.sideDrop, shape.sideCurve], narrow: [shape.narrowEnd, shape.narrowSide, shape.narrowCurve, shape.narrowStart, shape.narrowBoth], span: shape.slopeSpan }
     : null;
   const deform = shapeHasExtrudeDeform(shape) || slope
-    ? { twist: shape.extrudeTwist, offsetX: shape.extrudeTopOffsetX, offsetZ: shape.extrudeTopOffsetZ, tiltX: shape.extrudeTopTiltX, tiltZ: shape.extrudeTopTiltZ, slope, pivot: extrudeTwistPivot(shape) }
+    ? { twist: shape.extrudeTwist, offsetX: shape.extrudeTopOffsetX, offsetZ: shape.extrudeTopOffsetZ, tiltX: shape.extrudeTopTiltX, tiltZ: shape.extrudeTopTiltZ, bottomTiltX: shape.extrudeBottomTiltX, bottomTiltZ: shape.extrudeBottomTiltZ, slope, pivot: extrudeTwistPivot(shape) }
     : null;
   if (shape.groupedShapes?.length && !shape.importedMesh) {
     return JSON.stringify({
@@ -1272,6 +1274,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
     extrudeTopTiltX: shape.extrudeTopTiltX,
     extrudeTopTiltZ: shape.extrudeTopTiltZ,
+    extrudeBottomTiltX: shape.extrudeBottomTiltX,
+    extrudeBottomTiltZ: shape.extrudeBottomTiltZ,
     slopeEnd: shape.slopeEnd,
     slopeSide: shape.slopeSide,
     slopeCurve: shape.slopeCurve,
@@ -3211,6 +3215,8 @@ function shapeWithoutDeform(shape: WorkplaneShape): WorkplaneShape {
     extrudeTopOffsetZ: undefined,
     extrudeTopTiltX: undefined,
     extrudeTopTiltZ: undefined,
+    extrudeBottomTiltX: undefined,
+    extrudeBottomTiltZ: undefined,
     slopeEnd: undefined,
     sideDrop: undefined,
     narrowEnd: undefined,
@@ -4400,7 +4406,7 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
       const turnedX = relativeX * cos - relativeZ * sin;
       const turnedZ = relativeX * sin + relativeZ * cos;
       // The top tilt, in millimetres about the middle of the top as it leans (as meshForShape's extrudeDeformOf).
-      lift = shapeTopTiltLift(shape, normalizedHeight, turnedX + (twistX - centerX) * scaleX, turnedZ + (twistZ - centerZ) * scaleZ) / scaleY;
+      lift = shapeTiltLift(shape, normalizedHeight, turnedX + (twistX - centerX) * scaleX, turnedZ + (twistZ - centerZ) * scaleZ) / scaleY;
       localX = twistX + (turnedX + deform.offsetX) / scaleX;
       localZ = twistZ + (turnedZ + deform.offsetZ) / scaleZ;
     }
@@ -4463,7 +4469,7 @@ export function applyGroupedContentTaper(content: THREE.Group, shape: WorkplaneS
       const mmX = Math.max(1e-6, content.scale.x);
       const mmY = Math.max(1e-6, content.scale.y);
       const mmZ = Math.max(1e-6, content.scale.z);
-      point.y += shapeTopTiltLift(shape, normalizedHeight, (turnedX - centerX) * mmX, (turnedZ - centerZ) * mmZ) / mmY;
+      point.y += shapeTiltLift(shape, normalizedHeight, (turnedX - centerX) * mmX, (turnedZ - centerZ) * mmZ) / mmY;
       point.x = turnedX + deform.offsetX;
       point.z = turnedZ + deform.offsetZ;
     }

@@ -1580,6 +1580,8 @@ export type ParametricSource = {
   extrudeTopOffsetZ?: number;
   extrudeTopTiltX?: number;
   extrudeTopTiltZ?: number;
+  extrudeBottomTiltX?: number;
+  extrudeBottomTiltZ?: number;
   slopeEnd?: number;
   slopeSide?: "back" | "front" | "left" | "right";
   slopeCurve?: number;
@@ -1749,6 +1751,13 @@ export type WorkplaneShape = {
    */
   extrudeTopTiltX?: number;
   extrudeTopTiltZ?: number;
+  /**
+   * Bottom tilt (Adrian, 2026-12-22): the bottom face turned about its own middle, in the same senses as the top tilt;
+   * nothing at the top, the full tilt at the bottom. Part of the bottom goes below where it was (he chose that over
+   * resting on its low point).
+   */
+  extrudeBottomTiltX?: number;
+  extrudeBottomTiltZ?: number;
   /**
    * Slope along: the height of the top at the far end, in mm. The kept
    * end stays at the body's height; missing or equal to the height means no slope.

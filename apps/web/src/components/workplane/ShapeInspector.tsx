@@ -9491,6 +9491,27 @@ export function ShapeInspector({
       hint: t("prop.topTiltHint"),
       onChange: (extrudeTopTiltZ) => onUpdate({ extrudeTopTiltZ: extrudeTopTiltZ || undefined }),
     },
+    // Bottom tilt (Adrian, 2026-12-22): the same about the bottom's middle; part of the bottom dips below where it was.
+    {
+      id: "extrudeBottomTiltX",
+      label: `${t("prop.bottomTiltX")} (°)`,
+      value: shape.extrudeBottomTiltX ?? 0,
+      min: -EXTRUDE_TILT_MAX,
+      max: EXTRUDE_TILT_MAX,
+      step: 0.5,
+      hint: t("prop.bottomTiltHint"),
+      onChange: (extrudeBottomTiltX) => onUpdate({ extrudeBottomTiltX: extrudeBottomTiltX || undefined }),
+    },
+    {
+      id: "extrudeBottomTiltZ",
+      label: `${t("prop.bottomTiltZ")} (°)`,
+      value: shape.extrudeBottomTiltZ ?? 0,
+      min: -EXTRUDE_TILT_MAX,
+      max: EXTRUDE_TILT_MAX,
+      step: 0.5,
+      hint: t("prop.bottomTiltHint"),
+      onChange: (extrudeBottomTiltZ) => onUpdate({ extrudeBottomTiltZ: extrudeBottomTiltZ || undefined }),
+    },
   ];
   /*
    * Slope along (slopeAlong.ts): the far end's height in millimetres and as an
@@ -14662,7 +14683,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       ["taperBottomLength", 0],
       ["taperBottomWidth", 0],
     ]);
-    const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0], ["extrudeTopTiltX", 0], ["extrudeTopTiltZ", 0]]);
+    const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0], ["extrudeTopTiltX", 0], ["extrudeTopTiltZ", 0], ["extrudeBottomTiltX", 0], ["extrudeBottomTiltZ", 0]]);
     // A Gridfinity bin's compartments card (#554): the counts, the dividers' thickness and a height saved as the default (#1560), not the labels of one bin.
     let compartments: Map<string, number | string | boolean> | null = null;
     if (fresh.kind === "gridfinity") {

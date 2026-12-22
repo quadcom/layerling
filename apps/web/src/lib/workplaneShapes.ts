@@ -105,6 +105,8 @@ function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
     extrudeTopOffsetZ: source.extrudeTopOffsetZ,
     extrudeTopTiltX: source.extrudeTopTiltX,
     extrudeTopTiltZ: source.extrudeTopTiltZ,
+    extrudeBottomTiltX: source.extrudeBottomTiltX,
+    extrudeBottomTiltZ: source.extrudeBottomTiltZ,
     slopeEnd: source.slopeEnd,
     slopeSide: source.slopeSide,
     slopeCurve: source.slopeCurve,
@@ -507,12 +509,12 @@ export function deformsAboutOrigin(shape: WorkplaneShape["kind"] | Pick<Workplan
 
 export function shapeHasExtrudeDeform(shape: WorkplaneShape) {
   if (!shapeSupportsExtrudeDeform(shape.kind)) return false;
-  return Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || Math.abs(shape.extrudeTopOffsetX ?? 0) > 1e-6 || Math.abs(shape.extrudeTopOffsetZ ?? 0) > 1e-6 || shapeHasTopTilt(shape);
+  return Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || Math.abs(shape.extrudeTopOffsetX ?? 0) > 1e-6 || Math.abs(shape.extrudeTopOffsetZ ?? 0) > 1e-6 || shapeHasTilt(shape);
 }
 
 /** Whether the top face is tilted (extrudeTopTiltX/Z). */
-export function shapeHasTopTilt(shape: WorkplaneShape) {
-  return Math.abs(shape.extrudeTopTiltX ?? 0) > 1e-6 || Math.abs(shape.extrudeTopTiltZ ?? 0) > 1e-6;
+export function shapeHasTilt(shape: WorkplaneShape) {
+  return [shape.extrudeTopTiltX, shape.extrudeTopTiltZ, shape.extrudeBottomTiltX, shape.extrudeBottomTiltZ].some((value) => Math.abs(value ?? 0) > 1e-6);
 }
 
 /** The most the top can tilt either way, in degrees: steeper, the top's high side runs away from the body. */
@@ -521,15 +523,18 @@ export const EXTRUDE_TILT_MAX = 60;
 /**
  * How far the top tilt lifts a point, in millimetres (Adrian, 2026-12-21): `relativeX` and `relativeZ` are its place
  * across, in millimetres, from the axis the twist turns about and the lean moves (the middle of the top as it leans).
- * Nothing at the bottom, the full tilt at the top, in between by the height's share, so every level keeps its outline
- * seen from above. About X it goes the way rotationX turns (a positive tilt lowers the front, +z), about Z the way
+ * The top tilt is nothing at the bottom and the full tilt at the top, the bottom tilt (2026-12-22) the other way up, in
+ * between by the height's share, so every level keeps its outline seen from above. About X it goes the way rotationX turns (a positive tilt lowers the front, +z), about Z the way
  * rotationZ does (a positive tilt raises the right, +x).
  */
-export function shapeTopTiltLift(shape: WorkplaneShape, normalizedHeight: number, relativeX: number, relativeZ: number) {
-  if (!shapeHasTopTilt(shape)) return 0;
+export function shapeTiltLift(shape: WorkplaneShape, normalizedHeight: number, relativeX: number, relativeZ: number) {
+  if (!shapeHasTilt(shape)) return 0;
   const t = Math.min(1, Math.max(0, Number.isFinite(normalizedHeight) ? normalizedHeight : 0));
   const tilt = (degrees: number | undefined) => Math.tan(THREE_MATH_DEG2RAD * Math.min(EXTRUDE_TILT_MAX, Math.max(-EXTRUDE_TILT_MAX, degrees ?? 0)));
-  return t * (relativeX * tilt(shape.extrudeTopTiltZ) - relativeZ * tilt(shape.extrudeTopTiltX));
+  const top = relativeX * tilt(shape.extrudeTopTiltZ) - relativeZ * tilt(shape.extrudeTopTiltX);
+  // The bottom tilt (2026-12-22) the other way up: the full tilt at the bottom, nothing at the top.
+  const bottom = relativeX * tilt(shape.extrudeBottomTiltZ) - relativeZ * tilt(shape.extrudeBottomTiltX);
+  return t * top + (1 - t) * bottom;
 }
 
 /**
@@ -537,7 +542,7 @@ export function shapeTopTiltLift(shape: WorkplaneShape, normalizedHeight: number
  * together, so a side running from bottom to top bends a little, and bands keep it close (the twist asks for its own).
  */
 export function shapeDeformMinBands(shape: WorkplaneShape) {
-  return shapeHasTopTilt(shape) ? TILT_BANDS : 1;
+  return shapeHasTilt(shape) ? TILT_BANDS : 1;
 }
 
 const TILT_BANDS = 16;
@@ -590,7 +595,7 @@ const EXTRUDE_OFFSET_MAX = 80;
  */
 export function shapeExtrudeDeformPatch(
   shape: WorkplaneShape,
-  requested: { twist?: number; offsetX?: number; offsetZ?: number; tiltX?: number; tiltZ?: number },
+  requested: { twist?: number; offsetX?: number; offsetZ?: number; tiltX?: number; tiltZ?: number; bottomTiltX?: number; bottomTiltZ?: number },
 ): Partial<WorkplaneShape> {
   if (!shapeSupportsExtrudeDeform(shape.kind)) return {};
   const patch: Partial<WorkplaneShape> = {};
@@ -600,6 +605,8 @@ export function shapeExtrudeDeformPatch(
   if (requested.offsetZ !== undefined) patch.extrudeTopOffsetZ = clamp(requested.offsetZ, EXTRUDE_OFFSET_MAX);
   if (requested.tiltX !== undefined) patch.extrudeTopTiltX = clamp(requested.tiltX, EXTRUDE_TILT_MAX);
   if (requested.tiltZ !== undefined) patch.extrudeTopTiltZ = clamp(requested.tiltZ, EXTRUDE_TILT_MAX);
+  if (requested.bottomTiltX !== undefined) patch.extrudeBottomTiltX = clamp(requested.bottomTiltX, EXTRUDE_TILT_MAX);
+  if (requested.bottomTiltZ !== undefined) patch.extrudeBottomTiltZ = clamp(requested.bottomTiltZ, EXTRUDE_TILT_MAX);
   return patch;
 }
 
@@ -1261,6 +1268,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.extrudeTopOffsetZ === b.extrudeTopOffsetZ &&
     a.extrudeTopTiltX === b.extrudeTopTiltX &&
     a.extrudeTopTiltZ === b.extrudeTopTiltZ &&
+    a.extrudeBottomTiltX === b.extrudeBottomTiltX &&
+    a.extrudeBottomTiltZ === b.extrudeBottomTiltZ &&
     a.slopeEnd === b.slopeEnd &&
     a.slopeSide === b.slopeSide &&
     a.slopeCurve === b.slopeCurve &&

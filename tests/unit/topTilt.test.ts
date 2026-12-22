@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { canonicalizeShape, EXTRUDE_TILT_MAX, shapeExtrudeDeformPatch, shapeHasExtrudeDeform, shapeTopTiltLift } from "@/lib/workplaneShapes";
+import { canonicalizeShape, EXTRUDE_TILT_MAX, shapeExtrudeDeformPatch, shapeHasExtrudeDeform, shapeTiltLift } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,11 +21,11 @@ describe("top tilt (Adrian, 2026-12-21)", () => {
   it("lifts nothing at the bottom and the full tilt at the top", () => {
     const box = shapeOf("box", { extrudeTopTiltZ: 10, extrudeTopTiltX: 20 });
     expect(shapeHasExtrudeDeform(box)).toBe(true);
-    expect(shapeTopTiltLift(box, 0, 50, 40)).toBeCloseTo(0, 12);
-    expect(shapeTopTiltLift(box, 1, 50, 0)).toBeCloseTo(50 * tan(10), 9);
+    expect(shapeTiltLift(box, 0, 50, 40)).toBeCloseTo(0, 12);
+    expect(shapeTiltLift(box, 1, 50, 0)).toBeCloseTo(50 * tan(10), 9);
     // About X it goes the way rotationX turns: the front (+z) goes down.
-    expect(shapeTopTiltLift(box, 1, 0, 40)).toBeCloseTo(-40 * tan(20), 9);
-    expect(shapeTopTiltLift(box, 0.5, 50, 0)).toBeCloseTo(25 * tan(10), 9);
+    expect(shapeTiltLift(box, 1, 0, 40)).toBeCloseTo(-40 * tan(20), 9);
+    expect(shapeTiltLift(box, 0.5, 50, 0)).toBeCloseTo(25 * tan(10), 9);
   });
 
   it("tilts a cone's top rim onto a plane, keeps its outline from above and leaves its bottom flat", () => {
@@ -51,9 +51,24 @@ describe("top tilt (Adrian, 2026-12-21)", () => {
     expect(straight.has(50) && straight.has(25)).toBe(true);
   });
 
+  it("tilts the bottom the other way up: the full tilt at the bottom, nothing at the top (2026-12-22)", () => {
+    const box = shapeOf("box", { extrudeBottomTiltZ: 10 });
+    expect(shapeTiltLift(box, 0, 50, 0)).toBeCloseTo(50 * tan(10), 9);
+    expect(shapeTiltLift(box, 1, 50, 0)).toBeCloseTo(0, 12);
+    const cone = shapeOf("cone", { baseRadius: 50, topRadius: 25, extrudeBottomTiltX: 12 });
+    const mesh = meshForShape(cone);
+    const rim = mesh.vertices.filter(([x, , z]) => Math.abs(Math.hypot(x, z) - 50) < 1e-3);
+    expect(rim.length).toBeGreaterThan(10);
+    // About its middle: the front (+z) goes down, below where the bottom was.
+    for (const [, y, z] of rim) expect(y).toBeCloseTo(-z * tan(12), 6);
+    expect(Math.min(...mesh.vertices.map(([, y]) => y))).toBeLessThan(-5);
+    const top = mesh.vertices.filter(([x, , z]) => Math.abs(Math.hypot(x, z) - 25) < 1e-3);
+    for (const [, y] of top) expect(y).toBeCloseTo(50, 6);
+  });
+
   it("is clamped for MCP as on the card", () => {
     const box = shapeOf("box");
-    expect(shapeExtrudeDeformPatch(box, { tiltX: 90, tiltZ: -75 })).toEqual({ extrudeTopTiltX: EXTRUDE_TILT_MAX, extrudeTopTiltZ: -EXTRUDE_TILT_MAX });
+    expect(shapeExtrudeDeformPatch(box, { tiltX: 90, tiltZ: -75, bottomTiltX: 70 })).toEqual({ extrudeTopTiltX: EXTRUDE_TILT_MAX, extrudeTopTiltZ: -EXTRUDE_TILT_MAX, extrudeBottomTiltX: EXTRUDE_TILT_MAX });
   });
 });
 
@@ -78,7 +93,7 @@ describe("the Twist & Lean card", () => {
     });
     const header = host.querySelector<HTMLButtonElement>(`button[aria-controls="twist-${cone.id}"]`)!;
     if (header.getAttribute("aria-expanded") !== "true") act(() => header.click());
-    for (const id of ["extrudeTopTiltX", "extrudeTopTiltZ"]) {
+    for (const id of ["extrudeTopTiltX", "extrudeTopTiltZ", "extrudeBottomTiltX", "extrudeBottomTiltZ"]) {
       const row = host.querySelector<HTMLLabelElement>(`label.range-property[data-property="${id}"]`)!;
       expect(row).not.toBeNull();
       const range = row.querySelector<HTMLInputElement>('input[type="range"]')!;

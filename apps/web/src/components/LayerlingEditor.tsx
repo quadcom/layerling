@@ -1585,6 +1585,8 @@ function parametricSourceForBake(shape: WorkplaneShape): ParametricSource | unde
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
     extrudeTopTiltX: shape.extrudeTopTiltX,
     extrudeTopTiltZ: shape.extrudeTopTiltZ,
+    extrudeBottomTiltX: shape.extrudeBottomTiltX,
+    extrudeBottomTiltZ: shape.extrudeBottomTiltZ,
     slopeEnd: shape.slopeEnd,
     slopeSide: shape.slopeSide,
     slopeCurve: shape.slopeCurve,
@@ -1634,6 +1636,8 @@ function rebuiltParametricShape(shape: WorkplaneShape, patch: Partial<WorkplaneS
     extrudeTopOffsetZ: source.extrudeTopOffsetZ,
     extrudeTopTiltX: source.extrudeTopTiltX,
     extrudeTopTiltZ: source.extrudeTopTiltZ,
+    extrudeBottomTiltX: source.extrudeBottomTiltX,
+    extrudeBottomTiltZ: source.extrudeBottomTiltZ,
     slopeEnd: source.slopeEnd,
     slopeSide: source.slopeSide,
     slopeCurve: source.slopeCurve,
@@ -1769,6 +1773,8 @@ function bakeShapeTransformIntoMesh(shape: WorkplaneShape): WorkplaneShape {
     extrudeTopOffsetZ: undefined,
     extrudeTopTiltX: undefined,
     extrudeTopTiltZ: undefined,
+    extrudeBottomTiltX: undefined,
+    extrudeBottomTiltZ: undefined,
     slopeEnd: undefined,
     slopeSide: undefined,
     slopeCurve: undefined,
@@ -3360,6 +3366,8 @@ function mcpExtrudeDeformPatch(shape: WorkplaneShape, params: Record<string, unk
     offsetZ: mcpOptionalNumber(params.extrudeTopOffsetZ),
     tiltX: mcpOptionalNumber(params.extrudeTopTiltX),
     tiltZ: mcpOptionalNumber(params.extrudeTopTiltZ),
+    bottomTiltX: mcpOptionalNumber(params.extrudeBottomTiltX),
+    bottomTiltZ: mcpOptionalNumber(params.extrudeBottomTiltZ),
   });
 }
 

@@ -152,6 +152,8 @@ const CUTOUT_UNSHAPED: Partial<WorkplaneShape> = {
   extrudeTopOffsetZ: undefined,
   extrudeTopTiltX: undefined,
   extrudeTopTiltZ: undefined,
+  extrudeBottomTiltX: undefined,
+  extrudeBottomTiltZ: undefined,
   slopeEnd: undefined,
   slopeSide: undefined,
   slopeCurve: undefined,

@@ -350,6 +350,8 @@ export function withExtrudeDeformsKept(rebuilt: WorkplaneShape, existing?: Workp
     extrudeTopOffsetZ: existing.extrudeTopOffsetZ,
     extrudeTopTiltX: existing.extrudeTopTiltX,
     extrudeTopTiltZ: existing.extrudeTopTiltZ,
+    extrudeBottomTiltX: existing.extrudeBottomTiltX,
+    extrudeBottomTiltZ: existing.extrudeBottomTiltZ,
   };
   const present = Object.fromEntries(Object.entries(kept).filter(([, value]) => value !== undefined));
   return Object.keys(present).length ? canonicalizeShape({ ...rebuilt, ...present }) : rebuilt;
@@ -668,6 +670,8 @@ export function shapeFromCadMesh(
     extrudeTopOffsetZ: undefined,
     extrudeTopTiltX: undefined,
     extrudeTopTiltZ: undefined,
+    extrudeBottomTiltX: undefined,
+    extrudeBottomTiltZ: undefined,
     // So is a slope along.
     slopeEnd: undefined,
     slopeSide: undefined,
