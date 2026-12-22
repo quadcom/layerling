@@ -67,7 +67,7 @@ view items now (this section fix, the plate fading from below, and the X-ray tog
   (`603deebb3`, from `main`), merged into `my-mod` (`aed7acd9e`): the frame origin is `sectionDesignMiddle` (middle
   of the shown design), and `sectionBoundsFor` gives the view cut a steady range (`sectionViewBounds`: the ball round
   that middle holding every shown shape). All other call sites use `sectionBoundsFor`. Test
-  `sectionViewSteady.test.ts`. Not yet tried by Adrian. No PR yet (upstream fix candidate).
+  `sectionViewSteady.test.ts`. Tried by Adrian on the server: "Bloody Brilliant!". Upstream PR **henmedia/layerling#2973** (Adrian: "I think we can push this as a pr as well"), opened 2026-12-22 with the Move with camera and depth keys below; code comments carry no names (`ccb4b3899`). Keep the branch until it closes.
   Full suite on merged `my-mod` (`aed7acd9e`): 2,308 files passed, typecheck clean.
 - 2026-12-22, **Move with the camera + depth keys.** Adrian described Blender's way (cut at a fixed distance from
   the camera, zooming in cuts deeper), I recommended keeping the design-held cut as default and offering Blender's as

@@ -89,7 +89,7 @@ the pr". Branch `spacemouse-report` from the latest `upstream/main`; replaces th
 our camera and from 3DxWare's last one, read-first flag, applied step) and `WorkplaneViewport.tsx` (camera speed each
 frame), a "Report for a problem" section in `SpaceMouseSetting.tsx` (Record 10 s, summary, Save report as JSON), six texts
 in 27 languages, `tests/unit/spaceMouseReport.test.ts`. Full suite on the branch: 15,581 passed. **Upstream PR
-henmedia/layerling#2970** (Adrian: "Yes and submit the pr"). The PR says Adrian will add his own two recordings. Merged
+henmedia/layerling#2970** (Adrian: "Yes and submit the pr"). The PR says Adrian will add his own two recordings. **Merged upstream** (seen 2026-12-22); the recordings are still wanted to diagnose #2257. Merged
 into `my-mod` (`e96ba3f08`), which also brought upstream 1.211.0 into `my-mod`; the console-only trace was removed;
 upstream's own #2962 (plate opacity seen from below, a setting) replaced our `plate-underside` in `my-mod`. Full suite
 on the merged `my-mod`: 15,615 passed, typecheck clean; pushed and deployed.
