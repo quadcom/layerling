@@ -6,7 +6,7 @@ import { quaternionForShape } from "@/lib/geometryRotation";
 import { manifoldRevision } from "@/lib/manifoldHandle";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
-import { extrudeTwistPivot, shapeTopTiltLift, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { extrudeTwistPivot, shapeTiltLift, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export function printerPresetById(id: string | undefined | null): PrinterPreset | null {
@@ -67,8 +67,8 @@ function shapeBoxCorners(shape: WorkplaneShape): THREE.Vector3[] {
         const turnedZ = pivotZ + aboutX * sin + aboutZ * cos;
         const x = turnedX + deform.offsetX;
         const z = turnedZ + deform.offsetZ;
-        // The top tilt lifts the corners of the top's box as it lifts the body (shapeTopTiltLift).
-        const lift = deformed ? shapeTopTiltLift(shape, t, turnedX, turnedZ) : 0;
+        // The top tilt lifts the corners of the top's box as it lifts the body (shapeTiltLift).
+        const lift = deformed ? shapeTiltLift(shape, t, turnedX, turnedZ) : 0;
         corners.push(new THREE.Vector3(x * mirrorX, ((t * 2 - 1) * halfHeight + lift) * mirrorY, z * mirrorZ).applyQuaternion(turn));
       }
     }

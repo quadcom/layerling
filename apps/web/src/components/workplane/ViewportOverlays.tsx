@@ -19,7 +19,7 @@ import { capturePointer } from "@/lib/pointerCapture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
-import { extrudeTwistPivot, shapeTopTiltLift, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { extrudeTwistPivot, shapeTiltLift, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -3017,7 +3017,7 @@ function importedShapeProjectionBounds(
       localX = twistedX + deform.offsetX;
       localZ = twistedZ + deform.offsetZ;
       // The top tilt lifts by the place across before the lean, as meshForShape does.
-      lift = shapeTopTiltLift(shape, normalizedHeight, twistedX, twistedZ);
+      lift = shapeTiltLift(shape, normalizedHeight, twistedX, twistedZ);
     }
     point
       .set(localX * mirrorX, (localY + lift - shape.height / 2) * mirrorY, localZ * mirrorZ)

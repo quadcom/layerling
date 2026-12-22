@@ -76,7 +76,7 @@ import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } fro
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, shapeDeformMinBands, shapeTopTiltLift, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, deformsAboutOrigin, extrudeTwistPivot, shapeDeformMinBands, shapeTiltLift, meshYawDegrees, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type Vec3 = [number, number, number];
@@ -238,7 +238,7 @@ export function extrudeDeformOf(shape: WorkplaneShape, vertices: readonly Vec3[]
       const twistedX = pivotX + aboutX * cos - aboutZ * sin;
       const twistedZ = pivotZ + aboutX * sin + aboutZ * cos;
       // The top tilt turns about the middle of the top as it leans: its place across before the lean moves it.
-      lift = shapeTopTiltLift(shape, normalizedHeight, twistedX, twistedZ);
+      lift = shapeTiltLift(shape, normalizedHeight, twistedX, twistedZ);
       localX = twistedX + deform.offsetX;
       localZ = twistedZ + deform.offsetZ;
     }
