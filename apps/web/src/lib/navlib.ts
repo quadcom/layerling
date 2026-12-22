@@ -191,6 +191,7 @@ export class NavlibSession {
     const refuse = (why: string) => this.events.send([CALL_ERROR, id, `${method}#generic`, `${property} ${why}`]);
     if (method.endsWith(":update")) {
       const value = call[5];
+      if (navlibTracing()) noteNavlibCall("write", property, value);
       if (property === "commands.activeCommand") {
         // The press, then an empty one when the button is let go.
         if (typeof value === "string" && value) this.events.command(value);
@@ -204,6 +205,7 @@ export class NavlibSession {
     } else if (method.endsWith(":read")) {
       const model = this.events.model();
       const value = model ? model.read(property) : undefined;
+      if (navlibTracing()) noteNavlibCall("read", property, value);
       if (value === undefined) refuse(model ? "unknown property" : "no view");
       else this.events.send([CALL_RESULT, id, value]);
     } else {
@@ -211,3 +213,51 @@ export class NavlibSession {
     }
   }
 }
+
+/*
+ * An opt-in trace of what 3DxWare reads and writes (2026-12-22, for henmedia/layerling#2257, the view that runs away
+ * through 3DxWare on some set-ups): switched on in the browser's console with
+ * `localStorage.setItem("layerling.navlibTrace", "1")` and a reload, it keeps the last calls with their time, the value
+ * 3DxWare wrote and, for a read, what the page answered. `layerlingNavlibTrace()` in the console gives them as JSON to
+ * send along with a report. Off, nothing is kept and nothing is slower.
+ */
+const NAVLIB_TRACE_KEY = "layerling.navlibTrace";
+const NAVLIB_TRACE_LIMIT = 4000;
+const navlibTrace: Array<[number, "read" | "write", string, unknown]> = [];
+let navlibTraceOn: boolean | null = null;
+
+function navlibTracing() {
+  if (navlibTraceOn === null) {
+    try {
+      navlibTraceOn = typeof localStorage !== "undefined" && localStorage.getItem(NAVLIB_TRACE_KEY) === "1";
+    } catch {
+      navlibTraceOn = false;
+    }
+  }
+  return navlibTraceOn;
+}
+
+/** Numbers to a thousandth, so a trace stays short enough to send. */
+function shortValue(value: unknown): unknown {
+  if (typeof value === "number") return Math.round(value * 1000) / 1000;
+  if (Array.isArray(value)) return value.map(shortValue);
+  return value;
+}
+
+function noteNavlibCall(kind: "read" | "write", property: string, value: unknown) {
+  navlibTrace.push([Math.round(performance.now()), kind, property, shortValue(value)]);
+  if (navlibTrace.length > NAVLIB_TRACE_LIMIT) navlibTrace.splice(0, navlibTrace.length - NAVLIB_TRACE_LIMIT);
+}
+
+/** The trace kept so far, as JSON (an empty list while it is off). */
+export function navlibTraceJson() {
+  return JSON.stringify(navlibTrace);
+}
+
+declare global {
+  interface Window {
+    layerlingNavlibTrace?: () => string;
+  }
+}
+
+if (typeof window !== "undefined") window.layerlingNavlibTrace = navlibTraceJson;
