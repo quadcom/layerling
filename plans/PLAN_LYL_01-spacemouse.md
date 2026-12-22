@@ -70,8 +70,15 @@ New quirk (Adrian, 2026-12-21): with no roll the horizon still looks tilted, bec
 happening even though we couldn't recreate the issue." Latest on #2257 (after 1.211.0, which has PR #2928): Jeff sees
 the view move about 6-7x faster with Through 3DxWare than without, even with the speed slider at its left end (0.25);
 "barely controllable". henmedia suggested a lower base factor. Also open from Jeff's Firefox test on 1.210.0: in the
-sketch with Through 3DxWare only zoom works, the cap does not slide the plate. Investigation: see below this paragraph
-as it goes.
+sketch with Through 3DxWare only zoom works, the cap does not slide the plate.
+Investigation (2026-12-22): `navlibCamera.applyAffine` scales each frame's step from OUR camera by the speed slider. If
+3DxWare kept its own camera instead of reading ours each frame, any speed other than 1 would make the gap grow every
+frame - a runaway that gets worse as the slider goes left, matching Jeff, and invisible at Adrian's speed 1. Against it:
+Jeff's sketch zoom runs at normal speed, and that is scaled the same way (`view.extents`), so 3DxWare probably does read
+back each frame. Not settled without data. Built branch `navlib-trace` (from `main`): an opt-in trace in `navlib.ts`
+(localStorage `layerling.navlibTrace` = "1", reload; `layerlingNavlibTrace()` in the console gives the last 4000
+reads/writes as JSON), merged into `my-mod`. Next: Adrian tries Jeff's setting (speed slider far left, Through 3DxWare,
+Chrome and Firefox, the 3D view and a sketch pan) with the trace on and sends the JSON; then fix from what it shows.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).

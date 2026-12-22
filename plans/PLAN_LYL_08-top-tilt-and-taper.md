@@ -31,7 +31,9 @@ working on it, the cone's overlapping size fields hid an oval and a phantom tape
   tilt, so the top stays as it is and the bottom face slants; each level keeps its outline from above.
 - Adrian chose (2026-12-22) **B: it turns about its middle**, like Top Tilt; half of the bottom dips below where it
   was and he lifts the part himself (not option A, resting on its low point). Same answer is the go-ahead.
-- Status: building on branch `top-tilt` (still PR-ready, no PR), then merged into `my-mod`.
+- Status: **built** on `top-tilt` (`fd9ade81e`): fields `extrudeBottomTiltX/Z`, `shapeTiltLift` = t x top + (1 - t) x
+  bottom (renamed from shapeTopTiltLift; `shapeHasTilt`), card rows + 3 texts in 27 languages, MCP schema. Tilt tests
+  + nearest files (39) and typecheck green on the box. Merged into `my-mod` (`1215c74d2`), deploying.
 
 ## Part B: shape fields that don't overlap (Adrian's rule, see memory `fewer-overlapping-fields`)
 
