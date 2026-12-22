@@ -130,6 +130,12 @@ Góra zawsze obraca widok tak, żeby przód płyty był na dole. Jeśli wcześni
 
 Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
 
+### Kliknięcie ściany kostki widoku blokuje widok. Jak obracać go swobodnie?
+
+Przy włączonej opcji {{ui:workspace.viewCubeLocksSideView}} (domyślnie jest wyłączona) kliknięcie ściany kostki widoku lub naciśnięcie [[1]]–[[6]] utrzymuje widok na płasko z tej strony, dopóki nie zwolnisz go klawiszem [[Esc]], kłódką na kostce lub ponownym kliknięciem tej samej ściany. Aby od razu swobodnie obracać widok, otwórz ustawienia i w sekcji {{ui:workspace.appearance}} wyłącz {{ui:workspace.viewCubeLocksSideView}}. Obowiązuje dla wszystkich projektów w tej przeglądarce.
+
+Więcej: [Wygląd: widok](chapter:view-and-workplane#appearance-the-view)
+
 ### Dlaczego dwie zlicowane ściany migoczą lub jak sprawdzić, czy leżą w jednej płaszczyźnie?
 
 Otwórz ustawienia i w sekcji {{ui:workspace.appearance}} znajdź {{ui:workspace.flushFaces}}. Domyślnie wybrane jest {{ui:workspace.flushFacesHatch}}, co zapobiega migotaniu zlicowanych ścian i spokojnym ukośnym kreskowaniem oznacza nakładające się płaskie ściany wybranych brył względem pozostałych widocznych brył (bardzo gęste siatki powyżej 20 000 trójkątów są pomijane). Wybierz {{ui:workspace.flushFacesCalm}}, jeśli wolisz spokojny widok bez żadnych oznaczeń, albo {{ui:workspace.flushFacesFlicker}}, aby przywrócić dawne migotanie (zależne od karty graficznej i przeglądarki).
@@ -220,7 +226,7 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Jak duży może być projekt?
 
-Nie ma jednej liczby; zależy to od tego, gdzie projekt jest przechowywany. W przeglądarce limit ustala przeglądarka, nie layerling: Chrome i Edge pozwalają stronie zająć do 60 % dysku, zwykle wiele gigabajtów na wszystkie projekty razem. Jeden projekt, jako .lyl lub zapisany w jednym kawałku, może mieć do 512 MB spakowany i 1 GB rozpakowany, a pojedyncza zaimportowana siatka do około 3,3 miliona trójkątów. Z pamięcią na własnym serwerze także 512 MB na projekt. Projekt rośnie głównie przez historię, bo każdy krok zachowuje swoje siatki.
+Nie ma jednej liczby; zależy to od tego, gdzie projekt jest przechowywany. W przeglądarce limit ustala przeglądarka, nie layerling: Chrome i Edge pozwalają stronie zająć do 60 % dysku, zwykle wiele gigabajtów na wszystkie projekty razem. Jeden projekt, jako .lyl lub zapisany w jednym kawałku, może mieć do 512 MB spakowany i 1 GB rozpakowany, a pojedyncza zaimportowana siatka do około 3,3 miliona trójkątów. Z pamięcią na własnym serwerze także 512 MB na projekt. Projekt rośnie głównie przez historię, bo każdy krok zachowuje swoje siatki. Mały pasek na dole, pośrodku okna, pokazuje, jak blisko tego jest projekt: wypełnia się od zieleni przez żółć i pomarańcz do czerwieni, po wskazaniu podaje rozmiar historii i zapełnienie pamięci przeglądarki, a kliknięcie otwiera kroki historii z ich rozmiarem.
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasowe-i-przekazywanie)
 

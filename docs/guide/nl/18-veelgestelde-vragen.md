@@ -130,6 +130,12 @@ Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. K
 
 Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
+### Een klik op een zijde van de weergavekubus vergrendelt het beeld. Hoe draai ik het weer vrij?
+
+Met {{ui:workspace.viewCubeLocksSideView}} aan (standaard staat het uit) houdt een klik op een zijde van de weergavekubus of de toetsen [[1]] t/m [[6]] het beeld vlak op die zijde totdat je het loslaat met [[Esc]], het slotje op de kubus of dezelfde zijde opnieuw. Wil je het beeld in plaats daarvan meteen vrij draaien, open dan de instellingen en zet onder {{ui:workspace.appearance}} de optie {{ui:workspace.viewCubeLocksSideView}} uit. Geldt voor alle ontwerpen in deze browser.
+
+Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
+
 ### Waarom flikkeren twee gelijke vlakken, of hoe zie ik dat twee vlakken precies gelijk liggen?
 
 Open de instellingen en zoek onder {{ui:workspace.appearance}} naar {{ui:workspace.flushFaces}}. Standaard staat deze op {{ui:workspace.flushFacesHatch}}, waardoor gelijke vlakken niet flikkeren en overlappende platte vlakken van geselecteerde lichamen tegenover alle andere zichtbare lichamen rustig diagonaal worden gearceerd (zeer fijne meshes boven 20.000 driehoeken worden overgeslagen). Kies {{ui:workspace.flushFacesCalm}} als je liever een rustig beeld zonder markeringen wilt, of {{ui:workspace.flushFacesFlicker}} om het eerdere flikkeren terug te brengen (dat verschilt per grafische kaart en browser).
@@ -220,7 +226,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 ### Hoe groot mag een ontwerp zijn?
 
-Er is niet één getal; het hangt ervan af waar het ontwerp staat. In de browser bepaalt de browser de grens, niet layerling: Chrome en Edge laten een site tot 60 % van de schijf gebruiken, meestal vele gigabytes voor al je ontwerpen samen. Eén ontwerp, als .lyl of in één stuk opgeslagen, mag ingepakt tot 512 MB en uitgepakt tot 1 GB zijn, en één geïmporteerde mesh tot ongeveer 3,3 miljoen driehoeken. Met serveropslag op je eigen server is het ook 512 MB per ontwerp. Wat een ontwerp groot maakt, is meestal de geschiedenis, want elke stap houdt zijn meshes.
+Er is niet één getal; het hangt ervan af waar het ontwerp staat. In de browser bepaalt de browser de grens, niet layerling: Chrome en Edge laten een site tot 60 % van de schijf gebruiken, meestal vele gigabytes voor al je ontwerpen samen. Eén ontwerp, als .lyl of in één stuk opgeslagen, mag ingepakt tot 512 MB en uitgepakt tot 1 GB zijn, en één geïmporteerde mesh tot ongeveer 3,3 miljoen driehoeken. Met serveropslag op je eigen server is het ook 512 MB per ontwerp. Wat een ontwerp groot maakt, is meestal de geschiedenis, want elke stap houdt zijn meshes. Het kleine balkje onderaan in het midden van het venster laat zien hoe dicht je ontwerp daarbij komt: het vult zich van groen via geel en oranje tot rood, als je erop wijst zie je de grootte van de geschiedenis en hoe vol de opslag van de browser is, en een klik opent de stappen van de geschiedenis met hun grootte.
 
 Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
 

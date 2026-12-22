@@ -125,6 +125,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_boolean_cut` | 구멍 개체로 솔리드 개체를 잘라냅니다 |
 | `layerling_intersect_objects` | 개체들이 서로 겹치는 부분만 남깁니다(교집합) |
 | `layerling_hull_objects` | 개체들을 수축 포장한 것처럼 하나의 볼록한 바디로 감쌉니다(볼록 껍질) |
+| `layerling_make_adapter` | 두 바디 사이에 어댑터를 만듭니다: 한쪽 끝에서 다른 쪽 끝까지의 새 바디, 속이 찬 것 또는 통로가 있는 것(어댑터) |
 | `layerling_cookie_cutter` | 개체 모양으로 쿠키 커터를 만듭니다. 반전된 윤곽선을 따라 절단 날이 있는 벽과 테두리를 생성합니다(쿠키 커터) |
 | `layerling_flexi_joints` | 납작한 바디를 좌우로 흔들리거나 위아래로 접히는 일체형 출력 관절이 달린 여러 마디로 분할합니다(플렉시 관절) |
 | `layerling_make_lid` | 위가 열린 바디에 맞는 뚜껑을 만듭니다. 끼워 넣는 방식, 덮는 방식 또는 평평한 방식 중 선택할 수 있고, 원하는 유격과 자석 홈을 추가할 수 있습니다(뚜껑) |
@@ -152,6 +153,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_create_sbc_board` | 도형 라이브러리의 {{ui:shape.sbcBoard}} 도형처럼 실제 크기의 SBC 보드를 배치합니다. Raspberry Pi, Pico, Arduino, ESP32, BIGTREETECH Pi 등 27종의 보드를 지원하며 나사 구멍과 커넥터, 측면 커넥터 주변 유격, 위치 설정 및 케이스 절단용 구멍 변환을 제공합니다 |
 | `layerling_create_fan` | 도형 라이브러리의 {{ui:shape.fan}} 도형처럼 16종의 블로워 팬과 축류 팬(예: 5015 블로워 또는 30 × 10 축류 팬)을 실제 크기로 배치합니다. 흡입구, 배출구 및 나사 구멍을 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
 | `layerling_create_folding_handle` | 도형 라이브러리의 {{ui:shape.foldingHandle}} 도형처럼 러그와 핀이 일체형으로 출력되는 접이식 운반 손잡이를 면 위나 전용 매립 트레이 안에 배치합니다 |
+| `layerling_create_energy_chain` | 도형 라이브러리의 {{ui:shape.energyChain}}처럼 케이블 체인을 놓습니다: 링크를 나선형으로 한 번에 출력하며, 10 × 15 또는 15 × 20, 원하면 끝 부품과 문을 포함합니다 |
 | `layerling_reference_image` | {{ui:import.referenceImage}} 기능처럼 사진에서 참조 이미지를 추가하거나, 이동, 회전, 보정(그림의 두 점과 실제 거리 지정), 투명도 조절 및 잠금을 수행합니다. 참조 이미지는 내보내기나 출력에 포함되지 않는 가이드입니다. `trace` 옵션은 이미지의 어둡거나 밝은 영역을 따라 그 위에 서 있는 스케치 바디를 생성합니다 |
 | `layerling_measure_section` | 절단 평면 위에서 윤곽선에 스냅되는 두 점 사이의 거리(벽 두께, 틈, 결합 유격 등)를 측정합니다 |
 | `layerling_show_overhangs` | 오버행 빗금 표시를 켜거나 끄고 각도를 설정하며, 각 바디별로 서포트가 필요한 면적을 보고합니다 |

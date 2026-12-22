@@ -139,6 +139,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分別設定。起點處寬度橫放，位於第一個彎的一側。內部可以是圓形、方形、六邊形、八邊形或實心。
 
+{{ui:bentTube.profileUChannel}}剖面是用於LED燈條、LED軟管或電線的開口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是外部尺寸，{{ui:prop.bentTubeWall}}是槽底與側壁的厚度，每個側壁外側有一條45°的凸稜。{{ui:prop.uChannelLid}}會在槽前放一個依列印方向倒放的蓋子：一塊板，兩側各有向下的裙邊，裙邊的45°卡鉤以印表機的間隙卡在凸稜下方。蓋子在每個彎曲與每次修改時都會跟著槽，兩者都可平放無支撐列印。所有剖面中，尺寸下方的一行都會顯示內部剩餘的尺寸。
+
 ## 放樣
 
 {{ui:shape.loft}} 把底部的一個輪廓接到頂部的另一個輪廓，就像 Fusion 的放樣：從一種直徑接到另一種直徑的軟管接頭、把方形風扇接到圓管上、向上逐漸變圓的支架。每一端你選擇 {{ui:prop.loftBottomOutline}} 與 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、帶 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或帶角數的 {{ui:loft.polygon}}，再加上每一端的寬度、長度與高度。{{ui:prop.loftOffsetX}} 與 {{ui:prop.loftOffsetZ}} 把頂端向側面移動，做出傾斜過渡；底端留在原處。
@@ -264,6 +266,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 設定下方的一行顯示成品尺寸。{{ui:toolInsert.ok}} 會把內襯放到平台中央，它是由托盤和它的孔組成的群組：開啟群組，可以把某一個凹槽加深、移動指槽或修改托盤。列印大的內襯之前，先拿檢視中的一個尺寸與真實工具核對一下。
 
+選擇 {{ui:toolInsert.base.gridfinity}} 時，{{ui:toolInsert.magnets}} 會在底腳下開常用的 6 × 2 mm 磁鐵孔，讓盒子吸在有磁鐵的底板上。要修改做好的內襯，選取它，在屬性面板中按 {{ui:toolInsert.edit}}：視窗會帶著建立時的設定和凹槽重新開啟，{{ui:toolInsert.update}} 在原處重新建立內襯。編輯器開著時照片還在，一切都能改；重新開啟的專案裡只保存了凹槽，所以在重新選擇照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不變。
+
 ## Wall-System
 
 適用於 IKEA Skådis 洞洞板：5 × 15 mm 的槽孔，間距 40 mm，板厚約 5 mm。與 IKEA 無關聯。
@@ -278,6 +282,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:prop.skadisHookStyle}} 在同樣的掛鉤上給板前方加一個自帶的支架：{{ui:skadis.styleStandard}} 和以前一樣只有板，{{ui:skadis.styleJ}} 是向上彎起的臂（帶 {{ui:prop.skadisOpening}}，掛耳機或線材），{{ui:skadis.styleDouble}} 是兩根末端翹起的直臂，{{ui:skadis.styleFork}} 是兩根齒，中間留出 {{ui:prop.skadisForkGap}}，放鉗子或螺絲起子，{{ui:skadis.styleShelf}} 是前緣翹起的小托板，{{ui:skadis.stylePins}} 是一排帶圓頭的掛釘，掛鑰匙；{{ui:prop.skadisArm}}（計入深度，板厚不變）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的寬度和高度範圍內把它們調大，掛更占空間的東西。
 
+{{ui:prop.skadisSnapLock}} 讓掛鉤在你取下東西時仍留在洞洞板上，預設關閉。掛板背面在頂排每個掛鉤上方切出一片彈性舌片，掛鉤落到位時，舌片的凸起會喀嗒一聲卡入槽孔的上端。取下掛鉤時，先朝自己方向拉，再用力向上抬。此時掛板會蓋住整個槽孔，因此掛鉤在板上低 9 mm，掛板至少寬 11 mm、高 26 mm、厚 4 mm。這種掛鉤請按懸掛時的樣子立著列印，只在掛鉤下方加支撐：如果正面朝下平放，舌片就會懸空列印。如需單獨的卡入式掛釘，請用 {{ui:shape.skadisSnapPeg}}。
+
 把要承載的東西——杯子、小擱板、盒子——貼在板的正面，並把兩者組合成一個零件。掛上時，把掛鉤直直插入槽中，讓零件向下落；向上抬起即可取下。列印時正面朝下平放，掛鉤朝上，並為伸到洞洞板後面的鉤唇加支撐。
 
 ### 收納盒、杯子和洞洞板
@@ -291,6 +297,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 {{ui:prop.skadisNotchLeft}}、{{ui:prop.skadisNotchFront}} 和 {{ui:prop.skadisNotchRight}} 在收納盒或杯子上切出取物缺口，不開啟時為關閉：從邊緣向下、底部為圓形的 U 形，位於壁的中間，方便取紙張或小零件。{{ui:prop.skadisNotchWidth}}（20 mm）和 {{ui:prop.skadisNotchDepth}}（15 mm）適用於所有缺口，並保持在壁內、底板之上。帶標籤夾的收納盒正面沒有缺口，那裡是插袋。
 
 {{ui:prop.skadisHookEveryRow}}: 背面每一排都用帶唇邊的掛鉤取代普通插銷，這樣又大又輕的盒子或杯子在每一排都能掛牢，底部不會翹起。掛上時所有唇邊會一起落到洞洞板後面。
+
+{{ui:prop.skadisHookMarks}} 讓你自己選擇背面的哪個槽放掛鉤、銷或什麼都不放，掛鉤板和盒子、杯子都可以。開啟後，網格從正面顯示每個位置，最上面一排在上方，依零件原來的樣子填好；點一下，掛鉤變成銷，銷變成空，空又變回掛鉤。掛鉤在板後有唇，承擔零件的重量；銷只是放在槽裡，讓零件不傾斜。寬度下面的一行隨後統計掛鉤、銷和空位的數量，如果一個掛鉤都沒有，面板會提醒你。把零件拉大後，新位置得到零件自己會放的東西；關閉後，零件又自己放置全部位置。
 
 {{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 對挖空的盒子所做的那樣：盒底上每個方向最多 30 塊隔板，平均分布，橫向的從後到前，縱向的從一側到另一側。它們沿著圓角的前角和標籤夾的口袋走，下面一行顯示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改時為 1.2 mm，{{ui:prop.skadisDividerHeight}} 不調低時到達盒緣。開啟 {{ui:prop.skadisDividerInsert}} 後，隔板變成一個可單獨取出的托盤，帶有薄底和薄壁，四周比內部小 0.25 mm：它放在盒子裡，{{ui:inspector.separateParts}} 會把它擺好以便列印。指扣缺口也會穿過托盤的壁。
 
@@ -329,6 +337,10 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 {{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用掛鉤就能把零件固定在洞洞板上：零件無需支撐即可列印，轉四分之一圈就能取下。它們參照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齊卡扣（CC BY-SA 4.0），採用其公開檔案的尺寸，因此從那裡列印的卡扣和底座也能配合。在零件要掛的位置，用圓柱作為孔在零件上開一個 28.28 mm 的圓孔，把底座放在孔底：背面貼著洞洞板，槽直立對準板上的槽。先把零件和孔組成一組，再與底座組合，否則孔也會把底座切掉。卡扣平放列印，直立穿過底座插入板上的槽，再轉四分之一圈：卡腳橫在板後，卡頭把底座拉緊。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 附有用手轉動的把手；{{ui:skadis.tClipFlush}} 止於底座內，孔外不露出任何部分。{{ui:prop.skadisBoard}} 決定卡扣長度：未上漆的 IKEA 板為 5 mm，上漆的約 5.4 mm。
 
 更簡單的做法是使用底座屬性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 設為零件在該處的厚度，將底座背面與零件背面齊平放好，再把兩者群組一次。底座會自行在零件上切出圓孔，無需事先開孔。
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} 是一個單獨的掛釘，可卡入槽孔，因此從上面取下東西時它仍留在板上。按插入時的樣子平放列印，無需支撐。讓凸鉤朝下推入槽孔，直到喀嗒一聲：上方的細彈片把掛釘向下壓，凸鉤便落到板後。取下時，頂著彈片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 決定掛臂。請依你的洞洞板測量 {{ui:prop.skadisBoard}}；掛釘晃動就把 {{ui:prop.skadisClearance}} 調小，難推進去就調大。
 
 ## VESA 板
 
@@ -372,6 +384,18 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 在 {{ui:foldingHandle.mount}} 下，{{ui:foldingHandle.mount.external}} 把支座放在你拖放提把的面上：將它與主體群組，支座就會與主體連成一體，而提把保持活動。{{ui:foldingHandle.mount.recessed}} 把提把放進自帶的托槽：底板和邊框圍成一個凹槽，折疊的提把躺在其中，頂面與邊框齊平，橫桿前留有放手指的空間。卡片會顯示托槽的尺寸：把它沉入同樣厚度的壁中，或用方塊孔切出同樣大小的開口再放入托槽。每次修改都會繞著銷軸重新產生提把，所以它會留在原處。
 
+## 拖鏈
+
+{{ui:library.section.systems}} 中的 {{ui:shape.energyChain}} 是一體列印的拖鏈,側躺成螺旋形,鏈環從第一層起就在銷軸上轉動。每節鏈環下側內板上的鳥嘴搭在下一節的底面上:它讓拖鏈保持筆直,略微超過筆直,這樣永遠不會往另一側下垂,而且只能往一個方向彎曲,直到最小半徑(10 × 15 為 R18,15 × 20 為 R27)。15 × 20 是放大的 10 × 15:側面看到的尺寸全部 1.5 倍,寬度方向 20/15 倍。
+
+在它的卡片上選擇 {{ui:energyChain.size}} 和 {{ui:energyChain.length}}:滑桿每次增加或減少一節,輸入框接受所選單位的長度,依整節取整。下方卡片顯示共幾節以及拖鏈長度:開啟 {{ui:energyChain.ends}} 時從一個端件外緣量到另一個,關閉時首尾之間;最多 1500 mm。{{ui:energyChain.pinPlay}} 是每根銷軸在孔中的間隙:孔不變,銷軸變細或變粗,直線止擋隨之調整,因此任何間隙下拖鏈都保持筆直。{{ui:energyChain.windows}} 在通道側壁上開窗,讓拖鏈更輕。開啟 {{ui:energyChain.ends}} 時,螺旋兩端各有一個端件——帶四個沉頭螺絲孔的 U 形支架(M3,15 × 20 為 M4),兩扇滑門立在拖鏈旁邊。那裡放不下時,會放到列印板的空角上;整條拖鏈放不下列印板時,卡片會提示。
+
+請用 PETG 列印:PLA 的鏈板在拆開時會斷裂。鏈環不需支撐。在 Bambu Studio 中想要乾淨的橋接:製程 → 品質 → 進階:Bridge flow 1.6(1.5 到 1.8),製程 → 速度:Bridge 10 mm/s;這些是用 PETG 試過的數值,請在自己的印表機上用試件微調。端件需要在切片軟體中手動塗畫支撐,兩個都在 U 形支架頂壁下方。沒有端件時,則是拖鏈最後(最外側)一節需要支撐,在底部、銷軸周圍。使用 支撐 → Top Z distance 0.1 mm 和 Base pattern Grid。門豎立在端面上列印,不需支撐。
+
+![塗畫支撐後切片:左為沒有端件時拖鏈的最後一節(底部銷軸周圍有支撐);右為端件(U 形支架頂壁下方有支撐)。](still:energy-chain-end-supports)
+
+![支撐塗畫位置:左為最後一節底部、銷軸周圍;右為端件 U 形支架頂壁下方。](still:energy-chain-support-paint)
+
 ## 彈性關節（Flexi）
 
 {{ui:editor.tool.flexi}} 把一個扁平的實體變成可以活動的小玩偶，例如魚、蛇或龍，一次列印成型（print-in-place）。實體由你自己畫或搭建，例如用草圖或擠出的 SVG。工具沿實體長度橫向把它切成若干節，並在每個切口處加一個關節：一節帶著一根直立的軸，中間比上下兩端粗，下一節帶間隙地把它包住。這樣關節既能卡住又不會黏連，所有斜面都是 45°，不需支撐即可列印。各節之間留出一道楔形缺口，寬度對應各節向兩側擺動的角度。
@@ -413,6 +437,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 對於航模電池和馬達，清單裡有{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}和{{ui:port.mpx}}，橫放，四周比插頭大約寬 0.25 mm，讓插頭能穿過——尺寸取自 Amass 和 Multiplex 的圖紙。{{ui:port.dsub9}}是序列埠（RS-232 或 RS-485）插頭的面板開孔，兩側像插頭一樣傾斜。它的兩個螺絲孔（3.18 mm）一併帶上，相距 24.99 mm，位於開口的中間高度：開口和孔是一個群組，會一起移動和旋轉，與牆壁成組後三者一起被切開。
 
 對於 Anderson Powerpole（PP15、PP30 和 PP45），清單裡有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外殼並排拼插，每極 7.9 mm，留出燕尾榫凸舌的位置，四周約有 0.25 mm 餘量——尺寸來自 Anderson 的圖紙。
+
+對於音訊與機殼前面板，清單中有{{ui:port.audioJack35}}和{{ui:port.rca}}：以螺帽固定的面板插座所需的直徑6.0 mm與9.93 mm圓孔（M6與3/8-32螺紋，依據Same Sky與Switchcraft的圖面）。{{ui:port.toslink}}為10 × 8.7 mm，用於牆後電路板上Toslink模組的前端（Toshiba TORX147），中心上方10 mm處有一個3.2 mm孔，供其M3自攻螺絲使用，並像D-Sub的孔一樣與它組成一組。{{ui:port.button12}}到{{ui:port.button22}}是廠商為面板按鈕給出的圓孔：12.2、16.2、19.2與22.3 mm。帶螺絲孔的群組（{{ui:port.toslink}} 或 {{ui:port.dsub9}}）被選取時會顯示開口的設定，因此可以在 {{ui:prop.portPreset}} 中更換插座：換成其他插座會移除螺絲孔，或帶來它自己的螺絲孔。
 
 它預設為挖空體，朝向前方。把 {{ui:prop.portDepth}} 設得比壁厚稍大，移到電路板上接頭所在的位置，再與外殼組合。用於側壁時，繞垂直軸旋轉 90°。
 

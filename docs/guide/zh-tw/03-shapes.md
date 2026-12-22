@@ -17,18 +17,18 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 選一個形狀。它會跟著滑鼠指標，並在你點擊的位置落下。把它移到實體上方，它會貼在指標底下的面上，斜面也一樣，就像 Tinkercad 的 Cruise；移到空白平台上方，則落在工作平面。[[Esc]] 取消放置。等待點擊的工具（例如捲尺、角尺、備註、{{ui:camera.placeWorkplane}}、{{ui:editor.tool.layFlat}} 或邊緣工具）在你選取形狀時會被關掉，因此那一下點擊就是放置形狀。反過來，開啟其中一個工具也會把形狀放下。如果你希望形狀直接出現在平台中央，可以在設定中關閉點擊放置（{{ui:workspace.controls}} 區域的 {{ui:workspace.cruise}} 開關）。
 
-在一個面上,指標靠近面中心時形狀會吸附到該面的中心,就像吸附到角或邊一樣;按住 [[Alt]] 可放在任意位置。如果從形狀庫把它拖到一個面上,它總是落在面的中心,按住 [[Alt]] 則落在放開的位置。
+在一個面上,指標靠近面中心時形狀會吸附到該面的中心,就像吸附到角或邊一樣;按住 [[Alt]] 可放在任意位置。如果從形狀庫把它拖到一個面上,它總是落在面的中心,按住 [[Alt]] 則落在放開的位置。它也會以同樣的方式吸附到孔的中心。
 
 形狀庫提供：
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.torus}} 和 {{ui:shape.sector}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 從一個輪廓過渡到另一個輪廓的 {{ui:shape.loft}}，例如從方形到圓形，{{ui:shape.tube}}，由最多十二段直管與其間的彎角組成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** 用於螺絲頭的 {{ui:shape.counterbore}} 與 {{ui:shape.countersink}}、用於水平孔的 {{ui:shape.teardrop}}，以及用於 USB、HDMI、DisplayPort 與 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你選取的實體上開出孔；它們不能拖入設計。用{{ui:shape.keyhole}}可以把零件掛在牆上的釘子或螺絲上。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺桿、螺絲、螺帽與螺紋孔）、沉頭螺絲下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、可一體列印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可摺平的提把，一體列印）、{{ui:shape.dovetail}} 與 {{ui:shape.pipeClamp}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.enclosure}}：** 用於熱熔螺母與自攻螺絲的 {{ui:shape.screwBoss}}、附卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撐板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}} 與 {{ui:shape.bearing}}。
-- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過牆壁），以及 {{ui:shape.vesaPlate75}}。
-- **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}} 和 {{ui:shape.skadisEdgeJoiner}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
+- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過牆壁）、{{ui:shape.vesaPlate75}}，以及 {{ui:shape.energyChain}}。
+- **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 與 {{ui:shape.qrCode}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用於握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是量測工具，永遠不會出現在匯出檔案中。
@@ -94,7 +94,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ### 選擇顏色
 
-點擊實體屬性中的 {{ui:inspector.solid}} 會開啟顏色卡片，標題為 {{ui:inspector.shapeColor}}。最上方顯示實體目前顏色的十六進位值。點擊它即可輸入或貼上顏色代碼，例如 #5EBDDB（5ebddb 和簡寫 #5bd 也可以），然後按 [[Enter]]：實體就會變成這個顏色；選取多個實體時，它們全部變色。[[Esc]] 保留原本的顏色。下方是色盤中的現成顏色；點擊其中一種就會為實體上色並關閉卡片。
+點擊實體屬性中的 {{ui:inspector.solid}} 會開啟顏色卡片，標題為 {{ui:inspector.shapeColor}}。最上方顯示實體目前顏色的十六進位值。點擊它即可輸入或貼上顏色代碼，例如 #5EBDDB（5ebddb 和簡寫 #5bd 也可以），然後按 [[Enter]]：實體就會變成這個顏色；選取多個實體時，它們全部變色。[[Esc]] 保留原本的顏色。下方是色盤中的現成顏色；點擊其中一種就會為實體上色並關閉卡片。將指標停留在色盤、已保留顏色或最近使用顏色的色塊上時，檢視中的實體會立即預覽該顏色，點擊之前不會改動模型。
 
 {{ui:inspector.custom}} 會開啟瀏覽器的選色器，讓你選自訂顏色。它提供什麼取決於瀏覽器：在 Chrome 與 Edge 中，它有顏色欄位、色相滑桿、可從螢幕任何位置取色的滴管，以及可切換為 HEX、RGB 或 HSL 的色值（用旁邊的箭頭切換）。關閉選色器或在它外面點擊時，顏色才會生效。
 
@@ -223,6 +223,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ![帶有表面紋理的兩個圓柱：蜂巢與滾花。](shot:surface-texture)
 
+沿 Z 方向一層層疊起的副本（例如格柵或一疊圓環）不是表面紋理：用{{ui:editor.tool.array}}的{{ui:array.layers}}來做。
+
 1. 選擇 {{ui:inspector.surfacePattern}}、它的 {{ui:inspector.surfaceSpacing}} 和 {{ui:inspector.surfaceDepth}}。{{ui:inspector.surfaceDirection}} 決定紋理是壓進實體還是凸出實體。對於 {{ui:surfaceTexture.bumps}}，{{ui:inspector.surfaceBumpShape}} 可在 {{ui:surfaceTexture.bumpDome}}、{{ui:surfaceTexture.bumpCone}}、{{ui:surfaceTexture.bumpSoft}} 和 {{ui:surfaceTexture.bumpFlat}} 之間選擇。在 {{ui:inspector.surfaceBumpGrid}} 下，它們可以 {{ui:surfaceTexture.bumpGridStaggered}}（每隔一列錯開半個間距），或排成 {{ui:surfaceTexture.bumpGridStraight}}。 清單依群組顯示圖樣：{{ui:inspector.surfacePatternGroupGrip}}、{{ui:inspector.surfacePatternGroupGeometric}}、{{ui:inspector.surfacePatternGroupFabric}}、{{ui:inspector.surfacePatternGroupMaterial}}、{{ui:inspector.surfacePatternGroupBuilding}}和{{ui:inspector.surfacePatternGroupOwn}}。
 2. 在 {{ui:inspector.surfaceProjection}} 下，杯子、旋鈕或把手等圓形實體選 {{ui:surfaceTexture.cylinder}}。圖案繞 {{ui:inspector.surfaceAxis}} 一圈，間距會略作取整，使一圈正好是整數個凹槽或單元：圖案閉合，沒有接縫。{{ui:surfaceTexture.allRound}} 適合不是圓形的實體，{{ui:surfaceTexture.flatProjection}} 適合從上方看的蓋子或平板。保持 {{ui:surfaceTexture.auto}}，Layerling 會替你選擇：圓形實體以及像盒子這樣直立的稜角實體用 {{ui:surfaceTexture.cylinder}}（圖案沿外輪廓走，無接縫地繞過稜邊，凸起的圖案會順著稜邊彎過去），其他稜角實體用 {{ui:surfaceTexture.allRound}}。在球體或其他各個方向都圓的物體上，繞軸鋪設的圖案越往上越被擠壓，並在頂部匯成星形。對於 {{ui:surfaceTexture.honeycomb}}、{{ui:surfaceTexture.bumps}}、{{ui:surfaceTexture.cells}}、{{ui:surfaceTexture.hammered}} 和 {{ui:surfaceTexture.topographic}}，可以改用 {{ui:surfaceTexture.even}}，在球體和類似的穹頂狀物體上 {{ui:surfaceTexture.auto}} 也會自動選用它：圖案均勻分布在表面本身，頂部與中間一樣大。將 {{ui:inspector.surfaceTopFree}} 設為 0，圖案就能一直鋪到頂端。
 3. 點擊 {{ui:inspector.surfaceApply}}。大的實體需要幾秒鐘，期間可以繼續工作。
@@ -289,7 +291,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:paint.eraser}} 用同樣的工具把顏色去掉，{{ui:paint.clear}} 一次去掉全部顏色。每一筆都是獨立的一步，所以 [[Ctrl]]+[[Z]] 會復原最後一筆。兩筆之間仍然可以像平常一樣用滑鼠右鍵旋轉檢視；{{ui:paint.done}} 或 [[Esc]] 關閉面板。{{ui:paint.gaps}} 用於收尾：小於 {{ui:paint.gapArea}} 的單色區域會變成周圍的顏色，零散斑點消失，印表機換色更少。
 
-圓和套索的邊緣會切進實體的網格：長方體面上的圓是圓的，而不是幾個三角形，實體也保持封閉。顏色屬於實體：它隨實體移動和旋轉，調整尺寸時隨之拉伸；修改後找不到位置的筆畫會被略過。匯出 3MF 時顏色會寫成已上色的面，OrcaSlicer、Bambu Studio 和 PrusaSlicer 會用各自的線材列印（見[檔案與儲存](chapter:files-and-saving)）；OBJ 也保留顏色，STL 仍是單色。
+圓和套索的邊緣會切進實體的網格：長方體面上的圓是圓的，而不是幾個三角形，實體也保持封閉。顏色屬於實體：它隨實體移動和旋轉，調整尺寸時隨之拉伸；修改後找不到位置的筆畫會被略過。匯出 3MF 時顏色會寫成已上色的面，OrcaSlicer、Bambu Studio 和 PrusaSlicer 會用各自的線材列印（見[檔案與儲存](chapter:files-and-saving)）；OBJ 也保留顏色，STL 仍是單色。反過來，在這些切片軟體中塗過色的 3MF 會把塗色的面作為實體上的顏色帶進來，你可以像自己塗的一樣修改它。
 
 切成一個實體的群組（例如帶孔的長方體）按一個實體上色：請在切出孔之後再上色，打開群組修改後顏色仍會保留。集合中的零件要逐一上色。把已上色的實體和其他實體組成群組後，它作為零件保留顏色，取消群組後會再次顯示。不封閉的匯入網格會按它自己的三角形上色。
 
@@ -353,6 +355,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ![依列印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
+- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}或{{ui:pictureFrame.pictures.hinge}}，用於兩張同樣尺寸的照片。並排時兩張照片共用中間一根邊條，整個相框作為一體掛在牆上。帶鉸鏈時是兩個相框，像打開的書一樣立在架子上：{{ui:inspector.separateParts}}把它們分開，這樣每個都能單獨背面朝下列印。然後在每個鉸鏈裡穿入一段 1.75 mm 線材作為銷軸，長度寫在設定下方的提示裡。鉸鏈需要一條直邊，因此橢圓形會改用共用邊條。
 - {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 決定裁口有多深。開啟 {{ui:pictureFrame.mat}} 後，照片前面會放一張卡紙；{{ui:pictureFrame.matBorder}} 是卡紙在照片四周露出的寬度，相框也隨之變大同樣的尺寸。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（搭配 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。
@@ -474,9 +477,9 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ![帶凸點底板上的 2 × 4 積木塊及其設定：類型、常用尺寸、以凸點數計的長與寬、以板數計的高度。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.axle}}, {{ui:brick.type.pin}}, {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 軸、銷、齒輪和車輪可插入銷孔和其他零件的十字孔;齒輪每顆凸點大小有 8 個齒,所以裝在相隔整數顆凸點的銷孔上的齒輪能互相嚙合。齒輪和車輪平放列印,銷豎著列印,軸側放列印。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齒輪和車輪套在你自己的十字軸上轉動,軸穿過它們的十字孔;齒輪每顆凸點大小有 8 個齒,所以裝在相隔整數顆凸點的軸上的齒輪能互相嚙合。齒輪和車輪平放列印。
 
-{{ui:brick.type.beam}}和{{ui:brick.type.crank}}同樣可以裝銷和軸：帶孔樑每個凸點處都有銷孔，高度等於寬度，所以一根長 2 個凸點的銷能固定兩根樑；曲柄一端有十字孔，另一端有把手。{{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。
+{{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。
 適用於你已有的積木的凸點。
 
 - {{ui:brick.type}} 改變零件的種類。薄板、磚、平滑板和底板都是 {{ui:brick.type.block}}，只在高度、凸點和底面上不同。
@@ -486,3 +489,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。
 
 外框跟隨設定。拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
+
+## 箭頭
+
+{{ui:shape.arrow}}是一個扁平的箭頭，用來指示方向，例如旋鈕往哪邊轉。把它放在面上，像其他形狀一樣做成凸起或凹陷即可。
+
+- 直線箭頭沿長度方向指示，{{ui:prop.arrowHeadWidth}}是它的寬度。弧形箭頭沿圓周順時針走向：{{ui:prop.diameter}}是箭頭尖端部分的外緣，{{ui:prop.arrowAngle}}決定它繞多遠。
+- {{ui:prop.arrowShaft}}和{{ui:prop.arrowHead}}決定外形，{{ui:prop.arrowDouble}}增加第二個箭頭，{{ui:prop.arrowReverse}}反轉弧形箭頭的方向。

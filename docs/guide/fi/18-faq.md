@@ -130,6 +130,12 @@ Ylä-näkymä kääntää katselusuunnan aina niin, että tulostusalustan etureu
 
 Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
 
+### Näkymäkuution sivun napsauttaminen lukitsee näkymän. Miten käännän sitä vapaasti?
+
+Kun {{ui:workspace.viewCubeLocksSideView}} on käytössä (oletuksena se ei ole), näkymäkuution sivun napsautus tai näppäimet [[1]]–[[6]] pitävät näkymän tasaisena kyseisellä sivulla, kunnes vapautat sen [[Esc]]-näppäimellä, kuution lukosta tai samalta sivulta uudelleen. Jos haluat kääntää näkymää heti vapaasti, avaa asetukset ja poista {{ui:workspace.viewCubeLocksSideView}} käytöstä kohdassa {{ui:workspace.appearance}}. Koskee kaikkia tämän selaimen malleja.
+
+Lisätietoja: [Ulkoasu: näkymä](chapter:view-and-workplane#appearance-the-view)
+
 ### Miksi kaksi samassa tasossa olevaa pintaa välkkyy, tai miten näen, että ne ovat samassa tasossa?
 
 Avaa asetukset ja etsi kohdasta {{ui:workspace.appearance}} asetus {{ui:workspace.flushFaces}}. Oletuksena se on {{ui:workspace.flushFacesHatch}}, joka estää tasopintojen välkkymisen ja korostaa valittujen kappaleiden sekä muiden näkyvien kappaleiden päällekkäiset tasopinnat rauhallisella vinoviivoituksella (hyvin tiheät yli 20 000 kolmion verkot ohitetaan). Valitse {{ui:workspace.flushFacesCalm}}, jos haluat rauhallisen näkymän ilman merkintöjä, tai {{ui:workspace.flushFacesFlicker}} palauttaaksesi aiemman välkkymisen (joka vaihtelee näytönohjaimen ja selaimen mukaan).
@@ -220,7 +226,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Kuinka suuri suunnitelma voi olla?
 
-Yhtä yksittäistä rajaa ei ole; se riippuu siitä, missä suunnitelmaa säilytetään. Selaimessa rajan asettaa selain, ei layerling: Chrome ja Edge sallivat sivuston käyttää enintään 60 % levystä, eli yleensä monta gigatavua kaikille suunnitelmillesi yhteensä. Yksi suunnitelma .lyl-tiedostona tai yhtenä kokonaisuutena tallennettuna voi olla pakattuna enintään 512 MB ja purettuna 1 GB, ja yksittäinen tuotu verkko enintään noin 3,3 miljoonaa kolmiota. Omalla palvelimella palvelintallennustilassa raja on 512 MB suunnitelmaa kohden. Suunnitelmaa kasvattaa eniten sen historia, sillä jokainen vaihe säilyttää verkkonsa.
+Yhtä yksittäistä rajaa ei ole; se riippuu siitä, missä suunnitelmaa säilytetään. Selaimessa rajan asettaa selain, ei layerling: Chrome ja Edge sallivat sivuston käyttää enintään 60 % levystä, eli yleensä monta gigatavua kaikille suunnitelmillesi yhteensä. Yksi suunnitelma .lyl-tiedostona tai yhtenä kokonaisuutena tallennettuna voi olla pakattuna enintään 512 MB ja purettuna 1 GB, ja yksittäinen tuotu verkko enintään noin 3,3 miljoonaa kolmiota. Omalla palvelimella palvelintallennustilassa raja on 512 MB suunnitelmaa kohden. Suunnitelmaa kasvattaa eniten sen historia, sillä jokainen vaihe säilyttää verkkonsa. Ikkunan alareunan keskellä oleva pieni palkki näyttää, kuinka lähellä suunnitelmasi on sitä: se täyttyy vihreästä keltaisen ja oranssin kautta punaiseen, osoittamalla näet historian koon ja selaimen tallennustilan täyttöasteen, ja napsautus avaa historian vaiheet kokoineen.
 
 Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
 

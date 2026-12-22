@@ -96,6 +96,7 @@ export const GUIDE_SECTIONS = {
   deleteFace: { chapter: "edges", "pt-br": "excluindo-faces", de: "flaechen-loeschen", en: "deleting-faces", nl: "vlakken-verwijderen", fr: "supprimer-des-faces", ru: "udalenie-graney", cs: "mazani-ploch", sl: "brisanje-ploskev", es: "eliminar-caras", sv: "ta-bort-ytor" },
   threads: { chapter: "threads", "pt-br": "roscas", de: "gewinde", en: "threads", nl: "schroefdraad", ru: "rezba", cs: "zavity", sl: "navoj", hu: "menetek", es: "roscas", sv: "gaengor" },
   gears: { chapter: "threads", "pt-br": "engrenagens", de: "zahnraeder", en: "gears", nl: "tandwielen", ru: "shesterni", cs: "ozubena-kola", sl: "zobniki", hu: "fogaskerekek", es: "engranajes", sv: "kugghjul" },
+  energyChain: { chapter: "threads", ar: "energy-chain", cs: "energeticky-retez", da: "kabelk-de", de: "energiekette", en: "energy-chain", es: "cadena-portacables", fi: "kaapeliketju", fr: "chaine-porte-cables", he: "energy-chain", hu: "energialanc", it: "catena-portacavi", ja: "energy-chain", ko: "energy-chain", ms: "rantai-kabel", nb: "kabelkjede", nl: "kabelrups", pl: "prowadnik-kabli", "pt-br": "esteira-porta-cabos", "pt-pt": "calha-porta-cabos", ro: "lant-portcablu", ru: "kabel-kanal", sl: "energijska-veriga", sv: "kabelkedja", th: "energy-chain", tr: "kablo-zinciri", "zh-cn": "energy-chain", "zh-tw": "energy-chain" },
   springs: { chapter: "threads", "pt-br": "molas", de: "federn", en: "springs", nl: "veren", ru: "pruzhiny", cs: "pruziny", sl: "vzmeti", hu: "rugok", es: "muelles", sv: "fjaedrar" },
   bentTubes: { chapter: "threads", "pt-br": "tubos-curvados", de: "gebogene-rohre", en: "bent-tubes", nl: "gebogen-buizen", ru: "izognutye-truby", cs: "ohnute-trubky", sl: "ukrivljene-cevi", hu: "hajlitott-csoevek", es: "tubos-curvados", sv: "boejda-roer" },
   loft: { chapter: "threads", "pt-br": "transicao", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft" },
@@ -111,6 +112,8 @@ export const GUIDE_SECTIONS = {
   brick: { chapter: "shapes", en: "building-bricks", cs: "stavebnicove-kostky", da: "byggeklodser", de: "bausteine", es: "bloques-de-construccion", fi: "rakennuspalikat", fr: "briques-de-construction", hu: "epitokockak", it: "mattoncini", ms: "blok-binaan", nb: "byggeklosser", nl: "bouwstenen", pl: "klocki", "pt-br": "blocos-de-montar", "pt-pt": "blocos-de-construcao", ro: "caramizi-de-constructie", ru: "detali-konstruktora", sl: "gradniki", sv: "byggklossar", tr: "yap-bloklar" },
   modelHouses: { chapter: "shapes", en: "building-parts-for-model-houses", cs: "stavebni-dily-pro-modely-domu", da: "bygningsdele-til-modelhuse", de: "bauteile-fuer-modellhaeuser", es: "piezas-para-casas-en-miniatura", fi: "rakennusosia-pienoistaloihin", fr: "elements-pour-maisons-miniatures", hu: "epueletelemek-maketthazakhoz", it: "elementi-per-case-in-miniatura", ms: "bahagian-bangunan-untuk-rumah-model", nb: "bygningsdeler-til-modellhus", nl: "bouwdelen-voor-modelhuizen", pl: "elementy-budynkow-do-makiet-domow", "pt-br": "pecas-de-construcao-para-casas-em-miniatura", "pt-pt": "pecas-de-construcao-para-casas-em-miniatura", ro: "elemente-de-constructie-pentru-case-in-miniatura", ru: "detali-dlya-modeley-domov", sl: "gradbeni-deli-za-modelne-hise", sv: "husdelar-foer-modellhus", tr: "maket-evler-icin-yap-parcalar" },
   pipeClamp: { chapter: "shapes", en: "pipe-clamp", cs: "trubkova-objimka", da: "r-rb-jle", de: "rohrschelle", es: "abrazadera-de-tubo", fi: "putkikiinnike", fr: "collier-de-serrage", hu: "csobilincs", it: "fascetta-per-tubo", ms: "pengapit-paip", nb: "r-rklemme", nl: "buisklem", pl: "obejma-rurowa", "pt-br": "abracadeira-de-tubo", "pt-pt": "abracadeira-de-tubo", ro: "colier-de-teava", ru: "khomut-dlya-truby", sl: "objemka-za-cev", sv: "roerklaemma", tr: "boru-kelepcesi" },
+  // The arrow (Discussion #2961) has its section at the end of the shapes chapter, after the building bricks.
+  arrow: { chapter: "shapes", en: "arrow", de: "pfeil", fr: "fleche", nl: "pijl", ru: "strelka", cs: "sipka", sl: "puscica", da: "pil", es: "flecha", it: "freccia", pl: "strzalka", fi: "nuoli", hu: "nyil", ms: "anak-panah", nb: "pil", "pt-br": "seta", "pt-pt": "seta", ro: "sageata", sv: "pil", tr: "ok" },
   // The keyhole hanger (Discussion #2788) has its section at the end of the shapes chapter, after the pipe clamp.
   keyhole: { chapter: "shapes", en: "keyhole-hanger", de: "schluesselloch-aufhaenger", fr: "accroche-en-trou-de-serrure", nl: "sleutelgat-ophanging", ru: "podves-zamochnaya-skvazhina", cs: "zavesny-otvor-klicova-dirka", sl: "obesalo-s-kljucavnicno-odprtino", da: "n-glehulsoph-ng", es: "colgador-de-ojo-de-cerradura", it: "asola-a-buco-di-serratura", pl: "otwor-na-zawieszenie-dziurka-od-klucza", fi: "avaimenreikaeripustin", hu: "kulcslyuk-akaszto", ms: "penyangkut-lubang-kunci", nb: "n-kkelhullsoppheng", "pt-br": "furo-de-pendurar-tipo-fechadura", "pt-pt": "furo-de-pendurar-tipo-fechadura", ro: "agatatoare-tip-gaura-de-cheie", sv: "nyckelhalsupphaengning", tr: "anahtar-deligi-ask" },
   skadis: { chapter: "threads", "pt-br": "wall-system", de: "wall-system", en: "wall-system", nl: "wall-system", ru: "wall-system", cs: "wall-system", sl: "wall-system", hu: "wall-system", es: "wall-system", sv: "wall-system" },
@@ -226,6 +229,7 @@ type GuideShape = {
   imagePlate?: unknown;
   fan?: unknown;
   foldingHandle?: unknown;
+  energyChain?: unknown;
 };
 
 export function guideSectionForShape(shape: GuideShape): GuideSection {
@@ -243,6 +247,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.fan) return "addShape";
   // A folding handle (Discussion #1897) too.
   if (shape.foldingHandle) return "addShape";
+  if (shape.energyChain) return "energyChain";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.
@@ -319,6 +324,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "ribs";
     case "teardrop":
       return "teardrop";
+    case "arrow":
+      return "arrow";
     case "keyhole":
       return "keyhole";
     case "port":

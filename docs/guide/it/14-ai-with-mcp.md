@@ -125,6 +125,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_boolean_cut` | Sottrae i fori dai solidi. |
 | `layerling_intersect_objects` | Conserva solo la parte comune agli oggetti (intersezione). |
 | `layerling_hull_objects` | Avvolge gli oggetti in un unico corpo convesso, come con la pellicola termoretraibile (involucro). |
+| `layerling_make_adapter` | crea un adattatore tra due corpi: un nuovo corpo dall’estremità dell’uno all’estremità dell’altro, pieno o con un passaggio (Adattatore) |
 | `layerling_cookie_cutter` | crea uno stampino per biscotti dagli oggetti: una parete con tagliente e un bordo attorno al contorno specchiato (Stampino per biscotti) |
 | `layerling_flexi_joints` | taglia un corpo piatto in maglie con giunti stampati in posizione che oscillano di lato o si piegano su e giù (Giunti flexi) |
 | `layerling_make_lid` | crea un coperchio per un corpo aperto in alto: a incastro, sovrapposto o piatto, con l'accoppiamento scelto e, se vuoi, con magneti (Coperchio) |
@@ -152,6 +153,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_create_sbc_board` | Posiziona una scheda SBC in grandezza reale, come {{ui:shape.sbcBoard}} nella raccolta di forme: 27 schede tra cui Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, con fori e connettori, il gioco attorno ai connettori sul bordo, la posizione e come foro per ritagliare un case |
 | `layerling_create_fan` | Posiziona una ventola in grandezza reale, come {{ui:shape.fan}} nella raccolta di forme: 16 ventole radiali e assiali (come la radiale 5015 o l'assiale 30 x 10); ingresso, uscita e fori delle viti possono sporgere per attraversare una parete |
 | `layerling_create_folding_handle` | posiziona una maniglia ribaltabile, come {{ui:shape.foldingHandle}} nella raccolta di forme: stampata già montata con supporti e perni, su una faccia o incassata in una vaschetta sua |
+| `layerling_create_energy_chain` | posiziona una catena portacavi, come {{ui:shape.energyChain}} nella libreria di forme: le maglie a spirale stampate in un pezzo, 10 × 15 o 15 × 20, con terminali e sportelli se richiesti |
 | `layerling_reference_image` | aggiunge un'immagine di riferimento da un'immagine, come {{ui:import.referenceImage}}, oppure ne sposta, ruota, calibra (due punti dell'immagine e la loro distanza reale), rende trasparente o blocca una: una guida che non viene mai esportata né stampata; `trace` trasforma la parte scura o chiara in un corpo di schizzo appoggiato sopra |
 | `layerling_measure_section` | Misura su un piano di sezione tra due punti agganciati al contorno: spessore delle pareti, spazi e accoppiamenti. |
 | `layerling_show_overhangs` | Attiva o disattiva la visualizzazione dei sovrasbalzi, ne imposta l’angolo e indica per ogni corpo l’area che richiederebbe supporti. |

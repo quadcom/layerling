@@ -130,6 +130,12 @@ Alto gira sempre la vista in modo che il fronte del piatto stia in basso. Se pri
 
 Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
 
+### Fare clic su una faccia del cubo della vista blocca la vista. Come la ruoto liberamente?
+
+Con {{ui:workspace.viewCubeLocksSideView}} attivato (di norma è disattivato), un clic su una faccia del cubo della vista o i tasti da [[1]] a [[6]] mantengono la vista piatta su quel lato finché non la liberi con [[Esc]], il lucchetto sul cubo o la stessa faccia. Per ruotare subito liberamente la vista, apri le impostazioni e sotto {{ui:workspace.appearance}} disattiva {{ui:workspace.viewCubeLocksSideView}}. Vale per tutti i progetti di questo browser.
+
+Per saperne di più: [Aspetto: vista](chapter:view-and-workplane#appearance-the-view)
+
 ### Perché due facce a filo sfarfallano, o come faccio a vedere che due facce sono a filo?
 
 Apri le impostazioni e cerca {{ui:workspace.flushFaces}} sotto {{ui:workspace.appearance}}. Per impostazione predefinita è su {{ui:workspace.flushFacesHatch}}, che evita lo sfarfallio delle facce a filo ed evidenzia con un tratteggio diagonale calmo le facce piane sovrapposte dei corpi selezionati rispetto a tutti gli altri corpi visibili (le mesh molto fitte oltre 20.000 triangoli vengono saltate). Scegli {{ui:workspace.flushFacesCalm}} se preferisci una vista stabile senza alcun segno, oppure {{ui:workspace.flushFacesFlicker}} per riattivare lo sfarfallio precedente (che varia in base alla scheda grafica e al browser).
@@ -220,7 +226,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Quanto può essere grande un progetto?
 
-Non c'è un solo numero; dipende da dove si trova il progetto. Nel browser il limite lo decide il browser, non layerling: Chrome ed Edge permettono a un sito fino al 60 % del disco, di solito molti gigabyte per tutti i tuoi progetti insieme. Un progetto, come .lyl o salvato in un pezzo solo, può arrivare a 512 MB compresso e 1 GB decompresso, e una singola mesh importata a circa 3,3 milioni di triangoli. Con l'archivio su un tuo server, anche lì 512 MB per progetto. A far crescere un progetto è soprattutto la cronologia, perché ogni passo conserva le sue mesh.
+Non c'è un solo numero; dipende da dove si trova il progetto. Nel browser il limite lo decide il browser, non layerling: Chrome ed Edge permettono a un sito fino al 60 % del disco, di solito molti gigabyte per tutti i tuoi progetti insieme. Un progetto, come .lyl o salvato in un pezzo solo, può arrivare a 512 MB compresso e 1 GB decompresso, e una singola mesh importata a circa 3,3 milioni di triangoli. Con l'archivio su un tuo server, anche lì 512 MB per progetto. A far crescere un progetto è soprattutto la cronologia, perché ogni passo conserva le sue mesh. La piccola barra in basso al centro della finestra mostra quanto il progetto è vicino a quel limite: si riempie dal verde al rosso passando per giallo e arancione; passandoci sopra indica la dimensione della cronologia e quanto è pieno lo spazio del browser, e un clic apre i passaggi della cronologia con la loro dimensione.
 
 Per saperne di più: [Fare copie di sicurezza e condividere i progetti](chapter:files-and-saving#fare-copie-di-sicurezza-e-condividere-i-progetti)
 

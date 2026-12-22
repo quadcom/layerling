@@ -139,6 +139,8 @@ U kulatého profilu nastavuješ {{ui:prop.outerDiameter}}, u čtvercového, šes
 
 Profil {{ui:bentTube.profileRectangle}} je plochá štěrbina: {{ui:prop.height}} a {{ui:prop.width}} se nastavují zvlášť. Na začátku leží šířka napříč, na straně prvního ohybu. Uvnitř může být kulatý, čtvercový, šestiúhelníkový, osmiúhelníkový nebo plný.
 
+Profil {{ui:bentTube.profileUChannel}} je otevřený kanál pro LED pásek, LED hadici nebo kabely (Discussion #2929): {{ui:prop.height}} a {{ui:prop.width}} jsou vnější rozměry, {{ui:prop.bentTubeWall}} je dno a boky a na vnější straně každého boku běží žebro 45°. {{ui:prop.uChannelLid}} položí před kanál víko, vzhůru nohama, jak se tiskne: desku s límcem dolů na každé straně, jehož háček 45° zacvakne pod žebro, s vůlí tiskárny. Víko sleduje kanál každým ohybem i změnou a obojí se tiskne naležato bez podpěr. U každého profilu řádek pod rozměrem říká, kolik zbývá uvnitř.
+
 ## Propojení profilů
 
 {{ui:shape.loft}} propojí dolní a horní obrys podobně jako loft ve Fusion: redukci hadice, čtvercový ventilátor s kruhovým potrubím nebo stojánek měnící průřez. Pro {{ui:prop.loftBottomOutline}} a {{ui:prop.loftTopOutline}} vybíráte {{ui:loft.round}}, {{ui:loft.rectangle}} s {{ui:prop.loftBottomCorner}} nebo {{ui:loft.polygon}} s počtem rohů. Nastavíte rozměry obou konců a výšku. {{ui:prop.loftOffsetX}} a {{ui:prop.loftOffsetZ}} posunou horní konec do strany, spodní zůstává.
@@ -264,6 +266,8 @@ V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 
 Řádek pod nastavením uvádí hotovou velikost. {{ui:toolInsert.ok}} postaví vložku doprostřed podložky jako skupinu z podnosu a jeho výřezů: otevřete skupinu, chcete-li jedno lůžko prohloubit, posunout prohlubeň pro prsty nebo změnit podnos. Než začnete velkou vložku tisknout, porovnejte jeden rozměr v pohledu se skutečným nástrojem.
 
+U {{ui:toolInsert.base.gridfinity}} dá {{ui:toolInsert.magnets}} boxu obvyklé otvory pro magnety 6 × 2 mm pod nožkami, aby držel na základně s magnety. Chcete-li hotovou vložku změnit, vyberte ji a v panelu vlastností klikněte na {{ui:toolInsert.edit}}: okno se znovu otevře s nastavením a lůžky, se kterými byla vytvořena, a {{ui:toolInsert.update}} ji vytvoří znovu na jejím místě. Dokud editor zůstane otevřený, fotka je stále po ruce a dá se změnit vše; ve znovu otevřeném projektu jsou uložena jen lůžka, takže {{ui:toolInsert.clearance}} a {{ui:toolInsert.smoothing}} zůstanou, jak byly, dokud fotku nevyberete znovu.
+
 ## Wall-System
 
 Pasuje na děrované desky IKEA Skådis: otvory 5 × 15 mm v rastru 40 mm, deska silná asi 5 mm. Bez spojení s IKEA.
@@ -278,6 +282,8 @@ Pasuje na děrované desky IKEA Skådis: otvory 5 × 15 mm v rastru 40 mm, deska
 
 {{ui:prop.skadisHookStyle}} dá destičce vpředu vlastní držák na týchž háčcích: {{ui:skadis.styleStandard}} je samotná destička jako dosud, {{ui:skadis.styleJ}} rameno zahnuté nahoru (s {{ui:prop.skadisOpening}} pro sluchátka nebo kabely), {{ui:skadis.styleDouble}} dvě rovná ramena se zvednutým koncem, {{ui:skadis.styleFork}} dva hroty s {{ui:prop.skadisForkGap}} pro kleště nebo šroubováky, {{ui:skadis.styleShelf}} malá polička se zvýšenou přední hranou a {{ui:skadis.stylePins}} řada kolíků s knoflíky na klíče; {{ui:prop.skadisArm}} (patří do hloubky, destička si ponechá tloušťku), {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} je přizpůsobí objemnějším věcem, v rámci šířky a výšky destičky.
 
+{{ui:prop.skadisSnapLock}} udrží háček v děrované desce, i když z něj něco sundáte; je vypnuté, dokud ho nezapnete. Vzadu v destičce je nad každým háčkem horní řady vyříznutý pružný jazýček, a když háček dosedne na místo, jeho zoubek zacvakne do horního konce štěrbiny. Háček sundáte tak, že ho přitáhnete k sobě a pevně nadzvednete. Destička pak zakrývá celou štěrbinu, proto na ní háčky sedí o 9 mm níž, a je nejméně 11 mm široká, 26 mm vysoká a 4 mm silná. Takový háček tiskněte nastojato, jak visí, s podpěrami jen pod háčky: naležato na přední straně by se jazýček tiskl do vzduchu. Pro samostatný kolík, který zacvakne, je tu {{ui:shape.skadisSnapPeg}}.
+
 Přiložte k přední straně destičky to, co má držet – hrnek, poličku, krabičku – a seskupte obojí do jednoho dílu. Pověsíte ho tak, že háčky zasunete rovně do štěrbin a díl necháte sjet dolů; sejmete ho nadzvednutím. Tiskněte ho položený na přední straně, háčky nahoru, s podpěrami pod výstupky, které sahají dolů za desku.
 
 ### Krabice, kelímek a děrovaná deska
@@ -291,6 +297,8 @@ Krabice a kelímek s velikostí přibírají háčky: když je roztáhnete do š
 {{ui:prop.skadisNotchLeft}}, {{ui:prop.skadisNotchFront}} a {{ui:prop.skadisNotchRight}} vyříznou do krabičky nebo kelímku výřez na prsty, vypnuté, dokud je nezapnete: U od okraje dolů s kulatým dnem, uprostřed stěny, abyste dosáhli na papíry nebo drobnosti. {{ui:prop.skadisNotchWidth}} (20 mm) a {{ui:prop.skadisNotchDepth}} (15 mm) platí pro všechny a drží se ve stěně a nad dnem. Krabička s držákem štítku vpředu výřez nemá; je tam kapsa.
 
 {{ui:prop.skadisHookEveryRow}}: Každá řada na zadní straně dostane háček s pyskem místo obyčejného kolíku, takže velká, ale lehká krabička nebo kelímek drží v každé řadě a dole neodstává. Všechny pysky zajedou za desku najednou, když ji zavěsíte.
+
+{{ui:prop.skadisHookMarks}} vám dovolí zvolit, která štěrbina na zadní straně dostane háček, kolík nebo nic, u desky s háčky stejně jako u krabičky a kelímku. Po zapnutí ukáže mřížka každé místo při pohledu zepředu, horní řadu nahoře, vyplněné tak, jak ho díl měl; kliknutí změní háček na kolík, kolík na nic a nic zase na háček. Háček má výstupek za deskou a nese díl, kolík jen leží ve štěrbině a drží díl rovně. Řádek pod šířkou pak počítá háčky, kolíky a volná místa a bez jediného háčku panel varuje. Když díl zvětšíte, nová místa dostanou to, co by díl dal sám; po vypnutí je zase rozmístí všechna sám.
 
 {{ui:prop.skadisDividersAcross}} a {{ui:prop.skadisDividersAlong}} rozdělí krabici na přihrádky, jako to dělá {{ui:editor.tool.hollow}} u vydlabané krabice: až 30 stěn v každém směru na jejím dně, rovnoměrně rozmístěných, příčné zezadu dopředu a podélné ze strany na stranu. Sledují zaoblené přední rohy a kapsu držáku štítku a řádek pod nimi říká, kolik je přihrádek a jak velkých. {{ui:prop.skadisDividerThickness}} je 1,2 mm, pokud ji nezměníte, a {{ui:prop.skadisDividerHeight}} sahá až k okraji, pokud ji nesnížíte. S {{ui:prop.skadisDividerInsert}} se z přepážek stane samostatná vyjímatelná vložka s tenkým dnem a stěnou, dokola o 0,25 mm menší než vnitřek: leží v krabici a {{ui:inspector.separateParts}} ji rozloží k tisku. Výřez pro prsty prochází i stěnou vložky.
 
@@ -329,6 +337,10 @@ Pokud by čepy spojky zabraly otvory, které chcete používat, {{ui:shape.skadi
 {{ui:shape.skadisTClip}} a {{ui:shape.skadisTClipSeat}} drží díl na děrované desce bez háčků: díl se tiskne bez podpěr a sundá se otočením o čtvrt otáčky. Vycházejí ze Skådis T-Clip System od Line Arc Line (CC BY 4.0) a plochých klipů od tchoupshop (CC BY-SA 4.0) s rozměry jejich zveřejněných souborů, takže sedí i klipy a sedla vytištěné odtamtud. Tam, kde má díl viset, vyřízněte v něm kulatý otvor 28,28 mm válcem jako otvorem a na jeho dno vložte sedlo: zadní stranou k desce, drážkou svisle nad drážkou desky. Nejprve seskupte díl s otvorem a teprve potom se sedlem, jinak by otvor vyřízl i sedlo. Klip vytiskněte naležato, zasuňte ho svisle sedlem do drážky desky a otočte o čtvrt: jeho noha pak leží napříč za deskou a hlava přitáhne sedlo. V {{ui:prop.skadisOpenGridType}} má {{ui:skadis.tClipStandard}} úchyt k otáčení rukou; {{ui:skadis.tClipFlush}} končí v sedle, takže z otvoru nic nevyčnívá. {{ui:prop.skadisBoard}} určuje délku klipu: 5 mm pro nelakovanou desku IKEA, asi 5,4 mm pro lakovanou.
 
 Snazší je {{ui:prop.tClipSeatHole}} ve vlastnostech sedla: nastav {{ui:prop.tClipSeatWall}} na tloušťku dílu v tom místě, vlož sedlo zadní stranou zarovnanou se zadní stranou dílu a obojí jednou seskup. Sedlo si pak samo vyřízne kulatý otvor skrz díl a žádný otvor předem není potřeba.
+
+### Snap Peg
+
+{{ui:shape.skadisSnapPeg}} je samostatný kolík na zavěšení věcí, který zacvakne do štěrbiny. Zůstane tak v desce, i když z něj něco sundáte. Tiskněte ho naležato, tak jak se vloží; podpěry nepotřebuje. Zatlačte ho nosem dolů do štěrbiny, až cvakne: tenká pružina nahoře tlačí kolík dolů a nos zapadne za desku. Sundáte ho tak, že ho pevně nadzvednete proti pružině a vytáhnete. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} určují rameno. Pro {{ui:prop.skadisBoard}} změřte svou desku a {{ui:prop.skadisClearance}} zmenšete, pokud se kolík viklá, nebo zvětšete, pokud jde ztěžka dovnitř.
 
 ## Deska VESA
 
@@ -371,6 +383,18 @@ Změna velikosti pantu se zapnutým {{ui:inspector.keepProportions}} zvětší �
 
 V {{ui:foldingHandle.mount}} postaví {{ui:foldingHandle.mount.external}} držáky na plochu, na kterou držadlo pustíš: seskup ho s tělesem a držáky se s ním spojí, zatímco držadlo zůstane volné. {{ui:foldingHandle.mount.recessed}} vloží držadlo do vlastní misky, dna a okraje kolem prohlubně, v níž sklopené držadlo leží, zarovnané s okrajem a s místem pro prsty před třmenem. Karta ukazuje velikost misky: zapusť ji do stejně silné stěny, nebo vyřízni otvor té velikosti kvádrovou dírou a misku vlož. Každá změna vytvoří držadlo znovu kolem čepů, takže zůstane, kde je.
 
+## Energetický řetěz
+
+{{ui:shape.energyChain}} v {{ui:library.section.systems}} je kabelový řetěz tištěný v jednom kuse, ležící na boku ve spirále; jeho články se otáčejí na čepech od první vrstvy. Zobák na spodní vnitřní destičce každého článku leží na dně dalšího: drží řetěz rovně, trochu za rovnou polohu, aby se nikdy neprohnul na druhou stranu, a nechá ho ohnout jen jedním směrem, až do nejmenšího poloměru (R18 u 10 × 15, R27 u 15 × 20). 15 × 20 je zvětšený 10 × 15: vše při pohledu z boku 1,5krát, vše do šířky 20/15krát.
+
+Na jeho kartě zvolíš {{ui:energyChain.size}} a {{ui:energyChain.length}}: posuvník přidá nebo ubere vždy jeden článek a pole přijme délku ve zvolené jednotce, z celých článků. Pod ním karta uvádí, kolik je to článků a jak dlouhý je řetěz, s {{ui:energyChain.ends}} od vnějšího okraje jednoho koncového dílu ke druhému, bez nich od konce ke konci; nejvýš 1500 mm. {{ui:energyChain.pinPlay}} je mezera kolem čepu v otvoru: otvor zůstává, čep se ztenčí nebo zesílí a rovný doraz se přizpůsobí, takže řetěz zůstane rovný při každé vůli. {{ui:energyChain.windows}} vyřízne okna do bočních stěn kanálu pro lehčí řetěz. S {{ui:energyChain.ends}} dostane každý konec spirály koncový díl, držák U se čtyřmi zahloubenými otvory (M3, u 15 × 20 M4), a jejich dvoje posuvná dvířka stojí vedle řetězu. Když se tam nevejdou, jdou do volných rohů podložky; karta řekne, když se celý řetěz na podložku nevejde.
+
+Tiskni z PETG: z PLA se destičky článků při rozebírání ulomí. Články se tisknou bez podpěr. Pro čisté mosty v Bambu Studiu: Proces → Kvalita → Pokročilé: Bridge flow 1,6 (1,5 až 1,8) a Proces → Rychlost: Bridge 10 mm/s; jsou to hodnoty vyzkoušené s PETG, dolaď je zkušebním kusem na své tiskárně. Koncové díly potřebují ve sliceru ručně namalované podpěry, pod horní stěnou držáku U u obou. Bez koncových dílů je potřebuje poslední (nejvnější) článek, zespodu, kolem čepu. Použij Podpěry → Top Z distance 0,1 mm a Base pattern Grid. Dvířka se tisknou nastojato na svém konci, bez podpěr.
+
+![Naslicováno s namalovanými podpěrami: vlevo poslední článek bez koncových dílů (podpěry zespodu, kolem čepu), vpravo koncový díl (podpěry pod horní stěnou držáku U).](still:energy-chain-end-supports)
+
+![Kam namalovat podpěry: vlevo kolem čepu pod posledním článkem, vpravo pod horní stěnu držáku U koncového dílu.](still:energy-chain-support-paint)
+
 ## Flexi klouby
 
 Nástrojem {{ui:editor.tool.flexi}} uděláš z plochého tělesa pohyblivou figurku, třeba rybu, hada nebo draka, která se vytiskne vcelku (print-in-place). Těleso si nakreslíš nebo postavíš sám, například ze skici nebo z SVG, které vytáhneš. Nástroj ho rozdělí napříč délky na články a do každého řezu vloží kloub: jeden článek nese svislý čep, který je uprostřed silnější než nahoře a dole, další ho obepíná s vůlí. Kloub tak drží a nesroste, a všechny šikminy jsou pod 45°, takže se tiskne bez podpor. Mezi články zůstane otevřený klín, tak široký, jak daleko se mají články natáčet do stran.
@@ -412,6 +436,8 @@ Krabička pro elektroniku potřebuje otvor pro kabel. {{ui:shape.port}} je přes
 Pro modelářské akumulátory a motory má seznam {{ui:port.xt30}}, {{ui:port.xt60}}, {{ui:port.mt60}} a {{ui:port.mpx}}, ležící a kolem dokola asi o 0,25 mm větší než zástrčka, aby prošla - rozměry z výkresů Amass a Multiplex. {{ui:port.dsub9}} je výřez v panelu pro zástrčku sériového portu (RS-232 nebo RS-485), jeho boky jsou našikmo jako u zástrčky. Jeho dva šroubové otvory (3,18 mm) přijdou s ním, 24,99 mm od sebe ve střední výšce otvoru: otvor a díry tvoří jednu skupinu, hýbou se a otáčejí společně, a seskupené se stěnou se vyříznou všechny tři.
 
 Pro Anderson Powerpole (PP15, PP30 a PP45) má seznam {{ui:port.powerpole1}} až {{ui:port.powerpole4}}: pouzdra zasunutá vedle sebe, 7,9 mm na pól, s místem pro jejich rybinové výstupky a kolem dokola asi 0,25 mm vůle - rozměry z výkresu Anderson.
+
+Pro zvuk a přední panel skříně má seznam {{ui:port.audioJack35}} a {{ui:port.rca}}: kulaté otvory 6,0 a 9,93 mm pro panelové konektory, které se přišroubují (závit M6 a 3/8-32, podle výkresů Same Sky a Switchcraft). {{ui:port.toslink}} má 10 × 8,7 mm pro nos modulu Toslink na desce za stěnou (Toshiba TORX147), s otvorem 3,2 mm pro jeho samořezný šroub M3 10 mm nad středem, seskupeným s ním jako otvory D-Sub. {{ui:port.button12}} až {{ui:port.button22}} jsou kulaté otvory, které výrobci udávají pro panelová tlačítka: 12,2, 16,2, 19,2 a 22,3 mm. Skupina s otvory pro šrouby, {{ui:port.toslink}} nebo {{ui:port.dsub9}}, ukazuje po výběru nastavení otvoru, takže konektor lze změnit v {{ui:prop.portPreset}}: jiný otvory pro šrouby odebere, nebo přinese vlastní.
 
 Otvor přichází jako výřez a míří dopředu. Nastavte {{ui:prop.portDepth}} o něco větší, než je tloušťka stěny, posuňte ho tam, kde konektor sedí na desce, a seskupte ho s krabičkou. Pro boční stěnu ho otočte o 90° kolem svislé osy.
 

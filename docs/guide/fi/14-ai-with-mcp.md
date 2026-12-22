@@ -125,6 +125,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_boolean_cut` | leikkaa kiinteitä kappaleita rei’illä |
 | `layerling_intersect_objects` | säilyttää vain sen, mikä on kohteille yhteistä (Leikkaus) |
 | `layerling_hull_objects` | kietoo kohteet yhdeksi kuperaksi kappaleeksi kuin kutistemuovilla (Kupera verho) |
+| `layerling_make_adapter` | tekee sovittimen kahden kappaleen väliin: uuden kappaleen yhden päästä toisen päähän, umpinaisen tai läpiviennillä (Sovitin) |
 | `layerling_cookie_cutter` | tekee kohteista piparkakkumuotin: seinämä leikkuureunalla ja reunus peilatun ääriviivan ympärillä (Piparkakkumuotti) |
 | `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille tai taittuvat ylös ja alas (Flexi-nivelet) |
 | `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asettuvan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |
@@ -152,6 +153,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_create_sbc_board` | asettaa SBC-piirilevyn todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.sbcBoard}} – 27 piirilevyä, mukaan lukien Raspberry Pi, Pico, Arduino, ESP32 ja BIGTREETECH Pi – reikineen ja liittimineen, reunaliittimien välyksineen, annettuun paikkaan sekä tarvittaessa reikänä kotelon leikkaamista varten |
 | `layerling_create_fan` | asettaa tuulettimen todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.fan}} – 16 radiaalipuhallinta ja aksiaalituuletinta (kuten 5015-radiaalipuhallin tai 30 x 10 -aksiaalituuletin); sen imuaukko, poistoaukko ja ruuvinreiät voivat ulottua ulos leikkaamaan seinämän läpi |
 | `layerling_create_folding_handle` | asettaa taittuvan kantokahvan, kuten muotokirjaston muoto {{ui:shape.foldingHandle}}: paikalleen tulostuvana korvakkeineen ja tappeineen, pinnalle tai omaan kaukaloonsa upotettuna |
+| `layerling_create_energy_chain` | asettaa kaapeliketjun, kuten {{ui:shape.energyChain}} muotokirjastossa: lenkit spiraalissa yhtenä kappaleena tulostettuina, 10 × 15 tai 15 × 20, haluttaessa päätekappaleineen ja luukkuineen |
 | `layerling_reference_image` | lisää viitekuvan kuvatiedostosta kuten toiminto {{ui:import.referenceImage}}, tai siirtää, kääntää, kalibroi (kaksi kuvan pistettä ja niiden todellinen etäisyys), häivyttää tai lukitsee sen – apukuva, jota ei koskaan viedä tai tulosteta; `trace` muuntaa kuvan tumman tai vaalean osan sen päällä seisovaksi luonnoskappaleeksi |
 | `layerling_measure_section` | mittaa leikkaustasolla kahden ääriviivaan tarttuvan pisteen välistä etäisyyttä – seinämän paksuuksia, rakoja ja sovitteita |
 | `layerling_show_overhangs` | kytkee ylitysten viivoituksen päälle tai pois, asettaa kulman ja kertoo jokaisen kappaleen osalta tukia tarvitsevan pinta-alan |

@@ -1,5 +1,387 @@
 [
   {
+    "version": "1.211.0",
+    "items": [
+      {
+        "topic": {
+          "en": "Shapes",
+          "de": "Formen",
+          "da": "Former"
+        },
+        "title": {
+          "en": "Energy chain: a cable chain printed in one piece",
+          "da": "Kabelkæde: en kabelkæde printet i ét stykke",
+          "de": "Energiekette: eine Kabelkette in einem Stück gedruckt"
+        },
+        "body": {
+          "en": "Under Systems & templates in the shape library: closed links lying on their side in a spiral, 10 × 15 or 15 × 20, that print in one piece and come apart and go together again like a bought chain. A beak on each link holds it straight and lets it bend one way only. The card sets the length (one link at a time, or in your chosen unit), the pin play, side windows for a lighter chain, and end pieces with screw holes and sliding doors, and says how to print it.",
+          "da": "Under Systemer og skabeloner i formbiblioteket: lukkede led, der ligger på siden i en spiral, 10 × 15 eller 15 × 20, printet i ét stykke og skilles ad og samles igen ligesom en købt kæde. Et næb på hvert led holder den lige og lader den kun bøje én vej. Kortet indstiller længden (ét led ad gangen, eller i den valgte enhed), tapspillet, vinduer i sidevæggene til en lettere kæde og endestykker med skruehuller og skydelåger, og fortæller, hvordan den printes.",
+          "de": "Unter Systeme & Vorlagen in der Formenbibliothek: geschlossene Glieder auf der Seite liegend in einer Spirale, 10 × 15 oder 15 × 20, in einem Stück gedruckt, die sich wie bei einer gekauften Kette trennen und wieder zusammenstecken lassen. Ein Schnabel an jedem Glied hält sie gerade und lässt sie nur in eine Richtung biegen. Die Karte stellt die Länge ein (gliedweise oder in der gewählten Einheit), das Bolzenspiel, Seitenfenster für eine leichtere Kette und Endstücke mit Schraubenlöchern und Schiebetüren, und sagt, wie man sie druckt."
+        },
+        "guide": {
+          "section": "energyChain"
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes",
+          "de": "Formen",
+          "da": "Former"
+        },
+        "title": {
+          "en": "Wall-System: pegs and hooks that click in",
+          "de": "Wall-System: Stifte und Haken zum Einrasten",
+          "da": "Wall-System: stifter og kroge, der klikker fast"
+        },
+        "body": {
+          "en": "The new Nordic Snap Peg clicks into one slot and stays when you lift something off it. The Nordic Hook has a \"Snap lock\" switch: a springy tongue keeps it from being lifted off by accident. Neither has been test printed yet.",
+          "de": "Der neue Nordic Snap Peg rastet in einen Schlitz ein und bleibt, wenn du etwas davon abnimmst. Der Nordic Hook hat einen Schalter „Einrasten“: Eine federnde Zunge verhindert, dass er versehentlich ausgehängt wird. Beide sind noch nicht probegedruckt.",
+          "da": "Den nye Nordic Snap Peg klikker fast i en rille og bliver siddende, når du tager noget af den. Nordic Hook har en kontakt, \"Kliklås\": en fjedrende tunge forhindrer, at den løftes af ved et uheld. Ingen af dem er prøveprintet endnu."
+        },
+        "guide": {
+          "section": "skadis"
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes",
+          "de": "Formen",
+          "da": "Former"
+        },
+        "title": {
+          "en": "Braille: Grade 2 (UEB) and Unicode braille input",
+          "de": "Braille: Grad 2 (UEB-Kurzschrift) und Unicode-Braille-Eingabe",
+          "da": "Punktskrift: grad 2 (UEB-kortskrift) og Unicode-punktskrift"
+        },
+        "body": {
+          "en": "The Braille shape now has a Grade choice: Grade 1 (uncontracted, as before) or Grade 2 (contracted English UEB, translated on demand with liblouis). You can also paste 6-dot Unicode braille characters (U+2800–U+283F) directly into the text field in either grade, on their own or mixed with ordinary text.",
+          "de": "Die Braille-Form hat jetzt eine Wahl für den Schriftgrad: Grad 1 (Vollschrift, wie bisher) oder Grad 2 (englische UEB-Kurzschrift, bei Bedarf mit liblouis übersetzt). Außerdem lassen sich 6-Punkt-Unicode-Braillezeichen (U+2800–U+283F) in beiden Graden direkt ins Textfeld einfügen, allein oder gemischt mit normalem Text.",
+          "da": "Formen Punktskrift har nu et valg af grad: Grad 1 (fuldskrift, som før) eller Grad 2 (engelsk UEB-kortskrift, oversættes med liblouis, når den bruges). Du kan også indsætte 6-punkts Unicode-punktskriftstegn (U+2800–U+283F) direkte i tekstfeltet i begge grader, alene eller blandet med almindelig tekst."
+        },
+        "guide": {
+          "section": "braille"
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes",
+          "de": "Formen",
+          "da": "Former"
+        },
+        "title": {
+          "en": "Picture frame for two pictures",
+          "de": "Bilderrahmen für zwei Bilder",
+          "da": "Billedramme til to billeder"
+        },
+        "body": {
+          "en": "The new setting Pictures makes a frame for two: “Two side by side” share the bar in the middle, “Two with a hinge” are two whole frames that stand on a shelf like an open book. Both pictures have the same size.",
+          "de": "Die neue Einstellung „Bilder“ macht einen Rahmen für zwei: „Zwei nebeneinander“ teilen sich die Leiste in der Mitte, „Zwei mit Scharnier“ sind zwei ganze Rahmen, die wie ein offenes Buch im Regal stehen. Beide Bilder sind gleich groß.",
+          "da": "Den nye indstilling Billeder giver en ramme til to: “To ved siden af hinanden” deler listen i midten, “To med hængsel” er to hele rammer, der står på en hylde som en åben bog. Begge billeder har samme størrelse."
+        },
+        "guide": {
+          "section": "pictureFrame"
+        }
+      },
+      {
+        "topic": {
+          "en": "Lids, tool inserts and molds",
+          "de": "Deckel, Einlagen und Gussformen",
+          "da": "Låg, indsatser og forme"
+        },
+        "title": {
+          "en": "Make lid: a gasket and two doors",
+          "de": "Deckel erstellen: Dichtung und zwei Türen",
+          "da": "Lav låg: pakning og to låger"
+        },
+        "body": {
+          "en": "– Gasket: the box's rim gets a groove all round, and the ring for it lies beside the lid as a part of its own, to print in a soft filament such as TPU.\n– Two doors: under “Split the lid”, the lid is cut in the middle and each half gets its own hinge on the outside. A box stood on its side becomes a small cupboard.\n– On a box with shaped pockets, such as a battery holder, the slide-in lid is a plain plate square to the box again.",
+          "de": "– Dichtung: Der Rand der Box bekommt rundum eine Rille, und der Ring dafür liegt als eigenes Teil neben dem Deckel, zum Drucken aus weichem Filament wie TPU.\n– Zwei Türen: Unter „Deckel aufteilen“ wird der Deckel in der Mitte geteilt, und jede Hälfte bekommt außen ihr eigenes Scharnier. Aus einer hochkant gestellten Box wird so ein kleiner Schrank.\n– Bei einer Box mit geformten Taschen, etwa einem Batteriehalter, ist der Schiebedeckel wieder eine glatte Platte, gerade zur Box.",
+          "da": "– Pakning: Kassens kant får en rille hele vejen rundt, og ringen til den ligger ved siden af låget som en del for sig, til print i et blødt filament som TPU.\n– To låger: Under “Del låget” deles låget på midten, og hver halvdel får sit eget hængsel på ydersiden. En kasse, der stilles på højkant, bliver til et lille skab.\n– På en kasse med formede lommer, for eksempel en batteriholder, er skydelåget igen en glat plade, der sidder lige på kassen."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "en": "Lids, tool inserts and molds",
+          "de": "Deckel, Einlagen und Gussformen",
+          "da": "Låg, indsatser og forme"
+        },
+        "title": {
+          "en": "Tool insert: change it later, and holes for magnets",
+          "de": "Werkzeugeinlage: später ändern und Löcher für Magnete",
+          "da": "Værktøjsindsats: ret den senere, og huller til magneter"
+        },
+        "body": {
+          "en": "A finished tool insert keeps its settings: “Change settings” on its card opens the window again, and “Update insert” makes it anew in the same place. A Gridfinity insert can also get the usual holes for 6 × 2 mm magnets under its feet.",
+          "de": "Eine fertige Werkzeugeinlage behält ihre Einstellungen: „Einstellungen ändern“ auf ihrer Karte öffnet das Fenster wieder, und „Einlage aktualisieren“ baut sie an derselben Stelle neu. Eine Gridfinity-Einlage kann außerdem die üblichen Löcher für 6 × 2 mm große Magnete unter den Füßen bekommen.",
+          "da": "En færdig værktøjsindsats beholder sine indstillinger: “Skift indstillinger” på dens kort åbner vinduet igen, og “Opdater indsats” laver den på ny samme sted. En Gridfinity-indsats kan også få de sædvanlige huller til magneter på 6 × 2 mm under fødderne."
+        },
+        "guide": {
+          "section": "toolInsert"
+        }
+      },
+      {
+        "topic": {
+          "en": "Lids, tool inserts and molds",
+          "de": "Deckel, Einlagen und Gussformen",
+          "da": "Låg, indsatser og forme"
+        },
+        "title": {
+          "en": "Slip mold: the base plate prints without supports",
+          "da": "Støbeform: bundpladen printes uden støtter",
+          "de": "Schlickergussform: Bodenplatte druckt ohne Stützen"
+        },
+        "body": {
+          "en": "With keys on the seams and a separate base piece, \"Thicken base plate (no supports)\" makes the plate thick enough to hold the full keys, so it lies flat on the printer. The wider clips for that joint come in a row of their own. It is on for new molds; saved molds stay as they were.",
+          "da": "Med styreknopper på sømmene og en separat bunddel gør indstillingen \"Gør bundpladen tykkere (uden støtter)\" bundpladen tyk nok til at holde de fulde styreknopper, så den ligger fladt på printeren. De bredere klemmer til den samling kommer i en række af deres egen. Det er slået til for nye støbeformer; gemte støbeformer bliver som de var.",
+          "de": "Mit Noppen an den Nähten und eigenem Bodenteil macht „Bodenplatte verstärken (ohne Stützen)“ die Platte so dick, dass die vollen Noppen hineinpassen, und sie liegt flach auf dem Drucker. Die breiteren Clips für diese Fuge kommen in einer eigenen Reihe. Für neue Formen ist es an, gespeicherte bleiben, wie sie waren."
+        },
+        "guide": {
+          "section": "mold"
+        }
+      },
+      {
+        "topic": {
+          "en": "Colours and import",
+          "de": "Farben und Import",
+          "da": "Farver og import"
+        },
+        "title": {
+          "en": "3MF files keep their painted colours",
+          "de": "3MF-Dateien behalten ihre aufgemalten Farben",
+          "da": "3MF-filer beholder deres malede farver"
+        },
+        "body": {
+          "en": "Faces painted in Bambu Studio, OrcaSlicer or PrusaSlicer now come in with the colours of their filaments. You can paint over them, erase them and export them like any other paint.",
+          "de": "Flächen, die in Bambu Studio, OrcaSlicer oder PrusaSlicer bemalt wurden, kommen jetzt mit den Farben ihrer Filamente herein. Du kannst sie übermalen, wegradieren und wieder ausgeben wie jede andere Bemalung.",
+          "da": "Flader, der er malet i Bambu Studio, OrcaSlicer eller PrusaSlicer, kommer nu ind med farverne fra deres filamenter. Du kan male dem over, viske dem ud og eksportere dem som al anden maling."
+        },
+        "guide": {
+          "section": "paint"
+        }
+      },
+      {
+        "topic": {
+          "en": "Colours and import",
+          "de": "Farben und Import",
+          "da": "Farver og import"
+        },
+        "title": {
+          "en": "Preview a colour before clicking",
+          "da": "Forhåndsvis en farve, før du klikker",
+          "de": "Farbvorschau beim Überfahren"
+        },
+        "body": {
+          "en": "Point at a swatch in the colour card — from the palette, your kept colours or your recent colours — and the selected body (or every selected body) shows that colour live in the 3D view. Move the pointer away and the old look is back, with no undo step and no change to the design until you click.",
+          "da": "Peg på et farvefelt i farvekortet — fra paletten, dine gemte farver eller dine seneste farver — så viser det valgte legeme (eller alle valgte) farven med det samme som forhåndsvisning i 3D-visningen. Flytter du markøren væk, er det gamle udseende tilbage, uden at du skal fortryde noget og uden ændring af designet, indtil du klikker.",
+          "de": "Fährst du in der Farbkarte mit der Maus über ein Farbfeld — aus der Palette, den gemerkten oder den zuletzt benutzten Farben — zeigt der ausgewählte Körper (oder alle ausgewählten) die Farbe direkt in der 3D-Ansicht. Nimmst du den Zeiger wieder weg, ist das alte Aussehen sofort zurück, ohne Rückgängig-Schritt und ohne Änderung am Entwurf, bis du klickst."
+        },
+        "guide": {
+          "section": "colorCard"
+        }
+      },
+      {
+        "topic": {
+          "en": "Editing and view",
+          "de": "Bearbeiten und Ansicht",
+          "da": "Redigering og visning"
+        },
+        "title": {
+          "en": "See how full the history is",
+          "de": "Sieh, wie voll der Verlauf ist",
+          "da": "Se, hvor fuld historikken er"
+        },
+        "body": {
+          "en": "A small bar in the footer fills from green to red with the history, or with the browser's storage for layerling. Point at it for the figures; a click opens the list of steps with their sizes, so you can delete the largest ones. In focus mode it stands at the foot of the view.",
+          "de": "Ein kleiner Balken in der Fußzeile füllt sich mit dem Verlauf oder dem Browserspeicher für layerling von Grün nach Rot. Beim Überfahren siehst du die Zahlen, ein Klick öffnet die Liste der Schritte mit ihren Größen, damit du die größten löschen kannst. Im Fokusmodus steht er unten in der Ansicht.",
+          "da": "En lille bjælke i sidefoden fyldes fra grøn til rød med historikken eller med browserens lager til layerling. Hold musen over den for at se tallene; et klik åbner listen over trinene med deres størrelser, så du kan slette de største. I fokustilstand står den nederst i visningen."
+        },
+        "guide": {
+          "section": "historyView"
+        }
+      },
+      {
+        "topic": {
+          "en": "Editing and view",
+          "de": "Bearbeiten und Ansicht",
+          "da": "Redigering og visning"
+        },
+        "title": {
+          "en": "The view centres on the open area",
+          "da": "Visningen centrerer på det frie område",
+          "de": "Die Ansicht zentriert sich auf den freien Bereich"
+        },
+        "body": {
+          "en": "The 3D view now centres on the part the properties panel leaves open, so the model sits in the middle of what you see and the horizon no longer looks tilted. Selecting a part moves nothing: the panel's room is kept free all along. Switch it off under Settings → Appearance: Centre the view on the open area.",
+          "da": "3D-visningen centrerer nu på den del, som egenskabspanelet lader være fri, så modellen ligger i midten af det, du ser, og horisonten ser ikke længere skæv ud. Intet flytter sig, når du markerer: pladsen til panelet holdes fri hele tiden. Slå det fra under Indstillinger → Udseende: \"Centrér visningen på det frie område\".",
+          "de": "Die 3D-Ansicht zentriert sich jetzt auf den Teil, den das Eigenschaftenfeld frei lässt: Das Modell liegt in der Mitte dessen, was du siehst, und der Horizont wirkt nicht mehr schief. Beim Auswählen wandert nichts: Der Platz für das Feld bleibt die ganze Zeit frei. Abschalten unter Einstellungen → Darstellung: Ansicht auf den freien Bereich zentrieren."
+        },
+        "guide": {
+          "section": "settingsAppearance"
+        }
+      },
+      {
+        "topic": {
+          "en": "Editing and view",
+          "de": "Bearbeiten und Ansicht",
+          "da": "Redigering og visning"
+        },
+        "title": {
+          "en": "New shapes snap to the middle of a hole",
+          "da": "Nye former snapper til midten af et hul",
+          "de": "Neue Formen rasten auf der Lochmitte ein"
+        },
+        "body": {
+          "en": "Bring a new shape near the middle of a hole and it lands exactly there, upright in the direction of the hole. Hold Alt to set it down anywhere.",
+          "da": "Bring en ny form tæt på midten af et hul, så lander den præcis der, oprejst i hullets retning. Hold Alt nede for at sætte den hvor som helst.",
+          "de": "Führe eine neue Form in die Nähe der Mitte eines Lochs, und sie landet genau dort, in Richtung des Lochs ausgerichtet. Mit Alt setzt du sie frei ab."
+        },
+        "guide": {
+          "section": "addShape"
+        }
+      },
+      {
+        "topic": {
+          "en": "Editing and view",
+          "de": "Bearbeiten und Ansicht",
+          "da": "Redigering og visning"
+        },
+        "title": {
+          "en": "View cube: the side lock is now off at first",
+          "da": "Visningskuben: sidelåsen er nu slået fra fra start",
+          "de": "Ansichtswürfel: Die Seitensperre ist jetzt anfangs aus"
+        },
+        "body": {
+          "en": "A click on a side of the view cube, or the keys 1 to 6, turns the view there and you can orbit on right away. To hold a side view flat instead, switch on \"View cube sides lock the view\" under Settings, Appearance.",
+          "da": "Et klik på en side af visningskuben, eller tasterne 1 til 6, drejer visningen dertil, og du kan dreje frit med det samme. Vil du i stedet holde en sidevisning flad, så slå \"Sider på visningskuben låser visningen\" til under Indstillinger, Udseende.",
+          "de": "Ein Klick auf eine Seite des Ansichtswürfels oder die Tasten 1 bis 6 dreht die Ansicht dorthin, und du kannst gleich weiterdrehen. Soll die Seitenansicht flach festgehalten werden, schalte unter Einstellungen, Darstellung „Seiten im Ansichtswürfel halten die Ansicht fest“ ein."
+        },
+        "guide": {
+          "section": "viewCube"
+        }
+      },
+      {
+        "topic": {
+          "en": "Editing and view",
+          "de": "Bearbeiten und Ansicht",
+          "da": "Redigering og visning"
+        },
+        "title": {
+          "en": "Choose once for every design: flush faces and view cube",
+          "da": "Vælg én gang for alle designs: flugtende flader og visningskube",
+          "de": "Einmal wählen für alle Entwürfe: bündige Flächen und Ansichtswürfel"
+        },
+        "body": {
+          "en": "Flush faces and View cube sides lock the view now hold for every design in this browser, older ones included. Change them once in the settings; designs and files no longer bring their own values.",
+          "da": "\"Flugtende flader\" og \"Sider på visningskuben låser visningen\" gælder nu for alle designs i denne browser, også ældre. Lav dem om én gang i indstillingerne; designs og filer har ikke længere deres egne værdier.",
+          "de": "„Bündige Flächen“ und „Seiten im Ansichtswürfel halten die Ansicht fest“ gelten jetzt für alle Entwürfe in diesem Browser, auch für ältere. Einmal in den Einstellungen umstellen genügt; Entwürfe und Dateien bringen keine eigenen Werte mehr mit."
+        },
+        "guide": {
+          "section": "settingsAppearance"
+        }
+      },
+      {
+        "topic": {
+          "en": "Editing and view",
+          "de": "Bearbeiten und Ansicht",
+          "da": "Redigering og visning"
+        },
+        "title": {
+          "en": "Favourites can leave the ribbon",
+          "da": "Favoritter kan forlade båndet",
+          "de": "Favoriten aus dem Menüband nehmen"
+        },
+        "body": {
+          "en": "Settings → Ribbon → Favourites has a new tick, Show this group. Without it the favourites leave both the ribbon and the floating bar; favourite shapes stay in the shape library, and all marked tools and shapes stay listed in the settings.",
+          "da": "Indstillinger → Bånd → Favoritter har et nyt flueben, \"Vis denne gruppe\". Uden fluebenet forsvinder favoritterne både fra båndet og som svævende bjælke; favoritformer bliver i formbiblioteket, og alle markerede værktøjer og former bliver stående i indstillingerne.",
+          "de": "Einstellungen → Menüband → Favoriten hat einen neuen Haken, „Diese Gruppe zeigen“. Ohne ihn verschwinden die Favoriten aus dem Menüband und als schwebende Leiste; Lieblingsformen bleiben in der Formenbibliothek, und alle markierten Werkzeuge und Formen bleiben in den Einstellungen stehen."
+        },
+        "guide": {
+          "section": "ribbonButtons"
+        }
+      },
+      {
+        "topic": {
+          "en": "Sketches",
+          "de": "Skizzen",
+          "da": "Skitser"
+        },
+        "title": {
+          "en": "Preview and presentation in the sketch",
+          "de": "Vorschau und Präsentation in der Skizze",
+          "da": "Eksempel og præsentation i skitsen"
+        },
+        "body": {
+          "en": "Ctrl+Alt+P now clears the bars away in a sketch too, and you go on drawing on the larger sheet. Ctrl+Alt+F shows the drawing alone in full screen. Esc brings everything back.",
+          "de": "Strg+Alt+P räumt jetzt auch in der Skizze die Leisten weg, und du zeichnest auf der größeren Fläche weiter. Strg+Alt+F zeigt nur die Zeichnung im Vollbild. Esc holt alles zurück.",
+          "da": "Ctrl+Alt+P fjerner nu også bjælkerne i en skitse, og du tegner videre på det større ark. Ctrl+Alt+F viser kun tegningen i fuld skærm. Esc bringer det hele tilbage."
+        },
+        "guide": {
+          "chapter": "start"
+        }
+      },
+      {
+        "topic": {
+          "en": "Sketches",
+          "de": "Skizzen",
+          "da": "Skitser"
+        },
+        "title": {
+          "en": "Alt-drag a copy in the sketch",
+          "de": "In der Skizze mit Alt eine Kopie ziehen",
+          "da": "Træk en kopi med Alt i skitsen"
+        },
+        "body": {
+          "en": "Select several parts, hold Alt (Option on a Mac) and drag: the copy lands where you let go and the original stays. A single line is still bent by that drag.",
+          "de": "Mehrere Teile auswählen, Alt (am Mac Option) halten und ziehen: Die Kopie landet, wo du loslässt, das Original bleibt. Eine einzelne Linie wird mit diesem Zug weiterhin gebogen.",
+          "da": "Vælg flere dele, hold Alt (Option på Mac) nede og træk: kopien havner, hvor du slipper, og originalen bliver. En enkelt linje bøjes stadig af det træk."
+        },
+        "guide": {
+          "chapter": "sketches"
+        }
+      },
+      {
+        "topic": {
+          "en": "Sketches",
+          "de": "Skizzen",
+          "da": "Skitser"
+        },
+        "title": {
+          "en": "Add several sketch points in a row",
+          "de": "Mehrere Skizzenpunkte nacheinander setzen",
+          "da": "Tilføj flere skitsepunkter efter hinanden"
+        },
+        "body": {
+          "en": "Add or Remove Points now stays on after adding a point, as it already did after removing one. Pick another tool or press Esc when you are done.",
+          "de": "„Punkte setzen oder entfernen“ bleibt jetzt auch nach dem Setzen eines Punkts aktiv, wie schon beim Entfernen. Zum Beenden ein anderes Werkzeug wählen oder Esc drücken.",
+          "da": "Tilføj eller fjern punkter forbliver nu valgt efter et nyt punkt, ligesom efter et fjernet. Vælg et andet værktøj, eller tryk på Esc, når du er færdig."
+        },
+        "guide": {
+          "chapter": "sketches"
+        }
+      },
+      {
+        "topic": {
+          "en": "Also in this release",
+          "de": "Außerdem",
+          "da": "Desuden"
+        },
+        "title": {
+          "en": "Smaller improvements and fixes",
+          "de": "Kleinere Verbesserungen und Behebungen",
+          "da": "Mindre forbedringer og rettelser"
+        },
+        "body": {
+          "en": "– Pattern: spacing X, Y and Z now stand above “Spread over a body”. For a column, set Spacing X to 0 and Spacing Y to the step.\n– Hollow, round and tapered bodies placed flush as holes leave no thin skin any more.\n– A sloped or narrowed body resized after getting a texture keeps its shape when the texture is removed.\n– A picture starts at 100 mm in the sketch as well, as on the plate.\n– 3D mouse through 3DxWare: one push no longer moves the view twice.\n– “One file per plate” loses no plate any more with very long names.\n– Export: loose holes in large meshes are prepared 2 to 5 times faster.\n– Cross axle, connector pin, beam with pin holes and crank are no longer in the library; designs that have them work as before.",
+          "de": "– Muster: Abstand X, Y und Z stehen jetzt über „Über einen Körper verteilen“. Für eine Spalte Abstand X auf 0 und Abstand Y auf das Schrittmaß setzen.\n– Hohle, runde und verjüngte Körper, die bündig als Loch sitzen, hinterlassen keine dünne Haut mehr.\n– Ein Körper mit Gefälle oder Zulaufen, der nach dem Auftragen einer Oberfläche vergrößert wurde, behält seine Form, wenn du die Oberfläche entfernst.\n– Ein Bild startet auch in der Skizze mit 100 mm, wie auf der Platte.\n– 3D-Maus über 3DxWare: Ein Druck bewegt die Ansicht nicht mehr doppelt.\n– „Je Platte eine Datei“ verliert auch bei sehr langen Namen keine Platte mehr.\n– Export: Lose Löcher in großen Netzen werden 2- bis 5-mal schneller vorbereitet.\n– Kreuzachse, Steckverbinder, Lochbalken und Kurbel stehen nicht mehr in der Formenbibliothek; Entwürfe, die sie enthalten, funktionieren weiter wie bisher.",
+          "da": "– Mønster: afstand X, Y og Z står nu over “Fordel over et legeme”. Til en kolonne sættes afstand X til 0 og afstand Y til trinnet.\n– Hule, runde og tilspidsede legemer, der sidder flugtende som huller, efterlader ikke længere en tynd hinde.\n– Et legeme med hældning eller indsnævring, der er ændret i størrelse efter at have fået en struktur, beholder sin form, når strukturen fjernes.\n– Et billede starter også i skitsen på 100 mm, som på pladen.\n– 3D-mus gennem 3DxWare: Ét tryk flytter ikke længere visningen to gange.\n– “Én fil pr. plade” mister ikke længere en plade ved meget lange navne.\n– Eksport: Løse huller i store net forberedes 2 til 5 gange hurtigere.\n– Krydsaksel, forbindelsesstift, bjælke med pindehuller og krumtap er ikke længere i biblioteket; design, der har dem, virker som før."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.210.0",
     "items": [
       {
@@ -10,7 +392,7 @@
         },
         "body": {
           "en": "Under Lettering, right next to Text, a new Braille shape turns one or more lines of text into raised Grade 1 English braille domes following ISO 17049 (1.5 mm base diameter, 0.5 mm height, 2.5 mm dot spacing, 6.0 mm cell spacing, 10.0 mm line spacing), with automatic capital signs, number signs, letter signs after digits and common punctuation. Place it on a flat backing plate or switch the plate off to drop dots directly onto a model. Size handles never distort the dots: width and depth size the plate, each on its own, and height sets its thickness. Built as an exact CAD solid with spherical domes for STEP export and edge tools.",
-          "da": "Under Tekst og skilte, lige ved siden af Tekst, omdanner den nye form Punktskrift én eller flere linjer tekst til forhøjede kupler i engelsk punktskrift (grad 1) efter ISO 17049 (1,5 mm bunddiameter, 0,5 mm højde, 2,5 mm punktafstand, 6,0 mm celleafstand, 10,0 mm linjeafstand), hvor stort-bogstav-tegn, taltegn, bogstavtegn efter cifre og almindelige tegnsætningstegn tilføjes automatisk. Læg den på en flad bagplade, eller slå pladen fra, så kuplerne drykkes direkte på en model. Størrelseshåndtagene strækker aldrig punkterne: bredde og dybde bestemmer pladens størrelse, hver for sig, og højden sætter dens tykkelse. Emnet er et eksakt CAD-legeme med sfæriske kupler, så STEP-eksport og kantværktøjer virker direkte på det.",
+          "da": "Under Tekst og skilte, lige ved siden af Tekst, omdanner den nye form Punktskrift én eller flere linjer tekst til forhøjede kupler i engelsk punktskrift (grad 1) efter ISO 17049 (1,5 mm bunddiameter, 0,5 mm højde, 2,5 mm punktafstand, 6,0 mm celleafstand, 10,0 mm linjeafstand), hvor stort-bogstav-tegn, taltegn, bogstavtegn efter cifre og almindelige tegnsætningstegn tilføjes automatisk. Læg den på en flad bagplade, eller slå pladen fra, så kuplerne sættes direkte på en model. Størrelseshåndtagene strækker aldrig punkterne: bredde og dybde bestemmer pladens størrelse, hver for sig, og højden sætter dens tykkelse. Emnet er et eksakt CAD-legeme med sfæriske kupler, så STEP-eksport og kantværktøjer virker direkte på det.",
           "de": "Unter Beschriftung, direkt neben Text, wandelt die neue Form Braille eine oder mehrere Zeilen Text in erhabene Kuppeln der englischen Brailleschrift (Grad 1) nach ISO 17049 um (1,5 mm Basisdurchmesser, 0,5 mm Höhe, 2,5 mm Punktabstand, 6,0 mm Zellenabstand, 10,0 mm Zeilenabstand) – mit automatischen Großbuchstaben-, Zahlen- und Buchstabenzeichen nach Ziffern sowie gängigen Satzzeichen. Wahlweise auf einer flachen Trägerplatte oder ohne Platte als einzelne Punkte direkt auf einem Modell. Die Größengriffe verzerren niemals die Punkte: Breite und Tiefe stellen die Platte ein, jede für sich, die Höhe ihre Dicke. Als exakter CAD-Körper mit Kugelkalotten für STEP-Export und Kantenwerkzeuge."
         },
         "topic": {
@@ -147,12 +529,12 @@
       {
         "title": {
           "en": "The height handles snap too",
-          "da": "Højdehåndtagene snapser også",
+          "da": "Højdehåndtagene snapper også",
           "de": "Auch die Höhengriffe rasten ein"
         },
         "body": {
           "en": "When you change a body's height with the handle on top or the one on the underside, the face you drag is now pulled onto the bottom, middle or top of another body, so it ends exactly level with a neighbour. An outline and, with Highlight aligned faces switched on, a see-through pane show at that height, as with the lift arrow. Keep proportions lets it go free. A snapped height goes off the grid.",
-          "da": "Når du ændrer et legemes højde med håndtaget ovenpå eller det på undersiden, trækkes den flade, du trækker i, nu til undersiden, midten eller oversiden af et andet legeme, så den ender helt i samme højde som en nabo. En kontur og, når \"Fremhæv justerede flader\" er slået til, en gennemsigtig rude viser den højde, som med løftepilen. \"Bevar proportioner\" lader det gå frit. En højde, der snapser, kommer uden for gitteret.",
+          "da": "Når du ændrer et legemes højde med håndtaget ovenpå eller det på undersiden, trækkes den flade, du trækker i, nu til undersiden, midten eller oversiden af et andet legeme, så den ender helt i samme højde som en nabo. En kontur og, når \"Fremhæv justerede flader\" er slået til, en gennemsigtig rude viser den højde, som med løftepilen. \"Bevar proportioner\" lader det gå frit. En højde, der snapper, kommer uden for gitteret.",
           "de": "Wenn du die Höhe eines Körpers mit dem Griff oben oder dem an der Unterseite änderst, rastet die gezogene Fläche jetzt am Boden, an der Mitte oder an der Oberseite eines anderen Körpers ein, sodass sie genau auf gleicher Höhe mit einem Nachbarn endet. In dieser Höhe zeigen sich ein Umriss und, mit eingeschaltetem „Ausgerichtete Flächen hervorheben“, eine durchscheinende Fläche, wie beim Hebe-Pfeil. Mit „Proportionen beibehalten“ ist das Einrasten aus. Eine eingerastete Höhe liegt neben dem Raster."
         },
         "topic": {
@@ -230,7 +612,7 @@
         },
         "body": {
           "en": "– A double click on a folder no longer opens a design by accident.\n– The sort field now says what it is.\n– If the browser refuses to save, layerling tries once more before it gives up older undo steps.",
-          "da": "– Et dobbeltklik på en mappe åbner ikke længere et design ved et uheld.\n– Sortéringsfeltet siger nu, hvad det er.\n– Hvis browseren nægter at gemme, prøver layerling igen, før den giver op ældre fortrydelsestrin.",
+          "da": "– Et dobbeltklik på en mappe åbner ikke længere et design ved et uheld.\n– Sorteringsfeltet siger nu, hvad det er.\n– Hvis browseren nægter at gemme, prøver layerling igen, før den opgiver ældre fortrydelsestrin.",
           "de": "– Ein Doppelklick auf einen Ordner öffnet nicht mehr aus Versehen einen Entwurf.\n– Das Sortierfeld sagt jetzt, was es ist.\n– Lehnt der Browser das Speichern ab, versucht layerling es noch einmal, bevor ältere Rückgängig-Schritte wegfallen."
         },
         "topic": {
@@ -289,7 +671,7 @@
         },
         "body": {
           "en": "Under Mechanics, the new Bearing shape builds a print-in-place plain bearing from two separate concentric rings lying flat on the build plate with a 45° V-ridge and V-groove so both rings stay captive without supports. It starts at the common 608 size (8 × 22 × 7 mm) with size presets, editable bore, outer diameter, width, clearance (following your printer's play when measured, or 0.4 mm) and ridge depth, and exports both rings as separate exact CAD solids in STEP.",
-          "da": "Under Mekanik bygger den nye form Leje et glat leje, der printes på stedet, af to adskilte koncentriske ringe, der ligger fladt på byggepladen med en 45° V-vulst og V-rille, så begge ringe bliver holdt på plads uden støtte. Den starter ved den almindelige 608-størrelse (8 × 22 × 7 mm) med standardstørrelser, redigerbar boring, ydre diameter, bredde, spillerum (følger din printers spillerum, når det er målt, ellers 0,4 mm) og vulstdybde, og eksporterer begge ringe som separate præcise CAD-sols i STEP.",
+          "da": "Under Mekanik bygger den nye form Leje et glat leje, der printes på stedet, af to adskilte koncentriske ringe, der ligger fladt på byggepladen med en 45° V-vulst og V-rille, så begge ringe bliver holdt på plads uden støtte. Den starter ved den almindelige 608-størrelse (8 × 22 × 7 mm) med standardstørrelser, redigerbar boring, ydre diameter, bredde, spillerum (følger din printers spillerum, når det er målt, ellers 0,4 mm) og vulstdybde, og eksporterer begge ringe som separate eksakte CAD-legemer i STEP.",
           "de": "Unter Mechanik erzeugt die neue Form Lager ein in einem Stück druckbares Gleitlager aus zwei getrennten konzentrischen Ringen, die flach auf dem Druckbett liegen und über einen 45°-V-Wulst mit passender Nut ohne Stützen zusammenhalten. Es startet im gängigen Maß 608 (8 × 22 × 7 mm) mit Größenvorgaben, frei wählbarer Bohrung, Außendurchmesser, Breite, Spiel (aus dem Druckerspiel des Arbeitsbereichs oder 0,4 mm) und Wulsttiefe und gibt beide Ringe im STEP-Export als getrennte exakte CAD-Körper aus."
         },
         "topic": {
@@ -411,7 +793,7 @@
       {
         "title": {
           "en": "The lift arrow snaps in height",
-          "da": "Løftepilen snapser i højde",
+          "da": "Løftepilen snapper i højde",
           "de": "Der Hebe-Pfeil rastet in der Höhe ein"
         },
         "body": {
@@ -5472,7 +5854,7 @@
           "ar": "صار مركز الثقب الصغير يُلتقط دون تكبير العرض، مثل ثقب برغي 3 مم في قطعة كبيرة تُرى كاملة. من قبل كانت الحافة تفوز في كل مكان تقريبًا داخل الثقب. أما الحافة نفسها، لقياس القطر، فتُنقر بعد تكبير قليل.\n\nوعند وضع النقطة الثانية، تلتقط الآن أيضًا على خط مستقيم من النقطة الأولى على امتداد X أو Y أو Z، على حافة جزء آخر أو وجهه، حين يقترب المؤشر من ذلك الموضع: من طرف جزء إلى طرف جزء آخر يُقرأ القياس على محور واحد. والزاوية الأقرب إلى المؤشر تفوز كما كانت.",
           "de": "Die Mitte einer kleinen Bohrung rastet jetzt ein, ohne dass du hineinzoomen musst, etwa bei einer 3-mm-Schraubenbohrung in einem großen Teil in der Gesamtansicht. Bisher gewann fast überall in der Bohrung ihr Rand. Den Rand selbst, für den Durchmesser, klickst du nach etwas Hineinzoomen an.\n\nBeim zweiten Punkt rastet das Maßband jetzt auch gerade entlang X, Y oder Z vom ersten Punkt aus ein, auf einer Kante oder Fläche eines anderen Teils, wenn der Zeiger dieser Stelle nahe kommt: Vom Ende eines Teils zum Ende eines anderen zeigt die Messung dann nur eine Achse. Eine Ecke näher am Zeiger gewinnt wie bisher.",
           "en": "The centre of a small hole now catches without zooming in, such as a 3 mm bolt hole in a large part seen whole. Before, its rim won almost everywhere inside the hole. To click the rim itself, for the diameter, zoom in a little.\n\nWhile you place the second point, the tape measure now also snaps straight along X, Y or Z from the first one, onto an edge or a face of another part, when the pointer comes near that spot: from the end of one part to the end of another, the measurement reads along one axis. A corner nearer the pointer still wins.",
-          "da": "Midten af et lille hul fanger nu uden at zoome ind, fx et 3 mm skruehul i en stor del set i sin helhed. Før vandt kanten næsten overalt inde i hullet. For at ramme kanten selv, altså diameteren, zoomer du lidt ind.\n\nMens du placerer det andet punkt, snapser målebåndet nu også lige langs X, Y eller Z fra det første punkt, til en kant eller en flade af en anden del, når markøren kommer tæt på stedet: fra enden af én del til enden af en anden læses målingen langs én akse. Et hjørne tættere på markøren vinder stadig."
+          "da": "Midten af et lille hul fanger nu uden at zoome ind, fx et 3 mm skruehul i en stor del set i sin helhed. Før vandt kanten næsten overalt inde i hullet. For at ramme kanten selv, altså diameteren, zoomer du lidt ind.\n\nMens du placerer det andet punkt, snapper målebåndet nu også lige langs X, Y eller Z fra det første punkt, til en kant eller en flade af en anden del, når markøren kommer tæt på stedet: fra enden af én del til enden af en anden læses målingen langs én akse. Et hjørne tættere på markøren vinder stadig."
         },
         "guide": {
           "section": "tapeMeasure"

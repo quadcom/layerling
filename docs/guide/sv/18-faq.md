@@ -130,6 +130,12 @@ Ovan vrider alltid vyn så att plattans framsida hamnar nederst. Tittade du inna
 
 Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
 
+### Ett klick på en sida av vykuben låser vyn. Hur roterar jag den fritt?
+
+Med {{ui:workspace.viewCubeLocksSideView}} påslaget (från början är det av) håller ett klick på en sida av vykuben eller tangenterna [[1]] till [[6]] vyn platt mot den sidan tills du släpper den med [[Esc]], låset på kuben eller samma sida igen. Om du vill kunna rotera vyn fritt direkt öppnar du inställningarna och stänger av {{ui:workspace.viewCubeLocksSideView}} under {{ui:workspace.appearance}}. Gäller alla designer i den här webbläsaren.
+
+Mer: [Utseende: vyn](chapter:view-and-workplane#appearance-the-view)
+
 ### Varför flimrar två ytor i samma plan, eller hur ser jag att två ytor ligger i plan?
 
 Öppna inställningarna och leta under {{ui:workspace.appearance}} efter {{ui:workspace.flushFaces}}. Som standard står den på {{ui:workspace.flushFacesHatch}}, som hindrar flimmer på ytor i samma plan och lugnt markerar överlappande plana ytor på valda kroppar mot alla andra synliga kroppar med diagonal skraffering (mycket fina nät med över 20 000 trianglar hoppas över). Välj {{ui:workspace.flushFacesCalm}} om du föredrar en lugn vy helt utan markeringar, eller {{ui:workspace.flushFacesFlicker}} för att få tillbaka det tidigare flimret (som varierar beroende på grafikkort och webbläsare).
@@ -220,7 +226,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Hur stor får en design vara?
 
-Det finns inget enskilt tal; det beror på var designen ligger. I webbläsaren sätter webbläsaren gränsen, inte layerling: Chrome och Edge låter en webbplats använda upp till 60 % av disken, oftast många gigabyte för alla dina designer tillsammans. En design, som .lyl eller sparad i ett stycke, får vara upp till 512 MB packad och 1 GB uppackad, och ett enskilt importerat nät upp till ungefär 3,3 miljoner trianglar. Med serverlagring på din egen server är det också 512 MB per design. Det som gör en design stor är oftast historiken, eftersom varje steg behåller sina nät.
+Det finns inget enskilt tal; det beror på var designen ligger. I webbläsaren sätter webbläsaren gränsen, inte layerling: Chrome och Edge låter en webbplats använda upp till 60 % av disken, oftast många gigabyte för alla dina designer tillsammans. En design, som .lyl eller sparad i ett stycke, får vara upp till 512 MB packad och 1 GB uppackad, och ett enskilt importerat nät upp till ungefär 3,3 miljoner trianglar. Med serverlagring på din egen server är det också 512 MB per design. Det som gör en design stor är oftast historiken, eftersom varje steg behåller sina nät. Den lilla stapeln längst ner i mitten av fönstret visar hur nära din design är det: den fylls från grönt via gult och orange till rött, när du pekar på den visar den historikens storlek och hur full webbläsarens lagring är, och ett klick öppnar historikens steg med deras storlek.
 
 Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
 

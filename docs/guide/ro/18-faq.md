@@ -130,6 +130,12 @@ Sus rotește întotdeauna vederea astfel încât partea din față a platformei 
 
 Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
 
+### Un clic pe o față a cubului de vizualizare blochează vederea. Cum o rotesc liber?
+
+Cu {{ui:workspace.viewCubeLocksSideView}} pornit (implicit este oprit), un clic pe o față a cubului de vizualizare sau tastele [[1]]–[[6]] mențin vederea plană pe acea latură până o eliberezi cu [[Esc]], lacătul de pe cub sau aceeași față din nou. Dacă preferi să rotești vederea liber imediat, deschide setările și la {{ui:workspace.appearance}} dezactivează {{ui:workspace.viewCubeLocksSideView}}. Se aplică tuturor proiectelor din acest browser.
+
+Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
+
 ### De ce pâlpâie două fețe la același nivel sau cum văd că două fețe sunt la același nivel?
 
 Deschide setările și caută {{ui:workspace.flushFaces}} sub {{ui:workspace.appearance}}. Implicit este setată pe {{ui:workspace.flushFacesHatch}}, ceea ce împiedică pâlpâirea fețelor la același nivel și evidențiază printr-o hașurare diagonală calmă fețele plane suprapuse ale corpurilor selectate față de toate celelalte corpuri vizibile (plasele foarte fine de peste 20.000 de triunghiuri sunt omise). Alege {{ui:workspace.flushFacesCalm}} dacă preferi o vedere calmă fără niciun marcaj, sau {{ui:workspace.flushFacesFlicker}} pentru a readuce pâlpâirea de dinainte (care diferă în funcție de placa video și browser).
@@ -220,7 +226,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Cât de mare poate fi un proiect?
 
-Nu există un singur număr; depinde de locul unde este păstrat proiectul. În browser, limita o stabilește browserul, nu layerling: Chrome și Edge lasă un site să folosească până la 60 % din disc, de obicei mulți gigaocteți pentru toate proiectele tale la un loc. Un proiect, ca .lyl sau salvat dintr-o bucată, poate avea până la 512 MB împachetat și 1 GB despachetat, iar o singură plasă importată până la circa 3,3 milioane de triunghiuri. Cu stocare pe server, pe propriul tău server, 512 MB per proiect. Ceea ce face un proiect mare este mai ales istoricul lui, deoarece fiecare pas își păstrează plasele.
+Nu există un singur număr; depinde de locul unde este păstrat proiectul. În browser, limita o stabilește browserul, nu layerling: Chrome și Edge lasă un site să folosească până la 60 % din disc, de obicei mulți gigaocteți pentru toate proiectele tale la un loc. Un proiect, ca .lyl sau salvat dintr-o bucată, poate avea până la 512 MB împachetat și 1 GB despachetat, iar o singură plasă importată până la circa 3,3 milioane de triunghiuri. Cu stocare pe server, pe propriul tău server, 512 MB per proiect. Ceea ce face un proiect mare este mai ales istoricul lui, deoarece fiecare pas își păstrează plasele. Bara mică de jos, din mijlocul ferestrei, arată cât de aproape este proiectul de această limită: se umple de la verde prin galben și portocaliu până la roșu, când arăți spre ea afișează mărimea istoricului și cât de plin este spațiul browserului, iar un clic deschide pașii istoricului cu mărimea lor.
 
 Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
 

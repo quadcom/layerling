@@ -19,7 +19,7 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } 
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { keepsProportionsOnAxis } from "@/lib/keepProportions";
 import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
@@ -42,11 +42,12 @@ function isParametricJoiner(shape: WorkplaneShape) {
 }
 
 /**
- * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551). A handle
- * that pulls it smaller stops there, or the middle moved for a size that was put back and the joiner slid or rose off
- * the plate (Antigravity round 33).
+ * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551) and the
+ * Nordic Hook with its snap lock (Discussion #2921). A handle that pulls it smaller stops there, or the middle moved for
+ * a size that was put back and the joiner slid or rose off the plate (Antigravity round 33).
  */
 function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {
+  if (skadisHasSnapLock(shape) && isParametricClampedSkadis(shape)) return skadisSnapLockBox({ ...shape, width: 0, height: 0, depth: 0 });
   if (!isParametricJoiner(shape)) return null;
   if (normalizeSkadisPart(shape.skadisPart) === "edgeJoiner") {
     return { width: MIN_SKADIS_EDGE_JOINER_WIDTH, height: MIN_SKADIS_EDGE_JOINER_HEIGHT, depth: skadisEdgeJoinerDepth(MIN_SKADIS_JOINER_PLATE, shape.skadisBoard, shape.skadisClearance) };
@@ -54,16 +55,45 @@ function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; 
   return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER, depth: normalizeSkadisBoard(shape.skadisBoard) + MIN_SKADIS_JOINER_PLATE };
 }
 
-/** Wall-System parts whose box `canonicalizeShape` clamps or quantizes (all parametric parts except the hook). */
+/** Wall-System parts whose box `canonicalizeShape` clamps or quantizes: all parametric parts, the hook only with its snap lock. */
 function isParametricClampedSkadis(shape: WorkplaneShape) {
   return shape.kind === "skadis"
-    && normalizeSkadisPart(shape.skadisPart) !== "hook"
+    && (normalizeSkadisPart(shape.skadisPart) !== "hook" || skadisHasSnapLock(shape))
     && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
 /** A building brick built from its settings (never stretched): whole studs and plates. */
 function isParametricBrick(shape: WorkplaneShape) {
   return shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** A Braille body built from its settings (never stretched): plate dimensions clamp around ISO dots. */
+function isParametricBraille(shape: WorkplaneShape) {
+  return shape.kind === "braille" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Parametric shapes whose box resizes go through `pulleySizedPatch` (rounding or clamping dimensions). */
+function isParametricSized(shape: WorkplaneShape) {
+  return isParametricBrick(shape)
+    || isParametricBraille(shape)
+    || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+}
+
+/** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
+function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  const keys = Object.keys(patch);
+  if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
+  if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
+  if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
+  if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
+  return false;
+}
+
+function fittedParametricBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  if (!isParametricSized(shape)) return patch;
+  if (!("width" in patch || "depth" in patch || "height" in patch)) return patch;
+  if (hasOwnParametricSetting(shape, patch)) return patch;
+  return pulleySizedPatch(shape, patch);
 }
 
 /** Whether a brick's size along one of its own axes is fixed by its type (e.g. an axle's depth/height or a pin's collar). */
@@ -73,13 +103,13 @@ function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "heig
 
 /**
  * The body as it will be built after a change, for measuring where it then stands: canonicalizeShape puts back a pipe
- * clamp's or a clamped Wall-System part's sizes, and brickSizedPatch rounds a building brick to whole studs and plates,
- * so a frame measured from the size asked placed it off the plate (Antigravity round 33, GP24-03, GP25-08).
+ * clamp's or a clamped Wall-System part's sizes, and pulleySizedPatch rounds/clamps building bricks, Braille plates,
+ * bearings and pulleys, so a frame measured from the size asked placed it off the plate (Antigravity round 33, GP24-03, GP25-08, GP26-07).
  */
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
-  const sizedPatch = isParametricBrick(shape) ? brickSizedPatch(shape, patch) : patch;
+  const sizedPatch = fittedParametricBoxPatch(shape, patch);
   const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
-  return isParametricPipeClamp(shape) || isParametricClampedSkadis(shape) ? canonicalizeShape(draft) : draft;
+  return isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) ? canonicalizeShape(draft) : draft;
 }
 
 function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
@@ -442,7 +472,7 @@ export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<
   // Standing upright and only turned about the vertical: the side picked at the handles is held by patchWithResizeAnchor.
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
   if (Math.abs(up.y) >= 1 - 1e-6) return patch;
-  const fitted = isParametricBrick(shape) ? brickSizedPatch(shape, patch) : patch;
+  const fitted = fittedParametricBoxPatch(shape, patch);
   return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, fitted, keep));
 }
 
@@ -472,9 +502,9 @@ export function patchWithResizeAnchor(
       ...("size" in patch || Math.abs(plan.depth - shapeDepth(shape)) > 1e-6 ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
     };
   }
-  // A building brick rounds typed sizes to whole studs and plates before the anchored edge/face is placed.
-  if (isParametricBrick(shape) && ("width" in patch || "depth" in patch || "height" in patch)) {
-    patch = brickSizedPatch(shape, patch);
+  // Parametric bodies that quantize or clamp box sizes (brick, braille, bearing, pulley) fit typed sizes before the anchored edge/face is placed.
+  if (axis !== undefined && !("elevation" in patch || "x" in patch || "z" in patch)) {
+    patch = fittedParametricBoxPatch(shape, patch);
   }
   // Eine eingetippte Position ist selbst der Wunsch; die Unterkante
   // festzuhalten wuerde die neue Hoehe gleich wieder zuruecksetzen.
@@ -568,7 +598,7 @@ export function patchWithUniformHeightScale(
       height: merged.height,
     });
   }
-  const scaledFrame = selectionFrameForShapes([{ ...shape, ...merged } as WorkplaneShape], [shape.id]);
+  const scaledFrame = selectionFrameForShapes([builtDraft(shape, merged)], [shape.id]);
   if (!scaledFrame) {
     return merged;
   }
@@ -1155,6 +1185,8 @@ export function resizeImportedShapeAlongFrameNormal(
     groupedBaseDepth: undefined,
     groupedBaseHeight: undefined,
     groupResize: undefined,
+    energyChain: undefined,
+    energyChainPart: undefined,
   };
 }
 

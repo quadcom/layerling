@@ -125,6 +125,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_boolean_cut` | decupează corpuri cu găuri |
 | `layerling_intersect_objects` | păstrează doar ce au obiectele în comun (Intersection) |
 | `layerling_hull_objects` | înfășoară obiectele într-un singur corp convex, ca și cum ar fi învelite în folie (Hull) |
+| `layerling_make_adapter` | creează un adaptor între două corpuri: un corp nou de la capătul unuia la capătul celuilalt, plin sau cu trecere (Adaptor) |
 | `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
 | `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |
@@ -152,6 +153,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_create_sbc_board` | plasează o placă SBC la dimensiunea reală, ca {{ui:shape.sbcBoard}} din biblioteca de forme - 27 de plăci inclusiv Raspberry Pi, Pico, Arduino, ESP32 și BIGTREETECH Pi, cu găurile și conectorii ei, jocul din jurul conectorilor de margine, poziția și ca gaură pentru a decupa o carcasă |
 | `layerling_create_fan` | plasează un ventilator la dimensiunea reală, ca {{ui:shape.fan}} din biblioteca de forme - 16 suflante radiale și ventilatoare axiale (cum ar fi suflanta 5015 sau ventilatorul axial 30 × 10); orificiul lui de admisie, cel de evacuare și găurile de șurub pot ieși în afară ca să străpungă un perete |
 | `layerling_create_folding_handle` | plasează un mâner de transport pliabil, ca {{ui:shape.foldingHandle}} din biblioteca de forme: printat pe loc, cu urechile și bolțurile lui, pe o față sau încastrat într-o tavă proprie |
+| `layerling_create_energy_chain` | așază un lanț portcablu, ca {{ui:shape.energyChain}} din biblioteca de forme: zalele în spirală tipărite dintr-o bucată, 10 × 15 sau 15 × 20, la cerere cu capete și uși |
 | `layerling_reference_image` | adaugă o imagine de referință dintr-o poză, ca {{ui:import.referenceImage}}, sau o mută, o rotește, o calibrează (două puncte ale pozei și distanța lor reală), o estompează sau o blochează - un ghid care nu este niciodată exportat sau printat; `trace` transformă partea ei întunecată sau luminoasă într-un corp din schiță așezat pe ea |
 | `layerling_measure_section` | măsoară pe un plan de secțiune între două puncte care se fixează pe contur - grosimea peretelui, spații, potriviri |
 | `layerling_show_overhangs` | pornește sau oprește hașura surplombelor, setează unghiul și raportează pentru fiecare corp suprafața care ar avea nevoie de suporturi |

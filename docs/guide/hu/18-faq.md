@@ -130,6 +130,12 @@ A Felül mindig úgy fordítja a nézetet, hogy a tálca eleje legyen alul. Ha e
 
 Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
 
+### A nézetkocka oldalára kattintva rögzül a nézet. Hogyan forgathatom szabadon?
+
+Ha a {{ui:workspace.viewCubeLocksSideView}} be van kapcsolva (alapból nincs), a nézetkocka egy oldalára kattintva vagy az [[1]]–[[6]] billentyűkkel a nézet laposan rögzítve marad azon az oldalon, amíg az [[Esc]] gombbal, a kockán lévő lakattal vagy ugyanazzal az oldallal fel nem oldod. Ha inkább rögtön szabadon forgatnád a nézetet, nyisd meg a beállításokat, és a {{ui:workspace.appearance}} alatt kapcsold ki a {{ui:workspace.viewCubeLocksSideView}} opciót. A böngésző minden tervére érvényes.
+
+Bővebben: [Megjelenés: a nézet](chapter:view-and-workplane#appearance-the-view)
+
 ### Miért villódzik két egy síkban lévő felület, vagy hogyan látom, hogy két felület egy síkban van?
 
 Nyisd meg a beállításokat, és keresd meg a {{ui:workspace.appearance}} alatt a {{ui:workspace.flushFaces}} lehetőséget. Alapértelmezetten {{ui:workspace.flushFacesHatch}} álláson van, amely megakadályozza az egy síkban lévő felületek villódzását, és nyugodt átlós sraffozással jelöli a kijelölt testek átfedő sík felületeit a többi látható testhez képest (a 20 000 háromszög feletti nagyon finom hálók kimaradnak). Válaszd a {{ui:workspace.flushFacesCalm}} módot, ha jelölések nélküli nyugodt nézetet szeretnél, vagy a {{ui:workspace.flushFacesFlicker}} módot a korábbi villódzás visszakapcsolásához (amely videókártyától és böngészőtől függően eltérő).
@@ -220,7 +226,7 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Mekkora lehet egy terv?
 
-Nincs egyetlen szám; attól függ, hol van a terv. A böngészőben a böngésző szabja meg a határt, nem a layerling: a Chrome és az Edge a lemez akár 60 %-át is engedi egy oldalnak, ez általában sok gigabájt az összes tervednek együtt. Egy terv .lyl-ként vagy egy darabban mentve tömörítve legfeljebb 512 MB, kicsomagolva 1 GB lehet, egy importált háló pedig nagyjából 3,3 millió háromszög. A saját szervereden futó szervertárolóval szintén 512 MB tervenként. Egy tervet főleg az előzményei tesznek naggyá, mert minden lépés megtartja a hálóit.
+Nincs egyetlen szám; attól függ, hol van a terv. A böngészőben a böngésző szabja meg a határt, nem a layerling: a Chrome és az Edge a lemez akár 60 %-át is engedi egy oldalnak, ez általában sok gigabájt az összes tervednek együtt. Egy terv .lyl-ként vagy egy darabban mentve tömörítve legfeljebb 512 MB, kicsomagolva 1 GB lehet, egy importált háló pedig nagyjából 3,3 millió háromszög. A saját szervereden futó szervertárolóval szintén 512 MB tervenként. Egy tervet főleg az előzményei tesznek naggyá, mert minden lépés megtartja a hálóit. Az ablak alján, középen lévő kis sáv mutatja, milyen közel van ehhez a terved: zöldből sárgán és narancson át pirosig telik, ha rámutatsz, megmondja az előzmények méretét és a böngésző tárhelyének telítettségét, egy kattintás pedig megnyitja az előzmények lépéseit a méretükkel.
 
 Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#biztonsagi-mentes-es-tovabbadas)
 

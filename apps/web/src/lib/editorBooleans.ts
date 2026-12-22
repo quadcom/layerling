@@ -5,7 +5,7 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
-import { meshIsConvex } from "@/lib/meshConvexity";
+import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
@@ -25,6 +25,7 @@ import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
+import { hasThickness } from "@/lib/manifoldSkin";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
@@ -32,6 +33,7 @@ import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
+import { arrowScaledPatch } from "@/lib/arrowShape";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -47,13 +49,13 @@ import { shapeFlare, shapeFlareReachAt } from "@/lib/shapeFlare";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { curvedTextMeasurable, curvedTextPatch } from "@/lib/textGeometry";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, markCutterMeshPad, transformMesh, meshForShape, archPartBodyAndPlacement, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -119,49 +121,326 @@ export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
   return padded;
 }
 
-/** The mesh with every wall moved `distance` outward along its corner's normal (a corner by the mean of its faces' normals, weighted by angle). */
-export function widenedCutterMesh(data: MeshData, distance: number): MeshData {
-  const keyOf = (v: Vec3) => `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
+function nextHashCapacity(count: number): number {
+  let cap = 16;
+  const target = count * 2;
+  while (cap < target) cap *= 2;
+  return cap;
+}
+
+/**
+ * Welds vertex positions on the 1e-5 grid using a flat open-addressing hash table, matching the
+ * `${Math.round(x*1e5)},${Math.round(y*1e5)},${Math.round(z*1e5)}` key order without string allocations.
+ * Returns null if any quantized coordinate is non-finite so the caller can fall back to string keys.
+ */
+function buildWeldedSlots(verts: readonly Vec3[]): { slot: Int32Array; uniqueCount: number } | null {
+  const count = verts.length;
+  const slot = new Int32Array(count);
+  if (count === 0) return { slot, uniqueCount: 0 };
+  const cap = nextHashCapacity(count);
+  const mask = cap - 1;
+  const buckets = new Int32Array(cap);
+  buckets.fill(-1);
+  const qxArr = new Float64Array(count);
+  const qyArr = new Float64Array(count);
+  const qzArr = new Float64Array(count);
+  let uniqueCount = 0;
+  for (let i = 0; i < count; i += 1) {
+    const v = verts[i];
+    // `+ 0` folds -0 to +0, matching JS template stringification (`${-0}` === "0").
+    const qx = Math.round(v[0] * 1e5) + 0;
+    const qy = Math.round(v[1] * 1e5) + 0;
+    const qz = Math.round(v[2] * 1e5) + 0;
+    if (!Number.isFinite(qx) || !Number.isFinite(qy) || !Number.isFinite(qz)) return null;
+    let h = (Math.imul(qx | 0, 73856093) ^ Math.imul(qy | 0, 19349663) ^ Math.imul(qz | 0, 83492791)) & mask;
+    let id = -1;
+    for (;;) {
+      const existing = buckets[h];
+      if (existing === -1) {
+        id = uniqueCount;
+        uniqueCount += 1;
+        qxArr[id] = qx;
+        qyArr[id] = qy;
+        qzArr[id] = qz;
+        buckets[h] = id;
+        break;
+      }
+      if (qxArr[existing] === qx && qyArr[existing] === qy && qzArr[existing] === qz) {
+        id = existing;
+        break;
+      }
+      h = (h + 1) & mask;
+    }
+    slot[i] = id;
+  }
+  return { slot, uniqueCount };
+}
+
+function buildWeldedSlotsStringFallback(verts: readonly Vec3[]): { slot: Int32Array; uniqueCount: number } {
+  const count = verts.length;
   const welded = new Map<string, number>();
-  const slot = data.vertices.map((v) => {
-    const key = keyOf(v);
+  const slot = new Int32Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const v = verts[i];
+    const key = `${Math.round(v[0] * 1e5)},${Math.round(v[1] * 1e5)},${Math.round(v[2] * 1e5)}`;
     let id = welded.get(key);
-    if (id === undefined) { id = welded.size; welded.set(key, id); }
-    return id;
-  });
-  const normals: Vec3[] = Array.from({ length: welded.size }, () => [0, 0, 0] as Vec3);
-  for (const face of data.faces) {
-    const [a, b, c] = face.map((index) => data.vertices[index]);
-    const ab: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const ac: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    const cross: Vec3 = [ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0]];
-    const length = Math.hypot(cross[0], cross[1], cross[2]);
-    if (length < 1e-18) continue;
-    const unit: Vec3 = [cross[0] / length, cross[1] / length, cross[2] / length];
-    const corners = [a, b, c];
-    for (let corner = 0; corner < 3; corner += 1) {
-      const p = corners[corner];
-      const e1 = corners[(corner + 1) % 3];
-      const e2 = corners[(corner + 2) % 3];
-      const u: Vec3 = [e1[0] - p[0], e1[1] - p[1], e1[2] - p[2]];
-      const w: Vec3 = [e2[0] - p[0], e2[1] - p[1], e2[2] - p[2]];
-      const lu = Math.hypot(u[0], u[1], u[2]);
-      const lw = Math.hypot(w[0], w[1], w[2]);
-      if (lu < 1e-12 || lw < 1e-12) continue;
-      const angle = Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (lu * lw))));
-      const sum = normals[slot[face[corner]]];
-      sum[0] += unit[0] * angle;
-      sum[1] += unit[1] * angle;
-      sum[2] += unit[2] * angle;
+    if (id === undefined) {
+      id = welded.size;
+      welded.set(key, id);
+    }
+    slot[i] = id;
+  }
+  return { slot, uniqueCount: welded.size };
+}
+
+function addUniqueSlotNormal(slotUniqueNormals: Map<number, Vec3[]>, slotId: number, ux: number, uy: number, uz: number) {
+  let uniq = slotUniqueNormals.get(slotId);
+  if (!uniq) {
+    uniq = [[ux, uy, uz]];
+    slotUniqueNormals.set(slotId, uniq);
+    return;
+  }
+  for (let k = 0; k < uniq.length; k += 1) {
+    const n = uniq[k];
+    if (n[0] * ux + n[1] * uy + n[2] * uz > 1 - 1e-7) return;
+  }
+  uniq.push([ux, uy, uz]);
+}
+
+function resolveAcuteCornerNormals(slotUniqueNormals: Map<number, Vec3[]>, normals: Float64Array) {
+  for (const [s, uniq] of slotUniqueNormals) {
+    if (uniq.length < 2) continue;
+    let dx = 0, dy = 0, dz = 0;
+    for (let k = 0; k < uniq.length; k += 1) {
+      const u = uniq[k];
+      dx += u[0]; dy += u[1]; dz += u[2];
+    }
+    let dlen = Math.hypot(dx, dy, dz);
+    if (dlen > 1e-12) { dx /= dlen; dy /= dlen; dz /= dlen; }
+    for (let iter = 0; iter < 64; iter += 1) {
+      let minDot = Number.POSITIVE_INFINITY;
+      let worst = -1;
+      for (let k = 0; k < uniq.length; k += 1) {
+        const u = uniq[k];
+        const dot = dx * u[0] + dy * u[1] + dz * u[2];
+        if (dot < minDot) { minDot = dot; worst = k; }
+      }
+      if (minDot > 1e-4) break;
+      const step = 0.5 / (1 + iter * 0.1);
+      const w = uniq[worst];
+      dx += step * w[0];
+      dy += step * w[1];
+      dz += step * w[2];
+      dlen = Math.hypot(dx, dy, dz);
+      if (dlen < 1e-12) break;
+      dx /= dlen; dy /= dlen; dz /= dlen;
+    }
+    let minFinal = Number.POSITIVE_INFINITY;
+    for (let k = 0; k < uniq.length; k += 1) {
+      const u = uniq[k];
+      const dot = dx * u[0] + dy * u[1] + dz * u[2];
+      if (dot < minFinal) minFinal = dot;
+    }
+    const off = s * 3;
+    if (minFinal > 1e-6) {
+      normals[off] = dx;
+      normals[off + 1] = dy;
+      normals[off + 2] = dz;
+    } else {
+      normals[off] = 0;
+      normals[off + 1] = 0;
+      normals[off + 2] = 0;
     }
   }
-  const vertices = data.vertices.map((v, index) => {
-    const n = normals[slot[index]];
-    const length = Math.hypot(n[0], n[1], n[2]);
+}
+
+/**
+ * The mesh with every wall moved `distance` outward along its corner's normal (a corner by the mean of its faces'
+ * normals, weighted by angle). When `weldByPosition` is false, the mesh's own vertex indices are used directly — e.g.
+ * for Manifold's `getMesh()`, which already shares manifold corners while keeping separate shells at a pinch corner or
+ * pinch edge distinct so opposite normals do not cancel out.
+ */
+export function widenedCutterMesh(data: MeshData, distance: number, weldByPosition = true): MeshData {
+  const verts = data.vertices;
+  const vertCount = verts.length;
+  let slot: Int32Array | null = null;
+  let slotCount = vertCount;
+  if (weldByPosition) {
+    const welded = buildWeldedSlots(verts) ?? buildWeldedSlotsStringFallback(verts);
+    slot = welded.slot;
+    slotCount = welded.uniqueCount;
+  }
+  const faces = data.faces;
+  const faceCount = faces.length;
+  const normals = new Float64Array(slotCount * 3);
+  const faceNormals = new Float64Array(faceCount * 3);
+  for (let f = 0; f < faceCount; f += 1) {
+    const face = faces[f];
+    const i0 = face[0];
+    const i1 = face[1];
+    const i2 = face[2];
+    const a = verts[i0];
+    const b = verts[i1];
+    const c = verts[i2];
+    const ax = a[0], ay = a[1], az = a[2];
+    const bx = b[0], by = b[1], bz = b[2];
+    const cx0 = c[0], cy0 = c[1], cz0 = c[2];
+    const ab0 = bx - ax, ab1 = by - ay, ab2 = bz - az;
+    const ac0 = cx0 - ax, ac1 = cy0 - ay, ac2 = cz0 - az;
+    const cx = ab1 * ac2 - ab2 * ac1;
+    const cy = ab2 * ac0 - ab0 * ac2;
+    const cz = ab0 * ac1 - ab1 * ac0;
+    const length = Math.hypot(cx, cy, cz);
+    if (length < 1e-18) continue;
+    const ux = cx / length, uy = cy / length, uz = cz / length;
+    const fOff = f * 3;
+    faceNormals[fOff] = ux;
+    faceNormals[fOff + 1] = uy;
+    faceNormals[fOff + 2] = uz;
+
+    const bc0 = cx0 - bx, bc1 = cy0 - by, bc2 = cz0 - bz;
+    const lab = Math.hypot(ab0, ab1, ab2);
+    const lac = Math.hypot(ac0, ac1, ac2);
+    const lbc = Math.hypot(bc0, bc1, bc2);
+
+    // Corner 0 (p = a, e1 = b, e2 = c): u = ab, w = ac
+    if (lab >= 1e-12 && lac >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (ab0 * ac0 + ab1 * ac1 + ab2 * ac2) / (lab * lac))));
+      const off = (slot ? slot[i0] : i0) * 3;
+      normals[off] += ux * angle;
+      normals[off + 1] += uy * angle;
+      normals[off + 2] += uz * angle;
+    }
+    // Corner 1 (p = b, e1 = c, e2 = a): u = c - b, w = a - b
+    if (lbc >= 1e-12 && lab >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, (bc0 * (ax - bx) + bc1 * (ay - by) + bc2 * (az - bz)) / (lbc * lab))));
+      const off = (slot ? slot[i1] : i1) * 3;
+      normals[off] += ux * angle;
+      normals[off + 1] += uy * angle;
+      normals[off + 2] += uz * angle;
+    }
+    // Corner 2 (p = c, e1 = a, e2 = b): u = a - c, w = b - c
+    if (lac >= 1e-12 && lbc >= 1e-12) {
+      const angle = Math.acos(Math.max(-1, Math.min(1, ((ax - cx0) * (bx - cx0) + (ay - cy0) * (by - cy0) + (az - cz0) * (bz - cz0)) / (lac * lbc))));
+      const off = (slot ? slot[i2] : i2) * 3;
+      normals[off] += ux * angle;
+      normals[off + 1] += uy * angle;
+      normals[off + 2] += uz * angle;
+    }
+  }
+  for (let s = 0; s < slotCount; s += 1) {
+    const off = s * 3;
+    const nx = normals[off], ny = normals[off + 1], nz = normals[off + 2];
+    const length = Math.hypot(nx, ny, nz);
     // A corner whose faces cancel out (a knife edge) stays where it is.
-    if (length < 1e-9) return v;
-    return [v[0] + (n[0] / length) * distance, v[1] + (n[1] / length) * distance, v[2] + (n[2] / length) * distance] as Vec3;
-  });
+    if (length < 1e-9) {
+      normals[off] = 0;
+      normals[off + 1] = 0;
+      normals[off + 2] = 0;
+    } else {
+      normals[off] = nx / length;
+      normals[off + 1] = ny / length;
+      normals[off + 2] = nz / length;
+    }
+  }
+  // At an acute corner where one wall spans much more angle than its neighbour (e.g. a 270 deg wall meeting a 45 deg
+  // mullion), the angle-weighted mean can point inwards on the smaller face (dot <= 0) and leave a skin. Only for
+  // those rare slots, find a unit direction in the positive cone of its unique incident face normals (or leave the
+  // vertex fixed if opposite faces make an outward direction impossible). Normal slots stay bit-identical.
+  let badSlots: Uint8Array | null = null;
+  if (slot) {
+    for (let f = 0; f < faceCount; f += 1) {
+      const fOff = f * 3;
+      const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+      if (ux === 0 && uy === 0 && uz === 0) continue;
+      const face = faces[f];
+      const s0 = slot[face[0]];
+      const o0 = s0 * 3;
+      const d0x = normals[o0], d0y = normals[o0 + 1], d0z = normals[o0 + 2];
+      if ((d0x !== 0 || d0y !== 0 || d0z !== 0) && d0x * ux + d0y * uy + d0z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s0] = 1;
+      }
+      const s1 = slot[face[1]];
+      const o1 = s1 * 3;
+      const d1x = normals[o1], d1y = normals[o1 + 1], d1z = normals[o1 + 2];
+      if ((d1x !== 0 || d1y !== 0 || d1z !== 0) && d1x * ux + d1y * uy + d1z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s1] = 1;
+      }
+      const s2 = slot[face[2]];
+      const o2 = s2 * 3;
+      const d2x = normals[o2], d2y = normals[o2 + 1], d2z = normals[o2 + 2];
+      if ((d2x !== 0 || d2y !== 0 || d2z !== 0) && d2x * ux + d2y * uy + d2z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s2] = 1;
+      }
+    }
+  } else {
+    for (let f = 0; f < faceCount; f += 1) {
+      const fOff = f * 3;
+      const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+      if (ux === 0 && uy === 0 && uz === 0) continue;
+      const face = faces[f];
+      const s0 = face[0];
+      const o0 = s0 * 3;
+      const d0x = normals[o0], d0y = normals[o0 + 1], d0z = normals[o0 + 2];
+      if ((d0x !== 0 || d0y !== 0 || d0z !== 0) && d0x * ux + d0y * uy + d0z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s0] = 1;
+      }
+      const s1 = face[1];
+      const o1 = s1 * 3;
+      const d1x = normals[o1], d1y = normals[o1 + 1], d1z = normals[o1 + 2];
+      if ((d1x !== 0 || d1y !== 0 || d1z !== 0) && d1x * ux + d1y * uy + d1z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s1] = 1;
+      }
+      const s2 = face[2];
+      const o2 = s2 * 3;
+      const d2x = normals[o2], d2y = normals[o2 + 1], d2z = normals[o2 + 2];
+      if ((d2x !== 0 || d2y !== 0 || d2z !== 0) && d2x * ux + d2y * uy + d2z * uz <= 0) {
+        if (!badSlots) badSlots = new Uint8Array(slotCount);
+        badSlots[s2] = 1;
+      }
+    }
+  }
+  if (badSlots) {
+    const slotUniqueNormals = new Map<number, Vec3[]>();
+    for (let f = 0; f < faceCount; f += 1) {
+      const fOff = f * 3;
+      const ux = faceNormals[fOff], uy = faceNormals[fOff + 1], uz = faceNormals[fOff + 2];
+      if (ux === 0 && uy === 0 && uz === 0) continue;
+      const face = faces[f];
+      const s0 = slot ? slot[face[0]] : face[0];
+      if (badSlots[s0]) addUniqueSlotNormal(slotUniqueNormals, s0, ux, uy, uz);
+      const s1 = slot ? slot[face[1]] : face[1];
+      if (badSlots[s1]) addUniqueSlotNormal(slotUniqueNormals, s1, ux, uy, uz);
+      const s2 = slot ? slot[face[2]] : face[2];
+      if (badSlots[s2]) addUniqueSlotNormal(slotUniqueNormals, s2, ux, uy, uz);
+    }
+    resolveAcuteCornerNormals(slotUniqueNormals, normals);
+  }
+  const vertices: Vec3[] = new Array(vertCount);
+  if (slot) {
+    for (let index = 0; index < vertCount; index += 1) {
+      const v = verts[index];
+      const off = slot[index] * 3;
+      const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
+      vertices[index] = dx === 0 && dy === 0 && dz === 0
+        ? v
+        : [v[0] + dx * distance, v[1] + dy * distance, v[2] + dz * distance];
+    }
+  } else {
+    for (let index = 0; index < vertCount; index += 1) {
+      const v = verts[index];
+      const off = index * 3;
+      const dx = normals[off], dy = normals[off + 1], dz = normals[off + 2];
+      vertices[index] = dx === 0 && dy === 0 && dz === 0
+        ? v
+        : [v[0] + dx * distance, v[1] + dy * distance, v[2] + dz * distance];
+    }
+  }
   return { ...data, vertices };
 }
 
@@ -179,8 +458,10 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
   const created: ManifoldSolid[] = [];
   try {
     const data = meshForShape(original);
-    const plain = manifoldFromMeshData(runtime, data);
-    created.push(plain);
+    // A building part from the body the kernel joined, as the part itself is cut (archPartManifold), so both agree.
+    const joined = original.kind === "archPart" ? archPartManifold(runtime, original, created) : null;
+    const plain = joined ?? manifoldFromMeshData(runtime, data);
+    if (!joined) created.push(plain);
     if (plain.status() !== "NoError" || plain.numTri() < 1) return null;
     const mesh = plain.getMesh();
     let wide: MeshData;
@@ -189,7 +470,7 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
       for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) vertices.push([mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]]);
       const faces: [number, number, number][] = [];
       for (let i = 0; i + 2 < mesh.triVerts.length; i += 3) faces.push([mesh.triVerts[i], mesh.triVerts[i + 1], mesh.triVerts[i + 2]]);
-      wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING);
+      wide = widenedCutterMesh({ ...data, vertices, faces }, CUTTER_LATERAL_PADDING, false);
     } finally {
       disposeManifold(mesh);
     }
@@ -198,11 +479,85 @@ function widenedCutter(runtime: ManifoldToplevel | null, padded: WorkplaneShape)
       disposeManifold(solid);
       return null;
     }
-    return { data: wide, solid };
+    // Widening multi-shell cutters that touch or overlap (pinch corners/edges, touching faces, overlapping group parts)
+    // makes their shells interpenetrate slightly; join them only when shells actually touch/overlap so disjoint multi-shell
+    // cutters (such as multi-letter text holes or disjoint cylinder groups) keep their un-unioned widened mesh and exact
+    // triangle order, while keeping inverted loose shells intact (#1781).
+    try {
+      const parts = solid.decompose();
+      for (const part of parts) {
+        if (part !== solid) created.push(part);
+      }
+      if (parts.length > 1) {
+        const bodies = parts.filter((part) => hasThickness(part) && part.volume() > 0);
+        if (bodies.length > 1) {
+          const boxes = bodies.map((body) => body.boundingBox()).sort((a, b) => a.min[0] - b.min[0]);
+          let anyBoxOverlaps = false;
+          for (let i = 0; i < boxes.length && !anyBoxOverlaps; i += 1) {
+            const a = boxes[i];
+            for (let j = i + 1; j < boxes.length; j += 1) {
+              const b = boxes[j];
+              if (b.min[0] > a.max[0] + 1e-5) break;
+              if (a.min[1] <= b.max[1] + 1e-5 && b.min[1] <= a.max[1] + 1e-5
+                && a.min[2] <= b.max[2] + 1e-5 && b.min[2] <= a.max[2] + 1e-5) {
+                anyBoxOverlaps = true;
+                break;
+              }
+            }
+          }
+          if (anyBoxOverlaps) {
+            const normalized = unionSplitManifoldComponents(runtime, solid);
+            const joined = normalized.solid;
+            for (const item of normalized.created) {
+              if (item !== joined) created.push(item);
+            }
+            if (joined && joined !== solid) {
+              try {
+                let takeJoined = false;
+                if (joined.status() === "NoError" && joined.numTri() > 0) {
+                  const solidVol = solid.volume();
+                  const joinedVol = joined.volume();
+                  if (joinedVol <= solidVol + 1e-9) {
+                    takeJoined = solidVol - joinedVol > Math.abs(solidVol) * 1e-9;
+                    if (!takeJoined) {
+                      const joinedParts = joined.decompose();
+                      for (const part of joinedParts) {
+                        if (part !== joined) created.push(part);
+                      }
+                      const joinedBodies = joinedParts.filter((part) => hasThickness(part) && part.volume() > 0).length;
+                      takeJoined = joinedBodies < bodies.length;
+                    }
+                  }
+                }
+                if (takeJoined) {
+                  const joinedMesh = joined.getMesh();
+                  let joinedData: MeshData;
+                  try {
+                    joinedData = manifoldMeshToMeshData(joinedMesh, data.name);
+                  } finally {
+                    disposeManifold(joinedMesh);
+                  }
+                  created.push(solid);
+                  return { data: joinedData, solid: joined };
+                }
+                created.push(joined);
+              } catch (error) {
+                created.push(joined);
+                throw error;
+              }
+            }
+          }
+        }
+      }
+      return { data: wide, solid };
+    } catch (error) {
+      if (!created.includes(solid)) created.push(solid);
+      throw error;
+    }
   } catch {
     return null;
   } finally {
-    created.forEach(disposeManifold);
+    Array.from(new Set(created)).forEach(disposeManifold);
   }
 }
 
@@ -243,8 +598,28 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
   // cutter is scaled as a whole, so both walls of a strip far from its middle move the same way: a copy set to hole
   // then left a thin wall of the part standing (#607). Those keep their width and depth exactly.
   const lateral = widensEvenlyWhenScaled(shape) ? CUTTER_LATERAL_PADDING : 0;
-  const width = shapeWidth(shape) + lateral * 2;
-  const depth = shapeDepth(shape) + lateral * 2;
+  const baseWidth = shapeWidth(shape);
+  const baseDepth = shapeDepth(shape);
+  const width = baseWidth + lateral * 2;
+  const depth = baseDepth + lateral * 2;
+  const safeHeight = Math.max(MIN_SHAPE_DIMENSION, shape.height);
+  const coneBase = shape.baseRadius ?? baseWidth / 2;
+  const coneTopRadius = shape.kind === "cone" && lateral > 0 && (shape.topRadius ?? 0) > coneBase
+    ? (() => {
+      // Extending `height` by +/-CUTTER_PADDING shifts an inverted cone's top rim inward along its slope unless
+      // `topRadius` also grows by `slope * CUTTER_PADDING + lateral` (and preserves Z clearance on oval cones).
+      const paddedTop = shape.topRadius! + lateral + ((shape.topRadius! - coneBase) / safeHeight) * CUTTER_PADDING;
+      const zScale = baseDepth / Math.max(0.001, baseWidth);
+      const paddedTopZ = shape.topRadius! * zScale + lateral + (((shape.topRadius! - coneBase) * zScale) / safeHeight) * CUTTER_PADDING;
+      return Math.max(paddedTop, paddedTopZ * (width / Math.max(0.001, depth)));
+    })()
+    : shape.topRadius;
+  const pyramidTopWidth = shape.kind === "pyramid" && lateral > 0 && (shape.topWidth ?? 0) > baseWidth
+    ? shape.topWidth! + lateral * 2 + ((shape.topWidth! - baseWidth) / safeHeight) * CUTTER_PADDING
+    : shape.topWidth;
+  const pyramidTopDepth = shape.kind === "pyramid" && lateral > 0 && (shape.topDepth ?? 0) > baseDepth
+    ? shape.topDepth! + lateral * 2 + ((shape.topDepth! - baseDepth) / safeHeight) * CUTTER_PADDING
+    : shape.topDepth;
   return {
     ...shape,
     width,
@@ -253,18 +628,58 @@ function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
     size: Math.max(width, depth),
     elevation: (shape.elevation ?? 0) - CUTTER_PADDING,
     baseRadius: shape.baseRadius ? shape.baseRadius + lateral : shape.baseRadius,
+    ...(shape.kind === "cone" && coneTopRadius !== shape.topRadius ? { topRadius: coneTopRadius } : {}),
+    ...(shape.kind === "pyramid" && pyramidTopWidth !== shape.topWidth ? { topWidth: pyramidTopWidth } : {}),
+    ...(shape.kind === "pyramid" && pyramidTopDepth !== shape.topDepth ? { topDepth: pyramidTopDepth } : {}),
   };
 }
 
 /**
- * A shape of its own outline - not an imported mesh, a sketch body, a text or a group of parts - or a mesh
- * without any inward bulge, such as a box with a fillet. A filleted hole flush with a wall got no widening
- * and left a skin of no thickness on that wall (#928).
+ * Hollow or concave parametric kinds whose inner walls shift inwards under box-scaling around the origin,
+ * leaving flush-copy skins unless widened along their surface normals (GP26-04 / GP27-03 / GP28-01).
+ */
+const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new Set([
+  "tube",
+  "ring",
+  "counterbore",
+  "doubleCountersink",
+  "pictureFrame",
+  "windowFrame",
+  "gratingPlatform",
+  "cove",
+  "crescent",
+  "arrow",
+  "torus",
+  "bentTube",
+  "brick",
+  "archPart",
+  "hinge",
+  "patties",
+  "cagedLadder",
+  "entryStairs",
+  "vase",
+  "spring",
+  "snapFit",
+  "latch",
+  "curvedCone",
+  "thread",
+  "pipeClamp",
+]);
+
+/**
+ * A shape of its own outline - not an imported mesh, a sketch body, a text, a group of parts, a hollow or concave
+ * parametric kind, or a tapered/flared parametric shape - or a convex imported mesh whose AABB centre lies strictly
+ * inside it, such as a box with a fillet. A filleted hole flush with a wall got no widening and left a skin of no
+ * thickness on that wall (#928).
  */
 function widensEvenlyWhenScaled(shape: WorkplaneShape) {
   if (shape.groupedShapes?.length || shape.kind === "text") return false;
-  if (!shape.importedMesh && !shape.sketchProfile) return true;
-  return !!shape.importedMesh && meshIsConvex(shape.importedMesh.positions);
+  if (!shape.importedMesh && !shape.sketchProfile) {
+    if (WALL_WIDENED_PARAMETRIC_KINDS.has(shape.kind)) return false;
+    if (shapeHasTaper(shape) || Boolean(shapeFlare(shape))) return false;
+    return true;
+  }
+  return !!shape.importedMesh && meshConvexContainsBoxCenter(shape.importedMesh.positions);
 }
 
 function brushFromShape(shape: WorkplaneShape, cutter = false) {
@@ -998,6 +1413,23 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
   return trackManifold(created, primitive.transform(manifoldTransformFromMatrix(matrix)));
 }
 
+/** A building part's solid from its joined body (archPartBodyAndPlacement); null where there is none, and the mesh is taken. */
+function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
+  const body = archPartBodyAndPlacement(shape);
+  if (!body) return null;
+  // No merge: the points are the kernel's own, and each is shared by exactly the triangles that share it there.
+  const mesh = new runtime.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners });
+  try {
+    const own = trackManifold(created, runtime.Manifold.ofMesh(mesh));
+    if (own.status() !== "NoError" || own.numTri() < 1) return null;
+    return trackManifold(created, own.transform(manifoldTransformFromMatrix(body.placement)));
+  } catch {
+    return null;
+  } finally {
+    disposeManifold(mesh);
+  }
+}
+
 function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
   // Taper, twist and lean are not part of the analytic primitives; the mesh
   // carries them. So does a flare at the foot or top (shapeFlare.ts).
@@ -1009,6 +1441,14 @@ function primitiveManifoldForShape(runtime: ManifoldToplevel, shape: WorkplaneSh
   const height = shape.height;
   if (width <= 0.0001 || depth <= 0.0001 || height <= 0.0001) {
     return null;
+  }
+
+  // A building part is taken as the kernel joined it, its triangles still sharing their points: built again from its
+  // triangles, a dormer grouped with its roof got a stray triangle across a pane of its window (#2899). As a cutter it
+  // takes its mesh, whose walls are widened by a hair, or a copy set to hole would leave a skin of the part (GP27-03).
+  if (shape.kind === "archPart") {
+    if (wallWidenedCutters.has(shape)) return null;
+    return archPartManifold(runtime, shape, created);
   }
 
   // A box hole with corner relief (Discussion #2296) has a circle on each corner the kernel's cube has not: it takes its mesh.
@@ -1091,7 +1531,12 @@ export function shapeToManifoldSolid(runtime: ManifoldToplevel, shape: Workplane
     return onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created) ?? boxBoundsToManifold(runtime, meshAabb(shape), created), created);
   }
 
-  const primitive = onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created), created);
+  // A building part is not set on the 32-bit grid: its points would fold its hair-thin triangles over on the way, and
+  // the kernel would mend them across its window heads (#2899). It is a body of many faces, not a box or a cylinder
+  // whose faces meet a mesh's at a coordinate 32 bits cannot hold (#1334).
+  const primitive = shape.kind === "archPart"
+    ? primitiveManifoldForShape(runtime, shape, created)
+    : onMeshGrid(runtime, primitiveManifoldForShape(runtime, shape, created), created);
   if (primitive) {
     return primitive;
   }
@@ -2659,46 +3104,92 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   // job) a Skadis board, a Gridfinity bin, an arch or a box frame were otherwise built as their stand-ins, a board
   // without holes and a bin without walls (Antigravity round 34). Once loaded this is the same promise again.
   const runtime = await manifoldRuntimeIfAny();
-  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
+  const paintedMeshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined));
+  const meshes = solids.map((shape, index) => paintedMeshes[index] ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
-  // Padded like a grouped cut, so a hole flush with a face goes cleanly through it.
-  const cutters = holes.map((hole) => cutterMeshData(runtime, paddedCutterShape(hole)));
-  const cutterBounds = cutters.map((mesh) => meshBounds(mesh.vertices));
+  const solidBounds = meshes.map((mesh) => meshBounds(mesh.vertices));
   // A hole of a bundle passes the bundle's own parts by (expandBundles), as in the STEP export: a bundled peg with a
   // wider hole round it went out cut away entirely (Antigravity round 35).
+  const solidScopes = solids.map(exportBundleScopeOf);
   const holeScopes = holes.map(exportBundleScopeOf);
-  const reaching = meshes.map((mesh, solidIndex) => {
-    const bounds = meshBounds(mesh.vertices);
-    const scope = exportBundleScopeOf(solids[solidIndex]);
-    return cutters.filter((_, index) => (scope === undefined || holeScopes[index] !== scope)
-      && Boolean(bounds && cutterBounds[index] && boundsOverlap(bounds, cutterBounds[index]!, -1e-4)));
-  });
-  if (reaching.every((list) => list.length === 0)) return untouched;
-  const keptSolids: WorkplaneShape[] = [];
-  const keptMeshes: MeshData[] = [];
-  const keptCut: boolean[] = [];
-  let holeCutsFailed = 0;
   // Build each overlapping hole's Manifold solid once and reuse it across every solid it touches.
-  const cachedCutters = new Map<MeshData, ManifoldSolid | null>();
   const sharedCutterCreated: ManifoldSolid[] = [];
-  const cutterManifold = (source: MeshData): ManifoldSolid | null => {
-    if (!runtime) return null;
-    if (cachedCutters.has(source)) return cachedCutters.get(source)!;
-    let built: ManifoldSolid | null = null;
-    try {
-      built = normalizedMeshManifold(runtime, source, sharedCutterCreated);
-    } catch {
-      built = null;
-    }
-    cachedCutters.set(source, built);
-    return built;
-  };
   try {
+    // Padded like a grouped cut, so a hole flush with a face goes cleanly through it.
+    // A wall-widened cutter only needs widening when its loose bounds can reach at least one solid outside its own
+    // bundle scope; deferring widening until a solid actually builds its body preserves Manifold originalID ordering
+    // (for unpainted and painted cuts alike) and reuses the widened solid instead of rebuilding a third Manifold.
+    const roughMargin = CUTTER_LATERAL_PADDING + CUTTER_PADDING + 1e-2;
+    type LooseCutterEntry = {
+      padded: WorkplaneShape;
+      wallWidened: boolean;
+      roughBounds: ReturnType<typeof meshBounds>;
+      exactBounds: ReturnType<typeof meshBounds>;
+      data: MeshData | null;
+      solid: ManifoldSolid | null;
+      built: boolean;
+    };
+    const cutters: (LooseCutterEntry | null)[] = holes.map((hole, holeIndex) => {
+      const padded = paddedCutterShape(hole);
+      const holeScope = holeScopes[holeIndex];
+      if (wallWidenedCutters.has(padded)) {
+        const roughBounds = boundsForShapesOfVertices([hole]);
+        const maybeReaches = solidBounds.some((bounds, solidIndex) => {
+          const scope = solidScopes[solidIndex];
+          return (scope === undefined || holeScope !== scope)
+            && Boolean(bounds && boundsOverlap(bounds, roughBounds, roughMargin));
+        });
+        if (!maybeReaches) return null;
+        return { padded, wallWidened: true, roughBounds, exactBounds: null, data: null, solid: null, built: false };
+      }
+      const data = meshForShape(padded);
+      const bounds = meshBounds(data.vertices);
+      return { padded, wallWidened: false, roughBounds: bounds, exactBounds: bounds, data, solid: null, built: false };
+    });
+    const candidates = solidBounds.map((bounds, solidIndex) => {
+      const scope = solidScopes[solidIndex];
+      return cutters.filter((entry, index): entry is LooseCutterEntry => Boolean(
+        entry
+        && (scope === undefined || holeScopes[index] !== scope)
+        && bounds
+        && (entry.exactBounds
+          ? boundsOverlap(bounds, entry.exactBounds, -1e-4)
+          : entry.roughBounds && boundsOverlap(bounds, entry.roughBounds, roughMargin)),
+      ));
+    });
+    if (candidates.every((list) => list.length === 0)) return untouched;
+    const keptSolids: WorkplaneShape[] = [];
+    const keptMeshes: MeshData[] = [];
+    const keptCut: boolean[] = [];
+    let holeCutsFailed = 0;
+    const resolveCutter = (entry: LooseCutterEntry): LooseCutterEntry => {
+      if (entry.built) return entry;
+      entry.built = true;
+      if (entry.wallWidened) {
+        const wide = widenedCutter(runtime, entry.padded);
+        if (wide) {
+          sharedCutterCreated.push(wide.solid);
+          entry.data = wide.data;
+          entry.solid = wide.solid;
+          entry.exactBounds = meshBounds(wide.data.vertices);
+          return entry;
+        }
+        entry.data = meshForShape(entry.padded);
+        entry.exactBounds = meshBounds(entry.data.vertices);
+      }
+      if (!runtime || !entry.data) return entry;
+      try {
+        entry.solid = normalizedMeshManifold(runtime, entry.data, sharedCutterCreated);
+      } catch {
+        entry.solid = null;
+      }
+      return entry;
+    };
     meshes.forEach((mesh, index) => {
-      const cutting = reaching[index];
-      if (cutting.length === 0) {
+      const possible = candidates[index];
+      if (possible.length === 0) {
         keptSolids.push(solids[index]);
         keptMeshes.push(mesh);
         keptCut.push(false);
@@ -2707,10 +3198,32 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       const created: ManifoldSolid[] = [];
       let result: MeshData | null = null;
       let emptied = false;
+      let hadOverlap = false;
       try {
+        let body: ManifoldSolid | null = null;
+        if (runtime) {
+          try {
+            // A building part from the body the kernel joined, as its cutter is (widenedCutter), or a skin was left (#2899).
+            body = (solids[index].kind === "archPart" && !paintedMeshes[index] ? archPartManifold(runtime, solids[index], created) : null)
+              ?? normalizedMeshManifold(runtime, mesh, created);
+          } catch {
+            body = null;
+          }
+        }
+        const bounds = solidBounds[index];
+        const cutting = possible.filter((entry) => {
+          resolveCutter(entry);
+          return Boolean(bounds && entry.exactBounds && boundsOverlap(bounds, entry.exactBounds, -1e-4));
+        });
+        if (cutting.length === 0) {
+          keptSolids.push(solids[index]);
+          keptMeshes.push(mesh);
+          keptCut.push(false);
+          return;
+        }
+        hadOverlap = true;
         if (!runtime) throw new Error("no manifold runtime");
-        const body = normalizedMeshManifold(runtime, mesh, created);
-        const tools = cutting.map(cutterManifold);
+        const tools = cutting.map((entry) => entry.solid);
         if (body && tools.every(Boolean)) {
           const cutter = tools.length === 1 ? tools[0]! : runtime.Manifold.union(tools as ManifoldSolid[]);
           if (tools.length > 1) created.push(cutter);
@@ -2729,16 +3242,17 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
       } finally {
         Array.from(new Set(created)).forEach(disposeManifold);
       }
+      if (!hadOverlap) return;
       if (emptied) return;
       if (!result) holeCutsFailed += 1;
       keptSolids.push(solids[index]);
       keptMeshes.push(result ?? mesh);
       keptCut.push(Boolean(result));
     });
+    return { solids: keptSolids, meshes: keptMeshes, cut: keptCut, holeCutsFailed };
   } finally {
     Array.from(new Set(sharedCutterCreated)).forEach(disposeManifold);
   }
-  return { solids: keptSolids, meshes: keptMeshes, cut: keptCut, holeCutsFailed };
 }
 
 export async function exportSolidVolume(source: readonly WorkplaneShape[]) {
@@ -4913,6 +5427,18 @@ function taperedPartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number):
   return patch;
 }
 
+/** A box frame's openings follow a stretched group along each resized axis so bars stretch with the body. */
+function boxFramePartPatch(part: WorkplaneShape, scaleX: number, scaleZ: number, scaleY: number): Partial<WorkplaneShape> {
+  if (!part.boxFrame || (part.kind !== "box" && part.kind !== "roundedBox") || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return {};
+  const frame = shapeBoxFrame(part);
+  if (!frame) return {};
+  const patch: Partial<WorkplaneShape> = {};
+  if (Math.abs(scaleX - 1) > 1e-6) patch.boxFrameX = frame.x * scaleX;
+  if (Math.abs(scaleZ - 1) > 1e-6) patch.boxFrameY = frame.y * scaleZ;
+  if (Math.abs(scaleY - 1) > 1e-6) patch.boxFrameZ = frame.z * scaleY;
+  return patch;
+}
+
 /** A part's own x, y and z axes in its group's frame: where its width, height and depth lie there. */
 export function groupPartAxes(child: WorkplaneShape): [[number, number, number], [number, number, number], [number, number, number]] {
   const childQuaternion = quaternionForShape(child);
@@ -4961,6 +5487,10 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     // A cylinder always stays round (canonicalizeShape), so one the group stretches more one way than the other
     // would come back as a circle of the larger size: an ellipse keeps both (#844).
     const asEllipse = Math.abs(width - depth) > 1e-6 ? cylinderToEllipsePatch(child) : null;
+    const resized = Math.abs(partScale.width - 1) > 1e-6 || Math.abs(partScale.depth - 1) > 1e-6 || Math.abs(partScale.height - 1) > 1e-6;
+    const slopeSized = resized
+      ? scaledSlopePatch(asEllipse ? { ...child, ...asEllipse } : child, { x: partScale.width, z: partScale.depth, height: partScale.height })
+      : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
     // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
     const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "hinge" || child.kind === "braille" ? pulleySizedPatch(child, { width, depth, height }) : null;
@@ -4980,9 +5510,13 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(child.kind === "cone" ? coneRadiiForWidth(child, width) : {}),
       ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
+      // An arrow (#2961) is its shaft and head in millimetres: left as they were, its hole in the STEP file was not the drawn one.
+      ...(resized && child.kind === "arrow" ? arrowScaledPatch(child, partScale.width, partScale.depth) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
+      ...(resized ? boxFramePartPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
+      ...(slopeSized ?? {}),
       ...curvedTextPartPatch(child, partScale.width, partScale.depth),
       rotation: childRotation.rotation,
       rotationX: childRotation.rotationX,
@@ -5080,6 +5614,21 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       const pulleyTol = child.kind === "pulley" && even(partScale.width, partScale.depth) ? 0.35 : 0;
       const close = (a: number, b: number, absTol = 0) => Math.abs(a - b) <= Math.max(absTol, 1e-3 * Math.max(1, Math.abs(a), Math.abs(b)));
       if (!close(shapeWidth(restored), wantedWidth, pulleyTol) || !close(shapeDepth(restored), wantedDepth, pulleyTol) || !close(restored.height, wantedHeight)) return false;
+      const origFrame = shapeBoxFrame(child);
+      const restoredFrame = shapeBoxFrame(restored);
+      // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
+      // ("the same body with its roundings kept"), and refusing it would send ordinary shrunk groups down the mesh path.
+      if (Boolean(origFrame) !== Boolean(restoredFrame)) return false;
+      if (shapeHasTaper(child)) {
+        const beforeTaper = shapeTaperDimensions(child);
+        const afterTaper = shapeTaperDimensions(restored);
+        if (
+          !close(afterTaper.topWidth, beforeTaper.topWidth * partScale.width)
+          || !close(afterTaper.bottomWidth, beforeTaper.bottomWidth * partScale.width)
+          || !close(afterTaper.topDepth, beforeTaper.topDepth * partScale.depth)
+          || !close(afterTaper.bottomDepth, beforeTaper.bottomDepth * partScale.depth)
+        ) return false;
+      }
     }
     return true;
   });
@@ -5488,6 +6037,8 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.qrCode
       || shape.fan
       || shape.foldingHandle
+      || shape.energyChain
+      || shape.toolInsert
       || shape.lidFor
       || shape.insertFor
       || shape.moldOf

@@ -130,6 +130,12 @@ Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses p
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
+### Kliknutí na stranu kostky pohledu pohled zamkne. Jak jím volně otáčet?
+
+Se zapnutou volbou {{ui:workspace.viewCubeLocksSideView}} (na začátku je vypnutá) kliknutí na stranu kostky pohledu nebo klávesy [[1]] až [[6]] podrží pohled naplocho na této straně, dokud jej neuvolníte klávesou [[Esc]], zámkem na kostce nebo stejným kliknutím. Chcete-li pohledem hned volně otáčet, otevřete nastavení a v části {{ui:workspace.appearance}} vypněte {{ui:workspace.viewCubeLocksSideView}}. Platí pro všechny návrhy v tomto prohlížeči.
+
+Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
+
 ### Proč dvě zarovnané plochy blikají, nebo jak poznám, že leží ve stejné rovině?
 
 Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesHatch}}, které brání blikání zarovnaných ploch a klidně diagonálně vyšrafuje překrývající se rovinné plochy vybraných těles vůči ostatním viditelným tělesům (velmi jemné sítě nad 20 000 trojúhelníků se přeskakují). Pokud dáváš přednost klidnému zobrazení bez jakýchkoli značek, zvol {{ui:workspace.flushFacesCalm}}, nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
@@ -220,7 +226,7 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 ### Jak velký může být návrh?
 
-Jedno číslo neexistuje; záleží na tom, kde návrh leží. V prohlížeči určuje hranici prohlížeč, ne layerling: Chrome a Edge dovolí stránce až 60 % disku, obvykle mnoho gigabajtů pro všechny návrhy dohromady. Jeden návrh, jako .lyl nebo uložený vcelku, může mít zabalený až 512 MB a rozbalený až 1 GB, jedna importovaná síť až zhruba 3,3 milionu trojúhelníků. Se serverovým úložištěm na vlastním serveru je to také 512 MB na návrh. Velký bývá návrh hlavně kvůli historii, protože každý krok si drží své sítě.
+Jedno číslo neexistuje; záleží na tom, kde návrh leží. V prohlížeči určuje hranici prohlížeč, ne layerling: Chrome a Edge dovolí stránce až 60 % disku, obvykle mnoho gigabajtů pro všechny návrhy dohromady. Jeden návrh, jako .lyl nebo uložený vcelku, může mít zabalený až 512 MB a rozbalený až 1 GB, jedna importovaná síť až zhruba 3,3 milionu trojúhelníků. Se serverovým úložištěm na vlastním serveru je to také 512 MB na návrh. Velký bývá návrh hlavně kvůli historii, protože každý krok si drží své sítě. Malý pruh dole uprostřed okna ukazuje, jak blízko tomu váš návrh je: plní se od zelené přes žlutou a oranžovou po červenou, po najetí ukáže velikost historie a zaplnění úložiště prohlížeče a kliknutím otevřete kroky historie s jejich velikostí.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-predavani)
 

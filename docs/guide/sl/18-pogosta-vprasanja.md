@@ -130,6 +130,12 @@ Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si pr
 
 Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
 
+### Klik na stranico kocke pogleda zaklene pogled. Kako ga spet prosto vrtim?
+
+Če je vklopljeno {{ui:workspace.viewCubeLocksSideView}} (privzeto ni), klik na stranico kocke pogleda ali tipke [[1]] do [[6]] zadrži pogled ravno na tej strani, dokler ga ne sprostiš z [[Esc]], ključavnico na kocki ali ponovnim klikom na isto stran. Če želiš pogled takoj prosto vrteti, odpri nastavitve in pod {{ui:workspace.appearance}} izklopi {{ui:workspace.viewCubeLocksSideView}}. Velja za vse zasnove v tem brskalniku.
+
+Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
+
 ### Zakaj dve poravnani ploskvi utripata ali kako vidim, da sta dve ploskvi v isti ravnini?
 
 Odpri nastavitve in pod {{ui:workspace.appearance}} poišči {{ui:workspace.flushFaces}}. Privzeto je nastavljeno na {{ui:workspace.flushFacesHatch}}, kar prepreči utripanje poravnanih ploskev in s poševno šrafuro mirno označi prekrivajoče se ravne ploskve izbranih teles glede na vsa druga vidna telesa (zelo fine mreže z več kot 20.000 trikotniki se preskočijo). Izberi {{ui:workspace.flushFacesCalm}}, če raje delaš z mirnim pogledom brez kakršnihkoli oznak, ali {{ui:workspace.flushFacesFlicker}} za vrnitev prejšnjega utripanja (ki se razlikuje glede na grafično kartico in brskalnik).
@@ -220,7 +226,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Kako velik je lahko načrt?
 
-Ene same številke ni; odvisno je od tega, kje je načrt shranjen. V brskalniku mejo določa brskalnik, ne layerling: Chrome in Edge spletnemu mestu dovolita do 60 % diska, običajno veliko gigabajtov za vse načrte skupaj. En načrt, kot .lyl ali shranjen v enem kosu, je lahko stisnjen do 512 MB in razširjen do 1 GB, ena uvožena mreža pa do približno 3,3 milijona trikotnikov. S strežniško shrambo na lastnem strežniku prav tako 512 MB na načrt. Načrt največkrat poveča zgodovina, saj vsak korak obdrži svoje mreže.
+Ene same številke ni; odvisno je od tega, kje je načrt shranjen. V brskalniku mejo določa brskalnik, ne layerling: Chrome in Edge spletnemu mestu dovolita do 60 % diska, običajno veliko gigabajtov za vse načrte skupaj. En načrt, kot .lyl ali shranjen v enem kosu, je lahko stisnjen do 512 MB in razširjen do 1 GB, ena uvožena mreža pa do približno 3,3 milijona trikotnikov. S strežniško shrambo na lastnem strežniku prav tako 512 MB na načrt. Načrt največkrat poveča zgodovina, saj vsak korak obdrži svoje mreže. Majhna vrstica spodaj na sredini okna pokaže, kako blizu temu je tvoj načrt: polni se od zelene prek rumene in oranžne do rdeče, ko pokažeš nanjo, pove velikost zgodovine in kako polna je shramba brskalnika, klik pa odpre korake zgodovine z njihovo velikostjo.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 

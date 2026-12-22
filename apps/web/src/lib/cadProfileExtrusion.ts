@@ -17,7 +17,7 @@ import * as THREE from "three";
 import { taperedSlotOutline } from "@/lib/slotGeometry";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import type { WorkplaneShape } from "@/types/layerling";
-import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment, CadModifierEnclosurePart, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierSpringPart, CadModifierSweepPiece, CadModifierThreadPart } from "@/lib/cadModifierTypes";
+import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment, CadModifierEnclosurePart, CadModifierEnergyChainPart, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierSpringPart, CadModifierSweepPiece, CadModifierThreadPart } from "@/lib/cadModifierTypes";
 import { hirthMeasures } from "@/lib/hirthGeometry";
 import { profileArcPoint, profileLoopBounds, TWIST_SECTION_STEP, validateCadProfile } from "@/lib/cadProfileSolid";
 import { cadTransformFromMatrix } from "@/lib/cadBakeMetadata";
@@ -59,12 +59,15 @@ import { normalizeSketchStroke } from "@/lib/sketchStroke";
 import { textHasEdge } from "@/lib/textEdge";
 import { textFillComponents, textFillPieceGeometry, textHasFill } from "@/lib/textFill";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { energyChainSpec, normalizeEnergyChain } from "@/lib/energyChain";
+import { energyChainExactPiece } from "@/lib/energyChainGeometry";
 import { threadBuildPlan, WHITWORTH_PROFILE_CONSTANTS } from "@/lib/threadGeometry";
 import { springBuildPlan, springRingSectionShare } from "@/lib/springGeometry";
 import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
 import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { keyholeMeasures } from "@/lib/keyholeShape";
+import { arrowOutline } from "@/lib/arrowShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
@@ -83,7 +86,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -888,7 +891,7 @@ function trapezohedronProfile(shape: WorkplaneShape, width: number, depth: numbe
 function headLoftProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart | null {
   if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, depth)), width, depth)) return null;
   const stretch = depth / width;
-  const through = headLoftStations(width, shape.height, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop)
+  const through = headLoftStations(width, shape.height, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, shape.headNeckStraight)
     .map((station) => ({ y: station.y, loops: [ellipseLoop(station.r, station.r * stretch)] }));
   const part: CadModifierProfilePart = {
     kind: "loft", loops: through[0].loops, topLoops: through[through.length - 1].loops, height: shape.height, through, transform: profileTransformForShape(shape),
@@ -1124,7 +1127,8 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? ellipseLoop(radius, radius)
     : polygonLoop(bentTubeProfilePoints(kind, radius, settings.quality).map(([a, b]) => ({ x: b, z: a }))));
   // The rectangle is not regular: its corners as the display draws them.
-  const loops = [settings.profile === "rectangle"
+  // The rectangle is not regular, and the U channel and its lid are outlines of their own: their corners as the display draws them.
+  const loops = [settings.profile === "rectangle" || settings.profile === "uChannel"
     ? polygonLoop(bentTubeOuterProfilePoints(settings).map(([a, b]) => ({ x: b, z: a })))
     : section(settings.profile, radii.outer)];
   if (settings.innerProfile !== "none" && radii.inner !== null) loops.push(section(settings.innerProfile, radii.inner));
@@ -1298,6 +1302,11 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return crescentProfile(width, depth, shape);
     case "sector":
       return { loops: sectorProfileLoops(width, depth, shape) };
+    case "arrow":
+      // The same outline as the display mesh, straight lines and true arcs (lib/arrowShape.ts).
+      return { loops: [loopFromCorners(arrowOutline({ ...shape, width, depth }).map((piece): Corner => (piece.kind === "point"
+        ? { start: { x: piece.x, z: piece.z }, end: { x: piece.x, z: piece.z } }
+        : { start: { x: 0, z: 0 }, end: { x: 0, z: 0 }, arc: { cx: piece.cx, cz: piece.cz, rx: piece.rx, rz: piece.rz, start: piece.start, end: piece.end } })))] };
     case "slot":
       return { loops: slotProfileLoops(width, depth, shape.slotEndRatio) };
     case "honeycomb":
@@ -1466,11 +1475,11 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: [{ x: 0, z: 0, segments }], frame: { kind: "revolution", height: shape.height, local: upright(depth / width) } };
     }
     case "head": {
-      // The blank head's half-section (headShape.ts): three quadratic Bezier curves from the neck opening over the
+      // The blank head's half-section (headShape.ts): quadratic Bezier curves from the neck opening over the
       // cheeks and the brow to the crown, turned around the axis and stretched to the depth. Drawn with few sides it
       // is faceted and stays on its display mesh.
       if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, depth)), width, depth)) return null;
-      const section = headSection(width, shape.height, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop);
+      const section = headSection(width, shape.height, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, shape.headNeckStraight);
       const segments: CadModifierProfileSegment[] = [
         { kind: "line", x: section.neckRadius, z: 0 },
         ...section.curves.map((curve): CadModifierProfileSegment => ({ kind: "bezier", x: curve.to.x, z: curve.to.z, controls: [curve.control] })),
@@ -2680,6 +2689,53 @@ export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
 /** A stored edge treatment whose edge numbers belong to the mesh body these shapes had before. */
 export function meshNumberedEdgeEntry(entry: { feature: { exactNumbered?: true }; before: WorkplaneShape }): boolean {
   return entry.feature.exactNumbered !== true && hasExactSinceMeshNumberedPart(entry.before);
+}
+
+/**
+ * A link, end piece or door of an energy chain as the exact body its mesh draws (lib/energyChainGeometry.ts works out
+ * both from the same outlines), or null for one that has to stay its mesh: an uneven stretch (non-uniform scale), or
+ * a body cut, rounded or textured since (it carries its own BREP or edge treatment history).
+ */
+export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifierEnergyChainPart | null {
+  const ref = shape.energyChainPart;
+  if (!ref || shape.kind !== "mesh" || !shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return null;
+  if (ref.piece !== "link" && ref.piece !== "start" && ref.piece !== "end" && ref.piece !== "door") return null;
+  if (!ref.place || ![ref.place.x, ref.place.y, ref.place.angle].every((value) => typeof value === "number" && Number.isFinite(value))) return null;
+  if (!Array.isArray(ref.origin) || ref.origin.length !== 3 || !ref.origin.every((value) => typeof value === "number" && Number.isFinite(value))) return null;
+  const mesh = shape.importedMesh;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  if (![width, depth, shape.height, mesh.baseWidth, mesh.baseDepth, mesh.baseHeight].every((value) => typeof value === "number" && Number.isFinite(value) && value > 0)) return null;
+  const same = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+  const unscaled = same(width, mesh.baseWidth) && same(depth, mesh.baseDepth) && same(shape.height, mesh.baseHeight);
+  let uniformScale: number | null = null;
+  if (!unscaled) {
+    // A scaled piece with edge treatments got its edge ids from its mesh before scaled pieces had an exact body: keep it there.
+    if (shape.edgeTreatments?.length || shape.edgeTreatmentHistory?.length) return null;
+    const sx = width / mesh.baseWidth;
+    const sy = shape.height / mesh.baseHeight;
+    const sz = depth / mesh.baseDepth;
+    if (![sx, sy, sz].every((value) => Number.isFinite(value) && value > 0)) return null;
+    const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+    if (!even(sx, sy) || !even(sx, sz) || !even(sy, sz)) return null;
+    uniformScale = (sx + sy + sz) / 3;
+  }
+  const settings = normalizeEnergyChain(ref.settings);
+  if (!settings) return null;
+  const spec = energyChainSpec(settings);
+  const exact = energyChainExactPiece(spec, settings.windows, ref.piece);
+  // The piece's own frame (y up) into the print frame, stood on its end for the door, laid as it was, into the mesh's
+  // own frame (y up, its middle at the origin, the bottom at y = 0).
+  const toPrint = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+  const upright = ref.place.upright ? new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, spec.end.doorLength, 0, 0, 0, 1) : new THREE.Matrix4();
+  const laid = new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(ref.place.angle)).setPosition(ref.place.x, ref.place.y, 0);
+  const [ox, oy, oz] = ref.origin;
+  const toMesh = new THREE.Matrix4().set(1, 0, 0, -ox, 0, 0, 1, -oy, 0, -1, 0, oz, 0, 0, 0, 1);
+  const local = toMesh.multiply(laid).multiply(upright).multiply(toPrint);
+  if (uniformScale !== null) local.premultiply(new THREE.Matrix4().makeScale(uniformScale, uniformScale, uniformScale));
+  const transform = profileTransformForShape(shape, local);
+  if (transform && !transform.every(Number.isFinite)) return null;
+  return { key: JSON.stringify([spec, settings.windows, ref.piece]), ...exact, transform };
 }
 
 /**

@@ -568,38 +568,3 @@ describe("the 3D mouse's speed and reversed directions on 3DxWare's motion", () 
     expect(view.zoom).toBeCloseTo(0.75);
   });
 });
-
-describe("the opt-in trace (2026-12-22, #2257)", () => {
-  it("keeps nothing while it is off", async () => {
-    const { navlibTraceJson } = await import("@/lib/navlib");
-    const { reply } = await connected({ read: () => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], write: () => true });
-    reply([8, "topic", [2, "r1", "self:read", "", "view.affine"]]);
-    expect(navlibTraceJson()).toBe("[]");
-  });
-
-  it("keeps what 3DxWare wrote and what the page answered once switched on", async () => {
-    vi.resetModules();
-    vi.stubGlobal("localStorage", { getItem: (key: string) => (key === "layerling.navlibTrace" ? "1" : null) });
-    try {
-      const navlib = await import("@/lib/navlib");
-      const sent: unknown[][] = [];
-      const session = new navlib.NavlibSession("Layerling", "http://localhost:3000/", {
-        send: (message: unknown[]) => { sent.push(message); },
-        model: () => ({ read: (property: string) => (property === "view.perspective" ? true : undefined), write: () => true }),
-        ready: vi.fn(),
-        command: vi.fn(),
-        failed: vi.fn(),
-      });
-      session.handle(JSON.stringify([8, "topic", [2, "r1", "self:read", "", "view.perspective"]]));
-      session.handle(JSON.stringify([8, "topic", [2, "w1", "self:update", "", "view.target", [1.23456, 2, 3]]]));
-      const trace = JSON.parse(navlib.navlibTraceJson()) as Array<[number, string, string, unknown]>;
-      expect(trace.map(([, kind, property, value]) => [kind, property, value])).toEqual([
-        ["read", "view.perspective", true],
-        ["write", "view.target", [1.235, 2, 3]],
-      ]);
-    } finally {
-      vi.unstubAllGlobals();
-      vi.resetModules();
-    }
-  });
-});

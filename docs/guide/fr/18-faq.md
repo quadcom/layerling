@@ -130,6 +130,12 @@ Haut tourne toujours la vue pour que l'avant du plateau soit en bas. Si vous reg
 
 Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
 
+### Cliquer sur une face du cube de vue verrouille la vue. Comment la tourner librement ?
+
+Avec {{ui:workspace.viewCubeLocksSideView}} activé (désactivé par défaut), un clic sur une face du cube de vue ou les touches [[1]] à [[6]] maintiennent la vue à plat sur ce côté jusqu'à ce que vous la libériez avec [[Esc]], le cadenas sur le cube ou la même face. Pour pouvoir tourner la vue librement tout de suite, ouvrez les réglages et sous {{ui:workspace.appearance}} désactivez {{ui:workspace.viewCubeLocksSideView}}. Vaut pour tous les projets de ce navigateur.
+
+Pour en savoir plus : [Apparence : la vue](chapter:view-and-workplane#appearance-the-view)
+
 ### Pourquoi deux faces alignées scintillent-elles, ou comment voir que deux faces sont alignées ?
 
 Ouvrez les paramètres et cherchez {{ui:workspace.flushFaces}} sous {{ui:workspace.appearance}}. Par défaut, le réglage est sur {{ui:workspace.flushFacesHatch}}, ce qui empêche le scintillement des faces alignées et met en évidence par des hachures diagonales calmes les faces planes superposées des corps sélectionnés par rapport aux autres corps visibles (les maillages très fins de plus de 20 000 triangles sont ignorés). Choisissez {{ui:workspace.flushFacesCalm}} si vous préférez une vue calme sans aucun repère, ou {{ui:workspace.flushFacesFlicker}} pour retrouver le scintillement d'avant (qui varie selon la carte graphique et le navigateur).
@@ -220,7 +226,7 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 ### Quelle taille peut avoir un projet ?
 
-Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le projet est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous tes projets ensemble. Un projet, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur ton propre serveur, 512 Mo par projet aussi. Ce qui grossit un projet, c'est surtout son historique, car chaque étape garde ses maillages.
+Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le projet est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous tes projets ensemble. Un projet, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur ton propre serveur, 512 Mo par projet aussi. Ce qui grossit un projet, c'est surtout son historique, car chaque étape garde ses maillages. La petite barre en bas, au milieu de la fenêtre, montre où en est votre design : elle se remplit du vert au rouge en passant par le jaune et l'orange ; en la survolant, vous voyez la taille de l'historique et le remplissage du stockage du navigateur, et un clic ouvre les étapes de l'historique avec leur taille.
 
 Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
 

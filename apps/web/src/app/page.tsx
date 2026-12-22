@@ -43,7 +43,7 @@ import {
   suggestDesignFolderName,
   type DesignFolder,
 } from "@/lib/designFolders";
-import { isFolderDoubleClickTail } from "@/lib/folderDoubleClick";
+import { didFolderViewChange, isFolderDoubleClickExemptTarget, isFolderDoubleClickTail } from "@/lib/folderDoubleClick";
 import dynamic from "next/dynamic";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
@@ -5722,8 +5722,12 @@ function Dashboard({
   // The second click of a double click on a folder is not meant for what that folder shows (Discussion #2915).
   const folderChangedAtRef = useRef(Number.NEGATIVE_INFINITY);
   const searching = query.trim() !== "";
+  const prevFolderViewRef = useRef({ openFolderId, sharedPath, searching });
   useLayoutEffect(() => {
-    folderChangedAtRef.current = performance.now();
+    const prev = prevFolderViewRef.current;
+    const next = { openFolderId, sharedPath, searching };
+    prevFolderViewRef.current = next;
+    if (didFolderViewChange(prev, next)) folderChangedAtRef.current = performance.now();
   }, [openFolderId, sharedPath, searching]);
   const anyCardMenuOpen = Boolean(openProjectMenuId || openSharedProjectMenuKey || openFolderMenuName || openLocalFolderMenuId || openFavoriteMenuKey);
   useEffect(() => {
@@ -6555,6 +6559,7 @@ function Dashboard({
     <main
       className="dashboard-shell"
       onClickCapture={(event) => {
+        if (isFolderDoubleClickExemptTarget(event.target)) return;
         if (!isFolderDoubleClickTail(event.detail, performance.now(), folderChangedAtRef.current)) return;
         event.preventDefault();
         event.stopPropagation();
@@ -6663,6 +6668,7 @@ function Dashboard({
               <UpdatePreview update={update} currentVersion={LYL_CREATED_WITH_VERSION} />
             </aside>
           ) : null}
+          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {welcome.hidden === false && !simpleMode ? (
             <DashboardWelcome open={(!hasProjects && !sharedTotal) || welcomeReopened} onHide={welcome.hide} />
           ) : null}
@@ -6702,7 +6708,6 @@ function Dashboard({
               ) : null}
             </div>
           ) : null}
-          {announcements.shown && !simpleMode ? <AnnouncementCard announcement={announcements.shown} reveal={announcements.reopened} onClose={announcements.close} /> : null}
           {whatsNew.view && !simpleMode ? <WhatsNewCard view={whatsNew.view} current={LYL_CREATED_WITH_VERSION} onClose={whatsNew.dismiss} /> : null}
           {simpleMode ? null : <InstallAppHint />}
           {simpleMode ? null : <TabletHint />}

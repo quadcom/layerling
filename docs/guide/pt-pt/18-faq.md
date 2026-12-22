@@ -130,6 +130,12 @@ Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a o
 
 Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
 
+### Clicar num lado do cubo de vista bloqueia a vista. Como rodá-la livremente?
+
+Com {{ui:workspace.viewCubeLocksSideView}} ativo (por predefinição está desligado), clicar num lado do cubo de vista ou premir [[1]] a [[6]] mantém a vista plana desse lado até a libertares com [[Esc]], no cadeado do cubo ou no mesmo lado novamente. Se preferires rodar a vista livremente de imediato, abre as definições e em {{ui:workspace.appearance}} desativa {{ui:workspace.viewCubeLocksSideView}}. Aplica-se a todos os projetos neste navegador.
+
+Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
+
 ### Porque cintilam duas faces niveladas, ou como vejo que duas faces estão niveladas?
 
 Abra as definições e procure {{ui:workspace.flushFaces}} em {{ui:workspace.appearance}}. Por predefinição está em {{ui:workspace.flushFacesHatch}}, evitando a cintilação nas faces niveladas e assinalando com hachura diagonal calma as faces planas sobrepostas dos corpos selecionados face aos restantes corpos visíveis (malhas muito finas com mais de 20 000 triângulos são omitidas). Escolha {{ui:workspace.flushFacesCalm}} se preferir uma vista estável sem quaisquer marcas, ou {{ui:workspace.flushFacesFlicker}} para repor a cintilação anterior (que varia consoante a placa gráfica e o navegador).
@@ -220,7 +226,7 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 ### Qual o tamanho máximo de um projeto?
 
-Não há um único número; depende de onde o projeto fica. No navegador, quem define o limite é o navegador, não o layerling: o Chrome e o Edge deixam um site usar até 60 % do disco, normalmente muitos gigabytes para todos os teus projetos juntos. Um projeto, como .lyl ou guardado numa só peça, pode ter até 512 MB comprimido e 1 GB descomprimido, e uma malha importada até cerca de 3,3 milhões de triângulos. Com armazenamento no teu próprio servidor, também 512 MB por projeto. O que mais aumenta um projeto costuma ser o histórico, porque cada passo guarda as suas malhas.
+Não há um único número; depende de onde o projeto fica. No navegador, quem define o limite é o navegador, não o layerling: o Chrome e o Edge deixam um site usar até 60 % do disco, normalmente muitos gigabytes para todos os teus projetos juntos. Um projeto, como .lyl ou guardado numa só peça, pode ter até 512 MB comprimido e 1 GB descomprimido, e uma malha importada até cerca de 3,3 milhões de triângulos. Com armazenamento no teu próprio servidor, também 512 MB por projeto. O que mais aumenta um projeto costuma ser o histórico, porque cada passo guarda as suas malhas. A pequena barra em baixo, no centro da janela, mostra quão perto o projeto está disso: enche do verde ao vermelho passando pelo amarelo e laranja; ao apontar para ela, mostra o tamanho do histórico e quão cheio está o armazenamento do navegador, e um clique abre os passos do histórico com os seus tamanhos.
 
 Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
 

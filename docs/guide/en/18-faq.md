@@ -130,6 +130,12 @@ Top always turns the view so the front of the plate is at the bottom. If you wer
 
 More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
 
+### Clicking a side of the view cube locks the view. How do I turn it freely?
+
+With {{ui:workspace.viewCubeLocksSideView}} switched on (it is off by default), clicking a side of the view cube, or pressing [[1]] to [[6]], holds the view flat to that side until you release it with [[Esc]], the padlock on the cube or the same side again. To turn the view freely right away instead, open the settings and under {{ui:workspace.appearance}} switch off {{ui:workspace.viewCubeLocksSideView}}. This holds for every design in this browser.
+
+More: [Appearance: the view](chapter:view-and-workplane#appearance-the-view)
+
 ### Why do two flush faces flicker, or how do I see that two faces are flush?
 
 Open the settings and look under {{ui:workspace.appearance}} for {{ui:workspace.flushFaces}}. By default it is set to {{ui:workspace.flushFacesHatch}}, which keeps flush faces from flickering and marks overlapping flat faces of selected bodies against all other visible bodies with calm diagonal hatching (very fine meshes over 20,000 triangles are skipped). Choose {{ui:workspace.flushFacesCalm}} if you prefer a calm view without any marks, or {{ui:workspace.flushFacesFlicker}} to bring back the classic depth flicker (which varies by graphics card and browser).
@@ -220,7 +226,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### How large can a design be?
 
-There is no single number; it depends on where the design is kept. In the browser, the browser sets the limit, not layerling: Chrome and Edge let a site use up to 60 % of the disk, usually many gigabytes for all your designs together. One design, as a .lyl or saved in one piece, can be up to 512 MB packed and 1 GB unpacked, and a single imported mesh up to about 3.3 million triangles. With server storage on your own server, 512 MB per design. What makes a design big is mostly its history, as every step keeps its meshes.
+There is no single number; it depends on where the design is kept. In the browser, the browser sets the limit, not layerling: Chrome and Edge let a site use up to 60 % of the disk, usually many gigabytes for all your designs together. One design, as a .lyl or saved in one piece, can be up to 512 MB packed and 1 GB unpacked, and a single imported mesh up to about 3.3 million triangles. With server storage on your own server, 512 MB per design. What makes a design big is mostly its history, as every step keeps its meshes. The small bar at the bottom in the middle of the window shows how far your design is from that: it fills from green through yellow and orange to red, pointing at it tells the size of the history and how full the browser's storage is, and a click opens the history's steps with their sizes.
 
 More: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 

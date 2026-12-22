@@ -5,6 +5,8 @@ import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import type { AdapterResult } from "@/lib/adapterBody";
+import type { AdapterOptions } from "@/lib/adapterOptions";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
@@ -21,13 +23,14 @@ import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
+import type { SectionShellResult } from "@/lib/sectionShell";
 import { openWallPositions, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
-import type { ShellSide, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Grouping, cutting and splitting in workers/geometry.worker.ts, so the editor does not freeze
@@ -103,8 +106,8 @@ function settle(requestId: number) {
 function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
   return new Promise<T>((resolve, reject) => {
-    Promise.resolve().then(fallback).then(
-      (value) => { if (!signal?.aborted) resolve(value); },
+    Promise.resolve().then(() => (signal?.aborted ? undefined : fallback())).then(
+      (value) => { if (!signal?.aborted) resolve(value as T); },
       (error) => { if (!signal?.aborted) reject(error); },
     );
   });
@@ -301,7 +304,7 @@ function containsKernelWork(shapes: readonly WorkplaneShape[]): boolean {
  */
 export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleLimit: number, signal?: AbortSignal): Promise<GroupBuildResult> {
   const onPage = () => buildGroupedShapeFromSelection(selected, triangleLimit);
-  if (containsText(selected) || !containsKernelWork(selected)) return onPage();
+  if (containsText(selected) || !containsKernelWork(selected)) return runFallback(onPage, signal);
   return runGeometryTask<GroupBuildResult>("group", { selected, triangleLimit }, onPage, () => ({
     group: null,
     booleanSelection: [],
@@ -317,7 +320,7 @@ type SplitPlane = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
 
 function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connectors: SplitConnectorOptions | undefined, stretch: number | undefined, signal?: AbortSignal, quiet = false, stretchOptions?: StretchOptions) {
   const onPage = () => splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
-  if (containsText([shape])) return onPage();
+  if (containsText([shape])) return runFallback(onPage, signal);
   return runGeometryTask<Awaited<ReturnType<typeof splitShapeIfCrossed>>>("split", { shape, plane, ...(connectors ? { connectors } : {}), ...(stretch !== undefined ? { stretch } : {}), ...(stretchOptions ? { stretchOptions } : {}) }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal, quiet);
 }
 
@@ -336,8 +339,10 @@ export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], 
  * the same as part by part. A preview the signal calls off never answers.
  */
 export async function previewStretchOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, length: number, signal: AbortSignal, stretchOptions?: StretchOptions): Promise<WorkplaneShape[] | null> {
+  if (signal.aborted) return new Promise<WorkplaneShape[] | null>(() => {});
   if (containsText([...targets])) return null;
   const outcome = await splitShapesByPlane(targets, plane, () => !signal.aborted, (shape, shapePlane, asked, stretch, options) => splitShapeOffThread(shape, shapePlane, asked, stretch, signal, true, options), undefined, length, undefined, stretchOptions);
+  if (signal.aborted || outcome.status === "stale") return new Promise<WorkplaneShape[] | null>(() => {});
   if (outcome.status !== "done" || outcome.splitCount === 0) return null;
   return [...outcome.replacements.values()].flat();
 }
@@ -348,16 +353,23 @@ export async function previewStretchOffThread(targets: readonly WorkplaneShape[]
  */
 export function previewSplitConnectorsOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, connectors: SplitConnectorOptions, signal?: AbortSignal): Promise<SplitConnectorPreview> {
   const onPage = () => previewSplitConnectors([...targets], plane, connectors);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<SplitConnectorPreview>("splitConnectors", { targets: [...targets], plane, connectors }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
 }
 
+/** adapterForShapes (lib/adapterBody.ts) off the page: the body between two bodies' ends. Quiet for the panel's preview. */
+export function adapterForShapesOffThread(targets: readonly WorkplaneShape[], options: AdapterOptions, signal?: AbortSignal, quiet?: boolean): Promise<AdapterResult> {
+  const onPage = async () => (await import("@/lib/adapterBody")).adapterForShapes([...targets], options);
+  if (containsText([...targets])) return runFallback(onPage, signal);
+  return runGeometryTask<AdapterResult>("adapter", { targets: [...targets], options }, onPage, () => ({ adapter: null, error: t("status.computeTimedOut"), code: "kernel" }), signal, quiet);
+}
+
 /** articulateShapes (lib/flexiJoints.ts) off the page: the links of a flexi body. */
 export function articulateShapesOffThread(targets: readonly WorkplaneShape[], options: FlexiOptions, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<FlexiShapesResult> {
   const onPage = () => articulateShapes([...targets], options, workspace);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
 }
 
@@ -367,7 +379,7 @@ export function articulateShapesOffThread(targets: readonly WorkplaneShape[], op
  */
 export function checkClearanceOffThread(source: readonly WorkplaneShape[], options: Partial<ClearanceOptions>, signal?: AbortSignal): Promise<ClearanceResult> {
   const onPage = () => checkClearance([...source], options);
-  if (containsText([...source])) return onPage();
+  if (containsText([...source])) return runFallback(onPage, signal);
   return runGeometryTask<ClearanceResult>("clearance", { source: [...source], options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);
@@ -379,7 +391,7 @@ export function checkClearanceOffThread(source: readonly WorkplaneShape[], optio
  */
 export function checkPrintOffThread(source: readonly WorkplaneShape[], options: Partial<PrintCheckOptions>, signal?: AbortSignal): Promise<PrintCheckResult> {
   const onPage = () => checkPrint([...source], options);
-  if (containsText([...source])) return onPage();
+  if (containsText([...source])) return runFallback(onPage, signal);
   return runGeometryTask<PrintCheckResult>("printCheck", { source: [...source], options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);
@@ -392,7 +404,7 @@ export function checkPrintOffThread(source: readonly WorkplaneShape[], options: 
  */
 export function checkLayersOffThread(source: readonly WorkplaneShape[], options: Partial<LayerCheckOptions>, signal?: AbortSignal, progress?: (fraction: number) => void): Promise<LayerCheckResult> {
   const onPage = () => checkLayers([...source], options, { progress, stopped: () => Boolean(signal?.aborted) });
-  if (containsText([...source])) return onPage();
+  if (containsText([...source])) return runFallback(onPage, signal);
   return runGeometryTask<LayerCheckResult>("layerCheck", { source: [...source], options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, false, progress);
@@ -410,7 +422,7 @@ export function splitBoltOffThread(shape: WorkplaneShape, options: Partial<BoltS
  */
 export function splitShapesByColorsOffThread(targets: readonly WorkplaneShape[], depth: number, signal?: AbortSignal): Promise<ColorSplitShapesResult> {
   const onPage = async () => (await import("@/lib/colorSplitShapes")).splitShapesByColors([...targets], depth);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<ColorSplitShapesResult>("colorSplit", { targets: [...targets], depth }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
 }
 
@@ -430,7 +442,7 @@ export async function splitShapeIntoHeightBandsOffThread(shape: WorkplaneShape, 
  */
 export function overhangFiguresOffThread(shapes: readonly WorkplaneShape[], angle: number, signal?: AbortSignal): Promise<OverhangFigures | null> {
   const onPage = async () => overhangFigures([...shapes], angle);
-  if (containsText([...shapes])) return onPage();
+  if (containsText([...shapes])) return runFallback(onPage, signal);
   return runGeometryTask<OverhangFigures | null>("overhangFigures", { shapes: [...shapes], angle }, onPage, () => null, signal, true);
 }
 
@@ -447,7 +459,7 @@ let moldMasterCounter = 0;
  */
 export async function analyseMoldOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal): Promise<MoldAnalysisResult> {
   const onPage = () => analyseMoldForShapes([...targets], options);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   const timedOut = (): MoldAnalysisResult | { missing: true } => ({ analysis: null, error: t("status.computeTimedOut") });
   const ask = (withTargets: boolean) => {
     if (withTargets) moldMasterInWorker = { targets: [...targets], key: ++moldMasterCounter };
@@ -459,7 +471,7 @@ export async function analyseMoldOffThread(targets: readonly WorkplaneShape[], o
   if (!("missing" in first)) return first;
   // The worker started anew in between and keeps nothing: once more, with the shapes.
   const second = await ask(true);
-  return "missing" in second ? onPage() : second;
+  return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
 /** The master kept for the mold panel is let go, here and in the worker. */
@@ -472,7 +484,7 @@ export function forgetMoldMasterOffThread() {
 /** lidForShapes (lib/lidTool.ts) off the page: the lid for a body open at the top (#1009). */
 export function lidForShapesOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult> {
   const onPage = () => lidForShapes([...targets], options, workspace);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, onPage, () => ({ lid: null, error: t("status.computeTimedOut") }), signal);
 }
 
@@ -482,14 +494,14 @@ export function lidForShapesOffThread(targets: readonly WorkplaneShape[], option
  * it says so instead. Called off, it never answers.
  */
 export function lidPreviewOffThread(targets: readonly WorkplaneShape[], options: LidOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<LidShapeResult | { lid: null; text: true }> {
-  if (containsText([...targets])) return Promise.resolve({ lid: null, text: true });
+  if (containsText([...targets])) return signal?.aborted ? new Promise(() => {}) : Promise.resolve({ lid: null, text: true });
   return runGeometryTask<LidShapeResult>("lid", { targets: [...targets], options, workspace }, () => lidForShapes([...targets], options, workspace), () => ({ lid: null, error: t("status.computeTimedOut") }), signal, true);
 }
 
 /** moldForShapes (lib/moldTool.ts) off the page: the mold or die for a master. */
 export function moldForShapesOffThread(targets: readonly WorkplaneShape[], options: MoldOptions, signal?: AbortSignal, workspace?: WorkplaneWorkspaceSettings): Promise<MoldShapeResult> {
   const onPage = () => moldForShapes([...targets], options, workspace);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<MoldShapeResult>("mold", { targets: [...targets], options, workspace }, onPage, () => ({ parts: null, error: t("status.computeTimedOut") }), signal);
 }
 
@@ -500,7 +512,7 @@ export function moldForShapesOffThread(targets: readonly WorkplaneShape[], optio
  */
 export function lidTopOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): ReturnType<typeof lidTopForShapes> {
   const onPage = () => lidTopForShapes([...targets]);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask("lidTop", { targets: [...targets] }, onPage, () => null, signal, true);
 }
 
@@ -510,7 +522,7 @@ export function lidTopOffThread(targets: readonly WorkplaneShape[], signal?: Abo
  */
 export function lidRoomsOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): ReturnType<typeof lidRoomsForShapes> {
   const onPage = () => lidRoomsForShapes([...targets]);
-  if (containsText([...targets])) return onPage();
+  if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask("lidRooms", { targets: [...targets] }, onPage, () => null, signal, true);
 }
 
@@ -623,6 +635,14 @@ export function meshOffsetPositionsOffThread(shape: WorkplaneShape, distance: nu
   });
 }
 
+/** sectionShellPositions (lib/sectionShell.ts) off the page: a mesh body hollowed level by level, about a second. */
+export function sectionShellPositionsOffThread(shape: WorkplaneShape, thickness: number, open: ShellSide[], edges: ShellEdges, floor: number | null): Promise<SectionShellResult> {
+  const onPage = async () => (await import("@/lib/sectionShell")).sectionShellPositions(shape, thickness, open, edges, floor);
+  return runGeometryTask<SectionShellResult>("sectionShell", { shape, thickness, open, edges, floor }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  });
+}
+
 /**
  * A hollowed body with Voronoi cells cut through its wall (openWallPositions in lib/shellOpenWall.ts, Discussion #1880),
  * off the page: a second or two for a few hundred cells.
@@ -659,7 +679,7 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
   if (!("missing" in first)) return first;
   // The worker started anew in between and keeps nothing: once more, with the mesh.
   const second = await ask(true);
-  return "missing" in second ? onPage() : second;
+  return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
 /** The mesh kept for the simplify panel is let go, here and in the worker. */
@@ -683,7 +703,7 @@ export function faceReadInWorker(shape: WorkplaneShape) {
  */
 export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: AbortSignal, quiet = false): Promise<Float64Array> {
   const onPage = () => faceReadPositions(shape);
-  if (!faceReadInWorker(shape)) return onPage();
+  if (!faceReadInWorker(shape)) return runFallback(onPage, signal);
   return runGeometryTask("face", { shape }, quiet ? () => Promise.reject(new Error("no geometry worker")) : onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, quiet);
@@ -774,17 +794,20 @@ export function createFaceReadKeeper(onRead: (fingerprint: string, positions: Fl
     async forClick(shape: WorkplaneShape, fingerprint: string, signal: AbortSignal, unchanged: () => boolean): Promise<Float64Array> {
       if (!faceReadInWorker(shape)) return faceReadPositionsOffThread(shape, signal);
       const never = () => new Promise<never>(() => undefined);
+      if (signal.aborted) return never();
       const ahead = kept?.fingerprint === fingerprint ? kept : null;
       if (ahead) {
         const positions = await showBusyWhile(raceAbort(ahead.read, signal));
+        if (signal.aborted) return never();
         if (positions) return positions;
-        if (signal.aborted || (ahead.abort.signal.aborted && !unchanged())) return never();
+        if (ahead.abort.signal.aborted && !unchanged()) return never();
         // A quiet read that failed, or one dropped while the body stayed as it is: the click reads for itself.
       }
       const own = keep(shape, fingerprint, false);
       const positions = await raceAbort(own.read, signal);
+      if (signal.aborted) return never();
       if (positions) return positions;
-      if (!signal.aborted && own.failure !== undefined) throw own.failure;
+      if (own.failure !== undefined) throw own.failure;
       return never();
     },
     drop(closing = false) {

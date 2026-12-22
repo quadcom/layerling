@@ -65,6 +65,8 @@ export type SlipOptions = SlipConfig & {
   straps?: boolean;
   /** A printed pour spout set on the plaster's top instead of the spare cast in it; `spare` is then the spout's height. */
   spout?: boolean;
+  /** Thicken the base case plate (and its flange) so full base-seam keys stay inside it with no bosses or supports. */
+  thickBase?: boolean;
 };
 export type SlipMake = "cases" | "plaster";
 export type SlipClips = "printed" | "bulldog";
@@ -756,7 +758,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
     centre, outer, low, high, seamZ, base: config.base, sides: config.sides, turn, span,
     wall: Math.max(1.6, options.caseWall ?? CASE_WALL), clips: options.clips ?? "printed",
     side: sides, basePiece: base, cavity, keys: caseKeys, fills, fitTest: options.fitTest ?? false, plate: options.plate ?? [256, 256, 0],
-    play: Math.max(0.05, options.play ?? SLIP_PLAY),
+    play: Math.max(0.05, options.play ?? SLIP_PLAY), thickBase: options.thickBase ?? false,
   });
   made.parts.push(...spoutParts);
   const sizes: SlipPanelSize[] = made.parts.filter((part) => part.name !== "clips" && part.name !== "fitTest" && part.name !== "spout").map((part) => {
@@ -790,6 +792,8 @@ export const SLIP_PLAY = 0.25;
 const CLIP_JAW = 2.4;
 const CLIP_SPINE = 3;
 const CLIP_GRIP = 0.15;
+/** Backing wall thickness behind full base-key sockets when the base plate is thickened to print flat, mm. */
+const BASE_KEY_SKIN = 1.2;
 
 /** The bevel on a piece's outside edges, mm, and its name's letters: how high and how deep. */
 const BEVEL = 3;
@@ -847,6 +851,8 @@ type CaseInput = {
   plate: [number, number, number];
   /** Play all round a tongue in its groove, and where pieces of a panel lap, mm. */
   play: number;
+  /** Thicken the base case plate (and its flange) so full base-seam keys fit inside with no bosses or supports. */
+  thickBase: boolean;
 };
 
 /**
@@ -901,10 +907,27 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
    * The tongue is a third of the wall wide, so a groove keeps a wall of plastic on each side.
    */
   const tongueWide = Math.max(0.8, Math.min(1.6, 0.3 * w));
+  // On thin walls with high play (w <= 2.8 mm), tongueWide / 2 + TONGUE_PLAY reaches or exceeds w / 2 (or the mitered
+  // V tip exceeds w), punching the groove through the wall into the plaster cavity. Gate strictly on that breach case
+  // so every sound mold keeps identical V-groove geometry byte for byte.
+  const veeMaxTan = Math.tan((55 * Math.PI) / 180);
+  const veeMaxCos = Math.cos((55 * Math.PI) / 180);
+  const veeMaxHigh = Math.min(1.2, (tongueWide / 2) * veeMaxTan);
+  const veeBreachesWall = tongueWide / 2 + TONGUE_PLAY >= w / 2 - 1e-6 || veeMaxHigh + TONGUE_PLAY / veeMaxCos >= w - 1e-6;
+  const veeMinSkin = 0.2;
+  const veeMaxHalf = Math.max(0.15, w / 2 - veeMinSkin);
+  const veeWide = veeBreachesWall ? Math.min(tongueWide, Math.max(0.3, veeMaxHalf * 0.5)) : tongueWide;
+  const veeGrowCap = veeBreachesWall
+    ? Math.min(
+      Math.max(0.05, veeMaxHalf - veeWide / 2),
+      Math.max(0.05, (w - veeMinSkin - Math.min(1.2, (veeWide / 2) * veeMaxTan)) * veeMaxCos),
+    )
+    : Infinity;
   const vee = (lean: number, grow: number) => {
-    const high = Math.min(1.2, (tongueWide / 2) * Math.tan((Math.max(10, Math.min(60, lean) - 5) * Math.PI) / 180));
-    const shape = keep(created, new runtime.CrossSection([[[-tongueWide / 2, -0.3], [tongueWide / 2, -0.3], [tongueWide / 2, 0], [0, high], [-tongueWide / 2, 0]]]));
-    return grow > 0 ? keep(created, shape.offset(grow, "Miter", 4)) : shape;
+    const high = Math.min(1.2, (veeWide / 2) * Math.tan((Math.max(10, Math.min(60, lean) - 5) * Math.PI) / 180));
+    const shape = keep(created, new runtime.CrossSection([[[-veeWide / 2, -0.3], [veeWide / 2, -0.3], [veeWide / 2, 0], [0, high], [-veeWide / 2, 0]]]));
+    const effectiveGrow = grow > 0 ? Math.min(grow, veeGrowCap) : 0;
+    return effectiveGrow > 0 ? keep(created, shape.offset(effectiveGrow, "Miter", 4)) : shape;
   };
   /** A tongue (or its groove) along a straight joint: across it `u`, out of the joint `n`, from `from` along `along` for `length`. */
   const straightTongue = (lean: number, grow: number, from: number[], u: number[], n: number[], along: number[], length: number) => {
@@ -985,9 +1008,9 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     return area;
   };
   const [plateWide, plateDeep, plateHigh] = input.plate;
-  /** Whether a part this large (as it lies to print) goes on the plate, turned square to it either way. */
-  const fits = (x: number, y: number, z: number) =>
-    ((x <= plateWide && y <= plateDeep) || (x <= plateDeep && y <= plateWide)) && (plateHigh <= 0 || z <= plateHigh);
+  /** Whether a part this wide and deep (as it lies to print) goes on the plate, turned square to it either way. */
+  const fitsXY = (x: number, y: number) =>
+    (x <= plateWide && y <= plateDeep) || (x <= plateDeep && y <= plateWide);
   const sizeOf = (solid: ManifoldSolid, turn: [number, number, number]) => {
     const bounds = keep(created, solid.rotate(turn)).boundingBox();
     return [0, 1, 2].map((k) => bounds.max[k] - bounds.min[k]);
@@ -1043,7 +1066,7 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     let across = 1;
     for (; across < 8; across += 1) {
       const angle = Math.min(Math.PI, sweep / across);
-      if (fits(2 * far * Math.sin(angle / 2) + 2, far - outer * Math.cos(angle / 2) + 2, 1)) break;
+      if (fitsXY(2 * far * Math.sin(angle / 2) + 2, far - outer * Math.cos(angle / 2) + 2)) break;
     }
     const tall = z1 - z0;
     const up = plateHigh > 0 && tall > plateHigh ? Math.ceil(tall / Math.max(20, plateHigh - 2)) : 1;
@@ -1144,6 +1167,8 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     return pieces;
   };
   let pairs = 0;
+  let basePairs = 0;
+  let maxPair = 2 * w;
   let most = 0;
   const parts: SlipPart[] = [];
   const counted = (from: number) => { most = Math.max(most, pairs - from); };
@@ -1305,9 +1330,12 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       // the outer wall and the floor in pieces if they do not go on it.
       const arcs = roundPieces(arc, a0, input.span, zBot, high, false, true);
       let floors = [{ solid: floor, middle }];
-      for (let count = 2; count <= 8 && !fits(...(sizeOf(floor, square(middle, false)) as [number, number, number])); count += 1) {
-        floors = flatPieces(floor, Array.from({ length: count + 1 }, (_, k) => a0 + (k * input.span) / count), false, zBot - w / 2, false);
-        if (floors.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, false)) as [number, number, number])))) break;
+      const floorSize = sizeOf(floor, square(middle, false));
+      if (!fitsXY(floorSize[0], floorSize[1])) {
+        for (let count = 2; count <= 8; count += 1) {
+          floors = flatPieces(floor, Array.from({ length: count + 1 }, (_, k) => a0 + (k * input.span) / count), false, zBot - w / 2, false);
+          if (floors.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, false)); return fitsXY(s[0], s[1]); })) break;
+        }
       }
       counted(startPairs);
       parts.push({ name: "frame", number: index + 1, solid: back(frame), row: index, turn: square(middle, over) });
@@ -1323,19 +1351,29 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     const ring = slices(keep(created, cylinder(reach, z0 - 1, z1 + 1).subtract(cylinder(outer, z0 - 2, z1 + 2))), z0, z1);
     const halves = [trim(ring, [0, 1, 0], 0), trim(ring, [0, -1, 0], 0)];
     const joint = plateOnTop ? z1 : z0;
+    let plateW = w;
+    if (knobsOf === -1 && input.thickBase) {
+      for (const key of keys) {
+        if (key.knobOn !== -1) continue;
+        const kbox = key.knob.boundingBox();
+        const reachPast = plateOnTop ? kbox.max[2] - joint : joint - kbox.min[2];
+        if (reachPast > 0) plateW = Math.max(plateW, reachPast + BASE_KEY_SKIN);
+      }
+    }
     const plateAdd: ManifoldSolid[] = [
-      plateOnTop ? cylinder(reach, z1, z1 + w) : cylinder(reach, z0 - w, z0),
+      plateOnTop ? cylinder(reach, z1, z1 + plateW) : cylinder(reach, z0 - plateW, z0),
       slices(cavity, plateOnTop ? z0 : z0 - HAIR, plateOnTop ? z1 + HAIR : z1 + 1),
     ];
     const plateCut: ManifoldSolid[] = [];
     for (const key of keys) {
       if (key.knobOn !== -1) continue;
       if (knobsOf === -1) {
-        // The base's knobs stand up past the plate's face into it: a hollow for each, a boss over it.
+        // The base's knobs stand up past the plate's face into it: a hollow for each, a boss over it if it pokes past plateW.
         const normal = plateOnTop ? [0, 0, 1] : [0, 0, -1];
         const offset = plateOnTop ? joint : -joint;
         plateCut.push(trim(key.knob, normal, offset - 0.01));
-        const b = boss(key.knob, normal, offset + 0.1);
+        // A thickened plate holds the whole key; without it, the boss as always, or a small key leaves a hole or a skin.
+        const b = boss(key.knob, normal, offset + (input.thickBase ? plateW : 0.1));
         if (b) plateAdd.push(b);
       } else if (socketsOf === 0) {
         // The one piece side's sockets for them: knobs on its plate make them.
@@ -1353,12 +1391,16 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       pairs += clipsAlong(z1 - z0);
     }
     const ringSide = plateOnTop ? [joint - w, joint] : [joint, joint + w];
-    const plateSide = plateOnTop ? [joint, joint + w] : [joint - w, joint];
+    const plateSide = plateOnTop ? [joint, joint + plateW] : [joint - plateW, joint];
     halfTabs[0].push(ringFlange(ringSide[0], ringSide[1], 0, Math.PI));
     halfTabs[1].push(ringFlange(ringSide[0], ringSide[1], Math.PI, Math.PI));
     plateAdd.push(ringFlange(plateSide[0], plateSide[1], 0, 2 * Math.PI));
-    pairs += 2 * clipsAlong(Math.PI * reach);
-    counted(startPairs);
+    const ringClips = 2 * clipsAlong(Math.PI * reach);
+    pairs += ringClips;
+    if (plateW > w) {
+      basePairs += ringClips;
+      maxPair = Math.max(maxPair, plateW + w);
+    }
     // Tongues and grooves: round the ring's end from the plate, and up the joints between the halves, from the first
     // half into the second (they part straight apart).
     const mid = outer + w / 2;
@@ -1397,14 +1439,151 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         name: ringName, number: halfIndex + 1, solid: back(piece.solid), row, turn: piece.turn, ...(pieces.length > 1 ? { piece: k + 1 } : {}),
       }));
     });
+    counted(startPairs);
     // The plate flat on the bed, the vessel's face up; a base's plate in pieces if it does not go on the plate (a one
     // piece side's carries the whole vessel's face, which a joint would mark, so it never is).
     const plateTurn: [number, number, number] = plateOnTop ? [180, 0, 0] : [0, 0, 0];
     let plates = [{ solid: plate, middle: Math.PI / 2 }];
     if (ringName === "baseRing") {
-      for (let count = 2; count <= 8 && !fits(...(sizeOf(plate, plateTurn) as [number, number, number])); count += 1) {
-        plates = flatPieces(plate, Array.from({ length: count + 1 }, (_, k) => Math.PI / 2 + (k * 2 * Math.PI) / count), true, plateOnTop ? joint + w / 2 : joint - w / 2, plateOnTop);
-        if (plates.every((piece) => fits(...(sizeOf(piece.solid, square(piece.middle, plateOnTop)) as [number, number, number])))) break;
+      const plateSize = sizeOf(plate, plateTurn);
+      if (!fitsXY(plateSize[0], plateSize[1])) {
+        const plateMid = plateOnTop ? joint + plateW / 2 : joint - plateW / 2;
+        const uniform = (count: number, start: number) => Array.from({ length: count + 1 }, (_, k) => start + (k * 2 * Math.PI) / count);
+        const allFit = (pieces: { solid: ManifoldSolid; middle: number }[]) =>
+          pieces.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, plateOnTop)); return fitsXY(s[0], s[1]); });
+        // Only base key sockets that reach plateMid can meet the outer-half lap play gap and open a daylight through-hole.
+        const deepKeys: { x: number; y: number; r: number }[] = [];
+        if (knobsOf === -1) {
+          for (const key of keys) {
+            if (key.knobOn !== -1) continue;
+            const kbox = key.knob.boundingBox();
+            if (plateOnTop ? kbox.max[2] <= plateMid : kbox.min[2] >= plateMid) continue;
+            const cut = key.knob.slice(plateMid);
+            try {
+              if (cut.isEmpty()) continue;
+              const b = cut.bounds();
+              deepKeys.push({
+                x: (b.min[0] + b.max[0]) / 2,
+                y: (b.min[1] + b.max[1]) / 2,
+                r: Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]) / 2,
+              });
+            } finally {
+              cut.delete?.();
+            }
+          }
+        }
+        const hasPlanHole = (pieces: { solid: ManifoldSolid }[]) => {
+          const projs = pieces.map((piece) => piece.solid.project());
+          try {
+            const combined = runtime.CrossSection.union(projs);
+            try {
+              const polys = combined.toPolygons() as unknown as [number, number][][];
+              for (const poly of polys) {
+                let area = 0;
+                for (let i = 0; i < poly.length; i += 1) {
+                  const a = poly[i];
+                  const b = poly[(i + 1) % poly.length];
+                  area += (a[0] * b[1] - b[0] * a[1]) / 2;
+                }
+                if (area < -1e-4) return true;
+              }
+              return false;
+            } finally {
+              combined.delete?.();
+            }
+          } finally {
+            for (const proj of projs) proj.delete?.();
+          }
+        };
+        const near = 2 * LAP;
+        const rectDist = (x: number, y: number, x0: number, x1: number, y0: number, y1: number) => {
+          const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0;
+          const dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0;
+          return Math.hypot(dx, dy);
+        };
+        const gapClearance = (angle: number) => {
+          const ca = Math.cos(angle);
+          const sa = Math.sin(angle);
+          let best = Infinity;
+          for (const k of deepKeys) {
+            const r = k.x * ca + k.y * sa;
+            const s = -k.x * sa + k.y * ca;
+            const d1 = rectDist(r, s, near - LAP_PLAY, Infinity, LAP, LAP + LAP_PLAY);
+            const d2 = rectDist(r, s, near - LAP_PLAY, near, 0, LAP);
+            const margin = Math.min(d1, d2) - k.r;
+            if (margin < best) best = margin;
+          }
+          return best;
+        };
+        const clearCuts = (count: number) => {
+          const step = (2 * Math.PI) / count;
+          const samples = Math.max(72, Math.round(360 / count));
+          let bestStart = Math.PI / 2;
+          let bestHits = Infinity;
+          let bestClear = -Infinity;
+          for (let i = 0; i < samples; i += 1) {
+            const start = Math.PI / 2 + (i * step) / samples;
+            let hits = 0;
+            let minClear = Infinity;
+            for (let k = 0; k < count; k += 1) {
+              const c = gapClearance(start + k * step);
+              if (c < 0.5) hits += 1;
+              if (c < minClear) minClear = c;
+            }
+            if (hits < bestHits || (hits === bestHits && minClear > bestClear)) {
+              bestHits = hits;
+              bestClear = minClear;
+              bestStart = start;
+            }
+          }
+          const cuts = uniform(count, bestStart);
+          if (bestHits === 0) return cuts;
+          const minGap = Math.asin(Math.min(0.95, (LAP + LAP_PLAY + 1) / (2 * LAP)));
+          const deg = Math.PI / 180;
+          for (let k = 0; k < count; k += 1) {
+            if (gapClearance(cuts[k]) >= 0.5) continue;
+            const prev = k === 0 ? cuts[count - 1] - 2 * Math.PI : cuts[k - 1];
+            const lo = prev + minGap;
+            const hi = cuts[k + 1] - minGap;
+            if (lo > hi) continue;
+            let fallbackAngle = cuts[k];
+            let fallbackClear = gapClearance(cuts[k]);
+            let found = false;
+            for (let d = 1; d <= 90; d += 1) {
+              for (const c of [cuts[k] + d * deg, cuts[k] - d * deg]) {
+                if (c < lo || c > hi) continue;
+                const clear = gapClearance(c);
+                if (clear >= 0.5) {
+                  cuts[k] = c;
+                  if (k === 0) cuts[count] = c + 2 * Math.PI;
+                  found = true;
+                  break;
+                }
+                if (clear > fallbackClear) {
+                  fallbackClear = clear;
+                  fallbackAngle = c;
+                }
+              }
+              if (found) break;
+            }
+            if (!found && fallbackAngle !== cuts[k]) {
+              cuts[k] = fallbackAngle;
+              if (k === 0) cuts[count] = fallbackAngle + 2 * Math.PI;
+            }
+          }
+          return cuts;
+        };
+        for (let count = 2; count <= 8; count += 1) {
+          plates = flatPieces(plate, uniform(count, Math.PI / 2), true, plateMid, plateOnTop);
+          const fits = allFit(plates);
+          if (!fits && count < 8) continue;
+          if (!deepKeys.length || !hasPlanHole(plates)) break;
+          const nudged = flatPieces(plate, clearCuts(count), true, plateMid, plateOnTop);
+          if (!hasPlanHole(nudged) && (allFit(nudged) || count === 8)) {
+            plates = nudged;
+            break;
+          }
+        }
       }
     }
     plates.forEach((piece, k) => parts.push({
@@ -1414,26 +1593,42 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
   if (input.sides === 1) ringCase(input.base ? seamZ : low, high, !input.base, -2, input.base ? 0 : -2, "dropRing", "dropPlate", 0);
   if (input.basePiece) ringCase(low, seamZ, true, -1, -2, "baseRing", "basePlate", input.sides > 1 ? input.sides : 1);
 
-  const pair = 2 * w;
+  const pair = maxPair;
   // The clips: a U 16 mm wide, its mouth chamfered to slide on, a little tighter than the two flanges together, laid
   // out in a grid flat on the bed (the jaws bend in the plane of the layers, so they do not split along them).
-  const gap = pair - CLIP_GRIP;
   const deep = FLANGE_OUT - 2;
-  const outerHalf = gap / 2 + CLIP_JAW;
   const length = CLIP_SPINE + deep;
-  const clipOf = () => {
+  const clipOf = (fitPair = 2 * w) => {
+    const gap = fitPair - CLIP_GRIP;
+    const outerHalf = gap / 2 + CLIP_JAW;
     const profile = keep(created, keep(created, runtime.CrossSection.square([length, 2 * outerHalf])).translate([0, -outerHalf]));
     const mouth = keep(created, new runtime.CrossSection([[
       [CLIP_SPINE, -gap / 2], [length - 1.2, -gap / 2], [length + 0.01, -gap / 2 - 0.9], [length + 0.01, gap / 2 + 0.9], [length - 1.2, gap / 2], [CLIP_SPINE, gap / 2],
     ]]));
-    return keep(created, keep(created, profile.subtract(mouth)).extrude(CLIP_WIDE));
+    return { solid: keep(created, keep(created, profile.subtract(mouth)).extrude(CLIP_WIDE)), outerHalf };
   };
   if (input.clips === "printed" && pairs > 0) {
-    const one = clipOf();
-    const columns = Math.ceil(Math.sqrt(pairs));
+    const standardCount = pairs - basePairs;
     const clips: ManifoldSolid[] = [];
-    for (let k = 0; k < pairs; k += 1) {
-      clips.push(keep(created, one.translate([(k % columns) * (length + 4), Math.floor(k / columns) * (2 * outerHalf + 4), 0])));
+    let nextY = 0;
+    if (standardCount > 0) {
+      const { solid, outerHalf } = clipOf(2 * w);
+      const columns = Math.ceil(Math.sqrt(standardCount));
+      const stepY = 2 * outerHalf + 4;
+      for (let k = 0; k < standardCount; k += 1) {
+        clips.push(keep(created, solid.translate([(k % columns) * (length + 4), Math.floor(k / columns) * stepY, 0])));
+      }
+      const rows = Math.ceil(standardCount / columns);
+      nextY = (rows - 1) * stepY + outerHalf + 4;
+    }
+    if (basePairs > 0) {
+      const { solid, outerHalf } = clipOf(maxPair);
+      const startY = standardCount > 0 ? nextY + 4 + outerHalf : 0;
+      // One row, broken where it would run past the printer's plate.
+      const columns = Math.max(1, Math.floor((input.plate[0] + 4) / (length + 4)));
+      for (let k = 0; k < basePairs; k += 1) {
+        clips.push(keep(created, solid.translate([(k % columns) * (length + 4), startY + Math.floor(k / columns) * (2 * outerHalf + 4), 0])));
+      }
     }
     parts.push({ name: "clips", number: pairs, solid: union(clips), row: input.sides + (input.basePiece ? 1 : 0) + 1 });
   }
@@ -1454,7 +1649,10 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       straightTongue(lean, 0, [across - w / 2, 0, 2], x, [0, -1, 0], z, tall - 4),
     ]).translate([0, 12, 0]));
     const pieces = [first, second];
-    if (input.clips === "printed") pieces.push(keep(created, clipOf().translate([0, 40 + outerHalf, 0])));
+    if (input.clips === "printed") {
+      const { solid, outerHalf } = clipOf(2 * w);
+      pieces.push(keep(created, solid.translate([0, 40 + outerHalf, 0])));
+    }
     parts.push({ name: "fitTest", number: 1, solid: union(pieces), row: input.sides + (input.basePiece ? 1 : 0) + 2 });
   }
   return { parts, clips: pairs, perCase: most, panels: parts.filter((part) => part.name !== "clips" && part.name !== "fitTest").length, pair };

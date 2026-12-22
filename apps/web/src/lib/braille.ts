@@ -1,14 +1,18 @@
 /*
- * Grade 1 English Braille generator (ISO 17049), Discussion #2908.
+ * Grade 1 & Grade 2 (UEB) English Braille generator (ISO 17049), Discussions #2908 & #2947.
  *
  * Dots inside each 2 × 3 cell are numbered down the left column (1, 2, 3) and down the right column (4, 5, 6).
  * Reading direction runs left to right along +X; lines run top to bottom along +Z (tops towards -Z, matching textBlock).
  * Domes are spherical caps with base diameter `brailleDotDiameter` and height `brailleDotHeight`:
  * sphere radius R = (r² + h²) / (2h). Standing on the plate (y = braillePlateThickness) or directly on y = 0 when plate is off.
+ * Unicode 6-dot Braille patterns (U+2800..U+283F) are accepted directly in both grades; 8-dot patterns (U+2840..U+28FF) are skipped.
  */
 
 export type BrailleDotNumber = 1 | 2 | 3 | 4 | 5 | 6;
 export type BrailleCell = readonly BrailleDotNumber[];
+export type BrailleGrade = "grade1" | "grade2";
+
+export const BRAILLE_GRADES: readonly BrailleGrade[] = ["grade1", "grade2"];
 
 /** ISO 17049 nominal values (mm). */
 export const BRAILLE_ISO_DEFAULTS = {
@@ -21,6 +25,7 @@ export const BRAILLE_ISO_DEFAULTS = {
 
 export const BRAILLE_DEFAULTS = {
   brailleText: "Braille",
+  brailleGrade: "grade1" as BrailleGrade,
   ...BRAILLE_ISO_DEFAULTS,
   braillePlate: true,
   braillePlateThickness: 2.0,
@@ -51,13 +56,14 @@ export const BRAILLE_LIMITS = {
 export type BrailleNumberKey = keyof typeof BRAILLE_LIMITS;
 
 export const BRAILLE_MAX_TEXT_LENGTH = 500;
+export const BRAILLE_MAX_CELLS_LENGTH = 4000;
 export const BRAILLE_PLATE_MAX_SIZE = 5000;
-
-export const BRAILLE_PLATE_SIZE_KEYS = ["braillePlateWidth", "braillePlateDepth"] as const;
-export type BraillePlateSizeKey = (typeof BRAILLE_PLATE_SIZE_KEYS)[number];
 
 export type BrailleSettings = {
   brailleText: string;
+  brailleGrade: BrailleGrade;
+  /** Pre-translated Unicode 6-dot braille cells (U+2800..U+283F + newlines) stored on Grade 2 shapes for synchronous geometry. */
+  brailleCells?: string;
   brailleDotDiameter: number;
   brailleDotHeight: number;
   brailleDotSpacing: number;
@@ -76,6 +82,8 @@ export type BrailleFields = Partial<BrailleSettings>;
 
 export const BRAILLE_KEYS: readonly (keyof BrailleSettings)[] = [
   "brailleText",
+  "brailleGrade",
+  "brailleCells",
   "brailleDotDiameter",
   "brailleDotHeight",
   "brailleDotSpacing",
@@ -144,18 +152,20 @@ export const BRAILLE_CAPITAL_SIGN: BrailleCell = [6];
 export const BRAILLE_NUMBER_SIGN: BrailleCell = [3, 4, 5, 6];
 export const BRAILLE_LETTER_SIGN: BrailleCell = [5, 6];
 
-export const BRAILLE_PUNCTUATION: Readonly<Record<string, BrailleCell>> = {
-  ",": [2],
-  ";": [2, 3],
-  ":": [2, 5],
-  ".": [2, 5, 6],
-  "!": [2, 3, 5],
-  "?": [2, 3, 6],
-  "'": [3],
-  "-": [3, 6],
-  "(": [2, 3, 5, 6],
-  ")": [2, 3, 5, 6],
-  " ": [],
+/** UEB punctuation cells (ICEB Rules of Unified English Braille, Section 7). */
+export const BRAILLE_PUNCTUATION: Readonly<Record<string, readonly BrailleCell[]>> = {
+  ",": [[2]],
+  ";": [[2, 3]],
+  ":": [[2, 5]],
+  ".": [[2, 5, 6]],
+  "!": [[2, 3, 5]],
+  "?": [[2, 3, 6]],
+  "'": [[3]],
+  "-": [[3, 6]],
+  "(": [[5], [1, 2, 6]],
+  ")": [[5], [3, 4, 5]],
+  "/": [[4, 5, 6], [3, 4]],
+  " ": [[]],
 };
 
 function round3(value: number): number {
@@ -166,9 +176,71 @@ function round6(value: number): number {
   return Math.round(value * 1_000_000) / 1_000_000;
 }
 
+export function isUnicodeBraille6(ch: string): boolean {
+  if (ch.length !== 1) return false;
+  const code = ch.charCodeAt(0);
+  return code >= 0x2800 && code <= 0x283f;
+}
+
+export function isUnicodeBraille8(ch: string): boolean {
+  if (ch.length !== 1) return false;
+  const code = ch.charCodeAt(0);
+  return code >= 0x2840 && code <= 0x28ff;
+}
+
+/** Decodes a 6-dot Unicode Braille character (U+2800..U+283F) into its dot numbers 1..6. */
+export function unicodeBrailleToCell(ch: string): BrailleCell {
+  const mask = ch.charCodeAt(0) - 0x2800;
+  const dots: BrailleDotNumber[] = [];
+  if (mask & 0x01) dots.push(1);
+  if (mask & 0x02) dots.push(2);
+  if (mask & 0x04) dots.push(3);
+  if (mask & 0x08) dots.push(4);
+  if (mask & 0x10) dots.push(5);
+  if (mask & 0x20) dots.push(6);
+  return dots;
+}
+
+/** Parses a newline-separated string of 6-dot Unicode Braille characters (U+2800..U+283F) into cell lines. */
+export function parseBrailleCells(cellsText: string): BrailleCell[][] {
+  return cellsText.replace(/\r\n?/g, "\n").split("\n").map((line) => {
+    const cells: BrailleCell[] = [];
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (isUnicodeBraille6(ch)) cells.push(unicodeBrailleToCell(ch));
+    }
+    return cells;
+  });
+}
+
+/** Whether `value` is a valid stored brailleCells string (only U+2800..U+283F and newlines within the length cap). */
+export function isValidBrailleCells(value: string): boolean {
+  if (value.length > BRAILLE_MAX_CELLS_LENGTH) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code !== 0x0a && (code < 0x2800 || code > 0x283f)) return false;
+  }
+  return true;
+}
+
 export function normalizeBrailleText(value: unknown): string {
   if (typeof value !== "string") return BRAILLE_DEFAULTS.brailleText;
   return value.replace(/\r\n?/g, "\n").slice(0, BRAILLE_MAX_TEXT_LENGTH);
+}
+
+export function normalizeBrailleGrade(value: unknown): BrailleGrade {
+  return value === "grade2" ? "grade2" : "grade1";
+}
+
+export function normalizeBrailleCells(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.replace(/\r\n?/g, "\n");
+  let out = "";
+  for (let i = 0; i < normalized.length && out.length < BRAILLE_MAX_CELLS_LENGTH; i += 1) {
+    const code = normalized.charCodeAt(i);
+    if (code === 0x0a || (code >= 0x2800 && code <= 0x283f)) out += normalized[i];
+  }
+  return out;
 }
 
 export function normalizeBrailleNumber(key: BrailleNumberKey, value: unknown): number {
@@ -191,8 +263,11 @@ export function normalizeBraillePlateSize(value: unknown): number | undefined {
 }
 
 export function brailleSettings(fields?: BrailleFields | null): BrailleSettings {
+  const brailleGrade = normalizeBrailleGrade(fields?.brailleGrade);
   return {
     brailleText: fields?.brailleText === undefined ? BRAILLE_DEFAULTS.brailleText : normalizeBrailleText(fields.brailleText),
+    brailleGrade,
+    brailleCells: brailleGrade === "grade2" ? normalizeBrailleCells(fields?.brailleCells) : undefined,
     brailleDotDiameter: normalizeBrailleNumber("brailleDotDiameter", fields?.brailleDotDiameter),
     brailleDotHeight: normalizeBrailleNumber("brailleDotHeight", fields?.brailleDotHeight),
     brailleDotSpacing: normalizeBrailleNumber("brailleDotSpacing", fields?.brailleDotSpacing),
@@ -206,13 +281,396 @@ export function brailleSettings(fields?: BrailleFields | null): BrailleSettings 
   };
 }
 
+export type BrailleGrade2Translation = {
+  /** Newline-separated Unicode 6-dot braille cells (U+2800..U+283F). */
+  cells: string;
+  /** Unique characters that could not be translated in Grade 2, in order of first appearance. */
+  skipped: string[];
+};
+
+let grade2SyncTranslator: ((text: string) => BrailleGrade2Translation | null) | null = null;
+
+/** Registered by brailleLiblouis.ts so synchronous layout/edit helpers can use liblouis once it is loaded. */
+export function registerBrailleGrade2Translator(fn: (text: string) => BrailleGrade2Translation | null): void {
+  grade2SyncTranslator = fn;
+}
+
+/** Returns a Grade 2 translation synchronously when liblouis is already loaded, or null. */
+export function translateGrade2SyncIfLoaded(text: string): BrailleGrade2Translation | null {
+  return grade2SyncTranslator ? grade2SyncTranslator(text) : null;
+}
+
 export type BrailleEncoded = {
   lines: BrailleCell[][];
   /** Unique characters that are not in the Grade 1 English braille table, in order of first appearance. */
   skipped: string[];
 };
 
-/** Encodes multi-line text into Grade 1 English braille cells. Unknown characters are omitted and reported in `skipped`. */
+const BRAILLE_CAPITALS_TERMINATOR: readonly BrailleCell[] = [[6], [3]];
+/** English inflectional/ordinal suffixes that keep capitals word mode + terminator on 2-cap runs (UEB 8.8.1: CDs, OKd, XIth, RVing). */
+const BRAILLE_CAP_WORD_SUFFIXES = new Set(["s", "d", "ed", "ing", "st", "nd", "rd", "th"]);
+
+function isAsciiDigit(ch: string | undefined): boolean {
+  return ch !== undefined && ch >= "0" && ch <= "9";
+}
+
+function isAsciiLower(ch: string | undefined): boolean {
+  return ch !== undefined && ch >= "a" && ch <= "z";
+}
+
+function isAsciiUpper(ch: string | undefined): boolean {
+  return ch !== undefined && ch >= "A" && ch <= "Z";
+}
+
+function isAsciiLetter(ch: string | undefined): boolean {
+  return isAsciiLower(ch) || isAsciiUpper(ch);
+}
+
+type CapitalisedPassage = { start: number; end: number };
+
+function tokenEndsSentence(line: string, start: number, end: number): boolean {
+  let k = end;
+  while (k >= start && line[k] === ")") k -= 1;
+  if (k < start) return false;
+  const ch = line[k];
+  if (ch === "!" || ch === "?") return true;
+  return ch === "." && !(k > start && line[k - 1] === ".");
+}
+
+/**
+ * Finds UEB capitalised passages on a filtered single line (UEB 8.5.1-8.5.4, 8.6.1-8.6.3, 8.7.1):
+ * maximal spans of 3+ space-delimited all-caps symbols-sequences (allowing neutral numbers/punctuation inside,
+ * trimmed per UEB 8.5.4 so 1-2 capitalised words closing/opening an adjacent mixed-case sentence stay outside,
+ * extending across attached closing punctuation and nested parentheses per UEB 8.6.2, and supporting mid-token
+ * termination before '/' per UEB 8.6.3) where passage mode does not add extra indicator cells over single/word signs.
+ */
+function findCapitalisedPassages(line: string): CapitalisedPassage[] {
+  type SlashPrefix = { lastUpper: number; slashIndex: number; indicatorCells: number };
+  type Token = {
+    start: number;
+    end: number;
+    firstUpper: number;
+    lastUpper: number;
+    upperCount: number;
+    lowerCount: number;
+    indicatorCells: number;
+    endsSentence: boolean;
+    slashPrefix: SlashPrefix | null;
+  };
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < line.length) {
+    if (line[i] === " ") {
+      i += 1;
+      continue;
+    }
+    const tokStart = i;
+    let firstUpper = -1;
+    let lastUpper = -1;
+    let upperCount = 0;
+    let lowerCount = 0;
+    let indicatorCells = 0;
+    let upperRun = 0;
+    let slashBeforeLower = -1;
+    let prefixUpperCount = 0;
+    let prefixLastUpper = -1;
+    let prefixIndicatorCells = 0;
+    while (i < line.length && line[i] !== " ") {
+      const ch = line[i];
+      if (isAsciiUpper(ch)) {
+        if (firstUpper < 0) firstUpper = i;
+        lastUpper = i;
+        upperCount += 1;
+        upperRun += 1;
+      } else {
+        if (upperRun > 0) {
+          indicatorCells += upperRun === 1 ? 1 : 2;
+          upperRun = 0;
+        }
+        if (ch === "/" && lowerCount === 0 && slashBeforeLower < 0) {
+          slashBeforeLower = i;
+          prefixUpperCount = upperCount;
+          prefixLastUpper = lastUpper;
+          prefixIndicatorCells = indicatorCells;
+        } else if (isAsciiLower(ch)) {
+          lowerCount += 1;
+        }
+      }
+      i += 1;
+    }
+    if (upperRun > 0) indicatorCells += upperRun === 1 ? 1 : 2;
+    const tokEnd = i - 1;
+    const slashPrefix: SlashPrefix | null =
+      lowerCount > 0 && slashBeforeLower > tokStart && prefixUpperCount >= 2
+        ? { lastUpper: prefixLastUpper, slashIndex: slashBeforeLower, indicatorCells: prefixIndicatorCells }
+        : null;
+    tokens.push({
+      start: tokStart,
+      end: tokEnd,
+      firstUpper,
+      lastUpper,
+      upperCount,
+      lowerCount,
+      indicatorCells,
+      endsSentence: tokenEndsSentence(line, tokStart, tokEnd),
+      slashPrefix,
+    });
+  }
+
+  const passages: CapitalisedPassage[] = [];
+  let idx = 0;
+  while (idx < tokens.length) {
+    if (tokens[idx].lowerCount > 0) {
+      idx += 1;
+      continue;
+    }
+    let runStart = idx;
+    while (idx < tokens.length && tokens[idx].lowerCount === 0) idx += 1;
+    let runEnd = idx - 1;
+    // UEB 8.6.3 ("INITIALS OF WRITER/initials of secretary"): a mixed-case token starting with an
+    // all-caps word (2+ capitals) immediately before '/' can close a passage right before '/'.
+    let endingSlashPrefix: SlashPrefix | null =
+      idx < tokens.length && runEnd >= runStart && !tokens[runEnd].endsSentence ? tokens[idx].slashPrefix : null;
+
+    while (runStart <= runEnd && tokens[runStart].upperCount === 0) runStart += 1;
+    if (!endingSlashPrefix) {
+      while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+    }
+    if (runStart > runEnd) continue;
+
+    // UEB 8.5.4: a 1-2 word all-caps tail closing a preceding mixed-case sentence (e.g.
+    // "He worked for the ABC. A BBC journalist", "Go to point A. BUT NOT YET!", "(See Attachment A). A CSP")
+    // stays outside any following capitalised passage.
+    let prevIdx = runStart - 1;
+    while (
+      prevIdx >= 0 &&
+      tokens[prevIdx].upperCount === 0 &&
+      tokens[prevIdx].lowerCount === 0 &&
+      !tokens[prevIdx].endsSentence
+    ) {
+      prevIdx -= 1;
+    }
+    if (prevIdx >= 0 && tokens[prevIdx].lowerCount > 0 && !tokens[prevIdx].endsSentence) {
+      let wordsBefore = 0;
+      const limit = endingSlashPrefix ? runEnd : runEnd - 1;
+      for (let k = runStart; k <= limit; k += 1) {
+        if (tokens[k].upperCount > 0) wordsBefore += 1;
+        if (wordsBefore > 2) break;
+        if (tokens[k].endsSentence) {
+          runStart = k + 1;
+          while (runStart <= runEnd && tokens[runStart].upperCount === 0) runStart += 1;
+          break;
+        }
+      }
+    }
+
+    // Symmetrically (UEB 8.5.4): a 1-2 word all-caps head opening a following mixed-case sentence
+    // after sentence-ending punctuation stays outside the preceding passage.
+    if (!endingSlashPrefix) {
+      let nextIdx = runEnd + 1;
+      while (nextIdx < tokens.length && tokens[nextIdx].upperCount === 0 && tokens[nextIdx].lowerCount === 0) {
+        nextIdx += 1;
+      }
+      if (nextIdx < tokens.length && tokens[nextIdx].lowerCount > 0 && !tokens[runEnd].endsSentence) {
+        let wordsAfter = 0;
+        for (let k = runEnd; k > runStart; k -= 1) {
+          if (tokens[k].upperCount > 0) wordsAfter += 1;
+          if (wordsAfter > 2) break;
+          if (tokens[k - 1].endsSentence) {
+            runEnd = k - 1;
+            while (runEnd >= runStart && tokens[runEnd].upperCount === 0) runEnd -= 1;
+            break;
+          }
+        }
+      }
+    }
+    if (runStart > runEnd) continue;
+
+    let allCapsWords = endingSlashPrefix ? 1 : 0;
+    let nonPassageCells = endingSlashPrefix ? endingSlashPrefix.indicatorCells : 0;
+    for (let k = runStart; k <= runEnd; k += 1) {
+      if (tokens[k].upperCount > 0) {
+        allCapsWords += 1;
+        nonPassageCells += tokens[k].indicatorCells;
+      }
+    }
+    if (allCapsWords >= 3 && nonPassageCells >= 5) {
+      const start = tokens[runStart].firstUpper;
+      const lastUpper = endingSlashPrefix ? endingSlashPrefix.lastUpper : tokens[runEnd].lastUpper;
+      const tokenLimit = endingSlashPrefix ? endingSlashPrefix.slashIndex - 1 : tokens[runEnd].end;
+
+      // UEB 8.6.2: place the capitals terminator after closing punctuation belonging to the passage,
+      // nesting paired parentheses in reverse order of opening ("CAUTION: WET PAINT!" -> ...⠖⠠⠄,
+      // "IT'S A HOAX! (APRIL FOOL!)" -> ...⠖⠐⠜⠠⠄, "(DO NOT ENTER!)" -> ⠐⠣...⠖⠠⠄⠐⠜).
+      let openParensInside = 0;
+      for (let p = start; p <= lastUpper; p += 1) {
+        if (line[p] === "(") openParensInside += 1;
+        else if (line[p] === ")" && openParensInside > 0) openParensInside -= 1;
+      }
+      let end = lastUpper;
+      while (end < tokenLimit) {
+        const nextCh = line[end + 1];
+        if (nextCh === ")") {
+          if (openParensInside > 0) {
+            openParensInside -= 1;
+            end += 1;
+          } else {
+            break;
+          }
+        } else if (nextCh === ".") {
+          // Include a single full stop, but stop before an ellipsis (".." / "...").
+          if (end + 2 <= tokenLimit && line[end + 2] === ".") break;
+          end += 1;
+        } else if (
+          nextCh === "!" ||
+          nextCh === "?" ||
+          nextCh === "," ||
+          nextCh === ";" ||
+          nextCh === ":" ||
+          nextCh === "'"
+        ) {
+          end += 1;
+        } else {
+          break;
+        }
+      }
+      passages.push({ start, end });
+    }
+  }
+  return passages;
+}
+
+function encodeGrade1Segment(cleanLine: string, cells: BrailleCell[]): void {
+  if (cleanLine.length === 0) return;
+  const passages = findCapitalisedPassages(cleanLine);
+  let passageIndex = 0;
+  let inPassage = false;
+  let inNumber = false;
+
+  for (let i = 0; i < cleanLine.length; i += 1) {
+    if (passageIndex < passages.length && i === passages[passageIndex].start) {
+      // UEB 8.5.1 & 8.7.1: capitalised passage indicator (dots 6, 6, 6) immediately before the first capital letter.
+      // UEB 6.3.1: capital indicator also terminates numeric mode.
+      cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
+      inNumber = false;
+      inPassage = true;
+    }
+
+    const ch = cleanLine[i];
+    if (isAsciiDigit(ch)) {
+      if (!inNumber) {
+        cells.push(BRAILLE_NUMBER_SIGN);
+        inNumber = true;
+      }
+      cells.push(BRAILLE_DIGITS[ch]);
+    } else if (isAsciiLower(ch)) {
+      if (inNumber) {
+        // UEB 6.5.2: lowercase a-j immediately following a digit, period or comma in numeric mode needs dots 56.
+        if (ch <= "j") cells.push(BRAILLE_LETTER_SIGN);
+        inNumber = false;
+      }
+      cells.push(BRAILLE_LETTERS[ch]);
+    } else if (isAsciiUpper(ch)) {
+      if (inPassage) {
+        const lower = ch.toLowerCase();
+        if (inNumber) {
+          // Inside a capitalised passage, no dot-6 cell precedes the letter, so A-J after a digit/./, needs dots 56 (UEB 6.5.2).
+          if (lower <= "j") cells.push(BRAILLE_LETTER_SIGN);
+          inNumber = false;
+        }
+        cells.push(BRAILLE_LETTERS[lower]);
+      } else {
+        let end = i + 1;
+        while (end < cleanLine.length && isAsciiUpper(cleanLine[end])) end += 1;
+        const runLen = end - i;
+        // UEB 6.3.1 & 6.5.2: capital indicator (dot 6 or dots 6, 6) terminates numeric mode; no grade-1 indicator precedes A-J.
+        inNumber = false;
+        if (runLen === 1) {
+          // UEB 8.3.1: single capital letter takes dot 6.
+          cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_LETTERS[ch.toLowerCase()]);
+        } else if (isAsciiLower(cleanLine[end])) {
+          let lowEnd = end + 1;
+          while (lowEnd < cleanLine.length && isAsciiLower(cleanLine[lowEnd])) lowEnd += 1;
+          const lowerTail = cleanLine.slice(end, lowEnd);
+          const endsLettersSeq = !isAsciiLetter(cleanLine[lowEnd]);
+
+          if (runLen === 2) {
+            if (endsLettersSeq && BRAILLE_CAP_WORD_SUFFIXES.has(lowerTail)) {
+              // UEB 8.8.1: retain capitals word mode + terminator for inflected 2-letter acronyms/numerals (CDs, OKd, XIth, RVing).
+              cells.push(
+                BRAILLE_CAPITAL_SIGN,
+                BRAILLE_CAPITAL_SIGN,
+                BRAILLE_LETTERS[cleanLine[i].toLowerCase()],
+                BRAILLE_LETTERS[cleanLine[i + 1].toLowerCase()],
+                ...BRAILLE_CAPITALS_TERMINATOR,
+              );
+            } else {
+              // UEB 8.8.2 & 8.8.3: a 2-capital run before lowercase in a mixed-case expression takes single capital signs (MHz, BSc, KBr, KCl, ATandT).
+              cells.push(
+                BRAILLE_CAPITAL_SIGN,
+                BRAILLE_LETTERS[cleanLine[i].toLowerCase()],
+                BRAILLE_CAPITAL_SIGN,
+                BRAILLE_LETTERS[cleanLine[i + 1].toLowerCase()],
+              );
+            }
+          } else {
+            const lastCap = cleanLine[end - 1];
+            const isCamelCaseNext = isAsciiUpper(cleanLine[lowEnd]) && isAsciiLower(cleanLine[lowEnd + 1]);
+            const isConsonantAcronymPrefix =
+              !isAsciiLetter(cleanLine[i - 1]) && !/[AEIOUY]/.test(cleanLine.slice(i, end - 1));
+            const splitLastCap =
+              lowerTail.length >= 2 &&
+              lastCap.toLowerCase() !== lowerTail[0] &&
+              !BRAILLE_CAP_WORD_SUFFIXES.has(lowerTail) &&
+              (isCamelCaseNext || isConsonantAcronymPrefix);
+
+            cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
+            if (splitLastCap) {
+              // UEB 8.4.2, 8.8.1 & 8.8.2: single capital sign terminates word mode before a Title-Case subunit (TVOntario, www.BLASTSoundMachine.com).
+              for (let k = i; k < end - 1; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
+              cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_LETTERS[lastCap.toLowerCase()]);
+            } else {
+              // UEB 8.4.2, 8.6.3, 8.8.1 & 8.8.2: returning to lowercase mid-word requires the capitals terminator (ABCs, WALKing, unSELFish, PRESent).
+              for (let k = i; k < end; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
+              cells.push(...BRAILLE_CAPITALS_TERMINATOR);
+            }
+          }
+          i = end - 1;
+        } else {
+          // UEB 8.4.1: sequence of 2+ capitals not followed by lowercase takes the capitalised word indicator (dots 6, 6).
+          cells.push(BRAILLE_CAPITAL_SIGN, BRAILLE_CAPITAL_SIGN);
+          for (let k = i; k < end; k += 1) cells.push(BRAILLE_LETTERS[cleanLine[k].toLowerCase()]);
+          i = end - 1;
+        }
+      }
+    } else if (inNumber && (ch === "." || ch === ",")) {
+      // UEB 6.2.1: full stop (decimal point) and comma continue numeric mode.
+      cells.push(...BRAILLE_PUNCTUATION[ch]);
+    } else if (!inNumber && ch === "." && isAsciiDigit(cleanLine[i + 1]) && !isAsciiLetter(cleanLine[i - 1]) && cleanLine[i - 1] !== ".") {
+      // UEB 6.2.1 / 6.7: leading decimal point before a digit starts numeric mode before dots 256.
+      cells.push(BRAILLE_NUMBER_SIGN);
+      inNumber = true;
+      cells.push(...BRAILLE_PUNCTUATION[ch]);
+    } else {
+      // UEB 6.3.1: spaces, colons, hyphens, slashes, parentheses and other punctuation terminate numeric mode.
+      inNumber = false;
+      cells.push(...BRAILLE_PUNCTUATION[ch]);
+    }
+
+    if (inPassage && i === passages[passageIndex].end) {
+      // UEB 8.5.3, 8.6.1 & 8.6.2: capitals terminator (dots 6, 3) immediately after the final capitalised letter.
+      cells.push(...BRAILLE_CAPITALS_TERMINATOR);
+      inPassage = false;
+      passageIndex += 1;
+    }
+  }
+}
+
+/**
+ * Encodes multi-line text into Grade 1 English braille cells.
+ * Direct 6-dot Unicode Braille patterns (U+2800..U+283F) are placed verbatim; 8-dot patterns (U+2840..U+28FF)
+ * and other unknown characters are omitted and reported in `skipped`.
+ */
 export function encodeBraille(text: string): BrailleEncoded {
   const normalized = text.replace(/\r\n?/g, "\n");
   const rawLines = normalized.split("\n");
@@ -222,38 +680,20 @@ export function encodeBraille(text: string): BrailleEncoded {
 
   for (const rawLine of rawLines) {
     const cells: BrailleCell[] = [];
-    let inNumber = false;
+    let cleanSegment = "";
     for (const ch of rawLine) {
-      if (ch >= "0" && ch <= "9") {
-        if (!inNumber) {
-          cells.push(BRAILLE_NUMBER_SIGN);
-          inNumber = true;
-        }
-        cells.push(BRAILLE_DIGITS[ch]);
-      } else if (ch >= "a" && ch <= "z") {
-        if (inNumber) {
-          if (ch <= "j") cells.push(BRAILLE_LETTER_SIGN);
-          inNumber = false;
-        }
-        cells.push(BRAILLE_LETTERS[ch]);
-      } else if (ch >= "A" && ch <= "Z") {
-        const lower = ch.toLowerCase();
-        if (inNumber) {
-          if (lower <= "j") cells.push(BRAILLE_LETTER_SIGN);
-          inNumber = false;
-        }
-        cells.push(BRAILLE_CAPITAL_SIGN);
-        cells.push(BRAILLE_LETTERS[lower]);
-      } else if (ch in BRAILLE_PUNCTUATION) {
-        inNumber = false;
-        cells.push(BRAILLE_PUNCTUATION[ch]);
-      } else {
-        if (!skippedSeen.has(ch)) {
-          skippedSeen.add(ch);
-          skipped.push(ch);
-        }
+      if (isUnicodeBraille6(ch)) {
+        encodeGrade1Segment(cleanSegment, cells);
+        cleanSegment = "";
+        cells.push(unicodeBrailleToCell(ch));
+      } else if (isAsciiDigit(ch) || isAsciiLetter(ch) || ch in BRAILLE_PUNCTUATION) {
+        cleanSegment += ch;
+      } else if (!skippedSeen.has(ch)) {
+        skippedSeen.add(ch);
+        skipped.push(ch);
       }
     }
+    encodeGrade1Segment(cleanSegment, cells);
     lines.push(cells);
   }
   return { lines, skipped };
@@ -301,7 +741,25 @@ export type BrailleLayout = {
 
 export function brailleLayout(fields?: BrailleFields | null): BrailleLayout {
   const settings = brailleSettings(fields);
-  const encoded = encodeBraille(settings.brailleText);
+  let encoded: BrailleEncoded;
+  if (settings.brailleGrade === "grade2") {
+    const live = translateGrade2SyncIfLoaded(settings.brailleText);
+    if (settings.brailleCells !== undefined) {
+      encoded = {
+        lines: parseBrailleCells(settings.brailleCells),
+        skipped: live?.skipped ?? [],
+      };
+    } else if (live) {
+      encoded = {
+        lines: parseBrailleCells(live.cells),
+        skipped: live.skipped,
+      };
+    } else {
+      encoded = encodeBraille(settings.brailleText);
+    }
+  } else {
+    encoded = encodeBraille(settings.brailleText);
+  }
   const dotBaseRadius = settings.brailleDotDiameter / 2;
   const h = settings.brailleDotHeight;
   const sphereRadius = brailleDomeSphereRadius(dotBaseRadius, h);

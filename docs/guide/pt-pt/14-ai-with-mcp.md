@@ -125,6 +125,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_boolean_cut` | corta sólidos com furos |
 | `layerling_intersect_objects` | mantém apenas o que os objetos têm em comum (Intersection) |
 | `layerling_hull_objects` | envolve os objetos num único corpo convexo, como se estivessem embalados a vácuo (Hull) |
+| `layerling_make_adapter` | cria um adaptador entre dois corpos: um novo corpo da extremidade de um até à extremidade do outro, maciço ou com uma passagem (Adaptador) |
 | `layerling_cookie_cutter` | cria um cortador de bolachas a partir dos objetos: uma parede com rebordo cortante e uma aba à volta do contorno espelhado (Cookie cutter) |
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no local que oscilam para os lados ou dobram para cima e para baixo (Flexi joints) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, por cima ou plana, com o ajuste que escolheres e ímanes se quiseres (Lid) |
@@ -152,6 +153,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_create_sbc_board` | coloca uma placa SBC nas dimensões reais, como {{ui:shape.sbcBoard}} na biblioteca de formas — 27 placas incluindo Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, com os respetivos furos e conectores, a folga à volta dos conectores da extremidade, a posição e como furo para cortar uma caixa |
 | `layerling_create_fan` | coloca uma ventoinha nas dimensões reais, como {{ui:shape.fan}} na biblioteca de formas — 16 sopradores radiais e ventoinhas axiais (como a turbina 5015 ou a ventoinha axial 30 × 10); a entrada, a saída e os furos dos parafusos podem prolongar-se para cortar através de uma parede |
 | `layerling_create_folding_handle` | coloca uma pega dobrável de transporte, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no local com as suas patilhas e pinos, numa face ou embutida num tabuleiro próprio |
+| `layerling_create_energy_chain` | coloca uma calha porta-cabos, como {{ui:shape.energyChain}} na biblioteca de formas: os elos em espiral impressos numa só peça, 10 × 15 ou 15 × 20, com terminais e portas se pretendido |
 | `layerling_reference_image` | adiciona uma imagem de referência a partir de uma imagem, tal como {{ui:import.referenceImage}} faz, ou move, roda, calibra (dois pontos da imagem e a sua distância real), atenua ou bloqueia uma — um guia que nunca é exportado nem impresso; `trace` transforma a sua parte escura ou clara num corpo de esboço assente nela |
 | `layerling_measure_section` | mede num plano de corte entre dois pontos que se encaixam ao contorno — espessura de parede, folgas, encaixes |
 | `layerling_show_overhangs` | ativa ou desativa o sombreado de saliências, define o ângulo e indica para cada corpo a área que precisaria de suportes |

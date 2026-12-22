@@ -1,45 +1,68 @@
-import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { syncPlateUnderside } from "@/components/workplane/viewportScene";
+import * as THREE from "three";
+import { thinPlateFromBelow } from "@/components/workplane/renderFrame";
+import { normalizeWorkspaceSettings, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
-/** A plate as rebuildWorkplane makes it: a flat fill turned to lie down, its writing, and its grid lines. */
-function plateLayer(turn?: THREE.Euler) {
-  const layer = new THREE.Group();
-  const plate = new THREE.Group();
-  const fill = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial());
-  fill.name = "WorkplaneBase";
-  fill.rotation.x = -Math.PI / 2;
-  const label = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), new THREE.MeshBasicMaterial());
-  label.name = "WorkplaneLabel";
-  const grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial());
-  grid.name = "WorkplaneGrid";
-  plate.add(fill, label, grid);
-  if (turn) plate.rotation.copy(turn);
-  layer.add(plate);
-  layer.updateMatrixWorld(true);
-  return { layer, fill, label, grid };
+function plate(opacity = 0.9) {
+  const surface = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ transparent: true, opacity }));
+  surface.rotation.x = -Math.PI / 2;
+  surface.updateMatrixWorld(true);
+  return surface;
 }
 
-describe("the plate seen from below (Adrian, 2026-12-21)", () => {
-  it("keeps only its grid lines below and everything above", () => {
-    const { layer, fill, label, grid } = plateLayer();
-    expect(syncPlateUnderside(layer, new THREE.Vector3(0, -50, 30))).toBe(true);
-    expect(fill.visible).toBe(false);
-    expect(label.visible).toBe(false);
-    expect(grid.visible).toBe(true);
-    // Nothing to change while the camera stays below.
-    expect(syncPlateUnderside(layer, new THREE.Vector3(10, -5, 0))).toBe(false);
-    expect(syncPlateUnderside(layer, new THREE.Vector3(0, 50, 30))).toBe(true);
-    expect(fill.visible).toBe(true);
-    expect(label.visible).toBe(true);
+function cameraAt(y: number, orthographic = false) {
+  const camera = orthographic ? new THREE.OrthographicCamera() : new THREE.PerspectiveCamera();
+  camera.position.set(3, y, 7);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld(true);
+  return camera;
+}
+
+describe("workplane seen from below (#2962)", () => {
+  const draw = (surface: THREE.Mesh, camera: THREE.Camera) => {
+    surface.onBeforeRender(null as never, null as never, camera, null as never, null as never, null as never);
+    const material = surface.material as THREE.MeshStandardMaterial;
+    const drawn = { opacity: material.opacity, depthWrite: material.depthWrite };
+    surface.onAfterRender(null as never, null as never, camera, null as never, null as never, null as never);
+    return drawn;
+  };
+
+  it("thins the plate for a camera below only, and puts it back after the draw", () => {
+    for (const orthographic of [false, true]) {
+      const surface = plate();
+      thinPlateFromBelow(surface, 50);
+      const below = draw(surface, cameraAt(-20, orthographic));
+      expect(below.opacity).toBeCloseTo(0.45);
+      expect(below.depthWrite).toBe(false);
+      expect(surface.material.opacity).toBeCloseTo(0.9);
+      expect(surface.material.depthWrite).toBe(true);
+      const above = draw(surface, cameraAt(20, orthographic));
+      expect(above.opacity).toBeCloseTo(0.9);
+      expect(above.depthWrite).toBe(true);
+    }
   });
 
-  it("judges a workplane standing on a side face by its own side", () => {
-    // Turned to stand up, facing +x: "below" is now the -x side.
-    const { layer, fill } = plateLayer(new THREE.Euler(0, 0, -Math.PI / 2));
-    syncPlateUnderside(layer, new THREE.Vector3(40, 5, 0));
-    expect(fill.visible).toBe(true);
-    syncPlateUnderside(layer, new THREE.Vector3(-40, 5, 0));
-    expect(fill.visible).toBe(false);
+  it("keeps the depth write off that the face marks took from a plate seen from above", () => {
+    const surface = plate();
+    thinPlateFromBelow(surface, 0);
+    surface.material.depthWrite = false;
+    expect(draw(surface, cameraAt(20)).depthWrite).toBe(false);
+    expect(surface.material.depthWrite).toBe(false);
+  });
+
+  it("leaves the plate alone at 100 percent", () => {
+    const surface = plate();
+    const before = surface.onBeforeRender;
+    thinPlateFromBelow(surface, 100);
+    expect(surface.onBeforeRender).toBe(before);
+  });
+
+  it("keeps the setting between 0 and 100, 100 by default", () => {
+    const normalize = (value?: number) => normalizeWorkspaceSettings({ surfaceOpacityBelow: value } as never).surfaceOpacityBelow;
+    expect(DEFAULT_WORKPLANE_WORKSPACE.surfaceOpacityBelow).toBe(100);
+    expect(normalize(undefined)).toBe(100);
+    expect(normalize(-5)).toBe(0);
+    expect(normalize(140)).toBe(100);
+    expect(normalize(35)).toBe(35);
   });
 });

@@ -211,6 +211,8 @@ async function callTool(name, args) {
       return bridgeCommand("hull_objects", args, 30000);
     case "layerling_cookie_cutter":
       return bridgeCommand("cookie_cutter", args, 60000);
+    case "layerling_make_adapter":
+      return bridgeCommand("make_adapter", args, 60000);
     case "layerling_flexi_joints":
       return bridgeCommand("flexi_joints", args, 120000);
     case "layerling_make_lid":
@@ -301,6 +303,8 @@ async function callTool(name, args) {
       return bridgeCommand("create_fan", args, 60000);
     case "layerling_create_folding_handle":
       return bridgeCommand("create_folding_handle", args, 60000);
+    case "layerling_create_energy_chain":
+      return bridgeCommand("create_energy_chain", args, 120000);
     case "layerling_measure_section":
       return bridgeCommand("measure_section", args, 30000);
     case "layerling_show_overhangs":
