@@ -58,6 +58,33 @@ view items now (this section fix, the plate fading from below, and the X-ray tog
   setting; 0 hides the fill). Taken in `my-mod` instead of our `plate-underside` (its code and test removed there);
   the branch stays only as a record, no PR.
 
+- 2026-12-22, **section view, View mode drifts while orbiting.** Adrian: "As you orbit the view using the 'View'
+  mode, the Position coarse setting slider moves which eventually breaks the display ... This happens whether using
+  the mouse to orbit or NDOF." Cause (upstream code, #644/#2118): the view cut's frame origin was
+  `controls.target`, the orbit pivot. Zooming to the pointer and the 3D mouse move that pivot, so the cut then
+  swung round a far-off point and left the design. The slider range (`getSectionBounds` along the view direction)
+  was also recomputed per frame, so the knob slid under a fixed position. Fix, branch `section-view-steady`
+  (`603deebb3`, from `main`), merged into `my-mod` (`aed7acd9e`): the frame origin is `sectionDesignMiddle` (middle
+  of the shown design), and `sectionBoundsFor` gives the view cut a steady range (`sectionViewBounds`: the ball round
+  that middle holding every shown shape). All other call sites use `sectionBoundsFor`. Test
+  `sectionViewSteady.test.ts`. Not yet tried by Adrian. No PR yet (upstream fix candidate).
+  Full suite on merged `my-mod` (`aed7acd9e`): 2,308 files passed, typecheck clean.
+- 2026-12-22, **Move with the camera + depth keys.** Adrian described Blender's way (cut at a fixed distance from
+  the camera, zooming in cuts deeper), I recommended keeping the design-held cut as default and offering Blender's as
+  a switch; Adrian: "yes, add the Move with camera switch. Can we add a keyboard shortcut to adjust the depth perhaps
+  with a scrollwheel move, or tap keys to cut deeper/shorter?" Built on `section-view-steady` (`1503fe628`), merged
+  into `my-mod` (`e3a323dc2`):
+  - `SectionPlaneSettings.moveWithCamera`: the view frame's origin is the camera position; `follow()` keeps the
+    offset through zoom and pan too. Switching converts the offset so the cut does not jump
+    (`handleSectionMoveWithCamera`). Checkbox under "Turn with the view", disabled while the view is held.
+    `sectionBoundsFor` starts the range at 0 (not behind the camera). MCP `moveWithCamera`.
+  - `[` / `]` move the cut 1 mm back / deeper while the cut is on (panel open or not), Shift (`{` `}`) 10 mm;
+    Alt + wheel over the view, wheel up = deeper, Shift+Alt 10 mm. `sectionOffsetStepped`, `SECTION_DEPTH_STEP_MM`.
+    The paint brush keeps `[ ]` while it is out. Shortcuts list group `camera.sectionView` / `shortcuts.sectionDepth`.
+  - Texts `camera.sectionMoveWithCamera(Hint)`, `shortcuts.sectionDepth` in 27 languages.
+  - Defaults chosen (Adrian can change): 1 mm step, 10 mm with Shift; Move with camera off at the start.
+  - Full suite on merged `my-mod` (`e3a323dc2`): 2,308 files passed, typecheck clean.
+
 ## Open
 
 - Answered (Adrian, 2026-12-21): "turning on split view [the section view] shows the split but the split control UI
