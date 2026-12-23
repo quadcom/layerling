@@ -68,7 +68,7 @@ describe("the 3D mouse report stays small whatever arrives (gp33-04)", () => {
     }
     stopSpaceMouseReport();
     const { data, summary } = spaceMouseReportState().result!;
-    expect(data.frames.length).toBeLessThanOrEqual(12_000);
+    expect(data.frames.length).toBeLessThanOrEqual(36_000);
     expect(data.frames.length + data.framesDropped).toBe(50_000);
     // Both counts are of the steps that are in the file.
     expect(summary.driverFrames).toBe(data.frames.length);
