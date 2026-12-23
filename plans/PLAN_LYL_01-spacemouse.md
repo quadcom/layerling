@@ -124,6 +124,11 @@ box with scp).
 **Next (waits on Adrian):** a longer recording that includes the pivot being set (small nudge, let go, then the long
 orbit), so the replay knows the pivot; Adrian asked whether 10 s is long enough. Then decide the fix: likely tell 3DxWare
 to keep its horizon level, or follow its steps in screen terms with the pivot.
+**Lock Horizon tried (Adrian, 2026-12-23):** with 3DxWare's Lock Horizon on, "the whole view started to shift to the
+right and when it reaches the edge of the browser window, it would snap back and the center dot kept getting bigger with
+each snap back". Can't tell if the orbit drift went, as this hid it. Not yet explained; the growing pivot dot suggests
+the camera ends further from the pivot after each snap. Suspect to check: the lens shift of "Centre the view on the open
+area" (`view.frustum` is shifted), which 3DxWare may handle differently with the horizon locked. Needs a recording.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
