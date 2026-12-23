@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 /*
  * The 3D mouse report (Issue #2257): on some set-ups the view runs away through 3DxWare, and what 3DxWare sends there
- * cannot be seen from anywhere else. A button in the 3D mouse settings records a few seconds of moving the cap and
+ * cannot be seen from anywhere else. A button in the 3D mouse settings records half a minute of moving the cap and
  * saves a file to attach to the report: the set-up, every call 3DxWare made with what the page answered, each 3DxWare
  * step measured from the page's camera and from 3DxWare's own last one (does 3DxWare start each frame from the page's
  * camera, or from a copy of its own?), the step the page then took, and the speed the view really moved at, measured
@@ -10,9 +10,9 @@ import { useSyncExternalStore } from "react";
  * not record, and nothing leaves the computer unless the file is attached somewhere.
  */
 
-export const SPACE_MOUSE_REPORT_SECONDS = 10;
-/** Calls 3DxWare made, kept at most: about 15 a frame for ten seconds. */
-const CALL_LIMIT = 12_000;
+export const SPACE_MOUSE_REPORT_SECONDS = 30;
+/** Calls 3DxWare made, kept at most: about 15 a frame for thirty seconds. */
+const CALL_LIMIT = 36_000;
 
 /** A turn in degrees and a move in millimetres. */
 export type SpaceMouseStep = { deg: number; mm: number };
