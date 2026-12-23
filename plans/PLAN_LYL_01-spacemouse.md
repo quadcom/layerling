@@ -96,6 +96,35 @@ on the merged `my-mod`: 15,615 passed, typecheck clean; pushed and deployed.
 Small gap seen the same day, not fixed: a speed-slider change made in another tab is not picked up by an open tab's
 3DxWare route until reload (cached value); it would not explain 6-7x.
 
+**Orbit drift (Adrian, 2026-12-23):** "a loss of control with NDOF when approaching a 360 spin"; corrected: "it happens
+after orbiting around an item and the rotation point comes back around again". His recording (report JSON, Firefox,
+speed 1, nothing reversed) was in `.scratch/layerling-3d-mouse-3dxware-2026-12-23T16-07-58.json` (pruned after 7 days).
+**Proven from it:**
+- 3DxWare reads our camera only at the start of a motion (3 of 428 frames read first) and then moves a copy of its own.
+  This settles the #2257 question: it does not read back each frame.
+- Its copy rolls (down to -65 degrees in one long orbit) while our view stays level (turntable). The gap between its
+  camera and ours grew to 65 degrees and 94 mm. Its cap input is applied in its own rolled frame, so after a long orbit
+  the cap's directions are off from what is on screen: the likely "loss of control".
+- Our camera followed 3DxWare's copy (minus roll) closely: a replay of the recording through `navlibCamera` gave 324 degrees
+  of heading against its 326. The app's real camera moved exactly what `applyAffine` applied (report samples vs frames,
+  every 250 ms window): nothing else (orbit controls, `constrainCamera`) moved it.
+- 3DxWare writes `view.target` every frame, at a fixed depth from its own camera (202 mm in the first orbit), so its target
+  swings far round with the camera; its rotation centre is not its target.
+- Hand input in 3DxWare's own camera frame, first orbit: twist 223, tilt -143, roll -23 degrees.
+**Built:** branch `spacemouse-orbit-target` (from `upstream/main` becbbe7e; local `main` fast-forwarded to it),
+commit `f2ea1888b`: when 3DxWare names no target, the target turns with the camera about the pivot (it used to slide
+along the line of sight each frame of a turn about a pivot beside that line). New test fails on the old code; 99 tests in
+the 3D mouse files and the type check pass on the build box. Real but minor: 3DxWare names a target every frame, so it
+does not fix Adrian's drift. Not merged into `my-mod`.
+**Tried and dropped:** taking each step from 3DxWare's last camera, in screen terms (turn as seen on its screen, put on
+ours). In the replay our view then went over the top and far off (positions to -2800 mm). Part of that is the replay not
+knowing the first orbit's pivot (set before the recording started), so not yet a fair test.
+Replay harness: `tests/unit/zz-replay-3dx.test.ts` (untracked, never commit; `REPLAY=<json>` env; copy the JSON to the
+box with scp).
+**Next (waits on Adrian):** a longer recording that includes the pivot being set (small nudge, let go, then the long
+orbit), so the replay knows the pivot; Adrian asked whether 10 s is long enough. Then decide the fix: likely tell 3DxWare
+to keep its horizon level, or follow its steps in screen terms with the pivot.
+
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
