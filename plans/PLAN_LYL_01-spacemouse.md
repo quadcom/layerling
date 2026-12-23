@@ -129,6 +129,13 @@ right and when it reaches the edge of the browser window, it would snap back and
 each snap back". Can't tell if the orbit drift went, as this hid it. Not yet explained; the growing pivot dot suggests
 the camera ends further from the pivot after each snap. Suspect to check: the lens shift of "Centre the view on the open
 area" (`view.frustum` is shifted), which 3DxWare may handle differently with the horizon locked. Needs a recording.
+**Report length 30 s (Adrian: "yes", 2026-12-23):** branch `spacemouse-report-30s` (from `main` becbbe7e, PR-ready, not
+pushed, no PR): `SPACE_MOUSE_REPORT_SECONDS` 30, call and step limits 36,000, guide "30 seconds" in all 28 languages
+(Romanian "30 de secunde", Arabic "30 ثانية"), bounds test follows. Full suite on the build box: all pass (16,378 + the
+fixed bounds test). On `my-mod` the same change by hand (commit `4b6b0e8c`; a merge would have brought 377 upstream commits,
+and `my-mod`'s guide has no report paragraph yet); type check and 3D mouse tests pass. Pushed `my-mod` for the server.
+**Next:** Adrian records 30 s twice: (1) Lock Horizon off, tap the cap and let go first, then the long orbit; (2) Lock
+Horizon on, the slide to the right. Optional quick test: "Centre the view on the open area" off with Lock Horizon on.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
