@@ -157,6 +157,13 @@ Analysis script `.scratch/jeff3dx.py` (also pruned). Found:
 - Upstream's 1/5 damping fixes Jeff but would make Adrian's slides 5x slower when `my-mod` takes upstream.
 **Open:** a pan-only recording from Adrian (to compare raw slides fairly); ask Jeff for his 3DxWare speed and axis
 settings for Layerling. Adrian's call whether to post this on #2257.
+3DxWare files worth asking Jeff for (checked on Adrian's PC, 2026-12-30): `%APPDATA%\3Dconnexion\3DxWare\Cfg\Layerling.xml`
+(buttons, plus a speed/axis section only if changed: Adrian's has none, so he runs 3DxWare's defaults),
+`%APPDATA%\3Dconnexion\3DxWare\navlib\Layerling.user.config` (Adrian: MotionModel Examine, PivotMode AutoPivot,
+ShowMovingPivot, LockHorizon false, MoveObjects false), `%APPDATA%\3Dconnexion\3DxWare\Cfg\Global.xml` (its `Created/User`
+can hold the Windows user name: blank it before posting). The 3DxWare log
+(`%LOCALAPPDATA%\3Dconnexion\3Dconnexion\3DxWare\3DxWare\3DxService.log`) is empty because `Global.xml` has `LogLevel` 0;
+what a higher level records is untested.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
