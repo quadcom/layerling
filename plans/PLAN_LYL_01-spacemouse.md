@@ -207,6 +207,8 @@ at scale 1, not reversed, and inherits `ID_Default_S80_Navlib_Cfg` (shipped `App
 `ResponseCurve` 1.7, no axis or speed overrides); `Global.xml` has no speed; `navlib\Layerling.user.config` matches his
 untouched `LayerlingTest` and other apps (Examine, AutoPivot, ShowMovingPivot, LockHorizon false). So anything in Jeff's
 files beyond that (a Tx/Ty/Tz scale, a speed, another motion model) is the likely cause.
+Adrian has asked Jeff on #2257 for his config files (posted himself, 2026-12-30). **Waiting on Jeff's files**; then
+compare them with Adrian's defaults above. Upstream requests (revert of the 1/5 damping etc.) wait until then.
 
 
 **Not done / open:**
