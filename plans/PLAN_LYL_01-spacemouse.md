@@ -172,6 +172,12 @@ tests that came with them). Lead for "elsewhere": Layerling tells 3DxWare the sa
 selection.empty, view.target, view.affine, view.perspective, view.frustum; target 202 vs 268 mm away; frustum near
 0.104 vs 0.135, far 6000), yet Jeff's 3DxWare sends back 7-10x bigger slides, so the difference sits on 3DxWare's side
 (his settings or device). Next: Jeff's three settings files.
+Adrian (2026-12-30): his position is that upstream should revert their changes so he can sort it out. Told him: `my-mod`
+does have one real bug, hidden at his settings: `applyAffine` scales 3DxWare's step from OUR camera, but 3DxWare never
+reads ours back, so any slider other than 1 (or a reversed axis) makes the two cameras part and the view runs away
+(Jeff's old runaway). Upstream's 0fcd23718 (step from 3DxWare's own last camera) fixes exactly that and changes nothing
+at slider 1; only 8655bf650 (the 1/5 pan/zoom damping) slows Adrian down. Suggested: ask upstream to revert only
+8655bf650, and fix the scaling bug in `my-mod` (take 0fcd23718 or our own). Waiting on Adrian.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
