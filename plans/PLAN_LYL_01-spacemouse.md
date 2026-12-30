@@ -164,6 +164,14 @@ ShowMovingPivot, LockHorizon false, MoveObjects false), `%APPDATA%\3Dconnexion\3
 can hold the Windows user name: blank it before posting). The 3DxWare log
 (`%LOCALAPPDATA%\3Dconnexion\3Dconnexion\3DxWare\3DxWare\3DxService.log`) is empty because `Global.xml` has `LogLevel` 0;
 what a higher level records is untested.
+**Decided (Adrian, 2026-12-30):** "we're going to keep our version rather than rebasing from upstreams mods. I don't
+think their fixes are fixes as while it slows down Jeff's it's also slowing down mine which was always working from the
+start. The cause must be found elsewhere." So `my-mod` keeps its own 3DxWare camera code: when upstream is next merged in,
+keep `my-mod`'s side of `navlibCamera.ts` for upstream's 0fcd23718, 5f31d8bb8, 8655bf650 and 30fc2eadd (and check the
+tests that came with them). Lead for "elsewhere": Layerling tells 3DxWare the same things on both PCs (same five reads:
+selection.empty, view.target, view.affine, view.perspective, view.frustum; target 202 vs 268 mm away; frustum near
+0.104 vs 0.135, far 6000), yet Jeff's 3DxWare sends back 7-10x bigger slides, so the difference sits on 3DxWare's side
+(his settings or device). Next: Jeff's three settings files.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
