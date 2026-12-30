@@ -137,6 +137,27 @@ and `my-mod`'s guide has no report paragraph yet); type check and 3D mouse tests
 **Next:** Adrian records 30 s twice: (1) Lock Horizon off, tap the cap and let go first, then the long orbit; (2) Lock
 Horizon on, the slide to the right. Optional quick test: "Centre the view on the open area" off with Lock Horizon on.
 
+**Jeff's two recordings (#2257, Adrian put them in `.scratch` 2026-12-30, pruned after 7 days):** upstream 1.219.0
+(already has upstream's 0fcd23718 "step from 3DxWare's own camera", 8655bf650 "damp cap pan and zoom to 1/5" and
+30fc2eadd "ignore cap roll on turntable"; none of these are in `my-mod`), Chrome 159, SpaceMouse Compact, navlib
+1.5.2. 3DxWare run: speed slider 0.25, nothing reversed, 10 s. Direct (WebHID) run: slider 4, all five reversed.
+Analysis script `.scratch/jeff3dx.py` (also pruned). Found:
+- No runaway on 1.219.0: the view turned 30-50 deg/s every second of the 10 s, steady. Each turn applied was exactly
+  0.25 of 3DxWare's step and each slide 0.05 (0.25 x 1/5), so the slider works there.
+- 3DxWare still reads our camera only once (1 of 585 frames), and its own copy ended up to 180 deg and 3 m away from
+  ours. Harmless now that upstream steps from 3DxWare's own last camera, but it confirms the cause of the old runaway.
+- **Turning is not his anomaly:** 3DxWare's raw turn peaks at about 290 deg/s for him; Adrian's 12-23 run (speed 1)
+  peaked at 513 deg/s.
+- **Sliding is:** 3DxWare's raw slide, after taking out the orbit about its own target, averages about 43 mm per frame
+  (about 2.5 m/s, peaks 8 m/s), enough to carry its copy 3 m from a part 270 mm away in about a second. Adrian's whole
+  movement on 12-23 averaged 0.37 m/s, turns included. Against turning, his 3DxWare slides are about 4x heavier than
+  his own direct run's. So the extra speed is in what his 3DxWare sends for pan/zoom: likely his 3DxWare settings for
+  Layerling (pan/zoom speed or axis sensitivity), or the Compact's cap pushed while turning. Not proven: Adrian's 12-23
+  file is gone, so his raw slide alone can't be split out.
+- Upstream's 1/5 damping fixes Jeff but would make Adrian's slides 5x slower when `my-mod` takes upstream.
+**Open:** a pan-only recording from Adrian (to compare raw slides fairly); ask Jeff for his 3DxWare speed and axis
+settings for Layerling. Adrian's call whether to post this on #2257.
+
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
 - Upstream PR to henmedia/layerling — Adrian's call.
