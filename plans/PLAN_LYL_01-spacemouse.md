@@ -202,6 +202,11 @@ turn median 1.1 vs 2.8 deg (max 3.3 vs 4.8: Jeff ~1.5-2.5x); slide sideways/up o
 mm (p90 3.1 vs 67, max 4.2 vs 73: Jeff ~17-35x); zoom median 0.7 vs 18.5 mm (max 8.4 vs 58: ~7x). As a share of the
 target's depth per frame (p90): 1% vs 25%. So Jeff's 3DxWare is set to slide and zoom far faster than it turns:
 his 3DxWare settings (pan/zoom speed, axis sensitivity) or a different motion model. Next: his three settings files.
+Adrian's 3DxWare files are defaults (checked 2026-12-30): `Cfg\Layerling.xml` has only his 5 button commands plus Rx/Ry/Rz
+at scale 1, not reversed, and inherits `ID_Default_S80_Navlib_Cfg` (shipped `AppDefCfg_S80_Navlib.xml`: only
+`ResponseCurve` 1.7, no axis or speed overrides); `Global.xml` has no speed; `navlib\Layerling.user.config` matches his
+untouched `LayerlingTest` and other apps (Examine, AutoPivot, ShowMovingPivot, LockHorizon false). So anything in Jeff's
+files beyond that (a Tx/Ty/Tz scale, a speed, another motion model) is the likely cause.
 
 
 **Not done / open:**
