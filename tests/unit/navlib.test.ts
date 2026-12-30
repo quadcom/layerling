@@ -548,6 +548,97 @@ describe("the 3D mouse's speed and reversed directions on 3DxWare's motion", () 
     expect(model.read("view.affine")).toEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 300, 1]);
   });
 
+  /**
+   * 3DxWare as it behaves (#2257, both recordings): it reads the camera once at the start of a motion, then moves a
+   * copy of its own and sends that copy every frame. `turn` turns the copy about its own axes, through its target.
+   */
+  function driver(model: NavlibModel, depth = 300) {
+    let copy = new THREE.Matrix4();
+    const send = () => {
+      model.write("transaction", 1);
+      model.write("view.target", new THREE.Vector3(0, 0, -depth).applyMatrix4(copy).toArray());
+      model.write("view.affine", copy.toArray());
+      model.write("transaction", 0);
+    };
+    return {
+      start() {
+        copy = new THREE.Matrix4().fromArray(model.read("view.affine") as number[]);
+        model.write("motion", true);
+      },
+      turn(local: THREE.Matrix4) {
+        const through = new THREE.Matrix4().makeTranslation(0, 0, -depth);
+        copy = copy.clone().multiply(through).multiply(local).multiply(through.clone().invert());
+        send();
+      },
+      move(x: number, y: number, z: number) {
+        copy = copy.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z));
+        send();
+      },
+      stop() { model.write("motion", false); },
+    };
+  }
+
+  it("turns steadily at a low speed while 3DxWare moves its own copy, rather than running away", () => {
+    const { model, camera, target } = stepped(tuned(0.25));
+    const mouse = driver(model);
+    mouse.start();
+    // Twisted 2 degrees a frame for 90 frames: 180 degrees for 3DxWare, a quarter of that for the view.
+    for (let frame = 0; frame < 90; frame++) mouse.turn(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(2)));
+    const heading = THREE.MathUtils.radToDeg(Math.atan2(camera.position.x, camera.position.z));
+    expect(heading).toBeCloseTo(45, 3);
+    expect(camera.position.distanceTo(target)).toBeCloseTo(300, 3);
+    expect(target.length()).toBeCloseTo(0, 3);
+    expect(camera.position.y).toBeCloseTo(0, 3);
+  });
+
+  it("slides by the speed's share of 3DxWare's slide, however far its copy has gone", () => {
+    const { model, camera } = stepped(tuned(0.25));
+    const mouse = driver(model);
+    mouse.start();
+    for (let frame = 0; frame < 100; frame++) mouse.move(4, 0, 0);
+    expect(camera.position.x).toBeCloseTo(100, 3);
+    expect(camera.position.z).toBeCloseTo(300, 3);
+  });
+
+  it("keeps the cap's directions on the screen after 3DxWare's own copy has rolled", () => {
+    const { model, camera, target } = stepped(null);
+    const mouse = driver(model);
+    mouse.start();
+    // 3DxWare's copy rolls 40 degrees (the view drops it), then the cap twists about the copy's own up.
+    mouse.turn(new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(40)));
+    const tiltBefore = Math.asin(camera.position.y / camera.position.length());
+    for (let frame = 0; frame < 45; frame++) mouse.turn(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(2)));
+    // A twist on the screen: round the vertical by the 90 degrees, without tilting the view up or down.
+    expect(THREE.MathUtils.radToDeg(Math.asin(camera.position.y / camera.position.length()) - tiltBefore)).toBeCloseTo(0, 3);
+    expect(THREE.MathUtils.radToDeg(Math.atan2(camera.position.x, camera.position.z))).toBeCloseTo(90, 3);
+    expect(camera.position.distanceTo(target)).toBeCloseTo(300, 3);
+    expect(new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).y).toBeCloseTo(0, 6);
+  });
+
+  it("takes a last frame after the motion from 3DxWare's copy too, so the view does not jump", () => {
+    const { model, camera } = stepped(tuned(0.25));
+    const mouse = driver(model);
+    mouse.start();
+    for (let frame = 0; frame < 20; frame++) mouse.turn(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(2)));
+    mouse.stop();
+    mouse.turn(new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(2)));
+    expect(THREE.MathUtils.radToDeg(Math.atan2(camera.position.x, camera.position.z))).toBeCloseTo(10.5, 3);
+  });
+
+  it("does not jump by what 3DxWare moved while the view was held", () => {
+    const { model, camera, host } = stepped(null);
+    const mouse = driver(model);
+    let held = false;
+    host.held = () => held;
+    mouse.start();
+    mouse.move(5, 0, 0);
+    held = true;
+    mouse.move(50, 0, 0);
+    held = false;
+    mouse.move(5, 0, 0);
+    expect(camera.position.x).toBeCloseTo(10, 6);
+  });
+
   it("slides and zooms a sketch by the speed, each part reversed on its own", () => {
     let view = { zoom: 1, pan: { x: 10, z: 20 } };
     let motion = tuned(2, { shift: true });

@@ -207,9 +207,11 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   let pivot: THREE.Vector3 | null = null;
   let inMotion = false;
   let motionEnded = -Infinity;
-  // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent.
+  // Whether 3DxWare read the camera since its last step, and the camera (and the point it turns about) it last sent.
+  // It reads the camera once, at the start of a motion, and then moves a copy of its own: each step it sends is a step
+  // from that copy, not from the view (#2257).
   let readSinceStep = true;
-  let lastSent: { position: THREE.Vector3; rotation: THREE.Quaternion } | null = null;
+  let lastSent: { position: THREE.Vector3; rotation: THREE.Quaternion; about: THREE.Vector3 } | null = null;
 
   const fallbackBox = () => new THREE.Box3(new THREE.Vector3(-50, 0, -50), new THREE.Vector3(50, 50, 50));
 
@@ -291,38 +293,63 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   };
 
   const applyAffine = (matrix: number[]) => {
-    if (host.held?.()) return;
     const camera = host.camera();
     const target = host.target();
     const position = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
     new THREE.Matrix4().fromArray(matrix).decompose(position, rotation, new THREE.Vector3());
+    const sentForward = new THREE.Vector3(0, 0, -1).applyQuaternion(rotation);
+    const sentPosition = position.clone();
+    // The step is 3DxWare's from the camera it moved from: its own last one, unless it read the view since. Taken from
+    // the view instead, any difference between the two (a speed other than 1, a reversed direction, the roll the view
+    // drops, a limit that held the view back) came back as new motion on every frame: the view ran away at a low speed
+    // (#2257), and after a long orbit the cap's directions no longer matched the screen.
+    const from =
+      !readSinceStep && lastSent
+        ? lastSent
+        : { position: camera.position.clone(), rotation: camera.quaternion.clone(), about: (pivot ?? target).clone() };
+    const readFirst = readSinceStep;
+    const itsLast = lastSent;
+    // The point 3DxWare's next step turns about: the pivot it set, or the target it names, kept at its depth.
+    const itsAbout = pivot
+      ? pivot.clone()
+      : pendingTarget
+        ? pendingTarget.clone()
+        : position.clone().addScaledVector(sentForward, Math.max(0, from.about.clone().sub(from.position).dot(new THREE.Vector3(0, 0, -1).applyQuaternion(from.rotation))));
+    lastSent = { position: position.clone(), rotation: rotation.clone(), about: itsAbout };
+    readSinceStep = false;
+    // Dropped while the view must be left alone; it counts as 3DxWare's last camera all the same, so the next step is
+    // taken from it and the view does not jump by what it missed.
+    if (host.held?.()) return;
     const before = camera.quaternion.clone();
     // 3DxWare's own view buttons set the camera square to a side: that is the view button of the same name. Away
     // from a motion of the cap it is one, pressed again too; within one, or just after it (a last frame), only a
     // move onto a side that it was not square to already (a pan in a square view stays square).
     const face = squareFace(rotation);
     const pressed = !inMotion && performance.now() - motionEnded > 300;
-    if (face && host.squareView && (pressed || face !== squareFace(before))) {
+    if (face && host.squareView && (pressed || face !== squareFace(from.rotation))) {
+      // The view goes there by itself: what comes next is a step from it, not from the side 3DxWare set.
+      lastSent = null;
       host.squareView(face);
       return;
     }
-    // 3DxWare turned its camera about the pivot and moved it; the move is kept as it is, the turn is the mouse's
-    // (none while a view button holds the view to its side).
-    const sent = rotation.clone().multiply(before.clone().invert());
+    // 3DxWare's turn as its own camera saw it (tilt about its right, twist about its up), done the same way to the
+    // view's camera; the move is the rest of its step, in its own screen's terms (sideways, up, zoom). Both go to the
+    // view on its screen, scaled and turned round as the settings say; the view turns about its own pivot.
+    const local = from.rotation.clone().invert().multiply(rotation);
+    const sent = before.clone().multiply(local).multiply(before.clone().invert());
     const recorded = spaceMouseReportRecording()
       ? {
-          readFirst: readSinceStep,
-          fromPage: { deg: angleOf(sent), mm: position.distanceTo(camera.position) },
-          fromItsLast: lastSent ? { deg: angleOf(rotation.clone().multiply(lastSent.rotation.clone().invert())), mm: position.distanceTo(lastSent.position) } : null,
+          readFirst,
+          fromPage: { deg: angleOf(rotation.clone().multiply(before.clone().invert())), mm: position.distanceTo(camera.position) },
+          fromItsLast: itsLast ? { deg: angleOf(rotation.clone().multiply(itsLast.rotation.clone().invert())), mm: position.distanceTo(itsLast.position) } : null,
           start: camera.position.clone(),
         }
       : null;
-    lastSent = { position: position.clone(), rotation: rotation.clone() };
-    readSinceStep = false;
-    const about = (pivot ?? target).clone();
-    const turnedOnly = camera.position.clone().sub(about).applyQuaternion(sent).add(about);
+    const itsTurn = rotation.clone().multiply(from.rotation.clone().invert());
+    const turnedOnly = from.position.clone().sub(from.about).applyQuaternion(itsTurn).add(from.about);
     const moved = position.clone().sub(turnedOnly);
+    const about = (pivot ?? target).clone();
     const factors = navlibMotionFactors(host.motion?.());
     const turned = host.locked?.() ? null : turntableTurn(before, sent, factors);
     const orientation = turned ? turned.orientation : before.clone();
@@ -335,7 +362,13 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(orientation).normalize();
     const depthOf = (point: THREE.Vector3) => point.clone().sub(position).dot(forward);
     const closest = host.minDistance();
-    let depth = pendingTarget && depthOf(pendingTarget) > 1e-6 ? depthOf(pendingTarget) : depthOf(target);
+    // The depth 3DxWare names its target at, measured from its own camera (from the view's, a target named by a copy
+    // that has moved apart would be anywhere). Without one the target turns with the camera about the pivot, so a turn
+    // leaves it as deep as it was: taken where it lay, it slid along the line of sight on every frame of a turn about
+    // a pivot beside that line, always the same way.
+    const named = pendingTarget ? pendingTarget.clone().sub(sentPosition).dot(sentForward) : 0;
+    const turnedTarget = target.clone().sub(about).applyQuaternion(turn).add(about);
+    let depth = named > 1e-6 ? named : depthOf(turnedTarget);
     if (!(depth > closest * 1.5)) {
       // Nearly at the target, or past it: aim at what lies further ahead. Right at a surface the camera stops
       // there; with nothing ahead at all the target goes along, as before.
@@ -416,7 +449,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         if (typeof value === "number" && value > 0) pendingTarget = null;
         return true;
       case "motion":
-        if (value !== true) lastSent = null;
+        // 3DxWare's last camera stays its last after the motion: a last frame may still come, and it reads the view
+        // before the next motion anyway.
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;
         if (value !== true) pendingTarget = null;
