@@ -178,6 +178,22 @@ reads ours back, so any slider other than 1 (or a reversed axis) makes the two c
 (Jeff's old runaway). Upstream's 0fcd23718 (step from 3DxWare's own last camera) fixes exactly that and changes nothing
 at slider 1; only 8655bf650 (the 1/5 pan/zoom damping) slows Adrian down. Suggested: ask upstream to revert only
 8655bf650, and fix the scaling bug in `my-mod` (take 0fcd23718 or our own). Waiting on Adrian.
+**Adrian (2026-12-30): "let's get things sorted properly on our side before we send any requests upstream."**
+**Built:** branch `spacemouse-step-own` (cut from `my-mod`, not `main`: upstream's copy of `navlibCamera.ts` has moved
+on), commit `99bf023dc`, fast-forwarded into `my-mod` locally, **not pushed, not deployed, not tried with the real
+mouse.** `applyAffine` takes each step from 3DxWare's last sent camera unless it read the view since (`from`), as a
+turn in its own camera's axes (`local = from⁻¹·rotation`, done to the view as `before·local·before⁻¹`) plus a move in
+its own screen's terms about the point it turns about (its pivot, else its named target, else a point kept at its
+depth); the named target's depth is measured from its own camera; without one the target turns with the camera (the
+`spacemouse-orbit-target` fix, folded in, so that branch is superseded). `lastSent` is kept after `motion: false`
+(a last frame comes from the copy too), set also on a held frame, and cleared after one of 3DxWare's view buttons.
+Tests: 5 new in `navlib.test.ts` (speed 0.25 twist and slide, a rolled copy's twist stays a twist, last frame, held
+view); all 5 fail on the old code; type check and the 6 3D mouse test files pass on the build box. Replay of Jeff's
+recording (`.scratch/zz-replay-jeff.test.ts`, pruned after 7 days): at his 0.25 the old code turned 83-225 deg/s
+(the slider did almost nothing, as Jeff said), the new 18-47 deg/s; at speed 1 old and new match (to 1 mm/s).
+Jeff's big slides themselves stay (they come from his 3DxWare: the settings files). Not addressed: the Lock Horizon
+slide to the right. **Next:** Adrian's OK to push `my-mod` and deploy, then he tries a long orbit (the drift should
+be gone) and the slider far left.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
