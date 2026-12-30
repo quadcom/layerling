@@ -195,6 +195,14 @@ Jeff's big slides themselves stay (they come from his 3DxWare: the settings file
 slide to the right. **Pushed and deployed (Adrian: "yes", 2026-12-30):** the server runs `bd3520551`, HTTP 200.
 **Adrian (2026-12-30): "full orbit numerous times shows no issues."** Orbit drift fixed. Asked him for one 30 s
 report at speed 1 (10 s orbit, 10 s slides only, a few zooms) to measure his raw 3DxWare slide speed against Jeff's.
+**Compared (2026-12-30, `.scratch/compare3dx.py`, pruned after 7 days):** Adrian's report (Firefox 162, on `bd3520551`) vs
+Jeff's. Same navlib (1.5.2.26327), the same five reads at motion start, read-first once, target 307 vs 268 mm away,
+nearly the same frustum: Layerling tells both 3DxWares the same. What 3DxWare sends back, per frame, from its own copy:
+turn median 1.1 vs 2.8 deg (max 3.3 vs 4.8: Jeff ~1.5-2.5x); slide sideways/up on slide-only frames median 1.4 vs 49
+mm (p90 3.1 vs 67, max 4.2 vs 73: Jeff ~17-35x); zoom median 0.7 vs 18.5 mm (max 8.4 vs 58: ~7x). As a share of the
+target's depth per frame (p90): 1% vs 25%. So Jeff's 3DxWare is set to slide and zoom far faster than it turns:
+his 3DxWare settings (pan/zoom speed, axis sensitivity) or a different motion model. Next: his three settings files.
+
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
