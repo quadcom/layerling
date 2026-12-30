@@ -192,8 +192,8 @@ view); all 5 fail on the old code; type check and the 6 3D mouse test files pass
 recording (`.scratch/zz-replay-jeff.test.ts`, pruned after 7 days): at his 0.25 the old code turned 83-225 deg/s
 (the slider did almost nothing, as Jeff said), the new 18-47 deg/s; at speed 1 old and new match (to 1 mm/s).
 Jeff's big slides themselves stay (they come from his 3DxWare: the settings files). Not addressed: the Lock Horizon
-slide to the right. **Next:** Adrian's OK to push `my-mod` and deploy, then he tries a long orbit (the drift should
-be gone) and the slider far left.
+slide to the right. **Pushed and deployed (Adrian: "yes", 2026-12-30):** the server runs `bd3520551`, HTTP 200.
+**Next:** Adrian tries a long orbit (the drift should be gone) and the slider far left; a 30 s report if anything is off.
 
 **Not done / open:**
 - Adrian to try the view lock on the server (flat straight-on view, Esc, the badge, the same view button again).
