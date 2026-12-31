@@ -219,7 +219,8 @@ Adrian's 0.6-1.25), screen-right always level (0.00 deg; Adrian's up to 90), `pi
 Not proven: that Helicopter alone makes the slides that big (his file and Adrian's differ in mode, device and speed at once).
 Test: Jeff sets Object mode and 3DxWare speed back to default, or Adrian tries Helicopter for one report.
 henmedia on #2257 (2026-12-30): the 1/5 damping (`NAVLIB_PAN_ZOOM_SCALE`) was a stopgap; "feel free to change or remove it as
-part of your fix". **Next (Adrian):** run that test, ask Jeff to; then a PR removing the damping. Nothing posted yet.
+part of your fix". **Next (Adrian):** run that test, ask Jeff to; then a PR removing the damping. Reply asking Jeff to try Object mode
+posted on #2257 (2026-12-30, Adrian: "Yes"). **Waiting on Jeff's answer.**
 
 
 **Not done / open:**
