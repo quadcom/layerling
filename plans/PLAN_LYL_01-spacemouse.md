@@ -220,7 +220,15 @@ Not proven: that Helicopter alone makes the slides that big (his file and Adrian
 Test: Jeff sets Object mode and 3DxWare speed back to default, or Adrian tries Helicopter for one report.
 henmedia on #2257 (2026-12-30): the 1/5 damping (`NAVLIB_PAN_ZOOM_SCALE`) was a stopgap; "feel free to change or remove it as
 part of your fix". **Next (Adrian):** run that test, ask Jeff to; then a PR removing the damping. Reply asking Jeff to try Object mode
-posted on #2257 (2026-12-30, Adrian: "Yes"). **Waiting on Jeff's answer.**
+posted on #2257 (2026-12-30, Adrian: "Yes"). **Jeff answered (2026-12-31 04:15 UTC): cause confirmed.** "changing from Object mode to any of the other modes speeds up the
+response so that the workplane moves too fast. Changing it back sets the speed to something controllable." He did not say in
+so many words that it is solved. His two Object mode recordings (`.scratch/jeff2`, pruned after 7 days; sliders 1 and 1.41)
+agree, measured with `compare3dx.py` (raw 3DxWare steps, before Layerling's slider and damping): slide-only sideways/up median
+0.96 and 1.57 mm per frame (was 49 in Helicopter; Adrian 1.42), share of target depth p90 1.3% and 2.1% (was 25%; Adrian 1.0%);
+he now orbits the part (share about 1), pivot shown. So same mouse, same PC: the mode is the cause, not the Compact.
+Still fast: every mode other than Object (any user who picks one). **Next (Adrian decides):** PR removing the 1/5 damping, as
+it now slows Object mode users 5x; whether to damp only the other modes is open (Layerling is not told the mode;
+`pivot.visible` false at motion start is a possible sign, seen in one recording only).
 
 
 **Not done / open:**
