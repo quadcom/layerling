@@ -209,6 +209,17 @@ untouched `LayerlingTest` and other apps (Examine, AutoPivot, ShowMovingPivot, L
 files beyond that (a Tx/Ty/Tz scale, a speed, another motion model) is the likely cause.
 Adrian has asked Jeff on #2257 for his config files (posted himself, 2026-12-30). **Waiting on Jeff's files**; then
 compare them with Adrian's defaults above. Upstream requests (revert of the 1/5 damping etc.) wait until then.
+**Jeff's files arrived (2026-12-30, attached to #2257; copies in `.scratch/jeff config`, pruned after 7 days). Likely cause found: his
+3DxWare runs Layerling in Helicopter mode** (`Layerling.user.config`: MotionModel `Helicopter`; Adrian's is `Examine`, called
+Object mode in 3DxWare). `PivotMode`, `LockHorizon` and all his other settings there match Adrian's. `Cfg\Layerling.xml`: only
+`OverallScale` 0.34 (saved 2026-12-21), no axis changes, same inherited defaults; so he had already cut 3DxWare's speed to about
+a third and still got the big slides. `Global.xml`: nothing about speed.
+His recording was made in that mode (`.scratch/helicheck.py`): turns about the camera itself, not the part (orbit share 0.02-0.08;
+Adrian's 0.6-1.25), screen-right always level (0.00 deg; Adrian's up to 90), `pivot.visible` false (Adrian's true).
+Not proven: that Helicopter alone makes the slides that big (his file and Adrian's differ in mode, device and speed at once).
+Test: Jeff sets Object mode and 3DxWare speed back to default, or Adrian tries Helicopter for one report.
+henmedia on #2257 (2026-12-30): the 1/5 damping (`NAVLIB_PAN_ZOOM_SCALE`) was a stopgap; "feel free to change or remove it as
+part of your fix". **Next (Adrian):** run that test, ask Jeff to; then a PR removing the damping. Nothing posted yet.
 
 
 **Not done / open:**
