@@ -240,6 +240,13 @@ unless the controller is made again. Target Camera may not count as first-person
 but `3dx_rpc:read <controller> "settings.MotionModel"` answered "Invalid type" (so did `focus`): not settled.
 **Do not send `3dx_rpc:get`:** the probe (2026-12-31 12:00:56) crashed Adrian's 3DxNLServer (event 1000, 0xc0000409); it does not restart
 by itself. It lives at `C:\Program Files (x86)\3Dconnexion\3DxWare\3DxNLServer\bin\3dxnlserver.exe`. **Restart waits on Adrian.**
+**Idea (Adrian, 2026-12-31): notice too-fast 3DxWare movement and prompt the user to switch 3DxWare to Object mode.** Not built, waits on
+his go-ahead. Judge 3DxWare's raw steps, before our slider. Two signs, from the four recordings: (1) slide per frame as a share
+of the target's depth, p90 25% in Helicopter against 1-2% in Object (largest about 5%); (2) the camera turns on the spot (orbit
+share 0.02-0.08 against 0.6-1.4). Needs either to hold for about a second, so one hard push does not set it off. Target Camera
+likely orbits, so only sign 1 could catch it; Fly, Drone and Target Camera each need a recording. `pivot.visible` is weak: the user
+can hide the pivot. Prompt once, with "Don't show again"; we can't switch the mode for them (no known way).
+Adrian also asked if Object is the right mode: yes for this work, the others are preference; the guide should recommend it.
 
 
 **Not done / open:**
