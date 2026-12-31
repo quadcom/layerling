@@ -229,6 +229,17 @@ he now orbits the part (share about 1), pivot shown. So same mouse, same PC: the
 Still fast: every mode other than Object (any user who picks one). **Next (Adrian decides):** PR removing the 1/5 damping, as
 it now slows Object mode users 5x; whether to damp only the other modes is open (Layerling is not told the mode;
 `pivot.visible` false at motion start is a possible sign, seen in one recording only).
+**Can the other modes work? (Adrian asked, 2026-12-31.) Probably yes, not built or tried.** 3Dconnexion's own docs (the npm package
+`@3dconnexion/3dconnexionjs`, PDF 3.11.16, and `TDx.SpaceMouse.Navigation3D.xml` in the 3DxWare folder): `model.unitsToMeters` sets
+"the speed in the first-person motion model" and the walk height (eye 1.5 m above the floor), and is asked only once per connection.
+Layerling answers 0.001 (true mm), so 3DxWare flies at human pace past a 27 cm part: Jeff's Helicopter camera moved at a median
+2.4 m/s, p90 4.6. Lead: answer a larger number (the scene as a room-sized model), which should slow the first-person modes only and
+leave Object mode alone, as the docs name only first-person and walk for it. Asked once, so it can't follow the model's size
+unless the controller is made again. Target Camera may not count as first-person: test each mode.
+**Seeing the mode:** no documented way found. `settings` and `MotionModel` are names inside `TDxNavLib.dll`, and the server has a `read` call,
+but `3dx_rpc:read <controller> "settings.MotionModel"` answered "Invalid type" (so did `focus`): not settled.
+**Do not send `3dx_rpc:get`:** the probe (2026-12-31 12:00:56) crashed Adrian's 3DxNLServer (event 1000, 0xc0000409); it does not restart
+by itself. It lives at `C:\Program Files (x86)\3Dconnexion\3DxWare\3DxNLServer\bin\3dxnlserver.exe`. **Restart waits on Adrian.**
 
 
 **Not done / open:**
