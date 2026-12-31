@@ -1,6 +1,6 @@
 # PLAN_LYL_10: upstream 1.220 in a copy beside the working one
 
-**Status (2026-12-31):** merged and tested on branch `my-mod-next`; `my-mod` (the working version, 1.211) is unchanged.
+**Status (2026-12-31):** built, tested, pushed and **running beside the working copy** (`2f0fc1153`, service `layerling-next`, port 3002; editor opens in a browser without errors); `my-mod` (the working version, 1.211) is unchanged. Not tried by Adrian yet.
 
 **Why:** Adrian: take upstream's newest, put it on the server with his other mods, on a separate branch so there is a
 working copy to go back to. Upstream has no dev channel: `main` is it, with releases almost daily.
