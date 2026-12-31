@@ -1,0 +1,22 @@
+# PLAN_LYL_10: upstream 1.220 in a copy beside the working one
+
+**Status (2026-12-31):** merged and tested on branch `my-mod-next`; `my-mod` (the working version, 1.211) is unchanged.
+
+**Why:** Adrian: take upstream's newest, put it on the server with his other mods, on a separate branch so there is a
+working copy to go back to. Upstream has no dev channel: `main` is it, with releases almost daily.
+
+**Side by side, not in place:** upstream's design format 7 (large designs) and 6 (much paint) cannot be opened by 1.211, so
+going back by swapping the image could leave designs unreadable. The new version runs on a port of its own, which
+also gives it browser storage of its own; designs come over by exporting and importing.
+
+- Contains: upstream `main` 9618199b, everything in `my-mod`, `spacemouse-object-mode`, `spacemouse-report-30s`.
+- 3D mouse camera (`navlibCamera.ts`): the new branch's (upstream's own-camera steps without the 1/5 damping), not my-mod's.
+- Thread quality: upstream's mark `threadQualityAuto` with our roundness rule, now in steps of 12 (steps of 6 left some
+  threads 0.005 mm too wide or narrow). Threads saved without a Quality go on following their size. 500 mm limit kept
+  (Adrian, 2026-12-31: the old limit was "a biggie stopping a project completing"); a test covers 300 and 500 mm.
+- X-ray button and "Quality follows the size" got the help cards upstream now asks for.
+- Tests: full suite once in 6 parts on a busy box; every failure fixed or a timeout, and all those files pass since. The
+  full suite was not run again after the fixes.
+
+**Next:** Adrian tries it (3D mouse in each mode, a large thread, his usual designs). Good: fast-forward `my-mod` to it.
+Not good: stop the copy; nothing else to undo.
