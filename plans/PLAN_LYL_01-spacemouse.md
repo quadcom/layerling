@@ -239,7 +239,7 @@ unless the controller is made again. Target Camera may not count as first-person
 **Seeing the mode:** no documented way found. `settings` and `MotionModel` are names inside `TDxNavLib.dll`, and the server has a `read` call,
 but `3dx_rpc:read <controller> "settings.MotionModel"` answered "Invalid type" (so did `focus`): not settled.
 **Do not send `3dx_rpc:get`:** the probe (2026-12-31 12:00:56) crashed Adrian's 3DxNLServer (event 1000, 0xc0000409); it does not restart
-by itself. It lives at `C:\Program Files (x86)\3Dconnexion\3DxWare\3DxNLServer\bin\3dxnlserver.exe`. **Restart waits on Adrian.**
+by itself. It lives at `C:\Program Files (x86)\3Dconnexion\3DxWare\3DxNLServer\bin\3dxnlserver.exe`. Restarted 2026-12-31 12:08 with his OK; answers as before.
 **Idea (Adrian, 2026-12-31): notice too-fast 3DxWare movement and prompt the user to switch 3DxWare to Object mode.** Not built, waits on
 his go-ahead. Judge 3DxWare's raw steps, before our slider. Two signs, from the four recordings: (1) slide per frame as a share
 of the target's depth, p90 25% in Helicopter against 1-2% in Object (largest about 5%); (2) the camera turns on the spot (orbit
@@ -247,6 +247,16 @@ share 0.02-0.08 against 0.6-1.4). Needs either to hold for about a second, so on
 likely orbits, so only sign 1 could catch it; Fly, Drone and Target Camera each need a recording. `pivot.visible` is weak: the user
 can hide the pivot. Prompt once, with "Don't show again"; we can't switch the mode for them (no known way).
 Adrian also asked if Object is the right mode: yes for this work, the others are preference; the guide should recommend it.
+**Built (Adrian: "yes", 2026-12-31):** branch `spacemouse-object-mode` (from `main`, fast-forwarded to upstream 9618199b), worktree
+`.claude/worktrees/spacemouse-object-mode`, one commit, **not pushed, no PR, not in `my-mod`, not tried with a real mouse, the notice not yet seen in a
+browser.** (1) `NAVLIB_PAN_ZOOM_SCALE` (the 1/5 damping) removed; (2) `spaceMouseTooFast.ts` + `SpaceMouseTooFastNotice.tsx`: a notice when
+3DxWare's raw steps slide the view more than 6 target distances in one second, once per page load, "Don't warn again" for good;
+(3) guide line in all 28 languages, changelog. The second sign (turning on the spot) was dropped: over one second it overlaps between
+the modes. Replay of the four recordings: Helicopter trips it at 1.3 s, the three Object ones never. Not covered: a slow flying mode, or one
+beside a large part. The full suite ran once in 4 parts on the box: 2 failures (own test, Czech form of address), both fixed and rerun with the
+3D mouse, guide and language tests (593 pass), type check clean; the whole suite was not run again after that.
+**Open:** Adrian tries it with his mouse (Object, then each other mode, one 30 s report each), then the PR (show him the text first). `my-mod`
+never had the damping; taking this branch into it brings about 3,400 upstream commits.
 
 
 **Not done / open:**
