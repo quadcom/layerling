@@ -19,15 +19,17 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 以上是 layerling 自己的鼠标按键；在设置的 {{ui:workspace.mouseScheme}} 中可以切换为 Fusion、SolidWorks 或你的切片软件的方式（见下文）。
 
-滚轮缩放的速度在设置的 {{ui:workspace.controls}} 下用 {{ui:workspace.zoomSpeed}} 设定：滑块范围 1 到 14，初始为 5。它只作用于滚轮和触控板：按钮以及 [[+]] 和 [[−]] 键始终按同样的小步距缩放。鼠标滚轮的一格在任何浏览器里缩放幅度都相同，触控板则按你滑过的距离缩放。其下方的 {{ui:workspace.panSpeed}} 设定平移时视图跟随鼠标的速度：滑块范围 1 到 9，初始为 5，此时你抓住的点会一直停在光标下。
+滚轮缩放的速度在设置的 {{ui:workspace.controls}} 下用 {{ui:workspace.zoomSpeed}} 设定：滑块范围 1 到 14，初始为 5。它作用于滚轮、触控板、触摸屏上的双指缩放以及拖动缩放；按钮以及 [[+]] 和 [[−]] 键始终按同样的小步距缩放。鼠标滚轮的一格在任何浏览器里缩放幅度都相同，触控板则按你滑过的距离缩放。其下方的 {{ui:workspace.panSpeed}} 设定平移时视图跟随鼠标的速度：滑块范围 1 到 9，初始为 5，此时你抓住的点会一直停在光标下。
 
 **与切片软件一致的鼠标按键。** 如果你习惯了 Bambu Studio 或 OrcaSlicer，在设置的 {{ui:workspace.controls}} 下把 {{ui:workspace.mouseScheme}} 设为 {{ui:workspace.mouseSchemeSlicer}}。这样在空白处左键拖动会旋转视图，右键像中键一样平移视图，Shift 加左键拖动会画出选择框。拖动实体仍会移动它，短按右键仍会打开菜单。在草图中右键同样平移视图。
 
 **像你的 CAD 软件一样的鼠标按键。** layerling 自己的方案与 Tinkercad 和 Onshape 相同：右键旋转视图，中键平移。选择{{ui:workspace.mouseSchemeFusion}}时，中键平移视图，按住 Shift 时旋转，按住 Ctrl 和 Shift 时缩放。选择{{ui:workspace.mouseSchemeSolidWorks}}时，中键旋转视图，按住 Ctrl 时平移，按住 Shift 时缩放。向上拖动靠近，向下拖动远离。两种方案中右键都旋转视图，滚轮照常缩放，左键用于选择和移动。草图是平面的，所以在草图中中键始终平移视图。
 
-**3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，倾斜它倾斜视图，扭转它旋转视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
+**3D 鼠标。** SpaceMouse 或其他 3D 鼠标可以旋转、平移和缩放 3D 视图：把帽往前推即可放大，滑动它平移视图，前后倾斜它来倾斜视图，扭转它旋转视图。视图始终保持水平，因此左右倾斜帽不会移动视图。在设置的 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}}，并在浏览器打开的窗口中选择设备；浏览器会记住这个选择，所以只需做一次。这在能访问此类设备的 Chrome 和 Edge 中可用；Firefox 和 Safari 不行。如果某个方向的操作反了，请在按钮下方勾选它：左右平移、上下平移、缩放、倾斜或扭转。有些 3D 鼠标浏览器也会当作游戏手柄找到；这时只要你一动球帽，layerling 就会自动使用它，重启后无需再点击{{ui:workspace.spaceMouseConnect}}。当作游戏手柄使用的鼠标，其勾选的方向与点击{{ui:workspace.spaceMouseConnect}}后使用的方向分开保存，因为有些设备在这种方式下方向相反；复选框下方会有一行文字说明鼠标正以这种方式读取。它移动视图的速度用复选框下方的滑块 {{ui:workspace.spaceMouseSpeed}} 设置；{{ui:workspace.zoomSpeed}} 和 {{ui:workspace.panSpeed}} 只用于普通鼠标。
 
-**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。
+**通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。如果移动有问题，同一位置的{{ui:workspace.spaceMouseReport}}会有帮助：按{{ui:workspace.spaceMouseReportRecord}}，移动鼠标10秒，然后按{{ui:workspace.spaceMouseReportSave}}，把文件附到问题报告中；勾选{{ui:workspace.spaceMouse3dx}}时录制一次，不勾选时再录制一次。在 3DxWare 中 Layerling 的设置里，适合处理零件的导航模式是 Object Mode：其他模式会让相机在场景中飞行，可能快得多。如果 3DxWare 移动视图太快，会有提示说明。
+
+![设置的“操作”页面，已滚动到 3D 鼠标：“问题报告”说明文件中会包含什么，下方是“录制”按钮。](shot:space-mouse-report)
 
 平板或手机上，两根手指缩放（张开和捏合）并平移视图（并拢滑动）。一根手指在空白处会转动视图，在那里轻点会清除选择；落在形状或控制柄上时，则像鼠标左键那样操作设计。要让从形状上开始的手指也能转动视图，请打开视图栏中的 {{ui:camera.touchRotate}}。这个开关只在带触摸屏的设备上显示。
 
@@ -41,7 +43,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 左上角的立方体显示你正看向哪里。点击它的某一面，就会跳到从上、下、前、后、左或右看的正视图。点击立方体的角，会从那个角斜着看向模型；点击边附近，则从那条边看过去，位于两个面之间；指针停在上面时该处会亮起。数字键 [[1]] 到 [[6]] 也能给出正视图。同时按住 [[Shift]]，视图还会缩放到选中项，就像 [[Shift]]+[[F]] 那样。
 
-拖动立方体可以转动视图，和按住右键拖动一样。没有选中任何东西时，方向键也会转动视图：每按一次 15°，配合 [[Shift]] 为 90°。它们按所指的方向转动模型——[[→]] 把模型的正面转向右，[[↑]] 把它的正面向上仰。按住 [[Ctrl]] 时，方向键改为让视图在屏幕上平移：每按一次移动画面的十分之一，同时按 [[Shift]] 则为一半。模型按所指的方向移动。如果选中了东西，方向键会移动它；先点击空白处再转动视图。在触摸屏上，用一根手指即可，无需打开 {{ui:camera.touchRotate}}。
+拖动立方体可以转动视图，和按住右键拖动一样。没有选中任何东西时，方向键也会转动视图：每按一次 15°，配合 [[Shift]] 为 90°，配合 [[Alt]] 为 1°。它们按所指的方向转动模型——[[→]] 把模型的正面转向右，[[↑]] 把它的正面向上仰。按住 [[Ctrl]] 时，方向键改为让视图在屏幕上平移：每按一次移动画面的十分之一，同时按 [[Shift]] 则为一半。模型按所指的方向移动。如果选中了东西，方向键会移动它；先点击空白处再转动视图。在触摸屏上，用一根手指即可，无需打开 {{ui:camera.touchRotate}}。
 
 以下内容适用于在设置中的 {{ui:workspace.appearance}} 下开启 {{ui:workspace.viewCubeLocksSideView}} 时；默认是关闭的。点击立方体的某一面，或按 [[1]] 到 [[6]] 中的一个键，还会把视图锁定在这一面，便于对齐零件：该面以无透视的平面方式显示，视图不再旋转；平移和缩放照常可用。立方体角上的锁形图标表示锁定。[[Esc]]、点击锁形图标或再次选择同一面，会回到之前的视图。{{ui:camera.home}}、点击立方体的角或棱、拖动立方体以及方向键也会解除锁定，但不会回到之前的视图。
 
@@ -63,21 +65,22 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | 在单独窗口中打开第二个视图 |  |
 | {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | 用于平移视图的滚动条 |  |
 | {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | 隐藏底板及其网格，以便从下方查看 |  |
-| {{icon:sliders-vertical}} | {{ui:detail.title}} | 模型周围绘制多少内容：注释、尺寸、网格等 | [[V]] 按住显示全部 |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | 模型周围绘制多少内容：备注、尺寸、网格等 | [[V]] 按住显示全部 |
 | {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | 把工作平面放到一个面上 | [[W]] |
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | 从点击的面的轮廓生成草图 |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 从选中对象的轮廓生成草图 |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 把视图正对工作平面 | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隐藏面上的工作平面（仅当它位于面上时） |  |
-| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它位于面上时） | [[Alt]]+[[W]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隐藏面上的工作平面（仅当它不在底板上的正常位置时） |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它不在底板上的正常位置时） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 剖开视图查看内部 |  |
+| {{icon:glasses}} | {{ui:camera.xray}} | {{ui:camera.xrayHint}} | [[Alt+Z]] |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 测量点和边之间的距离 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置带刻度的直角尺 |  |
 | {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 测量点或面之间的角度，或线相对于坐标轴的角度 |  |
-| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置注释 | [[N]] |
-| {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏注释和参考点 | [[Shift]]+[[N]] |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置备注 | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏备注和参考点 | [[Shift]]+[[N]] |
 
-有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面位于面上时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺和量角器会放在单独的一栏中（剖面视图只有在视图栏隐藏时才会移到那里）。
+有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面不在底板上的正常位置时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺和量角器会放在单独的一栏中（剖面视图只有在视图栏隐藏时才会移到那里）。
 
 详细说明：
 
@@ -86,9 +89,9 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 - {{ui:camera.zoomIn}} 和 {{ui:camera.zoomOut}} 按步缩放，[[+]] 和 [[−]] 键也是如此。
 - {{ui:camera.orthographic}} 切换到平面视图，平行边保持平行。对于测量和对齐边，这通常比透视视图更舒服。[[O]] 来回切换，再点一次也会返回。
 - {{ui:camera.secondView}} 在单独的窗口中打开设计的第二视图，详见下文。再点一次将其关闭。
-- {{ui:camera.showScrollbars}} 会在视图底部和右边缘各显示一条滚动条。拖动滚动条可平滑地移动视图，点击两端的箭头可小幅移动（按住会持续移动），点击滑块旁边则移动几乎整个视图。视图不会旋转，而且与方向键不同，选中零件时滚动条照样可用——在近处处理小细节时很方便。再次点击可隐藏它们；设置中的 {{ui:workspace.startWithScrollbars}} 决定设计打开时是否显示它们。此浏览器也会记住这一选择。
+- {{ui:camera.showScrollbars}} 会在视图底部和右边缘各显示一条滚动条。每条滚动条仅在平台或零件沿其方向超出视图时才会出现。拖动滚动条可平滑地移动视图，点击两端的箭头可小幅移动（按住会持续移动），点击滑块旁边则移动几乎整个视图。视图不会旋转，而且与方向键不同，选中零件时滚动条照样可用——在近处处理小细节时很方便。再次点击可隐藏它们；设置中的 {{ui:workspace.startWithScrollbars}} 决定设计打开时是否显示它们。此浏览器也会记住这一选择。
 - {{ui:camera.hideWorkplane}}（网格上方的眼睛）连同网格一起隐藏平台，让你可以从下方查看设计的底面。改变的只是视图：新形状仍然落在工作平面上。再点一次会重新显示。当工作平面放在某个面上时，它叫做{{ui:camera.hideBuildPlate}}，只隐藏打印平台：面上的工作平面保留，它有自己的眼睛{{ui:camera.hideFaceWorkplane}}。它也是命令搜索中的一个命令，所以可以用你自己设定的按键来切换。
-- {{ui:camera.placeWorkplane}}、卷尺和直角尺是各自的工具，下文以及[测量与注释](chapter:measuring-and-notes)中会介绍。
+- {{ui:camera.placeWorkplane}}、卷尺和直角尺是各自的工具，下文以及[测量与备注](chapter:measuring-and-notes)中会介绍。
 
 栏最顶部的小箭头会在它挡路时把它收起。拖动同一个按钮，可以把栏移到编辑器中的任意位置，在草图中也可以；双击可让它回到原位。旋转草图的 3D 预览也可以这样拖动其标题来移动。
 
@@ -104,11 +107,13 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 视图栏中的{{ui:detail.title}}会打开一个滑块，用于设置模型周围显示多少内容，从{{ui:detail.level5}}到{{ui:detail.level1}}。{{ui:detail.level4}}不显示备注和平台标签；{{ui:detail.level3}}还不显示参考点、移动时和到原点的距离以及离平台的高度；{{ui:detail.level2}}还不显示所选对象的尺寸、吸附参考线和坐标轴箭头；{{ui:detail.level1}}还不显示网格。{{ui:detail.distances}}包括移动时的距离、到原点的距离和离平台的高度，而{{ui:detail.dimensions}}包括所选对象的尺寸框（宽、深、高）和角度。
 
+![细节级别窗口：上面是滑块，下面是模型周围所绘各项内容的开关。](shot:detail-level)
+
 滑块下方每一项都有自己的开关；更改其中一个后，级别名称变为{{ui:detail.own}}。{{ui:detail.handles}}，即所选对象处的方块和箭头，在每个级别都保留，直到在此关闭。在设置中关闭的内容在每个级别都保持关闭。按住 [[V]] 可暂时显示全部，包括用 [[Q]] 和 [[Shift+Q]] 隐藏的内容。此时点击的输入框在松开后仍保持打开。仅视图会改变：吸附和测量继续有效，卷尺的测量始终显示，设计和导出都不会改变。草图有自己的滑块，用于备注、其他部件的边、尺寸和网格，此浏览器会记住两者。
 
 ### 在单独的窗口中显示第二视图
 
-{{ui:camera.secondView}} 会打开一个窗口，用它自己的相机显示同一个设计，让你同时从两个方向观察——比如你从上方操作时，从前方看它。你在编辑器里做的每处更改都会立即显示在那里；设计只在主窗口中修改，手柄也只留在主窗口。在第二窗口中，鼠标和视图立方体像这里一样旋转它的视图，按键也一样：[[1]] 到 [[6]]、[[F]]、[[Home]]、[[O]]、[[+]] 和 [[−]]，方向键旋转，[[Ctrl]] 加方向键平移。在那里 [[F]] 会缩放到编辑器中选中的对象。设计的四个已保存视图在那里也可用：[[7]]、[[8]]、[[9]] 和 [[0]] 调出它们，[[Shift]] 加其中一个键会把该窗口的视图保存到这个键下——两个窗口共用。它自己的视图栏有 {{ui:camera.home}}、{{ui:camera.focusSelection}}、{{ui:camera.zoomIn}}、{{ui:camera.zoomOut}}、{{ui:camera.orthographic}} 和 {{ui:camera.hideWorkplane}}，只作用于该窗口。窗口会在你上次离开的位置以相同大小打开，并随编辑器一起关闭。在手机和平板上不显示此按钮。
+{{ui:camera.secondView}} 会打开一个窗口，用它自己的相机显示同一个设计，让你同时从两个方向观察——比如你从上方操作时，从前方看它。你在编辑器里做的每处更改都会立即显示在那里；设计只在主窗口中修改，手柄也只留在主窗口。在第二窗口中，鼠标和视图立方体像这里一样旋转它的视图，按键也一样：[[1]] 到 [[6]]、[[F]]、[[Home]]、[[O]]、[[+]] 和 [[−]]，方向键旋转（[[Alt]]：1°），[[Ctrl]] 加方向键平移。在那里 [[F]] 会缩放到编辑器中选中的对象。设计的四个已保存视图在那里也可用：[[7]]、[[8]]、[[9]] 和 [[0]] 调出它们，[[Shift]] 加其中一个键会把该窗口的视图保存到这个键下——两个窗口共用。它自己的视图栏有 {{ui:camera.home}}、{{ui:camera.focusSelection}}、{{ui:camera.zoomIn}}、{{ui:camera.zoomOut}}、{{ui:camera.orthographic}} 和 {{ui:camera.hideWorkplane}}，只作用于该窗口。窗口会在你上次离开的位置以相同大小打开，并随编辑器一起关闭。在手机和平板上不显示此按钮。
 
 ## 查看内部：剖视图
 
@@ -118,6 +123,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 - 选择平面横跨的轴：X（宽度）、Y（深度）或 Z（高度），与位置字段中的相同。平面从设计的中间开始。
 - {{ui:camera.sectionOrientation}} 设定这些轴跟随什么。{{ui:camera.sectionOrientationWorld}} 采用设计的坐标轴。{{ui:camera.sectionOrientationWorkplane}} 采用工作平面的坐标轴：此时 Z 平行于它切割，X 和 Y 与它垂直，位置从它的原点算起。工作平面位于斜面时，你就平行于该面切割，移动工作平面时切口也会跟着移动。{{ui:camera.sectionOrientationView}} 把平面转向屏幕：它去掉前方遮挡的部分，滑块则沿视线把平面推入设计更深处，例如为了够到被埋住的零件并点击它。转动视图时，切口随之转动；缩放和平移视图不会移动它。关闭 {{ui:camera.sectionFollowView}} 可让切口保持不动，从侧面查看剖切面。
+- 位于{{ui:camera.sectionFollowView}}下方的{{ui:camera.sectionMoveWithCamera}}（起初关闭）像 Blender 那样移动剖切：剖切与相机保持距离，所以放大时切得更深，位置就是这个距离。剖切开启时，按 `[` / `]` 键可将它后退或深入 1 毫米（[[Shift]] / `{` `}`：10 毫米），按住 [[Alt]] 滚动鼠标滚轮效果相同，面板打开或关闭都可以；使用油漆刷时，这些按键归刷子使用。
 - {{ui:camera.sectionCoarse}} 让平面横跨整个设计移动，{{ui:camera.sectionFine}} 让它在当前位置两侧小幅移动，以十分之一毫米为单位。也可以直接输入位置。
 - 位置旁的 {{ui:camera.sectionTop}} 和 {{ui:camera.sectionBottom}} 会把剖切面放在所选对象顶部或底部的稍内侧（未选择时为整个设计），例如用来正好在边沿处测量。在 X 和 Y 上以及使用视图的轴时，它们显示为 {{ui:camera.sectionMax}} 和 {{ui:camera.sectionMin}}。
 - 坐标轴旁的按钮显示切口的另一侧，{{ui:camera.sectionReset}} 把平面放回中间，{{ui:camera.sectionShowPlane}} 隐藏蓝色平面。
@@ -141,35 +147,37 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 2. 把鼠标移到实体的某个面上。该面会亮起。
 3. 点击一下就把工作平面放在那里。此后添加的所有东西都位于该面上。
 
+![楔形斜面上的工作平面：网格沿着斜面，新的圆柱体垂直立在上面。](shot:workplane-on-slope)
+
 如果改为点击空白的平台，工作平面会恢复为常规状态：整个平台连同网格，原点在中央。点击时按住 [[Alt]]，工作平面会平放在你点击的位置，并吸附到网格上。新形状和完成的草图（包括旋转生成的）会出现在那里，而不是平台中央。工作平面这样平放在平台上时，平台只显示轮廓：同一平面里的两个网格会造成闪烁的花纹。
 
 在面上时，工作平面的原点否则会吸附到网格。点击靠近面角的位置，它就正好落在那个角上。靠近边时它落在边上，网格也与边对齐；这就是有意选择网格角度的方法。没有角或边时，平放的面上的网格与实体平行，所以在一个转过的长方体上，网格也会跟着转。
 
-放置时，点击平台旁边或按 [[Esc]] 会把工作平面送回底板。更快的是 {{ui:camera.resetWorkplane}}：工作平面位于面上时，带向下箭头的按钮会出现在视图栏里眼睛的下方。[[Shift]]+[[W]] 直接把它放到所选物体的顶面上。[[Alt]]+[[W]] 随时把它放回底板，无论是否选中了东西。如果点击时按住 [[Shift]]，平面会朝向另一边。
+放置时，点击平台旁边或按 [[Esc]] 会把工作平面送回底板。更快的是 {{ui:camera.resetWorkplane}}：工作平面不在正常位置时，带向下箭头的按钮会出现在视图栏里眼睛的下方。[[Shift]]+[[W]] 直接把它放到所选实体的顶面上。[[Alt]]+[[W]] 随时把它放回底板，无论是否选中了东西。如果点击时按住 [[Shift]]，平面会朝向另一边。
 
-工作平面位于面上时，{{ui:camera.placeWorkplane}} 旁边会出现一只眼睛。它会隐藏工作平面而不取消它，方便清楚地查看设计：新形状仍然落在那个面上，旋转也仍然绕它进行。点击眼睛会重新显示，设定新的工作平面也会。当工作平面立在长方体的某个侧面上时，长方体的尺寸手柄也会随之跟随：角手柄和边手柄位于该面上，各自改变沿该面方向的长方体宽、长或高；面中央的手柄则改变垂直于该面方向的尺寸。
+工作平面位于面上时，{{ui:camera.placeWorkplane}} 旁边会出现一只眼睛。它会隐藏工作平面而不取消它，方便清楚地查看设计：新形状仍然落在那个面上，旋转也仍然绕它进行。点击眼睛会重新显示，设定新的工作平面也会。当工作平面立在长方体的某个侧面上时，长方体的尺寸手柄也会随之跟随：角手柄和边手柄位于该面上，各自改变沿该面方向的长方体宽、长或高；面中央的手柄则改变垂直于该面方向的尺寸。同时选中多个实体时，它们同样会跟随立在墙面、底面、斜面或在面上旋转过的工作平面：拖动尺寸手柄时会沿工作平面的轴向缩放，并保持贴在所站立的面上，直接输入尺寸时也同样适用。
 
 要正对工作平面查看，按 [[P]] 或点击视图栏中 {{ui:camera.placeWorkplane}} 旁边的 {{ui:camera.lookOntoWorkplane}}。视图会转到正对平面的方向，从新形状生长的那一侧看过去，平面原点位于中间。在底板上，这就是俯视图。
 
 ## 打印板
 
-当一个设计的内容超出一个打印板所能打印的范围时，例如一个盒子连同盖子和内衬，它可以有多个打印板。点击 {{ui:editor.group.arrange}} 组中的 {{ui:editor.tool.buildPlates}}，或在物体的右键菜单中选择 {{ui:plates.moveTo}}。视图底部会出现一个栏，每个打印板一个按钮；按钮上的数字表示该打印板上有多少个物体。
+当一个设计的内容超出一个打印板所能打印的范围时，例如一个盒子连同盖子和内衬，它可以有多个打印板。点击 {{ui:editor.group.arrange}} 组中的 {{ui:editor.tool.buildPlates}}，或在实体的右键菜单中选择 {{ui:plates.moveTo}}。视图底部会出现一个栏，每个打印板一个按钮；按钮上的数字表示该打印板上有多少个实体。
 
-![并排放置的两个打印板，每个上面各有一个物体。](shot:build-plates)
+![并排放置的两个打印板，每个上面各有一个实体。](shot:build-plates)
 
-- 每个打印板与工作平面一样大，打印板并排排列在第一个打印板的右侧，相距 20 毫米。物体属于其底面中心所在的打印板，因此把它拖到另一边就会放到另一个打印板上。一个设计最多有 12 个打印板。
+- 每个打印板与工作平面一样大，打印板并排排列在第一个打印板的右侧，相距 20 毫米。实体属于其底面中心所在的打印板，因此把它拖到另一边就会放到另一个打印板上。一个设计最多有 12 个打印板。
 - 在栏中点击一个打印板会显示它，之后新形状、导入的文件和粘贴的部件会放在它上面。{{ui:plates.showAll}} 显示全部。双击打印板或使用 {{ui:plates.rename}} 可以给它起一个名字，例如“盖子”，名字会写在打印板上。在 3D 视图中双击另一块打印板，或选择 {{ui:contextMenu.centreView}}，也会将其设为当前打印板。
 - {{ui:plates.selectBodies}}，即 {{ui:plates.remove}} 后面的按钮，会选择当前打印板上所有可见的实体。整块打印板就这样进入另一个设计：选择它，按 [[Ctrl]]+[[C]] 复制或按 [[Ctrl]]+[[X]] 取出，打开另一个设计，点击它要去的打印板，然后按 [[Ctrl]]+[[V]]。零件会按原来的排列落在该打印板上。按 [[Delete]] 则清空该打印板。
 - 在打印板上新建的草图也从当前打印板开始：草图区域显示该打印板及其上的实体，完成的实体也放在那里。
-- {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，物体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的物体会移到第一个打印板的相同位置。下一块打印板会变为当前打印板，视图也会转向它。
-- {{ui:plates.arrange}} 将所选物体（或全部物体）逐行排列到打印板上，先放最大的，间距 5 毫米，并在需要时添加打印板。比打印板大的物体会留在原处。
-  所选物体从其所在的打印板开始排列（分布在多个打印板上时从当前打印板开始），并继续排到后面的打印板，从不回到前面的打印板；找不到空间的物体留在原处。
-- 旁边的列表{{ui:plates.perRow}}设定一行放多少个打印板：八个打印板可以排成两行，每行四个。下一行在其前方，物体随所在的打印板移动；撤销会同时恢复行的设置和物体的移动。
+- {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，实体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的实体会移到第一个打印板的相同位置。随后下一块打印板（如果删除的是最后一块，则是前一块）会变为当前打印板，视图也会转向它。
+- {{ui:plates.arrange}} 将所选实体（或全部实体）逐行排列到打印板上，先放最大的，间距 5 毫米，并在需要时添加打印板。比打印板大的实体会留在原处。
+  所选实体从其所在的打印板开始排列（分布在多个打印板上时从当前打印板开始），并继续排到后面的打印板，从不回到前面的打印板；找不到空间的实体留在原处。
+- 旁边的列表{{ui:plates.perRow}}设定一行放多少个打印板：八个打印板可以排成两行，每行四个。下一行在其前方，实体随所在的打印板移动；撤销会同时恢复行的设置和实体的移动。
 - {{ui:plates.export}} 一键将当前打印板写成 3MF，以打印板的名称命名，与选择无关。[[Shift]] 加点击会打开导出窗口并选中该打印板，以便使用其他格式。
-- 选择打印机后，每个物体都按自己的打印板检查，打印高度从该打印板上最低的物体算起。有物体放不下的打印板，其数字显示为红色。
-- 在属性中，X 和 Y 都从物体所在打印板的中心算起。
+- 选择打印机后，每个实体都按自己的打印板检查，打印高度从该打印板上最低的实体算起。有实体放不下的打印板，其数字显示为红色。
+- 在属性中，X 和 Y 都从实体所在打印板的中心算起。
 
-导出窗口随后提供 {{ui:export.plates}}：所有打印板在一个文件中，像设计中一样并排；每个打印板一个文件，打包成 ZIP（STL、3MF 和 OBJ）；或单个打印板，放到第一个打印板的位置。切片软件会把每个文件作为一个打印板打开，所以要依次打印各个打印板，请使用按打印板分开的文件。在 OrcaSlicer 中，对包含所有打印板的 3MF 使用“自动摆放”命令，会把无法一起放进一个打印板的物体各放到一个打印板上。在打印板之间移动物体、排列物体、调整打印板顺序和删除打印板可以撤销；添加空打印板和命名打印板会随设计保存，不记入撤销步骤。
+导出窗口随后提供 {{ui:export.plates}}：所有打印板在一个文件中，像设计中一样并排；每个打印板一个文件（STL、3MF 和 OBJ），下载时打包成 ZIP，使用 {{ui:export.saveToShared}} 时则作为单个文件写入文件夹；或单个打印板，放到第一个打印板的位置。切片软件会把每个文件作为一个打印板打开，所以要依次打印各个打印板，请使用按打印板分开的文件。在 OrcaSlicer 中，对包含所有打印板的 3MF 使用“自动摆放”命令，会把无法一起放进一个打印板的实体各放到一个打印板上。在打印板之间移动实体、排列实体、调整打印板顺序和删除打印板可以撤销；添加空打印板和命名打印板会随设计保存，不记入撤销步骤。
 
 ## 网格与吸附
 
@@ -180,7 +188,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 设置窗口
 
-标题行中的齿轮（{{ui:editor.workspaceSettings}}）打开设置。左侧有九个区域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 和 {{ui:backups.settingsTitle}}。改动立即生效。底部的 {{ui:workspace.makeDefault}} 把当前设置保存为默认值，让新设计从这些设置开始。打开的文件会带着它自己的设置；旁边的 {{ui:workspace.useMyDefault}} 会把你保存的颜色、网格、精度、吸附网格等应用到打开的设计上，同时保留它的单位和比例（单位相同时一并应用精度和吸附网格）。如果你的默认设置里有打印机，这台打印机连同它的平台尺寸也会一起带过来；没有的话，设计保留原有的平台和打印机。右上角的 {{ui:workspace.close}} 关闭窗口。本节逐项介绍这些设置。在开始页面，顶部的{{ui:dashboard.settings}}会在没有设计的情况下打开同一个窗口：在那里的每项更改都会直接成为新设计的默认设置，也没有在设计和默认设置之间搬运设置的按钮。属于此浏览器的部分，例如{{ui:backups.settingsTitle}}，两处相同。
+标题行中的齿轮（{{ui:editor.workspaceSettings}}）打开设置。左侧有九个区域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 和 {{ui:backups.settingsTitle}}。改动立即生效。底部的 {{ui:workspace.makeDefault}} 把当前设置保存为默认值，让新设计从这些设置开始。打开的文件会带着它自己的设置；旁边的 {{ui:workspace.useMyDefault}} 会把你保存的颜色、网格、精度、吸附网格等应用到打开的设计上，同时保留它的单位和比例（单位相同时一并应用精度和吸附网格）。如果你的默认设置里有打印机，这台打印机连同它的平台尺寸也会一起带过来；没有的话，设计保留原有的平台和打印机。右上角的 {{ui:workspace.close}} 关闭窗口。本节逐项介绍这些设置。在开始页面，顶部的{{ui:dashboard.settings}}会在没有设计的情况下打开同一个窗口：在那里的每项更改都会直接成为新设计的默认设置，也没有在设计和默认设置之间搬运设置的按钮。属于此浏览器的部分，例如{{ui:backups.settingsTitle}}，在那里也有；只是缺少需要打开设计才能用的内容：早期版本的列表、功能区按钮和收藏的列表、{{ui:workspace.startViewUseCurrent}}、{{ui:workspace.fitTestMake}} 以及 3D 鼠标的录制。
 
 上方的{{ui:profiles.title}}保存多套设置，例如每台打印机一套。{{ui:profiles.save}}以一个名称保存窗口的设置，此浏览器中最多十二个；{{ui:profiles.apply}}像{{ui:workspace.useMyDefault}}一样把它们用于打开的设计，包括打印机及其打印板和捕捉步距。设置文件会带上它们。
 
@@ -202,7 +210,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 功能区：大小与按钮
 
-{{ui:workspace.toolbarSize}} 让顶部功能区的按钮、其形状菜单、左侧视图栏和右侧属性面板变小或变大：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（一直以来的样子）或 {{ui:workspace.toolbarSizeLarge}}。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区的各组会排到第二行。尺寸在设置的“{{ui:workspace.ribbon}}”标签页中，保存在这个浏览器中，对所有设计生效。
+{{ui:workspace.toolbarSize}} 让顶部功能区的按钮、其形状菜单、左侧视图栏和右侧属性面板变小或变大：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（一直以来的样子）或 {{ui:workspace.toolbarSizeLarge}}。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区会有更多的组各自折叠成一个按钮；只有这样仍放不下，或开启了 {{ui:editor.ribbonPin}} 时，各组才会排到第二行。尺寸在设置的{{ui:workspace.ribbon}}标签页中，保存在这个浏览器中，对所有设计生效。
 
 {{ui:workspace.ribbonButtons}} 把你从不使用的组和按钮从功能区中移除。点击一个组打开它的列表：{{ui:workspace.ribbonGroupShown}} 移除整个组，按钮旁的勾选框只移除这一个按钮。{{ui:workspace.ribbonShowAll}} 把一切恢复。没有按钮的组会消失，其他组随之前移，一行就能放下更多功能区。
 
@@ -242,9 +250,11 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 下方的{{ui:workspace.holeOpacity}}设置孔绘制得有多实，范围为 10% 到 90%。数值越低，越容易看出孔与实体相接的位置。默认为自动：52%，开启{{ui:workspace.strongHoles}}时为 72%；双击滑块即可恢复。
 
+{{ui:workspace.holeColor}}用来替换尚未编组的孔的灰色。{{ui:workspace.holeColorBody}}用每个孔作为实体时的颜色来绘制它，{{ui:workspace.holeColorCustom}}则用你在{{ui:workspace.holeColorOwn}}中选择的颜色绘制所有孔。带颜色的孔周围始终有一条深色线，以免把它们当成透明实体，此时{{ui:workspace.strongHoles}}只会让孔更不透明。改变的只是视图，实体和导出的内容都不变。
+
 {{ui:workspace.surfaceOpacityBelow}}只在从下方观察时让工作平面变淡：从100%（与从上方看相同）到只剩网格的0%。双击滑块可恢复为100。
 
-{{ui:workspace.flushFaces}} 控制同一平面上表面的绘制方式。{{ui:workspace.flushFacesHatch}}（默认）在保持画面稳定的同时，用斜向剖面线标记所选物体与所有其他可见物体重叠的平面；曲面以及超过 20,000 个三角形的非常精细的网格会被跳过。{{ui:workspace.flushFacesCalm}} 使用同样细微的深度偏移，使孔洞、选中物体和未选中物体的共面表面在没有任何标记的情况下保持稳定不闪烁。{{ui:workspace.flushFacesFlicker}} 关闭深度偏移，使共面表面闪烁（具体效果因显卡和浏览器而异）。适用于此浏览器中的所有设计。
+{{ui:workspace.flushFaces}} 控制同一平面上表面的绘制方式。{{ui:workspace.flushFacesHatch}}（默认）在保持画面稳定的同时，用斜向剖面线标记所选实体与所有其他可见实体重叠的平面；曲面以及超过 20,000 个三角形的非常精细的网格会被跳过。{{ui:workspace.flushFacesCalm}} 使用同样细微的深度偏移，使孔洞、选中实体和未选中实体的共面表面在没有任何标记的情况下保持稳定不闪烁。{{ui:workspace.flushFacesFlicker}} 关闭深度偏移，使共面表面闪烁（具体效果因显卡和浏览器而异）。适用于此浏览器中的所有设计。当两个实体的面齐平时，点击该位置会选中较小的实体；只有孔会优先于它，没有孔时则是已选中的实体优先。那里显示的也是同一个实体（{{ui:workspace.flushFacesFlicker}}除外）。
 
 ### 外观：光照与阴影
 
@@ -252,7 +262,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 外观：工作平面上的测量
 
-{{ui:workspace.showMoveDimensions}} 显示拖动时移动了多少，{{ui:workspace.showOriginDimensions}} 显示选中项到平台原点的距离，选中多个实体时也会显示。开启 {{ui:workspace.dimensionsAlwaysVisible}} 后，这些测量以及不在平台上的实体离平台的高度会一直可见，而不只在拖动时显示。选中转过的实体时，其角度会显示在工作平面上它的下方；{{ui:workspace.showRotationAngles}} 可关闭这一显示。更多内容见[测量与注释](chapter:measuring-and-notes)。
+{{ui:workspace.showMoveDimensions}} 显示拖动时移动了多少，{{ui:workspace.showOriginDimensions}} 显示选中项到平台原点的距离，选中多个实体时也会显示。开启 {{ui:workspace.dimensionsAlwaysVisible}} 后，这些测量以及不在平台上的实体离平台的高度会一直可见，而不只在拖动时显示。选中转过的实体时，其角度会显示在工作平面上它的下方；{{ui:workspace.showRotationAngles}} 可关闭这一显示。更多内容见[测量与备注](chapter:measuring-and-notes)。
 
 ### 操作：选择与移动
 
@@ -265,9 +275,23 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 {{ui:workspace.objectSnap}} 让形状的边和中心在拖动时吸附到其他形状；右下角的网格菜单有同样的开关。{{ui:workspace.cruise}} 让新形状挂在鼠标指针上，并落在其下方的面上，类似 Tinkercad 的 Cruise；关闭时，新形状出现在平台中央。更多内容见[选择与排列](chapter:select-and-arrange)。
 {{ui:workspace.snapHighlight}}（网格菜单中为{{ui:inspector.snapHighlight}}）开启后，拖动或调整形状大小时，形状吸附到的每条线上会立起一块薄薄的透明板，整个面对齐的地方颜色更深。开启前默认关闭。
 
+{{ui:workspace.pasteCentered}}：粘贴时把零件放在工作平面中央并一起放到平面上，而不是放在原处。适合从其他程序复制来的零件，它们可能落在离工作平面很远的地方。
+
+{{ui:workspace.moveAlongShapeAxes}}：选中旋转或倾斜的形状时，方向键、拖动以及红色、绿色和上下控制柄会沿形状自身的轴移动它，而不是沿网格移动，粉色参考线会将它与以同样方式旋转的形状对齐。按住 [[J]] 则改为沿网格移动。
+
+{{ui:workspace.showShapeWorkplaneWhileMoving}}：旋转或倾斜的形状沿自身的轴移动时（按住 [[J]]，或打开了{{ui:workspace.moveAlongShapeAxes}}），会显示一个与形状对齐的工作平面。它只是参考：工作平面和新形状放置的位置保持不变。
+
 ### 操作：鼠标与相机
 
 {{ui:workspace.zoomSpeed}} 是一个从慢到快的滑块：滚轮和触控板缩放的速度；缩放按钮和按键仍保持自己的小步距。{{ui:workspace.panSpeed}} 同样是一个从慢到快的滑块：平移时视图跟随鼠标的速度；居中时你抓住的点会一直停在光标下。{{ui:workspace.cameraInertia}}：松开鼠标后，视图会继续转动或平移一小会儿并平缓减速。关闭后它会立刻停住，与 Tinkercad 和 Fusion 360 相同。
+
+### 保存与导出
+
+{{ui:workspace.stlAsDownload}}：Chrome 和 Edge 每次都会把 STL/3MF 写入同一个文件。打开此选项则改为普通下载：浏览器会为文件编号，name (1).stl、name (2).stl。
+
+{{ui:workspace.lylAsDownload}}：在某些电脑上，Chrome 和 Edge 的保存窗口不会返回文件。打开此选项即可跳过它：导出 > LYL、[[Ctrl]]+[[S]] 和另存为都会把设计直接放进下载文件夹。
+
+{{ui:workspace.confirmTabClose}}：设计打开时，关闭或刷新标签页会弹出浏览器自己的“离开网站？”问题。无论哪种方式，你的设计都会在每次更改后保存，所以这个问题只是提醒。措辞由浏览器决定。
 
 ### 外观：视图
 
@@ -283,6 +307,8 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.showHoverHints}}：鼠标停在按钮、手柄或箭头上时出现的小标签。关闭后它们在任何地方都不再出现；问号和命令搜索（[[Ctrl]]+[[K]]）仍会说明各个工具。 关闭后，下方的{{ui:workspace.hoverHintsOffOnWorkplaneOnly}}会保留功能区、视图栏和窗口中的提示，只在 3D 视图和草图上方去掉它们。
 
+{{ui:workspace.showToolCards}}：将鼠标停在工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。形状库中的形状和许多设置也有卡片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在点击后显示同样的文字和图片，平板电脑上也可以。
+
 {{ui:workspace.viewCubeKeepsTurn}}：点击视图立方体的顶面或底面，或按 5 和 6 键，会正对下方或上方，并保留视图当前的旋转，取整到最近的 90°。如果你之前从右侧看打印平台，右侧会留在下方。关闭时（默认如此），前面总在下方。
 
 {{ui:workspace.viewCubeLocksSideView}}：默认关闭。开启后，点击视图立方体的侧面或按 [[1]] 到 [[6]] 键会将视图以平面锁定在该侧面，直到按 [[Esc]]、点击锁图标或再次点击同一侧面解除。关闭时，转向该侧面后可立即自由旋转。适用于此浏览器中的所有设计。
@@ -297,23 +323,27 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 在 {{ui:workspace.measurement}} 下，你可以设置 {{ui:workspace.units}}，即测量显示所用的单位（{{ui:workspace.scale}}：公制为毫米、厘米或米，英制为英寸或英尺）、数字显示的小数位数（{{ui:workspace.accuracy}}）、移动和调整尺寸时吸附的 {{ui:workspace.snapGrid}}，以及 {{ui:workspace.customSnapGrids}} 下自己的吸附步距。
 
-在设置的 {{ui:workspace.measurement}} 下设置 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 时，layerling 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线。在 {{ui:workspace.inchFormat}} 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 {{ui:workspace.accuracy}} 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 {{ui:inspector.snapGrid}} 旁的小开关 **mm | in**（当设计中包含积木或使用 **stud** 单位时，还会出现第三个按钮 **stud**）：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。
+在设置的 {{ui:workspace.measurement}} 下设置 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 时，layerling 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线（网格为 1 英寸时，则在每个整英尺处）。在 {{ui:workspace.inchFormat}} 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 {{ui:workspace.accuracy}} 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 {{ui:inspector.snapGrid}} 旁的小开关 **mm | in**（当设计中包含积木或使用 **stud** 单位时，还会出现第三个按钮 {{icon:BrickUnitIcon}}）：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。
 
 在同一处的 {{ui:workspace.customSnapGrids}} 下，可以添加自己的吸附步距：一个名称和一个以毫米为单位的大小，例如用“Pin pitch 2.54 mm”表示 DIP 芯片、排针和洞洞板孔的间距，或用 19.05 mm 的“MX Key Unit”表示键盘按键的间距。吸附步距菜单随后会提供该尺寸的整份、一半和四分之一（1 ×、½ × 和 ¼ ×），因此形状可以按一个间距、半个间距或四分之一个间距移动。如果你只想要该尺寸本身，取消勾选旁边的 {{ui:workspace.customSnapGridParts}}；菜单就只剩这一个步距。自定义步距随设计保存，也会随 {{ui:workspace.makeDefault}} 一起保存。菜单在标准步距之后按列表顺序列出它们：拖动前面的手柄来移动某个步距，用手柄旁的箭头上下移动，或用 {{ui:workspace.customSnapGridSort}} 一次性按从小到大排列。
+
+{{ui:workspace.browserBackLeaves}}：浏览器的后退按钮会从设计返回起始页。如果可倾斜滚轮或鼠标侧键让你意外退出设计，请关闭；之后后退会让设计保持打开，主页按钮仍可离开。按住中键移动视图时，无论此设置如何，后退都会被忽略。
+
+{{ui:workspace.cornerRulerColor}}：直角尺的各臂、刻度和手柄会使用这种颜色，对此浏览器中的每个设计都有效。如果没有自选颜色，它们在浅色主题中为棕色，在深色主题中为橙色；颜色面板中的圆形箭头可恢复这一状态。
 
 {{ui:workspace.startWithCornerRuler}}：此浏览器中的每个新设计都会在原点自带一把直角尺，见 [测量与备注](chapter:measuring-and-notes)。已有的设计保持不变；你从某个设计中移除的直角尺也不会再出现。下方的 {{ui:workspace.startCornerRulerPlace}} 可选 {{ui:workspace.startCornerRulerPlace.origin}} 或 {{ui:workspace.startCornerRulerPlace.plateCorner}}：直角尺随后覆盖设计的构建平台，角位于左前方。
 
 ### 工作平面：平台与打印机
 
-{{ui:workspace.printer}} 把工作平面调整为打印机的打印床大小，并标出超出边界的实体，见[打印](chapter:printing)。{{ui:workspace.showPlateLabels}} 在平台上写设计的名称，选择打印机后还会写上打印机名称和成型体积。
+{{ui:workspace.printer}} 把工作平面调整为打印机的打印平台大小，并标出超出边界的实体，见[打印](chapter:printing)。{{ui:workspace.showPlateLabels}} 在平台上写设计的名称，选择打印机后还会写上打印机名称和成型体积。
 
-{{ui:workspace.printerPlay}}是在你的打印机上，打印出的销钉要能在打印出的孔中转动所需的每侧余量。{{ui:workspace.fitTestMake}}会把用来测量它的配合测试件放到平台上；之后新的盖子、燕尾、卡扣、螺母和间隙检查都以它为起点，见[打印](chapter:printing)。它保存在这个浏览器中，而不是设计里。
+{{ui:workspace.printerPlay}}是在你的打印机上，打印出的销钉要能在打印出的孔中转动所需的每侧余量。{{ui:workspace.fitTestMake}}会把用来测量它的配合测试件放到平台上；之后新的盖子、螺母、螺纹孔和其他相互配合的形状的间隙、{{ui:editor.tool.split}}的连接件以及间隙检查都以它为起点，见[打印](chapter:printing)。它保存在这个浏览器中，而不是设计里。
 
 {{ui:workspace.size}} 给平台设定自定义尺寸，用 {{ui:workspace.width}} 和 {{ui:workspace.length}}，单位为毫米或你选择的单位。网格始终穿过原点，所以无论平台多大，较粗的线都位于坐标轴上。
 
 ### 工作平面：网格
 
-{{ui:workspace.showGrid}} 显示或隐藏平台上的网格。{{ui:workspace.gridBlockSize}} 设定网格线的间距，{{ui:workspace.gridMajorEvery}} 设定较深的线每隔 5 个还是 10 个网格步距出现；{{ui:workspace.gridMajorColor}} 给这条线单独的颜色，中心十字和平台边框也会采用；{{ui:workspace.gridColor}} 是普通网格线的颜色。
+{{ui:workspace.showGrid}} 显示或隐藏平台上的网格。{{ui:workspace.gridBlockSize}} 设定网格线的间距，{{ui:workspace.gridMajorEvery}} 设定较深的线每隔 5 个还是 10 个网格步距出现；{{ui:workspace.gridMajorColor}} 给这条线单独的颜色，平台边框也会采用，{{ui:workspace.showAxes}} 关闭时中心十字也会采用；{{ui:workspace.gridColor}} 是普通网格线的颜色。
 
 放大时网格的每条线都会变宽，与 Tinkercad 相同，缩小时也保持可见。如果觉得太粗，关闭 {{ui:workspace.gridLinesGrow}}，线条在任何缩放下都保持一个像素宽，与草图中一样。
 

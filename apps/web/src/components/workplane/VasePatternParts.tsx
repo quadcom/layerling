@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { DEFAULT_LEAF_POINTS, patternPreview } from "@/lib/vase/vase-patterns.mjs";
+import { DEFAULT_LEAF_POINTS, patternMapsLoaded, patternPreview } from "@/lib/vase/vase-patterns.mjs";
+import { ensureVasePatternMaps, reportVasePatternLoadError, vaseNeedsPatternMaps } from "@/lib/vasePatternMaps";
 import { vaseSettingsKey } from "@/lib/vaseSettings";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer, type HeldDrag } from "@/lib/pointerCapture";
 
 /*
  * The pieces of a vase's pattern card that are drawn rather than listed: the pictures on the pattern tiles and the
@@ -58,7 +59,24 @@ export function PatternPicture({ settings, size = 56 }: { settings: Record<strin
   const latest = useRef(settings);
   latest.current = settings;
   useEffect(() => {
+    let cancelled = false;
+    if (vaseNeedsPatternMaps(latest.current) && !patternMapsLoaded()) {
+      void ensureVasePatternMaps().then(
+        () => {
+          if (!cancelled) setUrl(shadedTile(latest.current, key, size));
+        },
+        (error) => {
+          if (!cancelled) reportVasePatternLoadError(error);
+        },
+      );
+      return () => {
+        cancelled = true;
+      };
+    }
     setUrl(shadedTile(latest.current, key, size));
+    return () => {
+      cancelled = true;
+    };
   }, [key, size]);
   return url ? <img className="vase-tile-picture" src={url} alt="" width={size} height={size} draggable={false} /> : <span className="vase-tile-picture" aria-hidden="true" />;
 }
@@ -90,7 +108,8 @@ export function LeafEditor({
   };
   const shown = draft ?? own;
   const board = useRef<SVGSVGElement | null>(null);
-  const dragging = useRef<number | null>(null);
+  // The point in hand and the finger it hangs on: a second finger on the leaf neither takes the drag over nor ends it.
+  const dragging = useRef<(HeldDrag & { index: number }) | null>(null);
   // A drag that never ends here (the card goes away under the pointer) must not leave the editor waiting for it:
   // saving is refused while a drag is under way.
   const interactionChange = useRef(onInteractionActiveChange);
@@ -110,8 +129,9 @@ export function LeafEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
   const move = (event: ReactPointerEvent<SVGSVGElement>) => {
-    const index = dragging.current;
-    if (index === null || !board.current) return;
+    const drag = dragging.current;
+    if (!drag || drag.pointerId !== event.pointerId || !board.current) return;
+    const { index } = drag;
     const box = board.current.getBoundingClientRect();
     if (!box.width || !box.height) return;
     const current = draftRef.current ?? own;
@@ -124,8 +144,8 @@ export function LeafEditor({
     else t = Math.min(current[index + 1][0] - 0.02, Math.max(current[index - 1][0] + 0.02, t));
     setDraft(current.map((point, k) => (k === index ? [Math.round(t * 1000) / 1000, Math.round(w * 1000) / 1000] : point)));
   };
-  const stop = () => {
-    if (dragging.current === null) return;
+  const stop = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (dragging.current?.pointerId !== event.pointerId) return;
     dragging.current = null;
     onInteractionActiveChange?.(false);
     const committed = draftRef.current;
@@ -151,10 +171,13 @@ export function LeafEditor({
               cy={y}
               r={5}
               onPointerDown={(event) => {
-                if (disabled) return;
-                capturePointer(event.currentTarget.ownerSVGElement, event.pointerId);
-                dragging.current = index;
-                onInteractionActiveChange?.(true);
+                if (disabled || dragHeldByAnotherPointer(dragging.current, event.pointerId)) return;
+                // A drag whose end never came is still counted as one: this press goes on from it.
+                const counted = dragging.current !== null;
+                const heldBy = event.currentTarget.ownerSVGElement;
+                capturePointer(heldBy, event.pointerId);
+                dragging.current = { index, pointerId: event.pointerId, heldBy };
+                if (!counted) onInteractionActiveChange?.(true);
               }}
             />
           );

@@ -13,7 +13,7 @@ La casella in cima alla finestra cerca nell’elenco: tiene solo le scorciatoie 
 
 ## Ricerca dei comandi
 
-Non trovi uno strumento? Premi [[Ctrl]]+[[K]] oppure fai clic sulla lente d’ingrandimento nell’area {{ui:editor.group.help}}, poi digita ciò che cerchi: uno strumento («raccordo», «specchia»), una forma («cilindro») o un comando («esporta», «annulla»). Spostati con i tasti freccia e premi [[Enter]], oppure fai clic sul risultato.
+Non trovi uno strumento? Premi [[Ctrl]]+[[K]] oppure fai clic sulla lente d’ingrandimento nell’area {{ui:editor.group.help}}, poi digita ciò che cerchi: uno strumento («arrotonda», «specchia»), una forma («cilindro») o un comando («esporta», «annulla»). Spostati con i tasti freccia e premi [[Enter]], oppure fai clic sul risultato.
 
 ![La ricerca dei comandi, aperta sopra l'editor.](shot:command-search)
 
@@ -34,24 +34,28 @@ Ogni comando della ricerca comandi può andare su un tasto tuo: uno strumento ch
 
 1. Apri {{ui:editor.keyboardShortcuts}} e fai clic su {{ui:customKeys.add}} sotto {{ui:customKeys.title}}, in alto nella finestra.
 2. Digita qualche lettera del comando e fai clic su di esso, oppure premi [[Enter]] per il primo.
-3. Premi il tasto che vuoi, da solo o con [[Ctrl]], [[Alt]] o [[Shift]]. Lettere, cifre e i tasti da F1 a F12 possono portare un comando.
+3. Premi il tasto che vuoi, da solo o con [[Ctrl]], [[Alt]] o [[Maiusc]]. Lettere, cifre e i tasti da F1 a F12 possono portare un comando.
 
 Un tasto che l’editor usa già, uno che il browser tiene per sé (come [[Ctrl]]+[[W]]) o uno dei tuoi tasti viene rifiutato, e la finestra dice a cosa serve. Fai clic su un tasto nell’elenco per cambiarlo, sulla X accanto per rimuoverlo, oppure su {{ui:customKeys.removeAll}} per ricominciare.
 
 - Il tasto avvia il comando proprio come la ricerca comandi. Se al momento non può partire, di solito perché non è selezionato nulla, lo dice la barra di stato.
+- Per una console con manopole o per tasti macro ci sono piccoli passi come comandi: scrivi "ruota", "sposta" o "vista". Ruotano la selezione attorno a X, Y o Z di 1° o 45° dalla sua posizione attuale, la spostano di un passo della griglia lungo un asse, oppure ruotano e spostano la vista mentre la selezione resta. Una pressione è un passo.
 - I tuoi tasti compaiono accanto ai loro comandi nella ricerca comandi e nell’elenco stampato.
 - Restano in questo browser, come il tema. Un tasto per uno strumento dello schizzo funziona in modalità schizzo, uno per l’editor 3D fuori da essa.
 - Mentre scrivi in un campo, i tuoi tasti si fanno da parte come tutti gli altri.
 
 ## Guida interattiva
 
-Non sai dove trovare le informazioni su un pulsante o un campo? Lascia che sia l’applicazione a indicartelo. Fai clic sul punto interrogativo nell’area {{ui:editor.group.help}} oppure premi [[Shift]]+[[F1]]. Il puntatore diventa un punto interrogativo e l’elemento sotto di esso viene evidenziato.
+= Fai clic su qualsiasi pulsante, campo o maniglia per vedere una breve spiegazione e aprire la relativa sezione della guida ([[Maiusc]]+[[F1]]).
+
+Non sai dove trovare le informazioni su un pulsante o un campo? Lascia che sia l’applicazione a indicartelo. Fai clic sul punto interrogativo nell’area {{ui:editor.group.help}} oppure premi [[Maiusc]]+[[F1]]. Il puntatore diventa un punto interrogativo e l’elemento sotto di esso viene evidenziato.
 
 - Fai clic su un pulsante, un campo, un interruttore, una maniglia, un gruppo della barra o sulla barra del titolo di una finestra. L’elemento **non** esegue la sua normale funzione: si apre invece una piccola finestra con il nome dell’elemento, un breve riepilogo della sezione pertinente della guida, fino a due altri riferimenti e {{ui:interactiveHelp.open}}.
 - La guida riguarda l’elemento che hai indicato, non l’intera finestra in cui si trova. Se un elemento non ha un nome proprio, viene usato quello dell’elemento più vicino; all’interno di una finestra, in mancanza di un riferimento specifico, viene usato il punto interrogativo della finestra.
 - {{ui:interactiveHelp.open}} apre la guida in una nuova scheda direttamente alla sezione pertinente, evidenziata a colori dal titolo fino alla fine: puoi vedere subito dove inizia e dove termina.
 - Se la guida non contiene informazioni sull’elemento, la finestra te lo segnala e propone {{ui:interactiveHelp.search}}.
 - Premi [[Esc]] o fai di nuovo clic sul punto interrogativo per uscire dalla modalità. Sugli schermi tattili non c’è il passaggio del puntatore: tocca un elemento per aprire direttamente la finestra informativa.
+- La finestra {{ui:whatsNew.footerLink}} resta utilizzabile come sempre anche in questa modalità: puoi scorrerla, aprire i suoi link e chiuderla. [[Esc]] chiude prima questa finestra e solo dopo esce dalla modalità.
 
 Come le altre finestre, anche questa si sposta trascinandola dalla barra del titolo. L’applicazione trova la sezione in base al nome dell’elemento — l’etichetta di un pulsante o il nome di un campo — perché nella guida i pulsanti sono indicati con lo stesso nome usato nell’applicazione. La ricerca avviene con la stessa funzione disponibile in cima alle pagine della guida, nella lingua selezionata, e tutto funziona nel browser.
 

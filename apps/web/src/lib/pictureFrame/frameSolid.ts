@@ -1,6 +1,6 @@
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { pictureFrameAcrossSamples, pictureFrameProfileBreaks, pictureFrameCornerRadius, pictureFrameCrossSection } from "./frameGeometry";
+import { pictureFrameAcrossSamples, pictureFrameEdgeBreakClampBreaks, pictureFrameProfileBreaks, pictureFrameCornerRadius, pictureFrameCrossSection } from "./frameGeometry";
 import { normalizePictureFrameSettings, pictureFrameDims, type PictureFrameSettings } from "./frameSettings";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "./frameHangers";
 import { pictureFrameKnuckleOutline, pictureFramePair, type PictureFrameHinge } from "./framePair";
@@ -17,7 +17,12 @@ function profileRuns(input: PictureFrameSettings) {
   const ts = pictureFrameAcrossSamples(s, d);
   const section = pictureFrameCrossSection(s, d, ts, d.faceWidth);
   const stops = new Set([0, 1, 2, section.length - 3, section.length - 2, section.length - 1]);
-  const breaks = [s.edgeBreak / d.faceWidth, 1 - s.edgeBreak / d.faceWidth, ...pictureFrameProfileBreaks(s.profile, d.faceWidth)];
+  const breaks = [
+    s.edgeBreak / d.faceWidth,
+    1 - s.edgeBreak / d.faceWidth,
+    ...pictureFrameProfileBreaks(s.profile, d.faceWidth),
+    ...pictureFrameEdgeBreakClampBreaks(s, d),
+  ];
   // A ruled loft can reverse a symmetric run to shorten a diagonal. Split it at its extremum.
   if (s.profile === "channel" || s.profile === "bead") breaks.push(0.5);
   // Without an edge break the inner bead of ogee (0.8..1) and astragal (0.74..1) is symmetric too.
@@ -40,6 +45,12 @@ function profileRuns(input: PictureFrameSettings) {
     start = i;
   }
   return runs;
+}
+
+/** Unify coplanar/same-domain faces only when OCCT keeps the resulting solid valid. */
+function unified(cad: OcctKernel, own: OwnShape, shape: ShapeHandle) {
+  const clean = own(cad.unifySameDomain(shape));
+  return cad.isValid(clean) ? clean : shape;
 }
 
 /** All sections are in the editor's frame: the top bar is at negative z and the back is at y=0. */
@@ -129,7 +140,7 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
   if (shells.length !== 1) throw new Error("The picture frame is not a valid solid");
   let body = own(cad.makeSolid(shells[0]));
   if (cad.getVolume(body) < 0) body = own(cad.reverseShape(body));
-  body = own(cad.unifySameDomain(body));
+  body = unified(cad, own, body);
   const pair = pictureFramePair(s);
   if (pair.kind !== "one") {
     let left = own(cad.translate(body, -pair.shift, 0, 0));
@@ -143,7 +154,7 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
       left = withKnuckles(cad, own, left, pair.hinge, "left");
       right = withKnuckles(cad, own, right, pair.hinge, "right");
     }
-    body = pair.kind === "joined" ? own(cad.unifySameDomain(own(cad.fuse(left, right)))) : own(cad.makeCompound([left, right]));
+    body = pair.kind === "joined" ? unified(cad, own, own(cad.fuse(left, right))) : own(cad.makeCompound([left, right]));
   }
   // The head and the shank enter from below. Behind the lip the head can travel the full length.
   const { head, shank } = PICTURE_FRAME_KEYHOLE;
@@ -165,11 +176,11 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
     const cutter = own(cad.extrude(opening, 0, lip + 1.01, 0));
     body = own(cad.cut(body, cutter));
     body = own(cad.cut(body, slot(shank, -1, lip + 0.01)));
-    body = own(cad.unifySameDomain(own(cad.cut(body, slot(head, lip, lip + chamber)))));
+    body = unified(cad, own, own(cad.cut(body, slot(head, lip, lip + chamber))));
   }
   const turn = pictureFrameTurnLayout(s);
   if (turn.buttons.length) body = turnButtons(cad, own, body, turn.buttons, turn.heights);
-  const top = Math.max(...runs.flat().map((p) => p[1]));
+  const top = Math.max(...runs.flat().map((p) => p[1]), pair.hinge ? pair.hinge.axis + pair.hinge.radius : 0);
   const sx = fields.width / pair.outerWidth,
     sy = fields.height / top,
     sz = fields.depth / d.outerHeight;
@@ -194,7 +205,7 @@ function withKnuckles(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, hinge:
     return own(cad.extrude(own(cad.makeFace(own(cad.makeWire([rim])))), 0, 0, from - to - 2));
   });
   const joined = own(cad.fuse(frame, own(cad.makeCompound(knuckles))));
-  return own(cad.unifySameDomain(own(cad.cut(joined, own(cad.makeCompound(bores))))));
+  return unified(cad, own, own(cad.cut(joined, own(cad.makeCompound(bores)))));
 }
 
 /**
@@ -253,8 +264,8 @@ function turnButtons(cad: OcctKernel, own: OwnShape, frame: ShapeHandle, buttons
     const wire = own(cad.makeWire(points.map((point, index) => own(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
     const pin = own(cad.revolve(own(cad.makeFace(wire)), { point: at(x, y, 0), direction: up }, 2 * Math.PI));
     const bump = prism(pictureFrameTurnBox(x + tx * h.detent, y + ty * h.detent, tx, ty, k.bumpLength, k.bumpWidth), h.barTop - 0.01, h.bumpTop);
-    parts.push(own(cad.unifySameDomain(own(cad.fuse(partBase, own(cad.makeCompound([pin, bump])))))));
+    parts.push(unified(cad, own, own(cad.fuse(partBase, own(cad.makeCompound([pin, bump]))))));
   }
   const body = own(cad.cut(frame, cutters.length === 1 ? cutters[0] : own(cad.makeCompound(cutters))));
-  return own(cad.makeCompound([own(cad.unifySameDomain(body)), ...parts]));
+  return own(cad.makeCompound([unified(cad, own, body), ...parts]));
 }

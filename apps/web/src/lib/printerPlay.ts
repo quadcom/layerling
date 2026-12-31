@@ -1,3 +1,4 @@
+import { eggGapStart } from "@/lib/eggPlan";
 import { parseLengthInput } from "@/lib/measurementUnits";
 import type { ShapeCustomization, ShapeKind } from "@/types/layerling";
 
@@ -65,6 +66,7 @@ export type PrinterPlaySettingId =
   | "lid.magnetGap"
   | "lid.bayonetAxialGap"
   | "dovetail.clearance"
+  | "profileBar.clearance"
   | "snapFit.clearance"
   | "thread.clearance"
   | "thread.boltClearance"
@@ -72,17 +74,29 @@ export type PrinterPlaySettingId =
   | "clearance.threshold"
   | "hinge.clearance"
   | "flexi.clearance"
+  | "jigsaw.play"
   | "gear.backlash"
   | "gridfinity.swallowtailClearance"
   | "port.clearance"
   | "sbcBoard.clearance"
+  | "stepperMotor.clearance"
+  | "stepperMotor.connectorClearance"
+  | "linearRail.clearance"
+  | "linearCarriage.clearance"
+  | "linearCarriage.slotGap"
   | "cutOut.clearance"
   | "punch.clearance"
   | "vase.fitClearance"
   | "vase.lidClearance"
   | "split.connectorClearance"
   | "shaftBore.clearance"
-  | "bearing.clearance";
+  | "bearing.clearance"
+  | "egg.gap"
+  | "shell.clearance"
+  | "pipeFitting.clearance"
+  | "bellEnd.clearance"
+  | "channelDovetail.gap"
+  | "latticeTower.play";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -111,6 +125,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "lid.bayonetAxialGap", takes: null },
   // The tail's copy made a hole grows by the clearance on every side: a printed tail that slides into a printed socket.
   { id: "dovetail.clearance", takes: "perSide", shape: { kind: "dovetail", key: "dovetailClearance", property: "dovetailClearance" } },
+  // A profile bar's copy made a hole grows by the clearance on every side of its section: a printed bar that slides in it (Discussion #3039).
+  { id: "profileBar.clearance", takes: "perSide", shape: { kind: "profileBar", key: "profileBarClearance", property: "profileBarClearance" } },
   // The gap above the barb and beside the arm, between the hook on a lid and the catch on a box, printed apart.
   { id: "snapFit.clearance", takes: "perSide", shape: { kind: "snapFit", key: "snapFitClearance", property: "snapFitClearance" } },
   // A nut's or tapped hole's room across the whole diameter, both sides together: twice the play (0.2 gives the 0.4 a
@@ -128,6 +144,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "hinge.clearance", takes: null },
   // The flexi tool's joints are printed in place too, for the same reason: they keep their 0.4.
   { id: "flexi.clearance", takes: null },
+  // The pieces of a jigsaw puzzle: a tab in a socket, side by side on the plate, the gap between two walls that stand.
+  { id: "jigsaw.play", takes: "perSide" },
   // The play of two meshing gears, along the pitch circle and half taken off each: not a pin in a hole.
   { id: "gear.backlash", takes: null },
   // The Gridfinity keys click in under a lip and hold the plates together: a press fit.
@@ -136,6 +154,14 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "port.clearance", takes: null },
   // Room round a bought board's connectors, so they cut their openings through a case wall; it starts at 0.
   { id: "sbcBoard.clearance", takes: null },
+  // Room round a bought motor, and round its connector for the plug; both start at 0.
+  { id: "stepperMotor.clearance", takes: null },
+  { id: "stepperMotor.connectorClearance", takes: null },
+  // Room round a bought rail or carriage once it is a hole; both start at 0.
+  { id: "linearRail.clearance", takes: null },
+  { id: "linearCarriage.clearance", takes: null },
+  // A printed carriage sliding on a printed rail is such a fit.
+  { id: "linearCarriage.slotGap", takes: "perSide" },
   // Cut out and Punch start at 0, an exact cut, for a press fit and for a loose one alike: the room is the person's.
   { id: "cutOut.clearance", takes: null },
   { id: "punch.clearance", takes: null },
@@ -151,6 +177,19 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // Print-in-place plain bearing (Discussion #2894): radial clearance between inner and outer rings starts from the
   // printer's play when measured (per side), falling back to 0.4 mm when not measured.
   { id: "bearing.clearance", takes: "perSide", shape: { kind: "bearing", key: "bearingClearance", property: "bearingClearance" } },
+  // The neck of a two-part egg in its other half (Discussion #3018), printed apart: screwed, slipped or clicked together, room per side.
+  // Halves that slip together are held by friction: they start from half the play (eggGapStart), where a shape's parts are known.
+  { id: "egg.gap", takes: "perSide", shape: { kind: "egg", key: "eggGap", property: "eggGap" } },
+  // Hollow outward (Discussion #3125): a holder printed round a body that goes in and out of it, room per side.
+  { id: "shell.clearance", takes: "perSide" },
+  // Pipe fitting (Discussion #3212): push fit per side for sockets (pipe + 2x clearance) and spigots (pipe - 2x clearance).
+  { id: "pipeFitting.clearance", takes: "perSide", shape: { kind: "pipeFitting", key: "pipeFittingClearance", property: "pipeFittingClearance" } },
+  // Bell end on Tube and Bent Tube (Discussion #3229): same push-fit per-side socket clearance as pipeFitting.clearance.
+  { id: "bellEnd.clearance", takes: "perSide" },
+  // The dovetail that joins two U channels: a joint that is to hold by itself, not one that is to slide with play.
+  { id: "channelDovetail.gap", takes: null },
+  // Lattice tower (Discussion #3211): printed pins on one part going into printed holes under the next, room across the diameter (twice the per-side play).
+  { id: "latticeTower.play", takes: "total", shape: { kind: "latticeTower", key: "towerPlay", property: "towerPlay" } },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {
@@ -167,13 +206,27 @@ export function printerPlayStart(id: PrinterPlaySettingId, play: number | null):
   return roundPlay(setting.takes === "total" ? 2 * play : play);
 }
 
-/** The shape settings that follow the play, as a shape of this kind made new gets them; empty without a play. */
-export function printerPlayShapeStart(kind: ShapeKind, play: number | null): ShapeCustomization {
+/** What a setting of a shape with these fields starts from: printerPlayStart, but an egg's gap goes by its parts and stays in its range. */
+function shapeSettingStart(id: PrinterPlaySettingId, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): number | null {
+  const start = printerPlayStart(id, play);
+  return id === "egg.gap" && start !== null ? eggGapStart(fields?.eggParts, play) : start;
+}
+
+/**
+ * The shape settings that follow the play, as a shape of this kind made new gets them; empty without a play. `fields`
+ * are the settings it is made with, for one whose start depends on them (an egg's parts).
+ */
+export function printerPlayShapeStart(kind: ShapeKind, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): ShapeCustomization {
   const start: Record<string, number> = {};
   for (const setting of PRINTER_PLAY_SETTINGS) {
     if (setting.shape?.kind !== kind) continue;
-    const value = printerPlayStart(setting.id, play);
+    const value = shapeSettingStart(setting.id, play, fields);
     if (value !== null) start[setting.shape.key] = value;
+  }
+  // Bell end shares one setting across straight tubes, rings and bent tubes.
+  if (kind === "tube" || kind === "ring" || kind === "bentTube") {
+    const value = printerPlayStart("bellEnd.clearance", play);
+    if (value !== null) start.bellClearance = value;
   }
   return start as ShapeCustomization;
 }
@@ -183,7 +236,7 @@ export function printerPlayShapeStart(kind: ShapeKind, play: number | null): Sha
  * and where they say nothing, the printer's play. A value saved by hand wins: it was chosen for this kind.
  */
 export function withPrinterPlay(kind: ShapeKind, saved: ShapeCustomization | undefined, play: number | null): ShapeCustomization | undefined {
-  const start = printerPlayShapeStart(kind, play);
+  const start = printerPlayShapeStart(kind, play, saved);
   if (Object.keys(start).length === 0) return saved;
   const given = Object.fromEntries(Object.entries(saved ?? {}).filter(([, value]) => value !== undefined));
   return { ...start, ...given } as ShapeCustomization;
@@ -193,8 +246,8 @@ export function withPrinterPlay(kind: ShapeKind, saved: ShapeCustomization | und
  * Whether a field still shows the value it got from the fit test, for the small "from your fit test" beside it: there is
  * a play, the setting follows it, and the value is what the play gives (to a thousandth of a millimetre).
  */
-export function fromPrinterPlay(id: PrinterPlaySettingId, value: number, play: number | null): boolean {
-  const start = printerPlayStart(id, play);
+export function fromPrinterPlay(id: PrinterPlaySettingId, value: number, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): boolean {
+  const start = shapeSettingStart(id, play, fields);
   return start !== null && Number.isFinite(value) && Math.abs(value - start) < 5e-4;
 }
 

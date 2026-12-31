@@ -26,7 +26,8 @@ describe("audit gp2-02: quickstart and start-layerling launcher scripts", () => 
 
     const win = readFileSync(path.join(root, "scripts/windows-quickstart.ps1"), "utf8");
     expect(win).toContain("$resolvedInstallPath = (Get-Location).ProviderPath");
-    expect(win).toContain('call "$resolvedInstallPath\\scripts\\start-layerling.cmd"');
+    expect(win).toContain('cd /d "$launcherInstallPath" || exit /b 1');
+    expect(win).toContain('call "scripts\\start-layerling.cmd"');
   });
 
   it("checks Node/npm availability and Homebrew paths in start-layerling.sh before touching git", () => {
@@ -60,6 +61,8 @@ describe("audit gp2-02: quickstart and start-layerling launcher scripts", () => 
       mkdirSync(path.join(fakeHome, "Desktop"), { recursive: true });
       mkdirSync(path.join(fakeHome, "sub/layerling/.git"), { recursive: true });
       mkdirSync(path.join(fakeHome, "sub/layerling/node_modules"), { recursive: true });
+      // As npm leaves it once everything is installed (gp33-127).
+      writeFileSync(path.join(fakeHome, "sub/layerling/node_modules/.package-lock.json"), "{}");
       const res = spawnSync(sh, [path.join(root, "scripts/mac-quickstart.sh")], {
         cwd: fakeHome,
         encoding: "utf8",

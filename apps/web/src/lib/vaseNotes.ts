@@ -1,5 +1,5 @@
-import { t, type MessageKey } from "@/lib/i18n";
-import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { numberLocale, t, translate, type Language, type MessageKey } from "@/lib/i18n";
+import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -14,13 +14,26 @@ type LengthFmt = {
   lenNum: (text: string) => string;
 };
 
-function makeLengthFmt(workspace: WorkplaneWorkspaceSettings): LengthFmt {
+function makeLengthFmt(workspace: WorkplaneWorkspaceSettings, language?: Language): LengthFmt {
   const ws = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
-  const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+  const unit = lengthDisplayUnit(workspace);
+  const suffix = ` ${unit.label}`;
   const parse = (text: string) => Number(text.replace(/\./g, "").replace(",", "."));
   const len = (text: string) => {
     const value = parse(text);
-    return Number.isFinite(value) ? formatLengthWithUnit(value, ws) : text;
+    if (!Number.isFinite(value)) return text;
+    if (!language) return formatLengthWithUnit(value, ws);
+    const shown = value / unit.millimetersPerUnit;
+    if (unit.label === "in" && showsInchFractions(ws)) {
+      const fraction = formatFractionalInches(shown);
+      if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return `${fraction} ${unit.label}`;
+    }
+    let decimals = Math.max(unit.label === "mm" ? 1 : 2, ws.accuracy);
+    if (Math.abs(shown) >= 0.5e-6) {
+      while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+    }
+    const rounded = Number(shown.toFixed(decimals));
+    return `${(Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(language), { maximumFractionDigits: 6 })} ${unit.label}`;
   };
   const lenNum = (text: string) => {
     const formatted = len(text);
@@ -115,7 +128,7 @@ const CHECKS: Note[] = [
   { pattern: new RegExp(`^Boden nur ${NUMBER} mm – unter 0,8 mm`), key: "vaseCheck.thinBottom", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Ein (Stülpdeckel|Schnappdeckel|Schraubdeckel) braucht eine hohle Vase/, key: "vaseCheck.lidNeedsHollow", params: (m) => ({ lid: t(LIDS[m[1]]) }) },
   { pattern: /^Ein Lampenschirm bekommt keinen Deckel\.$/, key: "vaseCheck.lampNoLid" },
-  { pattern: /^Der Teekannendeckel braucht eine hohle Vase/, key: "vaseCheck.teapotNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
+  { pattern: /^Der Teekannendeckel braucht eine hohle Vase/, key: "vaseCheck.teapotNeedsHollow", params: () => ({ mode: t("prop.vaseVaseMode") }) },
   { pattern: /^Der Teekannendeckel geht nicht zusammen mit Facetten\.$/, key: "vaseCheck.teapotLowpoly" },
   { pattern: /^Deckel und Steckeinsatz bzw\. Wasserröhrchen liegen beide auf dem Rand/, key: "vaseCheck.lidAndInsert" },
   { pattern: new RegExp(`^Neben dem Gewinde bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.threadWall", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
@@ -129,7 +142,7 @@ const CHECKS: Note[] = [
   },
   { pattern: new RegExp(`^Wasserdicht: Wand und Boden mindestens ${NUMBER} mm;`), key: "vaseCheck.watertightHollow", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   { pattern: /^Wasserdicht im Vasenmodus:/, key: "vaseCheck.watertightVaseMode" },
-  { pattern: /^Ein Lampenschirm braucht eine hohle Vase/, key: "vaseCheck.lampNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
+  { pattern: /^Ein Lampenschirm braucht eine hohle Vase/, key: "vaseCheck.lampNeedsHollow", params: () => ({ mode: t("prop.vaseVaseMode") }) },
   { pattern: /^Lampenschirm im Vasenmodus: im Slicer 0 Bodenschichten/, key: "vaseCheck.lampVaseMode" },
   { pattern: /^Ohne Boden gibt es keine angedockte Schale\.$/, key: "vaseCheck.dockNoBottom" },
   { pattern: /^Die angedockte Schale sitzt direkt unter dem Boden/, key: "vaseCheck.dockNoFoot" },
@@ -183,11 +196,11 @@ const CHECKS: Note[] = [
   { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es einen hohlen Fuß von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchFoot", params: (m, fmt) => ({ height: fmt.len(m[1]), foot: fmt.len(m[2]) }) },
   { pattern: new RegExp(`^Für den Kabelschlitz \\(${NUMBER} mm hoch\\) braucht es eine Höhe von mindestens ${NUMBER} mm\\.$`), key: "vaseCheck.notchHeight", params: (m, fmt) => ({ height: fmt.len(m[1]), min: fmt.len(m[2]) }) },
   { pattern: /^Für den Teekannendeckel bleibt über dem Boden nicht genug Höhe\.$/, key: "vaseCheck.teapotTooShort" },
-  { pattern: /^Eine durchbrochene Wand gibt es nur bei einer hohlen Vase/, key: "vaseCheck.cutoutNeedsHollow", params: () => ({ hollow: t("vase.bodyHollow") }) },
+  { pattern: /^Eine durchbrochene Wand gibt es nur bei einer hohlen Vase/, key: "vaseCheck.cutoutNeedsHollow", params: () => ({ mode: t("prop.vaseVaseMode") }) },
   { pattern: /^Eine durchbrochene Wand geht nicht zusammen mit Facetten\.$/, key: "vaseCheck.cutoutLowpoly" },
   { pattern: /^Der Bereich für die Durchbrüche ist zu klein/, key: "vaseCheck.cutoutZoneSmall", params: () => ({ from: t("prop.vaseCutoutFrom"), to: t("prop.vaseCutoutTo") }) },
   { pattern: /^Bei „Nur ganze Löcher“ passt keine Lochreihe/, key: "vaseCheck.cutoutNoRow", params: () => ({ whole: t("vase.cutoutWhole") }) },
-  { pattern: /^Rippen und Doppelwand sind für den Slicer-Vasenmodus/, key: "vaseCheck.reinforceHollow", params: () => ({ solid: t("vase.bodySolid") }) },
+  { pattern: /^Rippen und Doppelwand sind für den Slicer-Vasenmodus/, key: "vaseCheck.reinforceHollow", params: () => ({ mode: t("prop.vaseVaseMode") }) },
   { pattern: /^Rippen und Doppelwand gehen nicht zusammen mit Facetten\.$/, key: "vaseCheck.reinforceLowpoly" },
   { pattern: new RegExp(`^Die Wände stehen zu dicht für Stege – Abstand mindestens ${NUMBER} mm`), key: "vaseCheck.doubleWallClose", params: (m, fmt) => ({ mm: fmt.len(m[1]) }) },
   {
@@ -203,12 +216,14 @@ const CHECKS: Note[] = [
 ];
 
 /** A note of the vase tool's import modules in the current language. */
-export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE): string {
+export function vaseNote(text: string, workspace: WorkplaneWorkspaceSettings = DEFAULT_WORKPLANE_WORKSPACE, language?: Language): string {
   const resolvedWorkspace = workspace && typeof workspace === "object" ? workspace : DEFAULT_WORKPLANE_WORKSPACE;
-  const fmt = makeLengthFmt(resolvedWorkspace);
+  // Handed to map() as it is, the function gets the index and the list as its further arguments.
+  const wanted = typeof language === "string" ? language : undefined;
+  const fmt = makeLengthFmt(resolvedWorkspace, wanted);
   for (const { pattern, key, params } of [...NOTES, ...CHECKS]) {
     const match = text.match(pattern);
-    if (match) return t(key, params?.(match, fmt));
+    if (match) return wanted ? translate(wanted, key, params?.(match, fmt)) : t(key, params?.(match, fmt));
   }
   return text;
 }

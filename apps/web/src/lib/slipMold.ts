@@ -12,7 +12,9 @@ type CrossSection = InstanceType<ManifoldToplevel["CrossSection"]>;
  * side piece and no base is a drop-out mold, the cast lifted out of the top. A face of the vessel that its piece cannot
  * be pulled off (it faces against the pull, or something of the vessel stands in the way) would lock the cast: plaster
  * does not give. The vessel is cast hollow (drain casting), so the mold copies only its outside: the inside of an open
- * vessel is filled before anything else. Everything here is z up, in mm, the vessel standing with its opening up.
+ * vessel is filled before anything else. A hollow under its bottom (it stands on a ring, so it does not rock) is the
+ * base's alone, wherever the base's seam is: a side piece reaching into it could not be pulled outward past the ring.
+ * Everything here is z up, in mm, the vessel standing with its opening up.
  */
 
 /** An undercut smaller than this (mm²) is not worth a word: as the mold tool's other kinds. */
@@ -41,6 +43,8 @@ const SPOUT_FOOT = 8;
 
 export type SlipConfig = { sides: number; base: boolean; baseSeam: number; turn: number };
 export type SlipOptions = SlipConfig & {
+  /** Place the seams for the vessel: the pieces given are kept where they come off, turned if need be; else the fewest that do. */
+  auto?: boolean;
   /** Clay body shrinkage wet to fired, %, and the plaster's setting expansion, %. */
   clayShrinkage: number;
   plasterExpansion: number;
@@ -84,8 +88,20 @@ export type SlipFlag =
   | { kind: "keysThin"; plaster: number; key: number }
   | { kind: "narrow"; degrees: number }
   | { kind: "noHollow" }
-  | { kind: "clipsThick"; mm: number };
+  | { kind: "clipsThick"; mm: number }
+  /** A part that sticks out (a handle, a spout) at `angle` degrees lies beside a seam and locks; `turn` lays a seam through it. */
+  | { kind: "offSeam"; angle: number; turn: number };
+/** An angle this near (degrees) to one that lays a seam through a part that sticks out is taken as that one. */
+const SNAP = 4;
+
+/** Where the seams run on the vessel as it stands (z up, mm, before it is made larger), for the guides on the model. */
+export type SlipGuide = { axis: [number, number]; bottom: number; top: number; reach: number; sticksOut: number[] };
 export type SlipReport = {
+  /** The pieces and seams the mold was made with: those asked for, or those `auto` found. */
+  used?: SlipConfig;
+  guide?: SlipGuide;
+  /** The faces that lock, as triangles on the vessel as it stands, in the scene's frame (y up), to mark on the model. */
+  stuckPositions?: number[];
   /** The scale the vessel was made larger by: 1 / ((1 - shrinkage) (1 + expansion)). */
   scale: number;
   pieces: SlipPieceReport[];
@@ -97,7 +113,7 @@ export type SlipReport = {
   optimalOnRidges: boolean;
   /** The grooves for straps round the plaster, how many. */
   straps: number;
-  /** The height of the vessel's foot found (a hollow under its bottom), mm; 0 for a flat bottom. */
+  /** How high the hollow under the vessel's bottom reaches (its foot), mm; 0 for a flat bottom. */
   foot: number;
   keys: number;
   /** The printed cases, when they are made: how many panels, the clips suggested and how thick two flanges together are (mm). */
@@ -126,26 +142,341 @@ export type SlipPart = {
 type Kept = { delete?: () => void }[];
 const keep = <T extends { delete?: () => void }>(created: Kept, value: T): T => (created.push(value), value);
 
-/** The vessel's outside: its open inside (what is shut in round it below the rim) filled. */
-export function slipEnvelope(runtime: ManifoldToplevel, created: Kept, body: ManifoldSolid): { envelope: ManifoldSolid; hollow: boolean } {
+/** What the vessel shuts in all round between its lowest and highest level: its inside, and a hollow under its bottom. */
+function shutInBy(runtime: ManifoldToplevel, created: Kept, body: ManifoldSolid) {
   const box = body.boundingBox();
   const pad = 2;
   const around = keep(created, keep(created, keep(created, runtime.Manifold.cube([box.max[0] - box.min[0] + 2 * pad, box.max[1] - box.min[1] + 2 * pad, box.max[2] - box.min[2]]))
     .translate([box.min[0] - pad, box.min[1] - pad, box.min[2]])).subtract(body));
   const pieces = around.decompose().map((piece) => keep(created, piece)).filter((piece) => piece.volume() > 1);
-  const shutIn = pieces.filter((piece) => {
+  return pieces.filter((piece) => {
     const own = piece.boundingBox();
-    return own.min[0] > box.min[0] - pad + 0.01 && own.max[0] < box.max[0] + pad - 0.01 && own.min[1] > box.min[1] - pad + 0.01 && own.max[1] < box.max[1] + pad - 0.01
-      && own.max[2] > box.max[2] - 0.01;
+    return own.min[0] > box.min[0] - pad + 0.01 && own.max[0] < box.max[0] + pad - 0.01 && own.min[1] > box.min[1] - pad + 0.01 && own.max[1] < box.max[1] + pad - 0.01;
   });
-  if (!shutIn.length) return { envelope: body, hollow: false };
-  return { envelope: keep(created, runtime.Manifold.union([body, ...shutIn])), hollow: true };
 }
 
-type Face = { cx: number; cy: number; cz: number; nx: number; ny: number; nz: number; area: number };
+/** The foot is looked for up to this share of the vessel's height. */
+const FOOT_SHARE = 0.3;
+
+/** A vessel's outline at a level with all it closes round filled, a little in from its outside. */
+function filledOutline(runtime: ManifoldToplevel, created: Kept, vessel: ManifoldSolid, z: number): CrossSection {
+  const outer = (keep(created, vessel.slice(z)).toPolygons() as unknown as [number, number][][]).filter((polygon) => polygon.reduce((sum, p, k) => {
+    const q = polygon[(k + 1) % polygon.length];
+    return sum + p[0] * q[1] - q[0] * p[1];
+  }, 0) > 0);
+  return keep(created, keep(created, new runtime.CrossSection(outer, "NonZero")).offset(-FOOT_SKIN, "Round", 2, 32));
+}
+
+/** The vessel's outside: its open inside (what is shut in round it below the rim) filled. */
+export function slipEnvelope(runtime: ManifoldToplevel, created: Kept, body: ManifoldSolid): { envelope: ManifoldSolid; hollow: boolean } {
+  const box = body.boundingBox();
+  const inside = shutInBy(runtime, created, body).filter((piece) => piece.boundingBox().max[2] > box.max[2] - 0.01);
+  if (!inside.length) return { envelope: body, hollow: false };
+  // Through a drain hole the inside is one with a hollow under the bottom. The hole is filled, the hollow is not.
+  let stopped = false;
+  const filled = inside.flatMap((piece) => {
+    if (piece.boundingBox().min[2] > box.min[2] + 0.01) return [piece];
+    const hole = drainHole(piece, box.min[2], box.max[2]);
+    if (!hole) return [piece];
+    stopped = true;
+    // A stopper a little wider than the hole, its sides inside the vessel: a fill cut off at a level part way along the
+    // hole's wall would leave cracks as thin as nothing between the two. It stays inside the vessel's outside.
+    const steps = Math.max(6, Math.min(40, Math.ceil(hole.to - hole.from)));
+    const deep = (hole.to - hole.from) / steps;
+    const stopper = Array.from({ length: steps }, (_, k) => {
+      const z = hole.from + k * deep;
+      const wide = keep(created, runtime.CrossSection.union([0.02, 0.98].map((share) => keep(created, piece.slice(z + share * deep)))));
+      const tall = k === steps - 1 ? hole.over - z : deep + 0.01;
+      const room = keep(created, runtime.CrossSection.intersection([0, 0.5, 1].map((share) => filledOutline(runtime, created, body, z + share * tall))));
+      const step = keep(created, keep(created, keep(created, keep(created, wide.offset(FOOT_SKIN, "Round", 2, 32)).intersect(room)).simplify(0.01)).extrude(tall));
+      return keep(created, step.translate([0, 0, z]));
+    });
+    return [keep(created, piece.trimByPlane([0, 0, 1], hole.cut)), keep(created, runtime.Manifold.union(stopper))];
+  });
+  const envelope = keep(created, runtime.Manifold.union([body, ...filled]));
+  if (!stopped) return { envelope, hollow: true };
+  // Cut anew, the inside's walls can miss the vessel's by a rounding: slits as thin as nothing, shut in all round. They
+  // are no outside, and would count as places that lock.
+  const solids = envelope.decompose().map((piece) => keep(created, piece)).filter((piece) => piece.volume() > 0);
+  return { envelope: solids.length === 1 ? solids[0] : keep(created, runtime.Manifold.union(solids)), hollow: true };
+}
+
+/**
+ * The drain hole between a hollow under a vessel's bottom and its inside: the level the hollow ends at, one the hole still
+ * goes up to and one over it, in the inside, and one in the hole to cut the inside off at; null where the inside does not narrow to a hole and widen again. Low down
+ * any narrowing counts; higher up, as under a shallow pot, only one to half the hollow's area: a tube with a waist is
+ * open below, not hollowed out under a bottom. An inside that widens all at once, or a lot, above the very bottom has no
+ * hollow below its hole: the hole opens in a flat bottom, and the narrowing is the vessel's neck. (A ring's rounded or
+ * bevelled inner edge widens the hollow a little.) A hole that is a cone or has a step is the hole from where the hollow
+ * drops to it to where it stops widening, in the inside.
+ */
+function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: number; cut: number; to: number; over: number } | null {
+  const area = (z: number) => {
+    const cut = inside.slice(z);
+    const mm2 = cut.area();
+    cut.delete?.();
+    return mm2;
+  };
+  // Up level by level until the inside has narrowed and widened again: that is the hole passed, wherever it ends.
+  const steps = Math.max(60, Math.min(400, Math.ceil((top - bottom) / 0.4)));
+  const levels: number[] = [];
+  const areas: number[] = [];
+  let widest = 0;
+  let least = Infinity;
+  let past = -1;
+  for (let k = 0; k < steps && past < 0; k += 1) {
+    const z = bottom + 0.05 + (k * (top - bottom - 0.1)) / steps;
+    const mm2 = area(z);
+    levels.push(z);
+    areas.push(mm2);
+    if (mm2 * 1.2 < widest) least = Math.min(least, mm2);
+    if (least === Infinity) widest = Math.max(widest, mm2);
+    else if (mm2 > 1.2 * least) past = k;
+  }
+  if (past < 0) return null;
+  const peak = areas.indexOf(widest);
+  if (areas[0] * 2 < widest || areas.some((mm2, k) => k > 0 && k <= peak && mm2 > 1.3 * areas[k - 1])) return null;
+  const narrowest = areas.findIndex((mm2, k) => k > peak && mm2 <= least * 1.02);
+  // The first level the hollow drops to a hole at; what narrows on above it is the hole's own wall. A dome narrows faster
+  // and faster up to its hole, so the drop is where that is over. The levels of a tall vessel lie further apart, and so do
+  // the areas of a hollow that only slopes in.
+  const sharp = 1.2 ** ((top - bottom - 0.1) / steps / 0.4);
+  const fall = (k: number) => areas[k - 1] / Math.max(areas[k], 1e-9);
+  const drop = areas.findIndex((mm2, k) => k > peak && k < narrowest && mm2 < widest * 0.3 && fall(k) > sharp && fall(k + 1) < fall(k));
+  const at = drop > 0 ? drop : narrowest;
+  const holed = drop > 0 ? (areas[at - 1] + areas[at]) / 2 : least * 1.02;
+  // The inside is cut off within the hole's narrow part: the walls cut there are the hole's own, all behind the stopper.
+  const narrow = levels[past - 1];
+  // A hole that widens on its way up, or a floor that is a funnel, goes on to where the inside stops widening.
+  for (let k = past + 1; k < steps; k += 1) {
+    levels.push(bottom + 0.05 + (k * (top - bottom - 0.1)) / steps);
+    areas.push(area(levels[k]));
+    past = k;
+    if (areas[k] <= areas[k - 1] * 1.02) break;
+  }
+  // Between the last level of the hollow and the first of the hole.
+  let [below, above] = [levels[at - 1], levels[at]];
+  for (let k = 0; k < 12; k += 1) {
+    const middle = (below + above) / 2;
+    if (area(middle) <= holed) above = middle;
+    else below = middle;
+  }
+  const share = (above - bottom) / (top - bottom);
+  if (share > FOOT_SHARE && (share > 0.6 || least > widest / 2)) return null;
+  const to = levels[past - 1];
+  return narrow > above ? { from: above, cut: (above + narrow) / 2, to, over: levels[past] } : null;
+}
+
+/** The hollow under a vessel's bottom as the base piece fills it: `solid`, and where a point is in it. */
+type FootHollow = { solid: ManifoldSolid; top: number; holds: (x: number, y: number, z: number) => boolean };
+
+/**
+ * The hollow under the vessel's bottom, where the foot shuts it in all round. `solid` takes in the hollow and a little of
+ * the vessel round it, in level steps, and goes on 1 mm below the bottom: its own faces all lie inside the vessel, so
+ * what is cut with it and with the vessel has only the vessel's face there, and no slivers. Null for a flat bottom, and
+ * for a hollow open at the side (a notched foot, three feet), which no piece fills without reaching past the foot.
+ */
+function footHollow(runtime: ManifoldToplevel, created: Kept, vessel: ManifoldSolid): FootHollow | null {
+  const { min, max } = vessel.boundingBox();
+  const bottom = min[2];
+  const hollows = shutInBy(runtime, created, vessel).filter((piece) => {
+    const own = piece.boundingBox();
+    return own.min[2] < bottom + 0.01 && own.max[2] < max[2] - 0.01;
+  });
+  if (!hollows.length) return null;
+  const all = hollows.length === 1 ? hollows[0] : keep(created, runtime.Manifold.union(hollows));
+  const top = all.boundingBox().max[2];
+  const tall = top - bottom;
+  // Close steps at the very bottom, where a rounded ring is as thin as nothing, then even ones.
+  const even = Math.max(4, Math.min(40, Math.ceil(tall / 0.75)));
+  const heights = [0, ...[0.02, 0.05, 0.1, 0.2, 0.4].filter((z) => z < tall / even), ...Array.from({ length: even }, (_, k) => ((k + 1) * tall) / even)];
+  const outlinesOf = (cut: CrossSection) => cut.toPolygons() as unknown as [number, number][][];
+  const within = (z: number) => filledOutline(runtime, created, vessel, z);
+  const steps: ManifoldSolid[] = [];
+  const layers: { from: number; to: number; polygons: [number, number][][] }[] = [];
+  type Step = { from: number; to: number; cut: CrossSection; room: CrossSection };
+  let open: Step | null = null;
+  const outlineOf = (step: Step) => {
+    const wide = keep(created, step.cut.offset(FOOT_SKIN, "Round", 2, 32));
+    const fits = keep(created, wide.subtract(step.room)).area() < 1e-3;
+    return { fits, outline: fits ? wide : keep(created, wide.intersect(step.room)) };
+  };
+  /** How far past the hollow's top the last step can go and stay inside the vessel: not far where its outside steps in there. */
+  const over = (outline: CrossSection) => {
+    for (let mm = FOOT_SKIN; mm > 0.004; mm /= 2) {
+      if ([0.5, 1].every((share) => keep(created, outline.subtract(within(top + share * mm))).area() < 1e-3)) return mm;
+    }
+    return 0;
+  };
+  const close = () => {
+    if (!open) return;
+    const outline = keep(created, outlineOf(open).outline.simplify(0.01));
+    if (outline.isEmpty()) return;
+    // Each runs on a hair into the next; the last on into the vessel, the first down out of it.
+    const from = open.from <= bottom ? bottom - 1 : open.from;
+    const last = open.to >= top - 1e-6;
+    const to = last ? top + over(outline) : open.to;
+    steps.push(keep(created, keep(created, outline.extrude(to + (last ? 0 : 0.01) - from)).translate([0, 0, from])));
+    layers.push({ from, to, polygons: outlinesOf(outline) });
+  };
+  // As few steps as go: one goes on up as long as it stays inside the vessel all the way.
+  for (let k = 0; k + 1 < heights.length; k += 1) {
+    const from = bottom + heights[k];
+    const to = bottom + heights[k + 1];
+    const levels = [from + (to - from) * 0.02, (from + to) / 2, to - (to - from) * 0.02];
+    const cut = keep(created, runtime.CrossSection.union(levels.map((z) => keep(created, all.slice(z)))));
+    const room = keep(created, runtime.CrossSection.intersection(levels.map(within)));
+    if (open) {
+      const longer: Step = { from: open.from, to, cut: keep(created, open.cut.add(cut)), room: keep(created, open.room.intersect(room)) };
+      if (outlineOf(longer).fits) {
+        open = longer;
+        continue;
+      }
+      close();
+    }
+    open = { from, to, cut, room };
+  }
+  close();
+  if (!steps.length) return null;
+  const holds = (x: number, y: number, z: number) => {
+    const layer = layers.find((each) => z >= each.from && z < each.to);
+    if (!layer) return false;
+    let inside = false;
+    for (const polygon of layer.polygons) polygon.forEach((p, k) => {
+      const q = polygon[(k + 1) % polygon.length];
+      if (p[1] > y !== q[1] > y && x < p[0] + ((y - p[1]) * (q[0] - p[0])) / (q[1] - p[1])) inside = !inside;
+    });
+    return inside;
+  };
+  return { solid: keep(created, runtime.Manifold.union(steps)), top, holds };
+}
+/** How far the hollow's solid reaches into the vessel round it, mm. */
+const FOOT_SKIN = 0.2;
+
+/** More parts than this standing out all round are the vessel's form (ribs, points), not handles. */
+const STICKS_OUT_MOST = 6;
+
+/**
+ * The vessel's own axis and the directions (degrees) of what sticks out of its body: handles, spouts, lugs. Seen from
+ * above, those are what goes when the outline is opened by a disc too large for them. The middle of the bounding box is
+ * the axis of a vessel without any; a handle pulls that middle off the body's, so the axis is then the middle the body is
+ * most nearly symmetric about: a seam even half a millimetre beside a round body's middle locks.
+ */
+export function slipAxis(runtime: ManifoldToplevel, created: Kept, vessel: ManifoldSolid): { axis: [number, number]; sticksOut: number[] } {
+  const box = vessel.boundingBox();
+  const boxAxis: [number, number] = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2];
+  const plan = keep(created, vessel.project());
+  const outlines = (plan.toPolygons() as unknown as [number, number][][]).filter((polygon) => {
+    let area = 0;
+    polygon.forEach((p, k) => { const q = polygon[(k + 1) % polygon.length]; area += p[0] * q[1] - q[0] * p[1]; });
+    return area > 0;
+  });
+  if (!outlines.length) return { axis: boxAxis, sticksOut: [] };
+  const outline = keep(created, new runtime.CrossSection(outlines, "NonZero"));
+  // The largest disc that fits in it.
+  let inner = 0;
+  let over = Math.min(box.max[0] - box.min[0], box.max[1] - box.min[1]) / 2 + 0.1;
+  for (let step = 0; step < 10; step += 1) {
+    const middle = (inner + over) / 2;
+    if (keep(created, outline.offset(-middle, "Round", 2, 64)).isEmpty()) over = middle;
+    else inner = middle;
+  }
+  const disc = inner * 0.4;
+  if (disc < 0.5) return { axis: boxAxis, sticksOut: [] };
+  const body = keep(created, keep(created, keep(created, outline.offset(-disc, "Round", 2, 64)).offset(disc, "Round", 2, 64)).simplify(0.005));
+  const around = keep(created, body.offset(Math.max(4, inner * 0.2), "Round", 2, 64));
+  const parts = keep(created, outline.subtract(body)).decompose().map((part) => keep(created, part))
+    .filter((part) => keep(created, part.subtract(around)).area() > 1);
+  if (!parts.length || parts.length > STICKS_OUT_MOST) return { axis: boxAxis, sticksOut: [] };
+  const shared = (x: number, y: number) => {
+    const turned = body.rotate(180);
+    const moved = turned.translate([2 * x, 2 * y]);
+    const both = body.intersect(moved);
+    const area = both.area();
+    [turned, moved, both].forEach((each) => each.delete());
+    return area;
+  };
+  const bounds = body.bounds();
+  let axis: [number, number] = [(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2];
+  let most = shared(axis[0], axis[1]);
+  for (let step = inner / 4; step > 0.004;) {
+    const next = ([[step, 0], [-step, 0], [0, step], [0, -step]] as const)
+      .map(([dx, dy]) => ({ at: [axis[0] + dx, axis[1] + dy] as [number, number], area: shared(axis[0] + dx, axis[1] + dy) }))
+      .reduce((a, b) => (b.area > a.area ? b : a));
+    if (next.area > most + 1e-6) {
+      most = next.area;
+      axis = next.at;
+    } else step /= 2;
+  }
+  const sticksOut = parts.map((part) => {
+    // Its middle, by area.
+    let area = 0;
+    let mx = 0;
+    let my = 0;
+    for (const polygon of part.toPolygons() as unknown as [number, number][][]) {
+      polygon.forEach((p, k) => {
+        const q = polygon[(k + 1) % polygon.length];
+        const [px, py, qx, qy] = [p[0] - axis[0], p[1] - axis[1], q[0] - axis[0], q[1] - axis[1]];
+        const cross = px * qy - qx * py;
+        area += cross / 2;
+        mx += ((px + qx) * cross) / 6;
+        my += ((py + qy) * cross) / 6;
+      });
+    }
+    return turnWithin((Math.atan2(my / area, mx / area) * 180) / Math.PI, 360);
+  });
+  return { axis, sticksOut };
+}
+
+/**
+ * The seams as faces in the scene (y up), for the view: one from the axis out along each seam between side pieces, and a
+ * level one at the base's seam. `up` points along the first seam, where the knob that turns them stands.
+ */
+export function slipSeamFaces(guide: SlipGuide, config: SlipConfig, scale: number) {
+  const { axis, bottom, top, reach } = guide;
+  const far = reach * 1.15;
+  const over = (top - bottom) * 0.08;
+  const at = (x: number, y: number, z: number): [number, number, number] => [x, z, -y];
+  const faces: [number, number, number][][] = [];
+  const way = (index: number) => {
+    const angle = ((config.turn + (index * 360) / config.sides) * Math.PI) / 180;
+    return [Math.cos(angle), Math.sin(angle)];
+  };
+  if (config.sides > 1) for (let index = 0; index < config.sides; index += 1) {
+    const [dx, dy] = way(index);
+    const [x, y] = [axis[0] + far * dx, axis[1] + far * dy];
+    faces.push([at(axis[0], axis[1], bottom), at(x, y, bottom), at(x, y, top + over), at(axis[0], axis[1], top + over)]);
+  }
+  if (config.base) {
+    // The seam is set on the vessel made larger; here it is on the vessel as it stands.
+    const z = Math.min(bottom + config.baseSeam / scale, top);
+    faces.push([at(axis[0] - far, axis[1] - far, z), at(axis[0] + far, axis[1] - far, z), at(axis[0] + far, axis[1] + far, z), at(axis[0] - far, axis[1] + far, z)]);
+  }
+  const [ux, uy] = way(0);
+  return { faces, centre: at(axis[0], axis[1], (bottom + top) / 2), up: at(ux, uy, 0), reach };
+}
+
+/** The turn of the side seams with the first one towards `direction` in the scene, caught by what sticks out near a seam. */
+export function slipTurnTowards(direction: readonly [number, number, number], sides: number, sticksOut: readonly number[]) {
+  const angle = ((Math.atan2(-direction[2], direction[0]) * 180) / Math.PI + 360) % 360;
+  const each = 360 / sides;
+  for (const out of sticksOut) {
+    const off = ((((out - angle) % each) + 1.5 * each) % each) - each / 2;
+    if (Math.abs(off) <= SNAP) return turnWithin(angle + off, 360);
+  }
+  return Math.round(angle) % 360;
+}
+
+/** An angle brought into 0 up to `span` degrees, to a tenth. */
+function turnWithin(angle: number, span: number) {
+  const turn = Math.round((((angle % span) + span) % span) * 10) / 10;
+  return turn >= span - 0.05 ? 0 : turn;
+}
+
+type Face = { cx: number; cy: number; cz: number; nx: number; ny: number; nz: number; area: number; corners: number; /** In the hollow under the vessel's bottom: the base's, however low its seam. */ hollow: boolean };
 
 /** Which faces come free along a direction, worked out once per direction (rays through a tree of the faces). */
-function visibility(solid: ManifoldSolid) {
+function visibility(solid: ManifoldSolid, hollow: FootHollow | null) {
   const mesh = solid.getMesh();
   const corners = new Float32Array(mesh.triVerts.length * 3);
   for (let corner = 0; corner < mesh.triVerts.length; corner += 1) {
@@ -172,7 +503,9 @@ function visibility(solid: ManifoldSolid) {
     const cz = (corners[o + 2] + corners[o + 5] + corners[o + 8]) / 3;
     // The rim's level top is the opening the spare stands on: no plaster touches it.
     if (n.z > 0.99 && cz > top - 0.05) continue;
-    faces.push({ cx: (corners[o] + corners[o + 3] + corners[o + 6]) / 3, cy: (corners[o + 1] + corners[o + 4] + corners[o + 7]) / 3, cz, nx: n.x, ny: n.y, nz: n.z, area: length / 2 });
+    const cx = (corners[o] + corners[o + 3] + corners[o + 6]) / 3;
+    const cy = (corners[o + 1] + corners[o + 4] + corners[o + 7]) / 3;
+    faces.push({ cx, cy, cz, nx: n.x, ny: n.y, nz: n.z, area: length / 2, corners: o, hollow: hollow !== null && cz < hollow.top + 0.01 && hollow.holds(cx, cy, cz) });
   }
   const ray = new THREE.Ray();
   const memo = new Map<string, Uint8Array>();
@@ -198,13 +531,13 @@ function visibility(solid: ManifoldSolid) {
     geometry.boundsTree = undefined;
     geometry.dispose();
   };
-  return { faces, free, dispose };
+  return { faces, free, dispose, corners };
 }
 
 type Seen = ReturnType<typeof visibility>;
 
 /** How a configuration does: what of the vessel each piece would lock on, and where. */
-function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number, seamCap = Infinity) {
+function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: number, seamCap = Infinity, locked?: Face[]) {
   const { faces, free } = seen;
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
@@ -223,7 +556,7 @@ function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: 
     let piece: number;
     let ok: number;
     let pull: number;
-    if (face.cz < seam) {
+    if (face.cz < seam || (config.base && face.hollow)) {
       piece = config.sides;
       ok = down[index];
       pull = -face.nz;
@@ -251,6 +584,7 @@ function rate(seen: Seen, config: SlipConfig, centre: [number, number], bottom: 
       }
       return;
     }
+    locked?.push(face);
     entry.mm2 += face.area;
     entry.from = Math.min(entry.from, face.cz - bottom);
     entry.to = Math.max(entry.to, face.cz - bottom);
@@ -267,7 +601,7 @@ function footHeight(runtime: ManifoldToplevel, created: Kept, envelope: Manifold
     const filled = keep(created, runtime.CrossSection.compose(cut.decompose().map((part) => keep(created, part))));
     return { area: cut.area(), hull: keep(created, filled.hull()).area() };
   };
-  for (let z = box.min[2] + 0.25; z < box.min[2] + tall * 0.3; z += 0.5) {
+  for (let z = box.min[2] + 0.25; z < box.min[2] + tall * FOOT_SHARE; z += 0.5) {
     const { area, hull } = outline(z);
     // A ring (the foot) has far less area than what it closes round; the solid bottom above it fills it.
     if (area > hull * 0.9) return z - box.min[2] - 0.25;
@@ -275,17 +609,48 @@ function footHeight(runtime: ManifoldToplevel, created: Kept, envelope: Manifold
   return 0;
 }
 
-/** The fewest pieces that come off the cast: no base before a base, the lowest base seam clear of the foot. */
-function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number, seamCap = Infinity): SlipConfig | null {
+const comesOff = (stuck: ReturnType<typeof rate>) => stuck.every((entry) => entry.mm2 < TRIFLE_MM2);
+
+/** The turns worth trying for `sides` pieces: a seam through each part that sticks out first, then all round in steps. */
+function turnsFor(sides: number, sticksOut: readonly number[]) {
+  if (sides < 2) return [0];
+  return [...new Set([...sticksOut.map((angle) => turnWithin(angle, 360 / sides)), ...Array.from({ length: Math.ceil(360 / sides / 15) }, (_, index) => index * 15)])];
+}
+
+/**
+ * The seams placed for the vessel: the pieces asked for as they are when they come off, else turned; else the fewest that
+ * do (`optimal`); and when none do, whichever of the pieces asked for and two halves locks on least.
+ */
+function placedConfig(seen: Seen, asked: SlipConfig, optimal: SlipConfig | null, axis: [number, number], bottom: number, seamCap: number, sticksOut: readonly number[]): SlipConfig {
+  let least = asked;
+  let leastMm2 = Infinity;
+  const comes = (config: SlipConfig) => {
+    const stuck = rate(seen, config, axis, bottom, seamCap);
+    const mm2 = stuck.reduce((sum, entry) => sum + entry.mm2, 0);
+    if (mm2 < leastMm2) [least, leastMm2] = [config, mm2];
+    return comesOff(stuck);
+  };
+  if (comes(asked)) return asked;
+  for (const turn of turnsFor(asked.sides, sticksOut)) if (comes({ ...asked, turn })) return { ...asked, turn };
+  if (optimal) return optimal;
+  for (const turn of turnsFor(2, sticksOut)) comes({ ...asked, sides: 2, turn });
+  return least;
+}
+
+/**
+ * The fewest pieces that come off the cast: no base before a base, the lowest base seam clear of the foot; and where none
+ * of those do and the base fills the foot's hollow (`fills`), as on a foot that spreads, the seam at the very bottom.
+ */
+function bestConfig(seen: Seen, centre: [number, number], bottom: number, tall: number, foot: number, fills: boolean, seamCap = Infinity, sticksOut: readonly number[] = []): SlipConfig | null {
   for (let sides = 1; sides <= 6; sides += 1) {
     for (const base of [false, true]) {
       const seams = base
-        ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10).filter((s) => bottom + s <= seamCap + 1e-9)
+        ? Array.from({ length: 16 }, (_, index) => Math.round((foot + 1 + (index * tall) / 40) * 10) / 10).filter((s) => bottom + s <= seamCap + 1e-9).concat(fills ? [0] : [])
         : [0];
-      const turns = sides > 1 ? Array.from({ length: Math.ceil(360 / sides / 15) }, (_, index) => index * 15) : [0];
+      const turns = turnsFor(sides, sticksOut);
       for (const turn of turns) for (const baseSeam of seams) {
         const config = { sides, base, baseSeam, turn };
-        if (rate(seen, config, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) return config;
+        if (comesOff(rate(seen, config, centre, bottom, seamCap))) return config;
       }
     }
   }
@@ -383,50 +748,70 @@ export function slipReportForMcp(report: SlipReport): SlipReport {
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, round(each)])) as T;
     return value;
   };
-  return { ...round(report), scale: Number(report.scale.toFixed(4)) };
+  // The marks on the model (thousands of corners) are for the view, not for an answer in words.
+  const { stuckPositions: _marks, ...told } = report;
+  return { ...round(told), scale: Number(report.scale.toFixed(4)) };
 }
 
 export function slipMold(runtime: ManifoldToplevel, created: Kept, master: ManifoldSolid, options: SlipOptions) {
   const { envelope: outside, hollow } = slipEnvelope(runtime, created, master);
   const box0 = outside.boundingBox();
-  const centre: [number, number] = [(box0.min[0] + box0.max[0]) / 2, (box0.min[1] + box0.max[1]) / 2];
+  const boxCentre: [number, number] = [(box0.min[0] + box0.max[0]) / 2, (box0.min[1] + box0.max[1]) / 2];
+  const { axis, sticksOut } = slipAxis(runtime, created, outside);
   // Clay shrinks against its wet size, so the mold is the fired size over (1 - s); plaster grows a little as it sets,
   // which makes the cavity that much larger, so the vessel is made that much smaller again.
   const scale = 1 / ((1 - options.clayShrinkage / 100) * (1 + options.plasterExpansion / 100));
-  const vessel = keep(created, keep(created, keep(created, outside.translate([-centre[0], -centre[1], -box0.min[2]])).scale([scale, scale, scale])).translate([centre[0], centre[1], box0.min[2]]));
+  const vessel = keep(created, keep(created, keep(created, outside.translate([-axis[0], -axis[1], -box0.min[2]])).scale([scale, scale, scale])).translate([axis[0], axis[1], box0.min[2]]));
   const box = vessel.boundingBox();
   const bottom = box.min[2];
   const top = box.max[2];
   const tall = top - bottom;
-  const foot = footHeight(runtime, created, vessel);
-  const config: SlipConfig = { sides: Math.round(options.sides), base: options.base, baseSeam: options.baseSeam, turn: options.turn };
+  const under = footHollow(runtime, created, vessel);
+  const foot = under ? under.top - bottom : footHeight(runtime, created, vessel);
+  let config: SlipConfig = { sides: Math.round(options.sides), base: options.base, baseSeam: options.baseSeam, turn: options.turn };
 
   const spout = options.spout ?? false;
   const spare = spout ? 0 : options.spare;
   const low = bottom - options.plaster;
   const high = top + spare;
   const seamCap = Math.max(low + Math.min(2, (high - low) / 2), high - 4);
-  const seen = visibility(vessel);
+  const seen = visibility(vessel, under);
   let stuck: ReturnType<typeof rate>;
   let optimal: SlipConfig | null;
   let optimalOnRidges = false;
+  const stuckPositions: number[] = [];
   try {
-    stuck = rate(seen, config, centre, bottom, seamCap);
-    optimal = bestConfig(seen, centre, bottom, tall, foot, seamCap);
+    optimal = bestConfig(seen, axis, bottom, tall, foot, under !== null, seamCap, sticksOut);
     // Of the turns that come off as well, the one that lays the seams on the vessel's ridges, if it has any.
-    if (optimal && optimal.sides > 1) {
-      for (const turn of ridgeTurns(vessel, centre, bottom, top, optimal.sides)) {
+    // A seam already laid through a handle stays there: the handle's end is no ridge to look for.
+    if (optimal && optimal.sides > 1 && !sticksOut.length) {
+      for (const turn of ridgeTurns(vessel, axis, bottom, top, optimal.sides)) {
         const tried = { ...optimal, turn };
-        if (rate(seen, tried, centre, bottom, seamCap).every((entry) => entry.mm2 < TRIFLE_MM2)) {
+        if (comesOff(rate(seen, tried, axis, bottom, seamCap))) {
           optimal = tried;
           optimalOnRidges = true;
           break;
         }
       }
     }
+    if (options.auto) config = placedConfig(seen, config, optimal, axis, bottom, seamCap, sticksOut);
+    const locked: Face[] = [];
+    stuck = rate(seen, config, axis, bottom, seamCap, locked);
+    // Back on the vessel as it stands, before it was made larger.
+    const from = [axis[0], axis[1], bottom];
+    if (!comesOff(stuck)) for (const face of locked) for (let k = 0; k < 9; k += 3) {
+      const [x, y, z] = from.map((at, n) => at + (seen.corners[face.corners + k + n] - at) / scale);
+      stuckPositions.push(x, z, -y);
+    }
   } finally {
     seen.dispose();
   }
+  // The middle of the plaster. Three and more side pieces meet at the vessel's axis; two halves meet along a whole line
+  // through it and a single piece has no seam, so those keep the plaster round the middle of all of it, handle included.
+  const line = [Math.cos((config.turn * Math.PI) / 180), Math.sin((config.turn * Math.PI) / 180)];
+  const along = (boxCentre[0] - axis[0]) * line[0] + (boxCentre[1] - axis[1]) * line[1];
+  const centre: [number, number] = config.sides === 1 ? boxCentre : config.sides === 2 ? [axis[0] + along * line[0], axis[1] + along * line[1]] : axis;
+  const aside = Math.hypot(centre[0] - axis[0], centre[1] - axis[1]);
 
   // The spare: the rim carried up, flared 5 degrees, the reservoir the mold is filled through and topped up from. It
   // stands 1 mm past the plaster's top, so the cut leaves the top open, not closed by a skin as thin as nothing.
@@ -435,7 +820,7 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   const radiusOf = (cut: CrossSection) => {
     if (cut.isEmpty()) return 0;
     const bounds = cut.bounds();
-    return Math.max(bounds.max[0] - centre[0], centre[0] - bounds.min[0], bounds.max[1] - centre[1], centre[1] - bounds.min[1]);
+    return Math.max(bounds.max[0] - axis[0], axis[0] - bounds.min[0], bounds.max[1] - axis[1], axis[1] - bounds.min[1]);
   };
   const rimRadius = Math.max(radiusOf(rimCut), radiusOf(topCut));
   // With a printed spout instead (or no spare at all), the plaster ends at the rim: the rim's outline carried 1 mm past
@@ -443,21 +828,30 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   // Clear the vessel's rim polygon (chord sagitta of a 96-gon + 0.05 mm) so the spare cylinder never grazes the wall.
   const spareRadius = rimRadius / Math.cos(Math.PI / 96) + 0.05;
   const cavity = spare > 0
-    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, spareRadius, spareRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([centre[0], centre[1], top - 0.5]))))
+    ? keep(created, vessel.add(keep(created, keep(created, runtime.Manifold.cylinder(spare + 1.5, spareRadius, spareRadius + Math.tan((5 * Math.PI) / 180) * (spare + 1), 96)).translate([axis[0], axis[1], top - 0.5]))))
     : keep(created, vessel.add(keep(created, keep(created, keep(created, rimCut.offset(0.02, "Round", 2, 64)).extrude(1.5)).translate([0, 0, top - 0.5]))));
   let reach = 0;
   const mesh = vessel.getMesh();
   for (let index = 0; index < mesh.vertProperties.length; index += mesh.numProp) {
     reach = Math.max(reach, Math.hypot(mesh.vertProperties[index] - centre[0], mesh.vertProperties[index + 1] - centre[1]));
   }
-  reach = Math.max(reach, (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
+  reach = Math.max(reach, aside + (spare > 0 ? spareRadius : rimRadius) + Math.tan((5 * Math.PI) / 180) * spare);
   const outer = reach + options.plaster;
-  const block = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low])).subtract(cavity));
+  // The hollow under the vessel's bottom is the base's: to the side pieces the vessel is filled there.
+  const plug = config.base ? under : null;
+  const sideCavity = plug ? keep(created, cavity.add(plug.solid)) : cavity;
+  const full = keep(created, keep(created, runtime.Manifold.cylinder(high - low, outer, outer, 128)).translate([centre[0], centre[1], low]));
 
   // A seam set above the vessel (the slider goes to 200 mm and the setting is kept across projects) would leave nothing
   // above it, and no mould at all; it stays 4 mm under the top of the block (Antigravity, GP13-01).
   const seamZ = Math.min(bottom + config.baseSeam, seamCap);
-  const upper = config.base ? keep(created, block.trimByPlane([0, 0, 1], seamZ)) : block;
+  const around = keep(created, full.subtract(sideCavity));
+  let upper = config.base ? keep(created, around.trimByPlane([0, 0, 1], seamZ)) : around;
+  // Under a rounded ring a rim of the hollow thinner than a hair is left over, apart from the rest: no piece of plaster.
+  if (plug) {
+    const whole = upper.decompose().map((piece) => keep(created, piece)).filter((piece) => piece.volume() > 1);
+    upper = whole.length === 1 ? whole[0] : keep(created, runtime.Manifold.union(whole));
+  }
   const span = (2 * Math.PI) / config.sides;
   const turn = (config.turn * Math.PI) / 180;
   const sides: ManifoldSolid[] = [];
@@ -474,7 +868,11 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
     const wedge = config.sides === 2 ? first : keep(created, first.trimByPlane([Math.sin(a1), -Math.cos(a1), 0], 0));
     sides.push(keep(created, wedge.translate([centre[0], centre[1], 0])));
   }
-  let base = config.base ? keep(created, block.trimByPlane([0, 0, -1], -seamZ)) : null;
+  let base: ManifoldSolid | null = null;
+  if (config.base) {
+    const below = keep(created, full.trimByPlane([0, 0, -1], -seamZ));
+    base = keep(created, (plug ? keep(created, below.add(plug.solid)) : below).subtract(cavity));
+  }
 
   // Keys. On each seam between side pieces two, a third and two thirds up, a knob on one piece and a socket in the
   // other (the first seam's upper key smaller, so the mold closes only one way): a ridge running out from the axis, its
@@ -732,11 +1130,22 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
   pieces.forEach((piece) => {
     if (piece.stuckMm2 >= TRIFLE_MM2) flags.push({ kind: "locks", piece: piece.name, number: piece.number, mm2: piece.stuckMm2, from: piece.from, to: piece.to });
   });
-  if (config.base && foot > 0 && config.baseSeam < foot + 1) flags.push({ kind: "seamInFoot", seam: config.baseSeam, foot: foot + 1 });
+  if (config.base && !under && foot > 0 && config.baseSeam < foot + 1) flags.push({ kind: "seamInFoot", seam: config.baseSeam, foot: foot + 1 });
   if (options.keys && options.plaster < options.keySize + KEY_ROOM) flags.push({ kind: "keysThin", plaster: options.plaster, key: options.keySize });
   if (config.sides > 1 && 360 / config.sides < 60) flags.push({ kind: "narrow", degrees: 360 / config.sides });
+  if (config.sides > 1) sticksOut.forEach((angle) => {
+    const each = 360 / config.sides;
+    const past = (((angle - config.turn) % 360) + 360) % 360;
+    const beside = Math.min(past % each, each - (past % each));
+    const piece = pieces[Math.min(config.sides - 1, Math.floor(past / each))];
+    if (beside > 0.5 && piece.stuckMm2 >= TRIFLE_MM2) flags.push({ kind: "offSeam", angle, turn: turnWithin(angle, each) });
+  });
   const volume = plaster.reduce((sum, part) => sum + part.solid.volume(), 0) / 1000;
-  const report: SlipReport = { scale, pieces, flags, ok: pieces.every((piece) => piece.stuckMm2 < TRIFLE_MM2), optimal, optimalOnRidges, foot, keys: keyCount, straps: strapCount };
+  const report: SlipReport = {
+    used: config, stuckPositions,
+    guide: { axis, bottom: box0.min[2], top: box0.max[2], reach: Math.hypot(box0.max[0] - box0.min[0], box0.max[1] - box0.min[1]) / 2 + Math.hypot(boxCentre[0] - axis[0], boxCentre[1] - axis[1]), sticksOut },
+    scale, pieces, flags, ok: pieces.every((piece) => piece.stuckMm2 < TRIFLE_MM2), optimal, optimalOnRidges, foot, keys: keyCount, straps: strapCount,
+  };
   // The printed spout: a funnel standing on the plaster's top round the opening, `SPOUT_LIP` wider than the rim all
   // round (the cast gets a lip there, easy to trim), on a flat ring to stand on and to glue down with a little slip.
   const spoutParts: SlipPart[] = [];
@@ -750,14 +1159,14 @@ export function slipMold(runtime: ManifoldToplevel, created: Kept, master: Manif
       [inner, 0], [inner + w + SPOUT_FOOT, 0], [inner + w + SPOUT_FOOT, foot], [inner + w + foot * flare, foot],
       [inner + w + tall * flare, tall], [inner + tall * flare, tall],
     ]);
-    const funnel = keep(created, keep(created, profile.revolve(128)).translate([centre[0], centre[1], high]));
+    const funnel = keep(created, keep(created, profile.revolve(128)).translate([axis[0], axis[1], high]));
     spoutParts.push({ name: "spout", number: 1, solid: funnel, row: config.sides + (config.base ? 1 : 0) + 3 });
   }
   if ((options.make ?? "cases") === "plaster") return { parts: [...plaster, ...spoutParts], volume, report };
   const made = slipCases(runtime, created, {
     centre, outer, low, high, seamZ, base: config.base, sides: config.sides, turn, span,
     wall: Math.max(1.6, options.caseWall ?? CASE_WALL), clips: options.clips ?? "printed",
-    side: sides, basePiece: base, cavity, keys: caseKeys, fills, fitTest: options.fitTest ?? false, plate: options.plate ?? [256, 256, 0],
+    side: sides, basePiece: base, cavity, sideCavity, plug, keys: caseKeys, fills, fitTest: options.fitTest ?? false, plate: options.plate ?? [256, 256, 0],
     play: Math.max(0.05, options.play ?? SLIP_PLAY), thickBase: options.thickBase ?? false,
   });
   made.parts.push(...spoutParts);
@@ -794,6 +1203,8 @@ const CLIP_SPINE = 3;
 const CLIP_GRIP = 0.15;
 /** Backing wall thickness behind full base-key sockets when the base plate is thickened to print flat, mm. */
 const BASE_KEY_SKIN = 1.2;
+/** The base plate is made thicker for the hollow under a vessel up to this, mm: a deeper one gets a boss, which wants supports. */
+const PLATE_MOST = 15;
 
 /** The bevel on a piece's outside edges, mm, and its name's letters: how high and how deep. */
 const BEVEL = 3;
@@ -844,6 +1255,9 @@ type CaseInput = {
   basePiece: ManifoldSolid | null;
   /** The vessel with its spare, as the pieces were cut round it, and the keys between the pieces. */
   cavity: ManifoldSolid;
+  /** The same as the side pieces see it, and the hollow under its bottom that the base fills above its seam (else null). */
+  sideCavity: ManifoldSolid;
+  plug: { solid: ManifoldSolid; top: number } | null;
   keys: CaseKey[];
   /** The bevels and names, which the panels make (pieces numbered as the plaster: the sides, then the base). */
   fills: CaseFill[];
@@ -947,7 +1361,8 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     const ring = keep(created, M.revolve(profile, 128, (sweep * 180) / Math.PI));
     return keep(created, keep(created, ring.rotate([0, 0, (start * 180) / Math.PI])).translate([0, 0, z]));
   };
-  const cavity = toAxis(input.cavity);
+  const baseCavity = toAxis(input.cavity);
+  const cavity = input.sideCavity === input.cavity ? baseCavity : toAxis(input.sideCavity);
   const keys = input.keys.map((key) => ({ ...key, knob: toAxis(key.knob), socket: toAxis(key.socket) }));
   const reach = outer + w;
   /** A flange round the axis, from the outer wall out, between two levels, from angle `start` over `sweep` radians. */
@@ -1139,9 +1554,10 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
    * half runs on `LAP` under the next where they meet, so the plaster's weight presses the joint shut and slip
    * cannot run straight through it. The outer half is the side of the level `middle` away from the plaster (up, when
    * `outerUp`), with whatever stands out of the panel there; near the axis, where the laps would meet, the pieces
-   * only butt.
+   * only butt. Where a recess with a boss over it goes deeper than that level (`boss`), the lap goes round it: within
+   * `column` the pieces butt up to its own level, behind the recess.
    */
-  const flatPieces = (whole: ManifoldSolid, cuts: number[], ring: boolean, middle: number, outerUp: boolean) => {
+  const flatPieces = (whole: ManifoldSolid, cuts: number[], ring: boolean, middle: number, outerUp: boolean, boss: { column: (grow: number, to: number) => ManifoldSolid; middle: number } | null = null) => {
     // A panel's own ends (when it is not a whole round) reach on round to the far side of the axis, so what stands out
     // past them (flanges, the part behind the axis) goes with the piece at that end.
     const across = (cuts[0] + cuts[cuts.length - 1]) / 2;
@@ -1152,6 +1568,7 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     const far = 1000;
     const [outerFrom, outerTo] = outerUp ? [middle, middle + far] : [middle - far, middle];
     const near = 2 * LAP;
+    const lapped = (tongue: ManifoldSolid, play: number) => (boss ? keep(created, tongue.subtract(boss.column(-play, boss.middle))) : tongue);
     for (let j = 0; j < count; j += 1) {
       const from = angles[j];
       const to = angles[j + 1];
@@ -1159,8 +1576,8 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
       // room for the last piece's, with play. One cut of the whole panel, so no new face meets an old one at an edge.
       const box = keep(created, keep(created, M.cube([2 * far, 2 * far, 2 * far])).translate([-far, -far, -far]));
       let region = wideWedge(box, from, to);
-      if (ring || j < count - 1) region = union([region, slab([0, 0, 0], dirOf(to), zAxis, [near, far], [outerFrom, outerTo], [-LAP, 0.5])]);
-      if (ring || j > 0) region = keep(created, region.subtract(slab([0, 0, 0], dirOf(from), zAxis, [near - LAP_PLAY, far], [outerFrom - (outerUp ? 0 : 1), outerTo + (outerUp ? 1 : 0)], [-(LAP + LAP_PLAY), 0.01])));
+      if (ring || j < count - 1) region = union([region, lapped(slab([0, 0, 0], dirOf(to), zAxis, [near, far], [outerFrom, outerTo], [-LAP, 0.5]), 0)]);
+      if (ring || j > 0) region = keep(created, region.subtract(lapped(slab([0, 0, 0], dirOf(from), zAxis, [near - LAP_PLAY, far], [outerFrom - (outerUp ? 0 : 1), outerTo + (outerUp ? 1 : 0)], [-(LAP + LAP_PLAY), 0.01]), LAP_PLAY)));
       const solid = keep(created, whole.intersect(region));
       pieces.push({ solid, middle: ring || (j > 0 && j < count - 1) ? (from + to) / 2 : j === 0 ? (cuts[0] + cuts[1]) / 2 : (cuts[count - 1] + cuts[count]) / 2 });
     }
@@ -1352,6 +1769,9 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     const halves = [trim(ring, [0, 1, 0], 0), trim(ring, [0, -1, 0], 0)];
     const joint = plateOnTop ? z1 : z0;
     let plateW = w;
+    // How far the base's plaster stands up past the plate's face into the hollow under the vessel's bottom.
+    const plug = knobsOf === -1 && input.plug && input.plug.top > joint + 0.01 ? { solid: toAxis(input.plug.solid), deep: input.plug.top - joint } : null;
+    if (plug && input.thickBase && plug.deep + w <= PLATE_MOST) plateW = plug.deep + w;
     if (knobsOf === -1 && input.thickBase) {
       for (const key of keys) {
         if (key.knobOn !== -1) continue;
@@ -1360,10 +1780,22 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
         if (reachPast > 0) plateW = Math.max(plateW, reachPast + BASE_KEY_SKIN);
       }
     }
-    const plateAdd: ManifoldSolid[] = [
-      plateOnTop ? cylinder(reach, z1, z1 + plateW) : cylinder(reach, z0 - plateW, z0),
-      slices(cavity, plateOnTop ? z0 : z0 - HAIR, plateOnTop ? z1 + HAIR : z1 + 1),
-    ];
+    const plateAdd: ManifoldSolid[] = [plateOnTop ? cylinder(reach, z1, z1 + plateW) : cylinder(reach, z0 - plateW, z0)];
+    let recess: { column: (grow: number, to: number) => ManifoldSolid; middle: number } | null = null;
+    if (plug) {
+      // A recess in the plate for it, over a boss where the plate is too thin. It is cut a little into where the vessel
+      // is and the vessel put back in it, so the recess has the vessel's face and nothing lies on another face.
+      const outline = keep(created, trim(plug.solid, [0, 0, 1], joint).project());
+      const column = (grow: number, z0: number, z1: number) => keep(created, keep(created, keep(created, outline.offset(grow, "Round", 2, 64)).extrude(z1 - z0)).translate([0, 0, z0]));
+      if (plug.deep + w > plateW + 1e-6) {
+        plateAdd.push(column(w, joint, joint + plug.deep + w));
+        // Pieces of the plate lap beside the recess in the plate, over it in the boss, and meet half way through the boss's wall.
+        recess = { column: (grow, to) => column(w / 2 + grow, joint - 1, to), middle: joint + plug.deep + w / 2 };
+      }
+      const cut = keep(created, union(plateAdd).subtract(trim(plug.solid, [0, 0, 1], joint - 1)));
+      const put = keep(created, column(0.5, joint - 1, joint + plug.deep + 0.5).add(cylinder(reach, z0 - 1, joint + HAIR)));
+      plateAdd.splice(0, plateAdd.length, cut, keep(created, slices(baseCavity, z0, joint + plug.deep + 1).intersect(put)));
+    } else plateAdd.push(slices(knobsOf === -1 ? baseCavity : cavity, plateOnTop ? z0 : z0 - HAIR, plateOnTop ? z1 + HAIR : z1 + 1));
     const plateCut: ManifoldSolid[] = [];
     for (const key of keys) {
       if (key.knobOn !== -1) continue;
@@ -1447,7 +1879,8 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
     if (ringName === "baseRing") {
       const plateSize = sizeOf(plate, plateTurn);
       if (!fitsXY(plateSize[0], plateSize[1])) {
-        const plateMid = plateOnTop ? joint + plateW / 2 : joint - plateW / 2;
+        // The laps lie behind the recess for a hollow under the vessel, so no slot opens into it; with a boss, round it.
+        const plateMid = plateOnTop ? joint + (plug && !recess ? Math.max(plateW / 2, plug.deep + w / 2) : plateW / 2) : joint - plateW / 2;
         const uniform = (count: number, start: number) => Array.from({ length: count + 1 }, (_, k) => start + (k * 2 * Math.PI) / count);
         const allFit = (pieces: { solid: ManifoldSolid; middle: number }[]) =>
           pieces.every((piece) => { const s = sizeOf(piece.solid, square(piece.middle, plateOnTop)); return fitsXY(s[0], s[1]); });
@@ -1574,11 +2007,11 @@ function slipCases(runtime: ManifoldToplevel, created: Kept, input: CaseInput) {
           return cuts;
         };
         for (let count = 2; count <= 8; count += 1) {
-          plates = flatPieces(plate, uniform(count, Math.PI / 2), true, plateMid, plateOnTop);
+          plates = flatPieces(plate, uniform(count, Math.PI / 2), true, plateMid, plateOnTop, recess);
           const fits = allFit(plates);
           if (!fits && count < 8) continue;
           if (!deepKeys.length || !hasPlanHole(plates)) break;
-          const nudged = flatPieces(plate, clearCuts(count), true, plateMid, plateOnTop);
+          const nudged = flatPieces(plate, clearCuts(count), true, plateMid, plateOnTop, recess);
           if (!hasPlanHole(nudged) && (allFit(nudged) || count === 8)) {
             plates = nudged;
             break;

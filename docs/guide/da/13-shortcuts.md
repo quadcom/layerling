@@ -39,11 +39,14 @@ Enhver kommando fra kommandosøgningen kan lægges på din egen tast: et værkt�
 En tast, som editoren allerede bruger, en som browseren holder for sig selv (som [[Ctrl]]+[[W]]), eller en af dine egne taster bliver afvist, og vinduet siger, hvad den gør. Klik på en tast i listen for at ændre den, på X’et ved siden af for at fjerne den, eller på {{ui:customKeys.removeAll}} for at starte forfra.
 
 - Tasten kører kommandoen præcis som kommandosøgningen. Kan den ikke køre lige nu, oftest fordi intet er valgt, siger statuslinjen det.
+- Til en kontrolpult med drejeknapper eller til makrotaster findes små trin som kommandoer: skriv "drej", "flyt" eller "visning". De drejer markeringen om X, Y eller Z med 1° eller 45° fra dens nuværende stilling, flytter den ét gittertrin langs en akse, eller drejer og flytter visningen, mens markeringen bliver. Ét tryk er ét trin.
 - Dine taster står ved siden af deres kommandoer i kommandosøgningen og på den udskrevne liste.
 - De bliver i denne browser, ligesom temaet. En tast til et skitseværktøj virker i skitsetilstand, en til 3D-editoren uden for den.
 - Mens du skriver i et felt, holder dine taster sig væk ligesom alle de andre.
 
 ## Interaktiv hjælp
+
+= Klik på en knap, et felt eller et håndtag for at se en kort forklaring og åbne afsnittet i vejledningen ([[Shift]]+[[F1]]).
 
 Kan du ikke finde hvor du skal læse om en knap eller et felt? Lad programmet tage dig derhen. Klik på spørgsmålstegnet i området {{ui:editor.group.help}}, eller tryk [[Shift]]+[[F1]]. Markøren bliver til et spørgsmålstegn, og alt der ligger under det bliver markeret med en ramme.
 
@@ -52,6 +55,7 @@ Kan du ikke finde hvor du skal læse om en knap eller et felt? Lad programmet ta
 - {{ui:interactiveHelp.open}} åbner vejledningen ved det afsnit i en ny fane. Der er afsnittet markeret med farve, fra sin overskrift til sin slut, så du ser hvor det begynder og slutter.
 - Siger vejledningen intet om elementet, siger vinduet det og tilbyder {{ui:interactiveHelp.search}}.
 - [[Esc]], eller spørgsmålstegnet igen, forlader tilstanden. På en touchskærm er der intet hover: et tryk på et element åbner vinduet med det samme.
+- Vinduet {{ui:whatsNew.footerLink}} kan bruges som sædvanligt, mens tilstanden er slået til: du kan rulle i det, åbne dets links og lukke det. [[Esc]] lukker først vinduet og forlader først derefter tilstanden.
 
 Vinduet flyttes på sin titellinje som de andre vinduer. Programmet finder afsnittet ud fra elementets navn – teksten på en knap, navnet på et felt – fordi denne vejledning skriver hver knap som den hedder i programmet. Det slår det op i den samme søgning som feltet øverst på hver side i vejledningen, på det sprog du bruger, og kører helt i din browser.
 

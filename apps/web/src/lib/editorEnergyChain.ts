@@ -1,3 +1,4 @@
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { groupedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
@@ -5,7 +6,8 @@ import { DEFAULT_ENERGY_CHAIN, energyChainSpec, normalizeEnergyChain } from "@/l
 import { energyChainLayout, energyChainPieces, placedChainPiece, type ChainPieceKind } from "@/lib/energyChainGeometry";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
-import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { hasToolName } from "@/lib/shapeCatalog";
+import { canonicalizeShape, shapeDepth, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { EnergyChainPartRef, EnergyChainSettings, WorkplaneShape } from "@/types/layerling";
@@ -22,9 +24,12 @@ export function energyChainOf(shape: WorkplaneShape | null | undefined): EnergyC
   return shape?.energyChain ? normalizeEnergyChain(shape.energyChain) : null;
 }
 
-/** "Energy chain 10 × 15" in the person's language, the size inside. */
-export function energyChainName(settings: EnergyChainSettings) {
-  return t("energyChain.name", { size: settings.size.replace("x", " × ") });
+/** The size as a chain's name says it: "10 × 15". */
+const sizeInName = (settings: EnergyChainSettings) => settings.size.replace("x", " × ");
+
+/** The name a chain is stored under, the size inside; shown in the person's language (shapeCatalog.ts, displayShapeName). */
+function energyChainName(settings: EnergyChainSettings) {
+  return `Energy chain ${sizeInName(settings)}`;
 }
 
 /** The chain's footprint on the build plate (mm), following its rotation when turned. */
@@ -64,7 +69,8 @@ export async function energyChainShape(input: EnergyChainSettings, plate: { widt
   }
   const midX = (minX + maxX) / 2;
   const midY = (minY + maxY) / 2;
-  const names: Record<Exclude<ChainPieceKind, "link">, string> = { start: t("energyChain.startPiece"), end: t("energyChain.endPiece"), door: t("energyChain.door") };
+  // Stored in English and shown in the person's language, like the chain's own name.
+  const names: Record<Exclude<ChainPieceKind, "link">, string> = { start: "Pin end piece", end: "Hole end piece", door: "Door" };
   let linkNumber = 0;
   let doorNumber = 0;
   // Reuse one scratch typed buffer across all pieces instead of allocating a boxed number[] per link.
@@ -77,7 +83,7 @@ export async function energyChainShape(input: EnergyChainSettings, plate: { widt
       worldBuf[i + 1] = source[i + 2];
       worldBuf[i + 2] = -(source[i + 1] - midY);
     }
-    const name = place.piece === "link" ? t("energyChain.link", { number: ++linkNumber }) : place.piece === "door" ? `${names.door} ${++doorNumber}` : names[place.piece];
+    const name = place.piece === "link" ? `Link ${++linkNumber}` : place.piece === "door" ? `${names.door} ${++doorNumber}` : names[place.piece];
     const part = clearanceMeshShape(createLocalId("chain-part"), name, place.piece === "link" ? CHAIN_COLOR : END_COLOR, worldBuf.subarray(0, len));
     if (!part) throw new Error(t("energyChain.failed"));
     const energyChainPart: EnergyChainPartRef = {
@@ -100,14 +106,14 @@ export async function energyChainShape(input: EnergyChainSettings, plate: { widt
 export async function regeneratedEnergyChainShape(old: WorkplaneShape, settings: EnergyChainSettings, plate?: { width: number; depth: number }): Promise<WorkplaneShape> {
   const built = await energyChainShape(settings, plate);
   const previous = energyChainOf(old);
-  const ownName = previous ? old.name !== energyChainName(previous) : true;
+  const ownName = previous ? !hasToolName(old, energyChainName(previous), t("energyChain.name", { size: sizeInName(previous) })) : true;
   // The group's own colour, finish and the rest of what the person set on it stay, as on the folding handle.
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
     color: old.color,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     x: old.x,
     z: old.z,
     elevation: old.elevation ?? 0,
@@ -123,5 +129,6 @@ export async function regeneratedEnergyChainShape(old: WorkplaneShape, settings:
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

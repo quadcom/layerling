@@ -98,7 +98,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_move_object` | mueve un objeto a otro lugar de la lista de objetos |
 | `layerling_shape_settings` | da los ajustes de uno o varios tipos de forma, con unidades y límites; la IA los consulta antes de usarlos |
 | `layerling_create_shape` | crea una forma: caja, cilindro, texto (también curvado), rosca, engranaje, cuerpo de boceto y todas las demás |
-| `layerling_import_file` | importa un archivo igual que la ventana de importación: un OBJ o 3MF con colores, como un cuerpo por color; un 3MF con varios objetos, como un cuerpo por objeto |
+| `layerling_import_file` | importa un archivo igual que la ventana de importación: un OBJ o 3MF con colores, como un cuerpo por color; un 3MF con varios objetos, como un cuerpo por objeto; un cuerpo que solo está cerrado con todos sus colores juntos, como un único cuerpo pintado |
 | `layerling_add_font` | añade una fuente propia para textos desde un archivo TrueType, OpenType o WOFF; se queda en el navegador, y un diseño solo guarda las letras de la A a la Z, de la a a la z y las demás que usa |
 | `layerling_list_fonts` | lista las fuentes integradas y las propias, con id y nombre |
 | `layerling_import_mesh` | trae una malla de triángulos al diseño |
@@ -109,10 +109,10 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_place_on_face` | posa objetos sobre una cara de otro, aunque esté inclinada, como la tecla C |
 | `layerling_perforate_face` | corta un patrón de orificios en una cara plana o alrededor de la pared de un cilindro, un tubo o un taladro; los orificios se quedan como orificios agrupados con el cuerpo |
 | `layerling_thread_insert` | hace el orificio para un inserto roscado térmico (M2 a M8, 1/4-20 o tu propia medida) en una cara plana o en la pared exterior de un cilindro o un tubo, tras comprobar que la pared junto al orificio y la profundidad detrás son suficientes; el orificio se queda como orificio agrupado con el cuerpo |
-| `layerling_magnet_pocket` | hace un alojamiento para un imán redondo (de 2 × 1 a 12 × 3 mm o tamaño propio) con un pozo de pegamento más estrecho debajo, en una cara plana o la pared exterior de un cilindro o tubo, tras la misma comprobación, y el mismo alojamiento enfrente en la pieza que toca; cada uno queda como agujero agrupado con su pieza |
+| `layerling_magnet_pocket` | hace un alojamiento para un imán redondo (de 2 × 1 a 12 × 3 mm o tamaño propio) con un pozo de pegamento más estrecho debajo, en una cara plana o la pared exterior de un cilindro o tubo, tras la misma comprobación, y el mismo alojamiento enfrente en la pieza que toca; cada uno queda como orificio agrupado con su pieza |
 | `layerling_sweep_sketch` | hace un barrido de una sección rectangular o redonda a lo largo de una trayectoria de puntos, como un único cuerpo exacto; una trayectoria cerrada da un anillo |
 | `layerling_push_face` | empuja hacia fuera una cara plana o abre un hueco en ella, o varias caras de un mismo cuerpo a la vez (`targetFaces`), con un desfase hacia dentro desde la arista y un radio de esquina; la parte nueva es un cuerpo de boceto agrupado con el cuerpo, o un cuerpo independiente con `separate` |
-| `layerling_paint` | pinta partes de un cuerpo en colores propios para imprimir en varios colores (Pintar): rellenar una cara hasta sus aristas vivas, una mancha redonda, un trazo de pincel a lo largo de una trayectoria, una banda horizontal a una altura, un lazo trazado en una vista plana o rellenar pequeños huecos sueltos; borrar, quitar todo; se guarda con el cuerpo y se escribe en un 3MF como caras pintadas |
+| `layerling_paint` | pinta partes de un cuerpo en colores propios para imprimir en varios colores (Pintar): rellenar una cara hasta sus aristas vivas, una mancha redonda, un trazo de pincel a lo largo de una trayectoria, una banda horizontal a una altura, un lazo trazado en una vista plana o rellenar pequeños huecos sueltos; borrar, quitar todo; se guarda con el cuerpo y se escribe en un 3MF como caras pintadas; reemplazar un color por otro en todas partes |
 | `layerling_support_rib` | pone un nervio de soporte fino bajo la cara inferior de una pieza impresa inclinada sobre una arista, con puentes de una capa de alto (Nervio de soporte) |
 | `layerling_stencil_bridges` | sujeta las partes de una placa atravesada por un texto que se caerían, con puentes agrupados con la placa, del ancho y alto indicados (Puentes de plantilla) |
 | `layerling_mate_faces` | lleva una cara de un objeto contra una cara de otro, cara contra cara o a ras, pone dos caras redondas en un mismo eje o mueve un punto (o hasta tres pares de puntos) sobre puntos de destino |
@@ -125,21 +125,26 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_boolean_cut` | corta sólidos con orificios |
 | `layerling_intersect_objects` | conserva solo lo que los objetos tienen en común (Intersección) |
 | `layerling_hull_objects` | envuelve los objetos en un solo cuerpo convexo, como con film retráctil (Envolvente) |
+| `layerling_blend_objects` | hace que los objetos pasen suavemente de uno a otro, con un relleno redondeado (Fundir) |
 | `layerling_make_adapter` | crea un adaptador entre dos cuerpos: un cuerpo nuevo del extremo de uno al extremo del otro, macizo o con un paso (Adaptador) |
 | `layerling_cookie_cutter` | crea un cortador de galletas a partir de los objetos: una pared con filo y un reborde alrededor del contorno reflejado (Cortador de galletas) |
 | `layerling_flexi_joints` | corta un cuerpo plano en eslabones con articulaciones impresas ya montadas que giran hacia los lados o se pliegan hacia arriba y hacia abajo (Articulaciones flexi) |
+| `layerling_jigsaw_puzzle` | corta un cuerpo plano con cualquier contorno en piezas de puzle, con sus colores y sus partes en relieve, y, si se quiere, con bandeja y números por detrás (Puzle) |
 | `layerling_make_lid` | crea una tapa para un cuerpo abierto por arriba: encajada dentro, por encima o plana, con el ajuste que elijas y, si quieres, con imanes (Tapa) |
 | `layerling_make_mold` | crea un molde o un troquel a partir de un modelo maestro: un molde de dos partes para colar (también en cuatro partes, colado por la junta, con un agujero para mecha), una caja para silicona, un molde fino de silicona con su carcasa, un molde con núcleo para un recipiente, dos cubetas para verter las mitades de un molde, un molde de yeso en piezas para colar barbotina con cajas impresas para verterlas, un molde abierto o un punzón y una matriz para lámina; responde con lo que hay que mezclar (Molde y troquel) |
+| `layerling_bar_between_points` | crea una barra entre dos puntos, un cilindro con un diámetro y una longitud que sobresale de cada punto (Barra a lo largo de una medida) |
 | `layerling_make_cable_channel` | abre un canal redondo para un cable a través de un cuerpo, de una entrada a una salida, y encuentra solo el camino con curvas suaves (Canal para cable) |
-| `layerling_loft_sketches` | une dos cuerpos de boceto en una transición de un contorno al otro (Transición entre bocetos) |
+| `layerling_loft_sketches` | une de 2 a 12 cuerpos de boceto en una transición, recta de un contorno al siguiente o suave a través de todos (Transición entre bocetos) |
 | `layerling_separate_parts` | separa una forma en sus piezas sueltas, y un cuerpo de boceto en un cuerpo por contorno |
 | `layerling_split_objects` | corta sólidos u orificios en dos con un plano |
 | `layerling_list_edges` | lista las aristas CAD reales de un objeto |
 | `layerling_apply_edge_treatment` | achaflana o redondea las aristas elegidas |
 | `layerling_change_edge_treatment` | da otra medida a un chaflán o redondeo que el cuerpo ya tiene; los más recientes se vuelven a aplicar |
+| `layerling_add_moulding` | coloca una cornisa, un rodapié o un marco a lo largo de las aristas elegidas, como un cuerpo propio |
 | `layerling_hollow_object` | vacía un cuerpo con una pared uniforme |
-| `layerling_cut_out` | recorta un sólido de otro para que encajen: la pieza se queda, una copia ampliada con la holgura se resta del otro cuerpo; con `keepBoth` la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio |
-| `layerling_punch` | troquela el contorno de un sólido, visto a lo largo de x, y o z, en línea recta a través de otro; el troquel se queda y no tiene que tocarlo |
+| `layerling_cut_out` | recorta uno o varios sólidos de otro para que encajen: las piezas se quedan (`partId` o `partIds`) y sus copias ampliadas con la holgura se restan del otro cuerpo; con `keepBoth` (para una pieza) la pieza es una forma de corte y el cuerpo se corta en dos piezas en su sitio; `removeLoose` elimina además las piezas sueltas que quedan dentro de un cortador hueco |
+| `layerling_punch` | troquela el contorno de un sólido, visto a lo largo de x, y o z, de lado a lado en otro o hasta `depth` mm; el troquel se queda y no tiene que tocarlo; en cortes pasantes, `removeLoose` elimina los núcleos sueltos dentro de un contorno hueco |
+| `layerling_break_bricks` | rompe un muro de ladrillos sueltos donde lo cubre otro cuerpo, hasta dejarlo en ruina |
 | `layerling_offset_object` | desfasa todas las caras de un cuerpo para la holgura de un ajuste: lo agranda o reduce, o añade la copia agrandada como orificio, o mueve solo los lados |
 | `layerling_list_faces` | lista las caras de un cuerpo exacto |
 | `layerling_delete_faces` | elimina caras y cierra el hueco |
@@ -152,16 +157,24 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_create_tool_insert` | crea una bandeja con alojamientos ajustados a las herramientas, como {{ui:shape.toolInsert}} en la biblioteca de formas: a partir de una foto de las herramientas sobre una hoja de papel (A4, Letter y otros tamaños, o indicando las esquinas de la hoja) o de un dibujo SVG, con el espacio alrededor de las herramientas, la profundidad de los alojamientos, el fondo, los huecos para los dedos, y como bloque para una caja o un cajón o como caja Gridfinity |
 | `layerling_create_sbc_board` | coloca una placa SBC a tamaño real, como {{ui:shape.sbcBoard}} en la biblioteca de formas: 27 placas entre las que se incluyen Raspberry Pi, Pico, Arduino, ESP32 y BIGTREETECH Pi, con orificios y conectores, la holgura alrededor de los conectores del borde, la posición y como orificio para recortar una caja |
 | `layerling_create_fan` | coloca un ventilador a tamaño real, como {{ui:shape.fan}} en la biblioteca de formas: 16 ventiladores radiales y axiales (como el radial 5015 o el axial 30 x 10); la entrada, la salida y los agujeros de tornillo pueden sobresalir para atravesar una pared |
+| `layerling_create_stepper_motor` | coloca un motor paso a paso a tamaño real, como {{ui:shape.stepperMotor}} en la biblioteca de formas: NEMA 17 con un cuerpo de 20, 34, 40, 48 o 60 mm; el resalte de centrado, los agujeros de tornillo y el conector pueden sobresalir para atravesar una pared |
+| `layerling_create_linear_rail` | coloca un raíl lineal a tamaño real, como {{ui:shape.linearRail}} en la biblioteca de formas - MGN9 o MGN12, de 50 a 1500 mm de largo; como orificio corta su asiento y sus agujeros de tornillo |
+| `layerling_create_linear_carriage` | coloca el carro de un raíl así - MGN9C, MGN9H, MGN12C o MGN12H; con `rail` va sobre ese raíl y se desliza por él |
 | `layerling_create_folding_handle` | coloca un asa abatible, como {{ui:shape.foldingHandle}} en la biblioteca de formas: impresa en su sitio con soportes y pasadores, sobre una cara o empotrada en una bandeja propia |
+| `layerling_create_french_cleat` | coloca un French cleat, como {{ui:shape.frenchCleat}} en la biblioteca de formas: un listón para la pared, uno para el objeto o ambos, con bisel y agujeros de tornillo avellanados |
 | `layerling_create_energy_chain` | coloca una cadena portacables, como {{ui:shape.energyChain}} en la biblioteca de formas: sus eslabones en espiral impresos de una pieza, 10 × 15 o 15 × 20, con terminales y puertas si se quiere |
-| `layerling_reference_image` | añade una imagen de referencia a partir de una imagen, como hace {{ui:import.referenceImage}}, o mueve, gira, calibra (dos puntos de la imagen y su distancia real), difumina o bloquea una: una guía que nunca se exporta ni se imprime; `trace` convierte su parte oscura o clara en un cuerpo de boceto apoyado sobre ella |
+| `layerling_reference_image` | añade una imagen de referencia a partir de una imagen, como hace {{ui:import.referenceImage}}, o mueve, gira, calibra (dos puntos de la imagen y su distancia real), difumina o bloquea una: una guía que nunca se exporta ni se imprime; `trace` convierte su parte oscura o clara en un cuerpo de boceto apoyado sobre ella; con `paint` pinta la imagen en los cuerpos |
 | `layerling_measure_section` | mide en un plano de corte entre dos puntos que se ajustan al contorno: grosores de pared, holguras, ajustes |
 | `layerling_show_overhangs` | activa o desactiva el rayado de voladizos, fija el ángulo e indica para cada cuerpo la superficie que necesitaría soportes |
 | `layerling_estimate_print` | calcula el volumen, el peso y el filamento de la selección o del diseño entero: para un cuerpo macizo y, como estimación aproximada, con paredes y relleno, igual que la ventana de exportación |
-| `layerling_check_clearance` | comprueba antes de imprimir qué piezas se solapan, se tocan o quedan más cerca que una holgura mínima, también las piezas separadas de un mismo objeto |
+| `layerling_check_clearance` | comprueba antes de imprimir qué piezas se solapan, se tocan o quedan más cerca que una holgura mínima, también las piezas separadas de un mismo objeto, y cuánto espacio tiene al lado una tapa cerrada |
+| `layerling_fit_piece` | recorta de dos piezas el lugar donde una entra en la otra, como dos piezas pequeñas para imprimir antes (Crear pieza de prueba) |
 | `layerling_printer_play` | lee, fija o borra la holgura de la impresora ({{ui:workspace.printerPlay}} en los ajustes) y coloca la prueba de ajuste que la mide |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | comprueba antes de imprimir qué saldría mal: paredes demasiado finas para la boquilla, piezas flotantes, poco contacto con la placa, voladizos y mallas abiertas |
 | `layerling_check_layers` | corta la impresión en capas y enumera capa a capa lo que saldría mal: voladizos, zonas sin apoyo, puentes, paredes finas, islas pequeñas, una pieza dentro de la cama (Análisis de impresión) |
+| `layerling_final_check` | el último paso antes de que la IA dé un diseño por terminado: ejecuta las tres comprobaciones (holgura, impresión, capas) en todos los objetos visibles, compara las medidas pedidas e indica qué está mal, qué queda por decidir y qué no se ha comprobado |
 | `layerling_split_bolt` | divide un tornillo o varilla roscada a lo largo por su eje y tumba las dos mitades sobre su cara de corte para imprimir, opcionalmente con pasadores de centrado |
 | `layerling_add_reference_points` | marca puntos de referencia (en el centro, las esquinas o los puntos medios de las aristas de los objetos, o en posiciones exactas) a los que se ajustan las formas |
 | `layerling_list_reference_points` | lista los puntos de referencia con sus id y posiciones |
@@ -175,19 +188,19 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_update_note` | cambia una nota o la responde; una respuesta cierra el encargo |
 | `layerling_remove_notes` | borra notas por id |
 | `layerling_inspect_errors` | muestra el último mensaje y el último error, además de los mensajes y errores de la sesión |
-| `layerling_wrap_around_cylinder` | envuelve un cuerpo plano, como un SVG o un texto, alrededor de un cilindro, hacia fuera o hacia dentro como grabado |
+| `layerling_wrap_around_cylinder` | envuelve un cuerpo plano, como un SVG o un texto, alrededor de un cilindro, hacia fuera o hacia dentro como grabado; con `ids`, varios cuerpos juntos alrededor de un mismo eje |
 | `layerling_take_rotation_as_zero` | toma como cero la posición actual de una malla girada: el cuerpo no se mueve, sus ángulos son 0; un grupo simple se vuelve a agrupar donde está, sus piezas conservan sus medidas; con `point` y `normal` de una cara plana, alinea el marco con esa cara sin mover el cuerpo (también en 0°) |
 | `layerling_texture_surface` | aplica una textura de superficie a un cuerpo: estrías, moleteado, panal o bultos, para un mejor agarre o por estética, y la cambia o la quita después |
 | `layerling_simplify_mesh` | reduce el número de triángulos de una malla importada, a un porcentaje o a un número de triángulos |
 | `layerling_make_exact` | convierte una malla importada en un cuerpo CAD exacto: planos, cilindros, conos, esferas y toros pasan a ser caras reales, para redondear aristas limpiamente y que STEP las lleve |
 | `layerling_save_custom_shape` | guarda cuerpos como forma personalizada, en el servidor o en el navegador, para insertarlos en otros diseños |
-| `layerling_new_design_from_selection` | crea un nuevo diseño solo con los cuerpos seleccionados (o `ids`), dejando intacto el diseño abierto |
+| `layerling_new_design_from_selection` | crea un nuevo diseño solo con los cuerpos seleccionados (o `ids`), manteniendo la vista actual; el parámetro opcional `remove: true` quita los cuerpos copiados del diseño abierto en un solo paso de deshacer tras guardarlo |
 | `layerling_list_custom_shapes` | lista las formas personalizadas del servidor y del navegador |
 | `layerling_insert_custom_shape` | inserta una forma personalizada en el diseño abierto, en un punto x/z si quieres |
 | `layerling_delete_custom_shape` | elimina una forma personalizada; los cuerpos ya insertados se quedan |
 | `layerling_show_workplane` | oculta y muestra la placa con su cuadrícula, por ejemplo para una captura de la parte de abajo (solo la vista) |
 | `layerling_focus_mode` | activa y desactiva el modo concentración: oculta la fila del título y el pie de página para tener más espacio (solo el marco del editor) |
-| `layerling_view_mode` | activa y desactiva la vista previa (barras y paneles fuera, el plano de trabajo se queda) o la presentación (solo el modelo, a pantalla completa) |
+| `layerling_view_mode` | activa y desactiva la vista previa (barras y paneles fuera, el plano de trabajo se queda) o la presentación (solo el modelo, a pantalla completa); guarda una vuelta como vídeo o GIF animado; da a la presentación un fondo propio; muestra un texto junto al modelo; separa las piezas en una vista de despiece |
 | `layerling_detail_level` | lee o fija el nivel de detalle del editor o del boceto: cuántas ayudas se dibujan alrededor del modelo (solo la vista) |
 | `layerling_set_section_view` | abre la vista en corte por un plano para mirar dentro (solo la vista: no se corta nada) |
 | `layerling_measurements` | muestra u oculta las mediciones de la cinta métrica y las lista con sus longitudes, y oculta o muestra las medidas alrededor de la selección como [[Q]], y escribe una longitud para una de ellas, que mueve el cuerpo de su extremo como un clic en su número |

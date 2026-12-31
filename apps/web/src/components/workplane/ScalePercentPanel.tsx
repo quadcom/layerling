@@ -4,11 +4,12 @@ import { Check, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import { formatLengthMm, formatMeasurementNumber, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { MODEL_SCALE_PRESETS, MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, modelScalePercentInRange, type ModelScaleAxis } from "@/lib/modelScale";
 import { isUnchangedPercent, SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type ScalePercentSettings = {
@@ -46,9 +47,9 @@ function realSizeUnit(workspace: WorkplaneWorkspaceSettings) {
     : { label: "m", millimetres: 1000, parseWorkspace: { units: "Metric (Default)", scale: "1:1000 (meters)" } as const };
 }
 
-/** 87, 22.5: no trailing zeros. */
+/** 87, 22.5 (22,5 in German): no trailing zeros. */
 function formatRatio(ratio: number) {
-  return String(Math.round(ratio * 100) / 100);
+  return shownNumber(Math.round(ratio * 100) / 100);
 }
 
 /**
@@ -115,6 +116,7 @@ export function ScalePercentPanel({
               aria-checked={settings.by === option}
               className={settings.by === option ? "active" : ""}
               title={t(`scalePercent.by.${option}Hint`)}
+              {...settingHintProps(t(`scalePercent.by.${option}`), t(`scalePercent.by.${option}Hint`))}
               onClick={() => onChange({ by: option })}
             >
               {t(`scalePercent.by.${option}`)}
@@ -126,6 +128,7 @@ export function ScalePercentPanel({
       {settings.by === "percent" ? (
         <EdgeModifierSlider
           label={t("scalePercent.percent")}
+          hint={t("scalePercent.help")}
           value={settings.percent}
           min={SCALE_PERCENT_MIN}
           max={SCALE_PERCENT_MAX}
@@ -144,7 +147,7 @@ export function ScalePercentPanel({
 
       {count > 1 ? (
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("scalePercent.mode")}>
-          <span>{t("scalePercent.mode")}</span>
+          <span {...settingHintProps(t("scalePercent.mode"), t("scalePercent.modeHint"))}>{t("scalePercent.mode")}</span>
           <div className="shell-opening-options">
             {MODES.map((option) => (
               <button
@@ -197,7 +200,7 @@ function ModelScaleFields({
   const percent = scalePercentToApply(settings, selectionSize);
   const inRange = modelScalePercentInRange(percent);
   const unit = lengthDisplayUnit(workspace).label;
-  const scaled = (value: number) => formatLengthMm(value * percent / 100, workspace.accuracy, workspace);
+  const scaled = (value: number) => shownNumber(formatLengthMm(value * percent / 100, workspace.accuracy, workspace));
   // Enter in a field applies at once, with the value just typed (#760).
   const applyWith = (patch: Partial<ScalePercentSettings>) => {
     const next = scalePercentToApply({ ...settings, ...patch }, selectionSize);
@@ -206,7 +209,7 @@ function ModelScaleFields({
   return (
     <>
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("scalePercent.scalePresets")}>
-        <span>{t("scalePercent.scalePresets")}</span>
+        <span {...settingHintProps(t("scalePercent.scalePresets"), t("scalePercent.scalePresetsHint"))}>{t("scalePercent.scalePresets")}</span>
         <div className="shell-opening-options model-scale-presets">
           {MODEL_SCALE_PRESETS.map((preset) => {
             const active = Math.abs(settings.ratio - preset.ratio) < 1e-9;
@@ -228,6 +231,7 @@ function ModelScaleFields({
 
       <EdgeModifierSlider
         label={t("scalePercent.ratio")}
+        hint={t("scalePercent.ratioHint")}
         value={settings.ratio}
         min={MODEL_SCALE_RATIO_MIN}
         max={MODEL_SCALE_RATIO_MAX}
@@ -241,7 +245,7 @@ function ModelScaleFields({
       />
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("scalePercent.original")}>
-        <span>{t("scalePercent.original")}</span>
+        <span {...settingHintProps(t("scalePercent.original"), t("scalePercent.originalHint"))}>{t("scalePercent.original")}</span>
         <div className="shell-opening-options">
           {[false, true].map((useRealSize) => (
             <button
@@ -262,7 +266,7 @@ function ModelScaleFields({
       {settings.useRealSize ? (
         <>
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("scalePercent.axis")}>
-            <span>{t("scalePercent.axis")}</span>
+            <span {...settingHintProps(t("scalePercent.axis"), t("scalePercent.axisHint"))}>{t("scalePercent.axis")}</span>
             <div className="shell-opening-options">
               {AXES.map((axis) => (
                 <button
@@ -281,6 +285,7 @@ function ModelScaleFields({
           </div>
           <EdgeModifierSlider
             label={t("scalePercent.realSize")}
+            hint={t("scalePercent.original.realSizeHint")}
             value={settings.realSize / real.millimetres}
             min={0.001}
             max={100_000}
@@ -303,7 +308,7 @@ function ModelScaleFields({
             depth: scaled(selectionSize.depth),
             height: scaled(selectionSize.height),
             unit,
-            percent: formatMeasurementNumber(percent, 2),
+            percent: shownNumber(formatMeasurementNumber(percent, 2)),
           })
           : t("scalePercent.errorPercent")}
       </p>

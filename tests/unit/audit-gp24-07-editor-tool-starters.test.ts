@@ -28,7 +28,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
 
     // The #227 reopen effect must never refuse after a treatment has already been taken back or applied.
     const editEffect = sliceBetween(src, '// The body is back after an "Edit" (#227):', "const prepareCadModifierForMcp = useCallback(");
-    expect(editEffect).toContain("startEdgeModifier(request.preset.kind, { allowBusy: true })");
+    expect(editEffect).toContain("startEdgeModifier(request.preset.kind, { allowBusy: true, looseParts: request.preset.looseParts, wallsSettled: true })");
 
     const startLid = sliceBetween(src, "const startLidTool = useCallback(", "const applyLidTool = useCallback(");
     expect(startLid).not.toContain("setMoldTool(null)");
@@ -58,6 +58,12 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         start: "const startFlexiTool = useCallback(",
         end: "const applyFlexiTool = useCallback(",
         mustContain: ["busyBodyPanel", 'closeConflictingTools("flexi")'],
+      },
+      {
+        name: "startJigsawTool",
+        start: "const startJigsawTool = useCallback(",
+        end: "const applyJigsawTool = useCallback(",
+        mustContain: ["busyBodyPanel", 'closeConflictingTools("jigsaw")'],
       },
       {
         name: "startMoldTool",
@@ -174,14 +180,16 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
     expect(shellBranch).toContain('closeConflictingTools("shell")');
     expect(offsetBranch).toContain('closeConflictingTools("shell")');
 
-    // "Simplify now" action in the large-mesh notice must check busyBodyPanelRef and close conflicting tools first.
-    const simplifyNow = sliceBetween(src, 'label: t("status.largeMeshesSimplify")', "also: guide,");
+    // "Simplify now" in the large-mesh notice goes through openSimplifyFor, which checks busyBodyPanelRef and closes
+    // conflicting tools first.
+    expect(sliceBetween(src, 'label: t("status.largeMeshesSimplify")', "also: guide,")).toContain("run: () => openSimplifyFor(heaviest.id)");
+    const simplifyNow = sliceBetween(src, "const openSimplifyFor = useCallback(", "}, [closeConflictingTools]);");
     expect(simplifyNow).toContain("if (busyBodyPanelRef.current)");
     expect(simplifyNow).toContain('closeConflictingTools("simplify")');
-    expect(simplifyNow.indexOf('closeConflictingTools("simplify")')).toBeLessThan(simplifyNow.indexOf("setSimplifyToolId(heaviest.id)"));
+    expect(simplifyNow.indexOf('closeConflictingTools("simplify")')).toBeLessThan(simplifyNow.indexOf("setSimplifyToolId(id)"));
   });
 
-  it("scopes busyBodyPanel to the 9 GP23-04 busy-preserving panels and guards all 9 newly excluded panels", () => {
+  it("includes all busy body, deleteFace, and face-action panels in busyBodyPanel and guards all newly excluded panels", () => {
     const src = editorSource();
 
     const busyHelper = sliceBetween(src, "const busyBodyPanel =", "const closeConflictingTools = useCallback(");
@@ -190,23 +198,20 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "lidTool?.busy",
       "moldTool?.busy",
       "flexiTool?.busy",
+      "jigsawTool?.busy",
       "cableTool?.busy",
       "cookieCutterTool?.busy",
       "adapterTool?.busy",
       "cutOutTool?.busy",
       "punchTool?.busy",
       "deleteFaceTool?.busy",
-    ]) {
-      expect(busyHelper, `busyBodyPanel missing ${busy}`).toContain(busy);
-    }
-    for (const faceBusy of [
       "holePatternTool?.busy",
       "faceTool?.busy",
       "supportRibTool?.busy",
       "stencilBridgeTool?.busy",
       "threadInsertTool?.busy",
     ]) {
-      expect(busyHelper, `busyBodyPanel should not include ${faceBusy}`).not.toContain(faceBusy);
+      expect(busyHelper, `busyBodyPanel missing ${busy}`).toContain(busy);
     }
 
     const closeHelper = sliceBetween(src, "const closeConflictingTools = useCallback(", "const modifierAvailableEdgeIds");
@@ -215,6 +220,7 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "setLidTool(",
       "setMoldTool(",
       "setFlexiTool(",
+      "setJigsawTool(",
       "setCookieCutterTool(",
       "setAdapterTool(",
       "setCableTool(",
@@ -230,10 +236,10 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
       "setLayFlatPickMode(false)",
       "setAlignFramePickMode(false)",
       "setMateTool(null)",
-      "setHolePatternTool(null)",
-      "setFaceTool(null)",
-      "setSupportRibTool(null)",
-      "setStencilBridgeTool(null)",
+      "setHolePatternTool((current) =>",
+      "setFaceTool((current) =>",
+      "setSupportRibTool((current) =>",
+      "setStencilBridgeTool((current) =>",
       "setPaintTool(null)",
       "setThreadInsertTool((current) =>",
       "invalidateCadModifierSession()",
@@ -252,6 +258,12 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
       {
+        name: "jigsawTool",
+        start: "// The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.\n  useEffect(() => {\n    const otherToolOpen = Boolean(\n      layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool\n      || splitSession || edgeModifier || simplifyToolId || shellTool || lidTool || moldTool || flexiTool || cableTool || cookieCutterTool",
+        end: "const exactLid = useCallback(",
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
+      },
+      {
         name: "moldTool",
         start: "// The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.\n  useEffect(() => {\n    const otherToolOpen = Boolean(",
         end: "const searchCableChannel = useCallback(",
@@ -261,31 +273,31 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
         name: "shellTool",
         start: "// A selected body locked (Ctrl+L, Ctrl+Shift+L, MCP), hidden or removed while the panel is open closes it as well",
         end: "const replaceRebuiltShape = useCallback(",
-        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "lidTool", "moldTool", "flexiTool", "jigsawTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "cableTool",
         start: "// The panel belongs to the one body it was opened for; another selection or conflicting tool closes it.",
         end: "const cableErrorMessage =",
-        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cookieCutterTool", "adapterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "jigsawTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "cookieCutterTool",
-        start: "// The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.\n  useEffect(() => {\n    const otherToolOpen = Boolean(\n      layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool\n      || splitSession || edgeModifier || simplifyToolId || shellTool || flexiTool || lidTool || moldTool || cableTool",
+        start: "// The panel belongs to the bodies it was opened for; another selection or conflicting tool closes it.\n  useEffect(() => {\n    const otherToolOpen = Boolean(\n      layFlatPickMode || alignMode || mirrorMode || pivotPickMode || alignFramePickMode || arrayTool || scalePercentTool\n      || splitSession || edgeModifier || simplifyToolId || shellTool || flexiTool || jigsawTool || lidTool || moldTool || cableTool",
         end: "const refuseOpenGroupStep = useCallback(",
-        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "simplifyToolId", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "jigsawTool", "cableTool"],
       },
       {
         name: "simplifyToolId",
         start: "// The panel belongs to one body; with another selection or conflicting tool it has nothing to show and goes.",
         end: "const applyCustomFontToSelection = useCallback(",
-        mustCheck: ["arrayTool", "scalePercentTool", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
+        mustCheck: ["arrayTool", "scalePercentTool", "edgeModifier", "splitSession", "shellTool", "lidTool", "moldTool", "flexiTool", "jigsawTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
       {
         name: "arrayTool and scalePercentTool",
         start: "// A pattern belongs to the selection it was opened for, and so does scaling by percent.",
         end: "const toggleArrayTool = useCallback(",
-        mustCheck: ["edgeModifier", "splitSession", "simplifyToolId", "shellTool", "lidTool", "moldTool", "flexiTool", "cableTool", "cookieCutterTool", "adapterTool"],
+        mustCheck: ["edgeModifier", "splitSession", "simplifyToolId", "shellTool", "lidTool", "moldTool", "flexiTool", "jigsawTool", "cableTool", "cookieCutterTool", "adapterTool"],
       },
     ];
 

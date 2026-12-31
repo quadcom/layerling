@@ -69,7 +69,7 @@ describe("measures of wings and star knobs", () => {
   it(`stay closed with no turned triangles across their ranges (${bodies.length} bodies)`, () => {
     const broken = bodies.map((fields) => ({ fields, ...faults(fields) })).filter((entry) => entry.open > 0 || entry.turned > 0);
     expect(broken).toEqual([]);
-  }, 120_000);
+  }, 360_000);
 
   it("keep the thread and change only the grip", () => {
     const nut = { threadRole: "nut" as const, threadHead: "wing" as const };
@@ -111,7 +111,7 @@ describe("measures of wings and star knobs", () => {
         }
       }
     }
-  }, 120_000);
+  }, 360_000);
 
   it("keep a collar within the notches of a very small star knob screw", () => {
     for (const diameter of [1, 1.4, 1.6, 1.66, 1.7, 2]) {

@@ -98,7 +98,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_move_object` | przenosi obiekt w inne miejsce na liście obiektów |
 | `layerling_shape_settings` | podaje ustawienia jednego lub kilku rodzajów kształtów wraz z jednostkami i granicami; AI sprawdza je, zanim je ustawi |
 | `layerling_create_shape` | tworzy kształt: prostopadłościan, walec, tekst (także na łuku), gwint, koło zębate, bryłę ze szkicu i wszystkie pozostałe |
-| `layerling_import_file` | importuje plik tak jak okno importu, kolorowy OBJ albo 3MF jako jedną bryłę na kolor, 3MF z kilkoma obiektami jako jedną bryłę na obiekt |
+| `layerling_import_file` | importuje plik tak jak okno importu, kolorowy OBJ albo 3MF jako jedną bryłę na kolor, 3MF z kilkoma obiektami jako jedną bryłę na obiekt, bryłę zamkniętą dopiero ze wszystkimi kolorami razem jako jedną pomalowaną bryłę |
 | `layerling_add_font` | dodaje własną czcionkę do tekstu z pliku TrueType, OpenType albo WOFF. Zostaje w przeglądarce, a projekt zachowuje tylko litery od A do Z, od a do z i pozostałe, których używa |
 | `layerling_list_fonts` | wypisuje wbudowane i własne czcionki z identyfikatorem i nazwą |
 | `layerling_import_mesh` | wprowadza siatkę trójkątów do projektu |
@@ -112,7 +112,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_magnet_pocket` | wycina gniazdo na okrągły magnes (od 2 × 1 do 12 × 3 mm lub własny rozmiar) z węższym wgłębieniem na klej pod spodem w płaskiej ścianie lub zewnętrznej ściance walca albo rury, po tej samej kontroli, oraz to samo gniazdo naprzeciwko w przylegającej części; każde zostaje otworem zgrupowanym ze swoją częścią |
 | `layerling_sweep_sketch` | prowadzi prostokątny albo okrągły przekrój wzdłuż ścieżki z punktów jako jedną dokładną bryłę. Zamknięta ścieżka daje pierścień |
 | `layerling_push_face` | wypycha płaską ścianę na zewnątrz albo wycina w niej kieszeń, albo kilka ścian jednej bryły naraz (`targetFaces`), z odsunięciem od krawędzi i promieniem narożników. Nowa część to bryła ze szkicu zgrupowana z bryłą albo, z `separate`, osobna wolna bryła |
-| `layerling_paint` | maluje części bryły własnymi kolorami do druku w wielu kolorach (Malowanie): wypełnienie ściany do ostrych krawędzi, okrągła plama, pociągnięcie pędzlem wzdłuż ścieżki, poziomy pas na wysokości, lasso w płaskim widoku albo wypełnienie drobnych plamek; gumka, usuń wszystko; zapisywane z bryłą i zapisywane w 3MF jako pomalowane ściany |
+| `layerling_paint` | maluje części bryły własnymi kolorami do druku w wielu kolorach (Malowanie): wypełnienie ściany do ostrych krawędzi, okrągła plama, pociągnięcie pędzlem wzdłuż ścieżki, poziomy pas na wysokości, lasso w płaskim widoku albo wypełnienie drobnych plamek; gumka, usuń wszystko; zapisywane z bryłą i zapisywane w 3MF jako pomalowane ściany; zamiana jednego koloru na inny wszędzie |
 | `layerling_support_rib` | stawia cienkie żebro podporowe pod dolną ścianą części drukowanej pochyloną na krawędzi, z mostkami o wysokości jednej warstwy (Żebro podporowe) |
 | `layerling_stencil_bridges` | utrzymuje części płyty z tekstem wyciętym na wylot, które by wypadły, mostkami zgrupowanymi z płytą, o podanej szerokości i wysokości (Mostki szablonu) |
 | `layerling_mate_faces` | przykłada ścianę jednego obiektu do ściany drugiego, ściana do ściany albo na równo, ustawia dwie okrągłe ściany na jednej osi albo przesuwa punkt (lub do trzech par punktów) na punkty docelowe |
@@ -125,21 +125,26 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_boolean_cut` | wycina otworami materiał z brył |
 | `layerling_intersect_objects` | zostawia tylko to, co obiekty mają wspólnego (część wspólna) |
 | `layerling_hull_objects` | owija obiekty jedną wypukłą bryłą, jak folią termokurczliwą (otoczka) |
+| `layerling_blend_objects` | sprawia, że obiekty łagodnie przechodzą jeden w drugi, z zaokrąglonym wypełnieniem (Stapianie) |
 | `layerling_make_adapter` | tworzy adapter między dwiema bryłami: nową bryłę od końca jednej do końca drugiej, pełną albo z przelotem (Adapter) |
 | `layerling_cookie_cutter` | robi z obiektów foremkę do ciastek: ściankę z ostrzem i kołnierz wokół odbitego konturu (Foremka do ciastek) |
 | `layerling_flexi_joints` | tnie płaską bryłę na ogniwa z przegubami drukowanymi w miejscu, które wychylają się na boki lub składają w górę i w dół (Przeguby flexi) |
+| `layerling_jigsaw_puzzle` | tnie płaską bryłę o dowolnym obrysie na elementy puzzli, razem z kolorami i wypukłymi częściami, na życzenie z ramką i numerami na odwrocie (Puzzle) |
 | `layerling_make_lid` | robi pokrywkę do bryły otwartej u góry: wciskaną, nakładaną albo płaską, z wybranym pasowaniem i z magnesami, jeśli chcesz (Pokrywka) |
 | `layerling_make_mold` | tworzy formę albo matrycę z wzorca: dwuczęściową formę do odlewania (także w czterech częściach, zalewaną przez podział, z otworem na knot), skrzynkę do silikonu, cienką formę silikonową ze skorupą, formę z rdzeniem do naczynia, dwie wanienki do odlania połówek formy, gipsową formę z części do odlewania z masy lejnej z drukowanymi skrzynkami do ich zalania, formę otwartą albo stempel i matrycę do cienkiego materiału; podaje też proporcje mieszania (Forma i matryca) |
+| `layerling_bar_between_points` | tworzy pręt między dwoma punktami, walec o podanej średnicy i długości, o jaką wychodzi poza każdy punkt (Pręt wzdłuż pomiaru) |
 | `layerling_make_cable_channel` | prowadzi okrągły kanał na kabel przez bryłę, od wejścia do wyjścia, i sam znajduje drogę łagodnymi łukami (Kanał na kabel) |
-| `layerling_loft_sketches` | łączy dwie bryły ze szkicu w przejście od jednego konturu do drugiego (Przejście między szkicami) |
+| `layerling_loft_sketches` | łączy od 2 do 12 brył ze szkicu w przejście, proste od obrysu do obrysu albo gładkie przez wszystkie (Przejście między szkicami) |
 | `layerling_separate_parts` | rozdziela kształt na jego luźne części, bryłę ze szkicu na jedną bryłę na kontur |
 | `layerling_split_objects` | przecina bryły albo otwory na dwie części płaszczyzną |
 | `layerling_list_edges` | wypisuje prawdziwe krawędzie CAD obiektu |
 | `layerling_apply_edge_treatment` | fazuje albo zaokrągla wybrane krawędzie |
 | `layerling_change_edge_treatment` | nadaje istniejącej fazie albo zaokrągleniu inny wymiar; nowsze są nakładane ponownie |
+| `layerling_add_moulding` | układa gzyms, listwę przypodłogową lub ramę wzdłuż wybranych krawędzi, jako osobną bryłę |
 | `layerling_hollow_object` | drąży bryłę z równą ścianką |
-| `layerling_cut_out` | wycina jedną bryłę z drugiej, aby do siebie pasowały: część zostaje, kopia powiększona o luz jest odejmowana od drugiej bryły; z `keepBoth` część jest kształtem tnącym, a bryła zostaje przecięta na dwie części na miejscu |
-| `layerling_punch` | wykrawa zarys jednej bryły, widziany wzdłuż x, y lub z, na wylot przez drugą; stempel zostaje i nie musi jej dotykać |
+| `layerling_cut_out` | wycina jedną lub więcej brył z innej, aby do siebie pasowały: części zostają (`partId` lub `partIds`), a kopie powiększone o luz są odejmowane od drugiej bryły; z `keepBoth` (dla jednej części) część jest kształtem tnącym, a bryła zostaje przecięta na dwie części na miejscu; `removeLoose` usuwa również luźne kawałki pozostawione wewnątrz pustego kształtu tnącego |
+| `layerling_punch` | wykrawa zarys jednej bryły, widziany wzdłuż x, y lub z, na wylot przez drugą lub na głębokość `depth` mm; stempel zostaje i nie musi jej dotykać; przy przebijaniu na wylot `removeLoose` usuwa luźne rdzenie wewnątrz pustego obrysu |
+| `layerling_break_bricks` | burzy mur z luźnymi cegłami tam, gdzie zakrywa go inna bryła, aż do ruiny |
 | `layerling_offset_object` | odsuwa wszystkie ściany bryły na luz pasowania: powiększa lub zmniejsza ją albo dodaje powiększoną kopię jako otwór albo przesuwa tylko boki |
 | `layerling_list_faces` | wypisuje ściany dokładnej bryły |
 | `layerling_delete_faces` | usuwa ściany i zamyka lukę |
@@ -152,16 +157,24 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_create_tool_insert` | tworzy tackę z gniazdami dopasowanymi do narzędzi, jak {{ui:shape.toolInsert}} w bibliotece kształtów: ze zdjęcia narzędzi na kartce papieru (A4, Letter i inne rozmiary albo z podanymi rogami kartki) lub z rysunku SVG, z miejscem wokół narzędzi, głębokością gniazd, dnem, wgłębieniami na palec, jako blok do pudełka lub szuflady albo jako pojemnik Gridfinity |
 | `layerling_create_sbc_board` | wstawia płytkę SBC w rzeczywistym rozmiarze, jak {{ui:shape.sbcBoard}} w bibliotece kształtów: 27 płytek, w tym Raspberry Pi, Pico, Arduino, ESP32 i BIGTREETECH Pi, z otworami i złączami, luzem wokół złączy na krawędzi, położeniem i jako otwór do wycięcia obudowy |
 | `layerling_create_fan` | wstawia wentylator w rzeczywistym rozmiarze, jak {{ui:shape.fan}} w bibliotece kształtów: 16 dmuchaw promieniowych i wentylatorów osiowych (takich jak promieniowy 5015 lub osiowy 30 x 10); wlot, wylot i otwory na śruby mogą wystawać, by przeciąć ścianę |
+| `layerling_create_stepper_motor` | wstawia silnik krokowy w rzeczywistym rozmiarze, jak {{ui:shape.stepperMotor}} w bibliotece kształtów: NEMA 17 z korpusem długości 20, 34, 40, 48 lub 60 mm; kołnierz centrujący, otwory na śruby i złącze mogą wystawać, by przeciąć ścianę |
+| `layerling_create_linear_rail` | wstawia szynę liniową w rzeczywistym rozmiarze, jak {{ui:shape.linearRail}} w bibliotece kształtów - MGN9 lub MGN12, o długości od 50 do 1500 mm; jako otwór wycina swoje gniazdo i otwory na śruby |
+| `layerling_create_linear_carriage` | wstawia wózek takiej szyny - MGN9C, MGN9H, MGN12C lub MGN12H; z `rail` siedzi na tej szynie i ślizga się po niej |
 | `layerling_create_folding_handle` | wstawia składany uchwyt do noszenia, jak {{ui:shape.foldingHandle}} w bibliotece kształtów: drukowany od razu z uchami i sworzniami, na ścianie lub wpuszczony we własne korytko |
+| `layerling_create_french_cleat` | wstawia French cleat, jak {{ui:shape.frenchCleat}} w bibliotece kształtów: listwę na ścianę, listwę do przedmiotu albo obie, ze skosem i pogłębionymi stożkowo otworami na śruby |
 | `layerling_create_energy_chain` | wstawia prowadnik kabli, jak {{ui:shape.energyChain}} w bibliotece kształtów: ogniwa w spirali drukowane w jednym kawałku, 10 × 15 lub 15 × 20, na życzenie z końcówkami i drzwiczkami |
-| `layerling_reference_image` | dodaje obraz referencyjny ze zdjęcia, jak {{ui:import.referenceImage}}, albo przesuwa, obraca, kalibruje (dwa punkty obrazu i ich rzeczywista odległość), rozjaśnia lub blokuje go - pomoc, która nigdy nie jest eksportowana ani drukowana; `trace` zamienia jego ciemną lub jasną część w bryłę szkicu stojącą na nim |
+| `layerling_reference_image` | dodaje obraz referencyjny ze zdjęcia, jak {{ui:import.referenceImage}}, albo przesuwa, obraca, kalibruje (dwa punkty obrazu i ich rzeczywista odległość), rozjaśnia lub blokuje go - pomoc, która nigdy nie jest eksportowana ani drukowana; `trace` zamienia jego ciemną lub jasną część w bryłę szkicu stojącą na nim; z `paint` maluje obraz na bryłach |
 | `layerling_measure_section` | mierzy na płaszczyźnie cięcia między dwoma punktami przyciąganymi do konturu: grubość ścianek, szczeliny, pasowania |
 | `layerling_show_overhangs` | włącza albo wyłącza kreskowanie nawisów, ustawia kąt i podaje dla każdej bryły powierzchnię, która wymagałaby podpór |
 | `layerling_estimate_print` | szacuje objętość, masę i filament dla zaznaczenia albo całego projektu: dla pełnej bryły oraz zgrubnie ze ściankami i wypełnieniem, jak okno eksportu |
-| `layerling_check_clearance` | sprawdza przed drukiem, które części nachodzą na siebie, stykają się lub są bliżej niż minimalny luz, także osobne części jednego obiektu |
+| `layerling_check_clearance` | sprawdza przed drukiem, które części nachodzą na siebie, stykają się lub są bliżej niż minimalny luz, także osobne części jednego obiektu, a także ile miejsca ma z boku zamknięta pokrywka |
+| `layerling_fit_piece` | wycina z dwóch części miejsce, w którym wchodzą w siebie, jako dwa małe kawałki do wydrukowania najpierw (Utwórz próbkę pasowania) |
 | `layerling_printer_play` | odczytuje, ustawia lub czyści luz drukarki ({{ui:workspace.printerPlay}} w ustawieniach) i kładzie test pasowania, który go mierzy |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | sprawdza przed drukiem, co poszłoby źle: zbyt cienkie ścianki dla dyszy, części w powietrzu, mały styk z płytą, nawisy i otwarte siatki |
 | `layerling_check_layers` | tnie wydruk na warstwy i warstwa po warstwie wymienia, co pójdzie źle: nawisy, miejsca bez podparcia, mosty, cienkie ścianki, małe wyspy, część w stole (Analiza wydruku) |
+| `layerling_final_check` | ostatni krok, zanim AI uzna projekt za gotowy: uruchamia trzy kontrole (luz, druk, warstwy) na każdym widocznym obiekcie, porównuje żądane wymiary i wymienia, co jest źle, o czym trzeba zdecydować i czego nie sprawdzono |
 | `layerling_split_bolt` | dzieli śrubę lub pręt gwintowany wzdłuż przez oś i kładzie obie połowy na powierzchni cięcia do druku, opcjonalnie z kołkami ustalającymi |
 | `layerling_add_reference_points` | stawia punkty odniesienia (na środku, narożnikach albo środkach krawędzi obiektów albo w dokładnych pozycjach), do których przyciągają się kształty |
 | `layerling_list_reference_points` | wypisuje punkty odniesienia z identyfikatorami i pozycjami |
@@ -175,19 +188,19 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_update_note` | zmienia notatkę lub na nią odpowiada; odpowiedź zamyka prośbę |
 | `layerling_remove_notes` | usuwa notatki według identyfikatora |
 | `layerling_inspect_errors` | pokazuje ostatni komunikat i ostatni błąd oraz komunikaty i błędy sesji |
-| `layerling_wrap_around_cylinder` | owija leżącą płasko bryłę, na przykład SVG albo tekst, wokół walca, na zewnątrz albo do wewnątrz jako grawer |
+| `layerling_wrap_around_cylinder` | owija leżącą płasko bryłę, na przykład SVG albo tekst, wokół walca, na zewnątrz albo do wewnątrz jako grawer; z `ids` kilka brył razem wokół jednej osi |
 | `layerling_take_rotation_as_zero` | przyjmuje obecne położenie obróconej siatki jako zero: bryła zostaje na miejscu, jej kąty wynoszą 0; zwykła grupa zostaje zgrupowana na nowo tam, gdzie stoi, jej części zachowują wymiary; z `point` i `normal` płaskiej ściany zamiast tego wyrównuje ramkę do tej ściany bez przesuwania bryły (również przy 0°) |
 | `layerling_texture_surface` | nakłada na bryłę teksturę powierzchni: rowki, radełkowanie, plaster miodu albo wypustki, dla lepszego chwytu albo wyglądu, a później ją zmienia albo usuwa |
 | `layerling_simplify_mesh` | zmniejsza liczbę trójkątów zaimportowanej siatki, do odsetka w procentach albo do liczby trójkątów |
 | `layerling_make_exact` | zamienia zaimportowaną siatkę w dokładną bryłę CAD: płaszczyzny, walce, stożki, kule i torusy stają się prawdziwymi ścianami, krawędzie zaokrąglają się czysto, a STEP je niesie |
 | `layerling_save_custom_shape` | zachowuje bryły jako własny kształt, na serwerze albo w przeglądarce, żeby wstawiać je do innych projektów |
-| `layerling_new_design_from_selection` | tworzy nowy projekt tylko z zaznaczonych brył (albo `ids`), pozostawiając otwarty projekt bez zmian |
+| `layerling_new_design_from_selection` | tworzy nowy projekt tylko z zaznaczonych brył (albo `ids`), zachowując bieżący widok; opcjonalne `remove: true` po zapisaniu usuwa skopiowane bryły z otwartego projektu w jednym kroku cofania |
 | `layerling_list_custom_shapes` | wypisuje własne kształty na serwerze i w przeglądarce |
 | `layerling_insert_custom_shape` | wstawia własny kształt do otwartego projektu, jeśli chcesz, w miejscu x/z |
 | `layerling_delete_custom_shape` | usuwa własny kształt. Wstawione bryły zostają |
 | `layerling_show_workplane` | ukrywa i pokazuje płytę z siatką, na przykład do zdjęcia spodu (tylko widok) |
 | `layerling_focus_mode` | włącza i wyłącza tryb skupienia: ukrywa wiersz tytułu i stopkę, by zyskać miejsce (tylko ramka edytora) |
-| `layerling_view_mode` | włącza i wyłącza podgląd (paski i panele znikają, płaszczyzna robocza zostaje) lub prezentację (sam model, pełny ekran) |
+| `layerling_view_mode` | włącza i wyłącza podgląd (paski i panele znikają, płaszczyzna robocza zostaje) lub prezentację (sam model, pełny ekran); zapisuje jeden obrót jako wideo lub animowany GIF; nadaje prezentacji własne tło; pokazuje tekst obok modelu; rozsuwa części w widoku rozstrzelonym |
 | `layerling_detail_level` | odczytuje lub ustawia poziom szczegółów edytora albo szkicu: ile pomocy jest rysowanych wokół modelu (tylko widok) |
 | `layerling_set_section_view` | rozcina widok wzdłuż płaszczyzny, żeby zajrzeć do środka (tylko widok, nic nie jest cięte) |
 | `layerling_measurements` | pokazuje lub ukrywa pomiary narzędzia Zmierz i wypisuje je z ich długościami, oraz ukrywa lub pokazuje wymiary wokół zaznaczenia jak [[Q]], a także wpisuje długość dla jednego z nich, co przesuwa bryłę na jego końcu jak kliknięcie liczby |

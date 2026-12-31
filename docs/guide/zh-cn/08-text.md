@@ -7,12 +7,13 @@ summary: 用八种字体或你自己的字体创建凸起或凹刻的文字，�
 
 在形状库中选择 {{ui:shape.text}} 并放置。在右侧的 {{ui:prop.text}} 字段中，输入要显示的内容。下方是各项设置：
 
-- **{{ui:prop.font}}：** 提供八种字体：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（用直线构成的字母）和 Japanese（Zen Maru Gothic）。新文字默认使用 Sans。每种字体都包含 ä、ö、ü、é 等带重音的字母和 € 符号，也包含假名、常用汉字以及姓名中许多生僻字，例如 澤、槇 和 檜：日文姓名在每种字体和名牌上都能正常显示。首次用到日文字符时才会下载（生僻汉字位于第二个文件，只有文字中用到时才下载），因此这类文字会短暂显示为问号。之后它们会保存在电脑上，从那时起日文离线也能使用。中文也能使用：简体和繁体汉字（例如 说明书 和 說明書）来自 Resource Han Rounded 字体，存放在另外几个文件中，下载方式相同，只下载文字用到的那些。你自己的字体会显示在最上面，见下文[你自己的字体](#your-own-fonts)。
-- **{{ui:nameTag.letterSize}}：** 从上方看字母的大小；{{ui:prop.height}} 决定字母的厚度。滑块最高到 60 mm；更大的字母可以直接输入数值，最高可达 400 mm。
-- **{{ui:prop.height}}：** 文字高出表面的距离。
+- **{{ui:prop.font}}：** 提供八种字体：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（用直线构成的字母）和 Japanese（Zen Maru Gothic）。新文字默认使用 Sans。每种字体都包含 ä、ö、ü、é 等带重音的字母和 € 符号，也包含假名、常用汉字以及姓名中许多生僻字，例如 澤、槇 和 檜：日文姓名在每种字体和名牌上都能正常显示。首次用到日文字符时才会下载（生僻汉字位于第二个文件，只有文字中用到时才下载），因此这类文字会短暂显示为问号。之后它们会保存在电脑上，从那时起日文离线也能使用。中文也能使用：简体和繁体汉字（例如 说明书 和 說明書）来自 Resource Han Rounded 字体，存放在另外几个文件中，下载方式相同，只下载文字用到的那些。你自己的字体会显示在最上面，见下文[你自己的字体](#your-own-fonts)。想让每个新文字都以另一种字体开始（也可以是你自己的字体），在一个文字上选好它，再点击{{ui:inspector.saveDefaults}}。
+如果所选字体缺少某个字符而改画问号，{{ui:prop.font}} 下方的提示会列出缺少的字符。
+- **{{ui:nameTag.letterSize}}：** 从上方看，字母在平台上的大小（X 和 Y 方向），从大写字母的底部量到顶部。选中的文字旁边也会显示这个大小：点击它即可输入另一个数值。滑块最高到 60 mm；更大的字母可以直接输入数值，最高可达 400 mm。
+- **{{ui:prop.height}}：** 字母的厚度（Z 方向），也就是文字高出表面的距离。
 - **{{ui:prop.bevel}}：** 将字母边缘做成圆角，看起来更柔和。用 {{ui:prop.segments}} 决定分成多少段。
-- **{{ui:nameTag.letterEdge}}：** 对字母的顶边做圆角或倒角，就像名牌上那样：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过文字高度，且不超过 5 mm）。它比 {{ui:prop.bevel}} 影响更远，但只到笔画宽度允许的范围：当笔画比尺寸的两倍还窄时，边缘会终止于一个更窄的顶面。底面保持平整，因此单个字母可以之后再粘上去。选择边处理时，它会取代 {{ui:prop.bevel}}。
-- **{{ui:prop.textEdgeSide}}：** 选择边处理后出现：{{ui:prop.textEdgeSide.top}}（默认，底面如上所述保持平整）、{{ui:prop.textEdgeSide.bottom}} 或 {{ui:prop.textEdgeSide.both}}。底部适用于把文字当作孔，从另一个物体中切出凹陷字母：{{ui:nameTag.edge.chamfer}} 与切入深度一样大时，每个字母会得到一条 V 形槽，即使在侧壁上也无需桥接即可打印。笔画比尺寸的两倍还窄时，它的切口只是更浅，就像 V 形铣刀那样；对于立在热床上的实心文字，这样的笔画会从空中开始，字段会提示这一点。选择 {{ui:prop.textEdgeSide.both}} 时，每条边最多为文字高度的一半（同样不超过 5 mm）。底部的圆角会在热床处悬空，所以那里用 {{ui:nameTag.edge.chamfer}} 打印更干净。名牌的各层仍把边放在顶部。
+- **{{ui:nameTag.letterEdge}}：** 对字母的顶边做圆角或倒角，就像名牌上那样：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过文字高度，且不超过 5 mm）。它比 {{ui:prop.bevel}} 影响更远，但只到笔画宽度允许的范围：当笔画比尺寸的两倍还窄时，边缘会终止于一个更窄的顶面。底面保持平整，因此单个字母可以之后再粘上去。在 STEP 文件中，这样的边由小平面组成。选择边处理时，它会取代 {{ui:prop.bevel}}。
+- **{{ui:prop.textEdgeSide}}：** 选择边处理后出现：{{ui:prop.textEdgeSide.top}}（默认，底面如上所述保持平整）、{{ui:prop.textEdgeSide.bottom}} 或 {{ui:prop.textEdgeSide.both}}。底部适用于把文字当作孔，从另一个实体中切出凹陷字母：{{ui:nameTag.edge.chamfer}} 与切入深度一样大时，每个字母会得到一条 V 形槽，即使在侧壁上也无需桥接即可打印。笔画比尺寸的两倍还窄时，它的切口只是更浅，就像 V 形铣刀那样；对于立在打印平台上的实心文字，这样的笔画会从空中开始，字段会提示这一点。选择 {{ui:prop.textEdgeSide.both}} 时，每条边最多为文字高度的一半（同样不超过 5 mm）。底部的圆角会在打印平台处悬空，所以那里用 {{ui:nameTag.edge.chamfer}} 打印更干净。名牌的各层仍把边放在顶部。
 - **长度：** 一段文字最多可有 250 个字符。字母保持大小，行会按需要变长；要缩短它，就把字母调小。{{ui:nameTag.letterEdge}} 仅适用于不超过 40 个字符的文字，因为更长的文字需要几分钟才能算出。
 - **尺寸：** 与任何形状一样设置这一行的长度和宽度。拖动手柄或输入尺寸。
 - **{{ui:prop.textSpacing}}：** 在字体原有间距之上增加的字母间距，以字母大小的百分比表示：0 表示保持字体原本的间距，大于 0 时字母分得更开，小于 0 时（最低 -50）更紧凑，你自己的字体常常需要这样。字母大小不变，外框随这一行变化，直线文字和弧形文字都是如此。阿拉伯文和希伯来文的字母相互连写，不应用此间距。
@@ -24,7 +25,9 @@ summary: 用八种字体或你自己的字体创建凸起或凹刻的文字，�
 
 文字最初是一个实体。如果想单独处理每个字母，点击 {{ui:inspector.separateParts}}。之后每个字母都是独立的形状。
 
-**多行文字：** 一段文字只有一行。要做多行的标牌或铭牌，请打开设置下方的 {{ui:textBlock.title}} 卡片：在 {{ui:textBlock.lines}} 中输入各行，选择 {{ui:textBlock.align}}（{{ui:textBlock.align.left}}、{{ui:textBlock.align.center}} 或 {{ui:textBlock.align.right}}）、{{ui:textBlock.gap}} 和 {{ui:textBlock.step}}——设为 80 % 时每行比上一行小五分之一。按钮会把每行做成上一行下方的独立文字，使用此文字的字体、高度和填充；第一行占据此文字的位置。之后每行都可以有自己的大小、字体或颜色。
+**让单个字母排在一条线上：** {{ui:nameTag.letterSize}}是大写字母的高度，而工作平面上的尺寸是字母外框的尺寸。因此字母大小相同时，“a”的外框比“b”或“g”的矮。如果各自独立的字母文本需要大小一致，请全部选中并在右侧面板中设置{{ui:nameTag.letterSize}}，而不是把外框设成相同尺寸。然后用同一面板中的{{ui:inspector.alignBaseline}}把所选文本放到同一条书写线上，“g”的尾部会垂在线下。锁定的文本保持不动，没有锁定的则最先选择的文本不动。请一行一行地做。
+
+**多行文字：** 一段文字只有一行。要做多行的标牌或名牌，请打开设置下方的 {{ui:textBlock.title}} 卡片：在 {{ui:textBlock.lines}} 中输入各行，选择 {{ui:textBlock.align}}（{{ui:textBlock.align.left}}、{{ui:textBlock.align.center}} 或 {{ui:textBlock.align.right}}）、{{ui:textBlock.gap}} 和 {{ui:textBlock.step}}——设为 80 % 时每行比上一行小五分之一。按钮会把每行做成上一行下方的独立文字，使用此文字的字体、高度和填充；第一行占据此文字的位置。之后每行都可以有自己的大小、字体或颜色。
 
 文字的边也可以倒角或加圆角，直线文字和弧形文字都可以，见[断开边缘与抽壳实体](chapter:edges-and-hollowing)。请使用 0.2 至 0.5 mm 这样的小尺寸，因为字母的笔画很窄。
 
@@ -89,12 +92,12 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 
 ![镂空模板：小连接桥固定住 B、O 和 A 的中间部分。](shot:stencil)
 
-1. 把文字切换为{{ui:inspector.hole}}，让它穿透板，然后选中两者，组合与否均可。
+1. 把文字切换为{{ui:inspector.hole}}，让它穿透板，然后选中两者，分组与否均可。
 2. 单击功能区 {{ui:editor.section.splitShape}} 组中的 {{ui:stencilBridges.title}}，或右键单击所选对象，或用 [[Ctrl]]+[[K]] 查找。连接桥会以橙色显示在将要放置的位置。
 3. 设置 {{ui:stencilBridges.width}} 和 {{ui:stencilBridges.count}}。{{ui:stencilBridges.height}} 从板的厚度开始；较矮的连接桥按 {{ui:stencilBridges.position}} 与板底齐平、位于中间或与板顶齐平。用于喷漆的模板，顶部的连接桥下方会给油漆留出空间。
-4. {{ui:stencilBridges.apply}} 把连接桥与板组合在一起。
+4. {{ui:stencilBridges.apply}} 把连接桥与板分组在一起。
 
-每个连接桥都是普通的长方体：打开组合即可移动、删除或自己添加。以后修改文字时，选中组合并再次单击 {{ui:stencilBridges.title}}；新的连接桥会替换旧的。只是凹刻、没有穿透的文字不会得到连接桥，因为那里没有东西会掉出。对于激光切割机或绘图仪，DXF 和 SVG 导出会添加同样的连接桥，参见[文件、保存与分享](chapter:files-and-saving)。
+每个连接桥都是普通的长方体：打开分组即可移动、删除或自己添加。以后修改文字时，选中组合并再次单击 {{ui:stencilBridges.title}}；新的连接桥会替换旧的。只是凹刻、没有穿透的文字不会得到连接桥，因为那里没有东西会掉出。对于激光切割机或绘图仪，DXF 和 SVG 导出会添加同样的连接桥，参见[文件、保存与分享](chapter:files-and-saving)。
 
 ## 轮廓、剪影与加宽
 
@@ -104,10 +107,12 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 - **{{ui:prop.textFill.outline}}：** 沿字母轮廓画线，一半在内、一半在外。
 - **{{ui:prop.textFill.outer}}：** 沿字母外侧画线。
 - **{{ui:prop.textFill.inner}}：** 沿字母内侧画线。
+- **{{ui:prop.sketchFill.grow}}：** 实心字母，沿四周按线宽加粗；相互接触的字母会连成一体。
+- **{{ui:prop.sketchFill.shrink}}：** 实心字母，沿四周按线宽变细，例如用作镶嵌件的间隙。
 
-选择线条后，列表正下方会出现两项设置：{{ui:prop.sketchLineWidth}} 设置线条的粗细，{{ui:sketch.strokeJoin}} 设置线条如何绕过拐角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。较少用的设置位于 {{ui:inspector.more}} 下：{{ui:prop.sketchSilhouette}} 会略去 O、A 或 e 中的孔，{{ui:prop.textWider}} 让字母保持实心，并沿四周按线宽加粗；相互接触的字母会连成一体。
+选择 {{ui:prop.textFill.filled}} 以外的选项后，列表正下方会出现两项设置：{{ui:prop.sketchLineWidth}} 设置线条的粗细，或字母加宽、收窄的量；{{ui:sketch.strokeJoin}} 设置线条如何绕过拐角（{{ui:sketch.strokeJoin.round}}、{{ui:sketch.strokeJoin.bevel}} 或 {{ui:sketch.strokeJoin.miter}}）。再往下，{{ui:prop.sketchSilhouette}} 会略去 O、A 或 e 中的孔。
 
-使用外侧线、居中线条或“加宽”时，文字的外框会变大，而字母大小保持不变。{{ui:prop.bevel}} 和 {{ui:prop.segments}} 仅适用于实心字母。
+使用外侧线、居中线条或{{ui:prop.sketchFill.grow}}时，文字的外框会变大，而字母大小保持不变。如果{{ui:prop.sketchFill.shrink}}使字母不复存在，{{ui:prop.textFill}}下方会显示警告；这样的空文字不会挖孔，导出时也会被跳过。{{ui:prop.bevel}} 和 {{ui:prop.segments}} 仅适用于实心字母。
 
 ## 分层与名牌
 
@@ -125,15 +130,18 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 - **{{ui:prop.textVertical}}：** 把名牌竖起来，字母上下排列，所有层一起跟随。
 - **{{ui:nameTag.twoLines}}:** 在第一个空格处断开姓名，把单词上下排列，每行居中。字母大小不变；只有一个单词的姓名仍为一行。不适用于直立或弯曲的文字。
 - **{{ui:nameTag.plate}}:** 把字母下方的每个图层变成围绕整段文字和标志的矩形，而不是沿字母轮廓。图层多出的宽度决定边距并使角变圆。仅适用于直线文字。
+- **{{ui:nameTag.cable}}：** 在底面开一条槽，可把名牌压到线缆（USB、网线）上，作为线缆标签留在上面（Discussion #2887）。{{ui:nameTag.cableDiameter}}是用卡尺量得的线缆直径，会加上打印机的间隙。{{ui:nameTag.cableGrip}}是底面开口比线缆窄多少：越大夹得越紧，但越难压上去。槽在字母中间下方贯穿全长，顶部为 45° 尖角，因此名牌可字母朝上无支撑打印；最底层会做到槽所需的厚度，直径下方的一行会显示厚度和开口宽度。仅用于直排文字，且不能与背面文字同时使用。
 - **{{ui:nameTag.layers}}：** 每层一行，从上到下排列。每行包含颜色（点击色块）、该层比字母宽出多少、高度以及 {{ui:nameTag.noHoles}}（用于填平 O、A 等字母中的孔）。{{ui:nameTag.corners}} 设置较宽的层如何绕过字母的拐角：{{ui:nameTag.corner.round}}、{{ui:nameTag.corner.bevel}} 或 {{ui:nameTag.corner.miter}}。最上面一行就是字母本身。**+** 在底部添加一层，**–** 移除最底层。名牌可有两到六层。点击色块会在该行下方打开基本颜色；其中的 {{ui:inspector.custom}} 是浏览器自带的取色器。
 - **{{ui:nameTag.keyring}}：** 在底层加上一个末端为圆形的直舌片，并开一个钥匙圈孔；舌片会随孔一起变大。默认的 3 mm 孔会生成一个宽 6.5 mm、伸出 6.75 mm 的舌片，孔边缘距底层边缘 2 mm。选择 {{ui:nameTag.keyringDiameter}} 和 {{ui:nameTag.keyringSide}}：{{ui:nameTag.side.left}}、{{ui:nameTag.side.right}} 或 {{ui:nameTag.side.top}}。{{ui:nameTag.side.free}} 会把孔从名牌上取下，在旁边放一个独立的 {{ui:nameTag.keyringTab}}，颜色和高度与底层相同：这是一个普通形状，你可以用手柄移动和旋转它到名牌需要的任何位置。放好之后，其属性中的 {{ui:nameTag.keyringTabFix}} 会把它并入最近的名牌，并保持在当前位置：孔会穿过它到达的每一层，耳片并入底层，而且文字或尺寸变化时，两者都会保持在该字母的拐角处。{{ui:nameTag.side.free}} 会把舌片重新放回原来的位置，以便再次移动。孔会穿过它接触的每一层，改变文字、字母大小或字体时舌片也会跟着移动。{{ui:nameTag.keyringAlong}} 让舌片沿所在边上下移动（在顶边上则是左右移动），直到将要离开该边的位置；0 表示中间。当边的中点正好遇到空隙时（例如 J 旁边），可以用它把舌片移到字母伸出的部位。{{ui:nameTag.keyring2}} 会在另一边添加第二个舌片和孔，方便从两端悬挂名牌；它默认位于对侧，并有各自的 {{ui:nameTag.keyringDiameter}}、{{ui:nameTag.keyringSide}} 和 {{ui:nameTag.keyringAlong}}。 两个舌片也可以在同一条边上，比如顶边：给第二个孔选同样的 {{ui:nameTag.keyringSide}}，第一个舌片会移到这条边的起点，第二个移到终点，名牌就能挂平；这时 {{ui:nameTag.keyringAlong}} 滑块会停在两个舌片即将相碰的位置。
-- **{{ui:nameTag.letterEdge}}：** 对顶层的字母顶边做圆角或倒角，就像打印出的名牌那样收边：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过层高，且不超过 5 mm）。它适用于所有字体，限 40 个字符以内的文字。该边是字母网格的一部分，因此边工具会把这样的文字当作网格处理，对如此精细的文字来说负担很重；请改为在这里选择边处理。
-- **{{ui:nameTag.flush}}：** 把字母和边框嵌入最底层，使所有颜色终止于同一个平面；打印时让这一面朝下贴在打印板上。最底层是承载层：它的高度就是整个标牌的厚度。{{ui:nameTag.flushDepth}} 决定上面各层嵌入多深，所有层一起，初始为 0.8 毫米，对大多数 PLA 足够；更透光的耗材（PETG、部分白色）需要更深，请先打印一个试件。开启时，上面各层的高度显示为灰色。在 STEP 导出中，这些层是网格。
+- **{{ui:nameTag.letterEdge}}：** 对顶层的字母顶边做圆角或倒角，就像打印出的名牌那样收边：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过层高，且不超过 5 mm）。它适用于所有字体，限 40 个字符以内的文字。该边是字母网格的一部分，因此边工具会把这样的文字当作网格处理，对如此精细的文字来说负担很重；请改为在这里选择边处理。在 STEP 文件中，该边由小平面组成。
+- **{{ui:nameTag.flush}}：** 把字母和边框嵌入最底层，使所有颜色终止于同一个平面；打印时让这一面朝下贴在打印板上。最底层是承载层：它的高度就是整个标牌的厚度。{{ui:nameTag.flushDepth}} 决定上面各层嵌入多深，所有层一起，初始为 0.8 毫米，对大多数 PLA 足够；更透光的耗材（PETG、部分白色）需要更深，请先打印一个试件。开启时，上面各层的高度显示为灰色。
 - **{{ui:tagBack.front}} | {{ui:tagBack.back}}：** 卡片顶部的切换开关。{{ui:tagBack.back}} 在底面添加文字，例如钥匙丢失时用的电话号码或电子邮箱：按 Enter 换行，各行居中，{{ui:tagBack.size}}、{{ui:tagBack.depth}} 和 {{ui:tagBack.fill}} 决定外观。字母嵌入最底层并做镜像处理，把牌子左右翻过来时读起来是正的；选择 {{ui:tagBack.back}} 时牌子会在原位翻面显示，打印板和视图保持不变。开启 {{ui:tagBack.fill}} 后，一个同色的独立零件把字母填平；在 3MF 中它是单独的零件和颜色。单独一行始终保持在正中；两行或更多行在中间放不下时，会向上或向下移动。仍放不下时，字母会缩小，最小到 2.5 mm，卡片会给出实际高度；此时 {{ui:tagBack.size}} 是上限。只有缩到 2.5 mm 仍放不下的部分，才会在距边缘 1 mm 处被截掉，卡片会提示。在 {{ui:tagBack.font}} 中可以给背面单独选字体；名牌背面在没有另选时沿用名牌的字体（第一个选项是 {{ui:tagBack.fontSame}}）。当手写体让电子邮箱太宽时，背面用简洁的字体会有帮助。弧形文字没有背面。
 
 ![名字分两行放在矩形底板上的名牌，旁边是「名牌」卡片的设置。](shot:name-tag-plate)
 
 ![翻过来的名牌：卡片的“背面”一侧，有电话号码和电子邮箱地址，文字凹入底面。](shot:name-tag-back)
+
+![翻过来的名牌：放线缆的槽贯穿整个底面；“线缆槽”开关和线缆直径在右侧的卡片中。](shot:name-tag-cable)
 
 每次更改都会立即显示。名牌是一个捆绑体：它作为一个整体移动，而每一层仍是各自独立、各具颜色的实体，切片软件进行多色打印正需要如此。要对某一层的边做圆角或倒角，点击 {{ui:group.editBundle}} 并选择该层，见[断开边缘与抽壳实体](chapter:edges-and-hollowing)。
 
@@ -162,7 +170,7 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 
 SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填充为线条的草图实体会保留线条：线条围出的区域就是图标。
 
-**图片（PNG 或 JPG）** 会被描摹成轮廓，预览中会显示该轮廓。在 {{ui:iconTag.part}} 下选择是 {{ui:iconTag.part.dark}} 还是 {{ui:iconTag.part.light}} 成为图标；初始为非背景的部分。透明像素永远不属于图标。只包含一张图片的 SVG（例如 Inkscape 保存导入的位图时）也以同样方式描摹。轮廓会跟随像素，因此小图片的边缘会比较粗糙：几百像素以上的图片效果最好。{{ui:iconTag.replace}} 会取图片中非背景的部分。
+**图片（PNG 或 JPG）** 会被描摹成轮廓，预览中会显示该轮廓。在 {{ui:iconTag.part}} 下选择是 {{ui:iconTag.part.dark}} 还是 {{ui:iconTag.part.light}} 成为图标；初始为非背景的部分。背景透明时还有第三个选项 {{ui:iconTag.part.whole}}：所有不透明的部分，无论颜色，合成一个没有内部线条的实心形状。图片没有透明部分时，该选项显示为灰色。透明像素永远不属于图标。只包含一张图片的 SVG（例如 Inkscape 保存导入的位图时）也以同样方式描摹。轮廓会跟随像素，因此小图片的边缘会比较粗糙：几百像素以上的图片效果最好。{{ui:iconTag.replace}} 会用该图片打开同一个窗口，因此在那里也可以选择部分；绘制的 SVG 会立即放到图标牌上。
 
 ## 二维码
 
@@ -197,15 +205,15 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 
 开启后，文字会沿圆周排列。所有字母都立在同一条基线上，与普通文字一样均匀。共有五项设置：
 
-- **{{ui:prop.textRadius}}**（5 至 500 mm）：字母基线所在圆的半径。字母保持原位，只改变弯曲程度。
+- **{{ui:prop.textRadius}}**（5 至 5000 mm）：字母基线所在圆的半径。字母保持原位，只改变弯曲程度。滑块最大到 500 mm，更大的数值直接在输入框中输入。
 - **{{ui:prop.textLetterWidth}}**（25 至 400 %）：每个字母绘制的宽度，以其自身宽度的百分比表示。小于 100 字母变窄，大于 100 变宽；高度不变，所占的弧长随之变长或变短。例如在硬币上做高而窄的文字。直排文字则用 {{ui:prop.textStretch}} 配合外框实现。
 - **{{ui:prop.textFullCircle}}：** 让文字绕满整个圆：字母沿整圈均匀分布，最后一个字母与第一个字母之间的间隔和其他字母之间的间隔相同。适合日期环（“1 2 3 … 31”）、表盘或刻度。如果文字中有空格，接合处也会有一个空格。接合处位于文字中点的正对面；旋转文字即可移动它。字母保持原有大小，只有对圆来说太长的文字才会缩小。不开启时，文字最多占圆周的 84 %。不适用于{{ui:prop.textVertical}}。
 - **{{ui:prop.textInward}}：** 把文字从圆的顶部移到圆的底部。此时字母的顶部朝向圆心。
 - **{{ui:prop.textFlipped}}：** 只把字母翻转过来，让你可以从另一侧阅读。文字在圆上的位置不变。
 
-选中文字时，一个细细的蓝色圆圈会显示基线所在的圆，圆心处有一个小十字。它有助于把文字在圆形物体上居中，并找到合适的半径。它跟随半径变化，只是视觉辅助，绝不会成为模型的一部分。
+选中文字时，一个细细的蓝色圆圈会显示基线所在的圆，圆心处有一个小十字。它有助于把文字在圆形实体上居中，并找到合适的半径。它跟随半径变化，只是视觉辅助，绝不会成为模型的一部分。
 
-**边框贴合字母。** 它的大小和中心就是文字的大小和中心，因此尺寸、手柄、对齐以及打印机成型空间的检查都针对实际打印的内容。闭合成圆的文字（{{ui:prop.textFullCircle}}）以圆心为中心：与圆柱或圆环居中对齐时，它会同心地落在上面。拖动手柄时，半径和字母大小一起变化，文字不会变形。以前保存的设计中的弯曲文字打开时使用这个边框，字母保持原位。 其他任何弯曲文字都可以用设置中的 {{ui:inspector.textCentreOnCircle}} 环绕圆盘或圆环：把文字放到物体上，点击按钮，文字会移动到其圆心与该物体中心对齐。
+**边框贴合字母。** 它的大小和中心就是文字的大小和中心，因此尺寸、手柄、对齐以及打印机成型空间的检查都针对实际打印的内容。闭合成圆的文字（{{ui:prop.textFullCircle}}）以圆心为中心：与圆柱或圆环居中对齐时，它会同心地落在上面。拖动手柄时，半径和字母大小一起变化，文字不会变形。以前保存的设计中的弯曲文字打开时使用这个边框，字母保持原位。 其他任何弯曲文字都可以用设置中的 {{ui:inspector.textCentreOnCircle}} 环绕圆盘或圆环：把文字放到实体上，点击按钮，文字会移动到其圆心与该实体中心对齐。
 
 > **提示：** 在圆的顶部，字母立在基线外侧；使用 {{ui:prop.textInward}} 时它们立在基线内侧，顶部朝向圆心。要让文字正好落在圆盘上，半径加上字母大小应小于圆盘的半径。
 
@@ -225,12 +233,14 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 
 ## 盲文
 
-{{ui:shape.braille}}可将文本转换为符合 ISO 17049 标准的凸起英语盲文点。在{{ui:braille.grade}}中可选择{{ui:braille.grade1}}（默认，逐字母）或{{ui:braille.grade2}}（英语 UEB 简写，按需加载）。在{{ui:braille.text}}中输入一行或多行，系统会自动添加大写号、数号、数字后的字母号及标点符号。两个等级均支持直接粘贴 6 点 Unicode 盲文字符（`U+2800`–`U+283F`，`U+2800` 为空白方），可单独使用或与普通文本混排。8 点盲文（`U+2840`–`U+28FF`）及其他不支持的字符会被跳过并在输入框下方列出。
+{{ui:shape.braille}}可将文本转换为符合 ISO 17049 标准的凸起英语盲文点。在{{ui:braille.grade}}中可选择{{ui:braille.grade1}}（默认，逐字母）或{{ui:braille.grade2}}（英语 UEB 简写，按需加载）。在{{ui:braille.text}}中输入一行或多行，系统会自动添加大写号、数号、数字后的字母号及标点符号。任何选项下均支持直接粘贴 6 点 Unicode 盲文字符（`U+2800`–`U+283F`，`U+2800` 为空白方），可单独使用或与普通文本混排。8 点盲文（`U+2840`–`U+28FF`）及其他不支持的字符会被跳过并在输入框下方列出。已经是 ASCII 形式盲文（BRF）的文字（盲文翻译软件或盲文字体写出的那种），请选择{{ui:braille.gradeAscii}}输入：每个字符变成一方，不做任何翻译。
+
+![盲文板：文字变成底板上的点，设置中有文字、等级和底板。](shot:braille)
 
 默认尺寸遵循 ISO 17049 标准：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。数值超出 ISO 17049 范围时会显示温和提示而不阻止输入，点击 {{ui:braille.resetIso}} 可一键恢复五项标准值。
 
-开启 {{ui:braille.plate}}（默认）时，凸点位于一块平底板上（厚 2 毫米、边距 3 毫米），方便在最后一步放到模型上。关闭 {{ui:braille.plate}} 则只生成立于工作平面上的凸点，可直接贴合到表面并组合。
+开启 {{ui:braille.plate}}（默认）时，凸点位于一块平底板上（厚 2 毫米、边距 3 毫米），方便在最后一步放到模型上。关闭 {{ui:braille.plate}} 则只生成立于工作平面上的凸点，可直接贴合到表面并分组。
 
-为符合盲文规范，尺寸手柄绝不会拉伸凸点：开启 {{ui:braille.plate}} 时，拖动或输入宽度、深度只会单独改变该轴的底板尺寸（不小于点阵范围，凸点保持居中），高度手柄只改变 {{ui:braille.plateThickness}}。修改 {{ui:braille.text}} 时，只要凸点放得下就会保留自定义底板尺寸，放不下时自动加宽或加深；修改 {{ui:braille.margin}} 则恢复四边均等留白。关闭 {{ui:braille.plate}} 时不显示尺寸手柄。模型是带球冠凸点的精确 CAD 实体，可直接用于 STEP 导出和倒角/圆角工具。
+为符合盲文规范，尺寸手柄绝不会拉伸凸点：开启 {{ui:braille.plate}} 时，拖动或输入宽度、深度只会单独改变该轴的底板尺寸（不小于点阵范围，凸点保持居中），高度手柄只改变 {{ui:braille.plateThickness}}。修改 {{ui:braille.text}} 时，只要凸点放得下就会保留自定义底板尺寸，放不下时自动加宽或加深；修改 {{ui:braille.margin}} 则恢复四边均等留白。关闭 {{ui:braille.plate}} 时不显示尺寸手柄。不超过 1200 个凸点时，模型是带球冠凸点的精确 CAD 实体，可直接用于 STEP 导出和倒角/圆角工具。
 
-> **提示：** 建议使用 0.4 毫米喷嘴，并将底板平放、凸点朝上打印，这样得到的盲点最圆润、手感最清晰。
+> **提示：** 建议使用 0.4 毫米喷嘴，并将底板平放、凸点朝上打印，这样得到的盲文点最圆润、手感最清晰。

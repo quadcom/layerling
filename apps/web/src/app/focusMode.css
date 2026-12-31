@@ -6,28 +6,80 @@ html[data-focus-mode="on"] {
   --editor-footer-height: 0px;
 }
 
-html[data-focus-mode="on"] .layerling-editor .toolbar-title-row,
-html[data-focus-mode="on"] .layerling-editor .dashboard-legal.editor-legal {
+html[data-focus-mode="on"] .layerling-editor .toolbar-title-row {
   display: none;
 }
 
+/* In focus mode the footer gives its height to the work (--editor-footer-height stays 0), and slides up as an
+   overlay when the pointer rests at the bottom edge of the window. Hidden by visibility + pointer-events so it stays
+   out of the Tab order and layout while still sliding smoothly in and out. */
+html[data-focus-mode="on"] .layerling-editor > .dashboard-legal.editor-legal {
+  height: 30px;
+  z-index: 48;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: transform 0.18s ease-out, visibility 0s linear 0.18s;
+}
+
+html[data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  box-shadow: 0 -4px 14px rgba(72, 53, 32, 0.14);
+  transition: transform 0.18s ease-out, visibility 0s linear 0s;
+}
+
+html[data-theme="dark"][data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown {
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-focus-mode="on"] .layerling-editor > .dashboard-legal.editor-legal,
+  html[data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown {
+    transition: none;
+  }
+}
+
 /* The button that switches it on, beside the ribbon pin. */
+.toolbar-project-details.action-icon-button,
 .toolbar-focus-mode.action-icon-button {
   width: 30px;
   height: 30px;
   color: #634729;
 }
 
+.toolbar-project-details.action-icon-button:hover,
 .toolbar-focus-mode.action-icon-button:hover {
   color: var(--group-help);
 }
 
+html[data-theme="dark"] .toolbar-project-details.action-icon-button,
 html[data-theme="dark"] .toolbar-focus-mode.action-icon-button {
   color: #e3d3c0;
 }
 
+html[data-theme="dark"] .toolbar-project-details.action-icon-button:hover,
 html[data-theme="dark"] .toolbar-focus-mode.action-icon-button:hover {
   color: #f7f2ea;
+}
+
+/* The window with the design's name and description (Discussion #2998), right beside the name. */
+.toolbar-project-details.action-icon-button {
+  margin-inline-start: 4px;
+  flex-shrink: 0;
+}
+
+/* Where the title row leaves the name hardly any room, the name keeps all of it. The window is still in the command
+   search, in the bar of focus mode and on the start page. */
+.toolbar-title-row .toolbar-project-name {
+  container-type: inline-size;
+}
+
+@container (max-width: 110px) {
+  .toolbar-title-row .toolbar-project-details.action-icon-button {
+    display: none;
+  }
 }
 
 /* The small bar that keeps what the title row held, hung below the ribbon in the middle of the window. It is centred
@@ -58,13 +110,14 @@ html[data-focus-bar="over-panels"] .layerling-editor .shape-inspector {
   top: calc(56px / var(--toolbar-scale, 1));
 }
 
-html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-focus-bar="over-panels"] .split-panel,
-html[data-focus-bar="over-panels"] .top-action-panel {
+html[data-focus-bar="over-panels"] .top-action-panel,
+html[data-focus-bar="over-panels"] .layerling-editor > .editor-status {
   top: calc(var(--editor-toolbar-height) + 56px);
 }
 
-html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-focus-bar="over-panels"] .split-panel {
   max-height: calc(100dvh - var(--editor-toolbar-height) - 70px);
 }
@@ -73,6 +126,21 @@ html[data-focus-bar="over-panels"] .split-panel {
 html[data-focus-bar="over-panels"] .top-action-panel:not(.floating) > .export-dialog-body,
 html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-action-body {
   max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);
+}
+
+/* The settings window of the 3D view begins below the bar as well: on a phone its X lay under it (audit gp34-68). The
+   other windows lie over the bar. */
+html[data-focus-bar="over-panels"] .workplane-stage > .workspace-modal {
+  padding-top: 56px;
+}
+
+/* On a phone the bar has no room for one button more: this one pushed the settings under the button that leaves focus
+   mode (audit gp34-68). The command search opens the name and description instead; the simple mode has no
+   search and so the room for this button. */
+@media (max-width: 560px) {
+  .focus-mode-bar:has([aria-haspopup="dialog"]) .toolbar-project-details.action-icon-button {
+    display: none;
+  }
 }
 
 .focus-mode-bar-grip {
@@ -111,7 +179,8 @@ html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-ac
   height: 20px;
 }
 
-.focus-mode-bar .editor-home-control svg {
+.focus-mode-bar .editor-home-control svg,
+.focus-mode-bar .editor-new-design-control svg {
   width: 22px;
   height: 22px;
 }
@@ -214,6 +283,51 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled)
   .focus-mode-bar .focus-mode-bar-tabs button {
     padding: 0 7px;
   }
+
+  /* The way out stays in sight at the right end, however far the bar is pushed: a phone has no Esc. */
+  .focus-mode-bar .focus-mode-leave {
+    position: sticky;
+    /* Up to the bar's own edge, over its padding: no sliver of the button it covers beside it. */
+    right: -4px;
+    background: var(--toolbar-bg);
+  }
+}
+
+/* The narrowest phones: beside two tabs with long names the settings still lay under the way out. Everything is a little
+   closer, and the name takes what is left; where that is too little to read it, it goes. The command search and the
+   button for the name and description still change it. */
+@media (max-width: 400px) {
+  .focus-mode-bar {
+    width: 100%;
+    gap: 1px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-grip {
+    width: 14px;
+  }
+
+  .focus-mode-bar .action-icon-button,
+  .focus-mode-bar .guide-help-link {
+    width: 30px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-tabs button {
+    padding: 0 4px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-name {
+    min-width: 0;
+    margin: 0;
+    flex-basis: 0;
+    flex-shrink: 1;
+    container-type: inline-size;
+  }
+
+  @container (max-width: 56px) {
+    .focus-mode-bar .focus-mode-bar-name > * {
+      display: none;
+    }
+  }
 }
 
 /* Preview and presentation (Discussion #2858). The bars leave the editor and give their heights to the view: the
@@ -236,13 +350,13 @@ html[data-view-mode] .workplane-stage > .shape-menu-home {
 }
 
 /* The panels of a tool, at the top right, start below the way back in the preview, as below the focus mode's bar. */
-html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-view-mode="preview"] .split-panel,
 html[data-view-mode="preview"] .top-action-panel {
   top: 52px;
 }
 
-html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .interactive-help-window),
+html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-view-mode="preview"] .split-panel {
   max-height: calc(100dvh - 66px);
 }
@@ -253,7 +367,7 @@ html[data-view-mode="preview"] .import-action-panel:not(.floating) > .top-action
 }
 
 /* The presentation keeps the model alone: no view cube, no counter, no status, no panel of a tool. */
-html[data-view-mode="presentation"] .layerling-editor > :not(.editor-body, .view-mode-exit),
+html[data-view-mode="presentation"] .layerling-editor > :not(.editor-body, .view-mode-exit, .presentation-text),
 html[data-view-mode="presentation"] .workplane-stage > :not(.workplane-wrap),
 html[data-view-mode="presentation"] .workplane-plane > :not(.three-workplane-host) {
   display: none !important;
@@ -289,11 +403,6 @@ html[data-view-mode="presentation"] .sketch-segments path {
   pointer-events: none;
 }
 
-/* Without the sheet behind them the brown lines would hardly show on the dark ground. */
-html[data-theme="dark"][data-view-mode="presentation"] .sketch-segments path {
-  stroke: #d9a066;
-}
-
 html[data-view-mode="presentation"] .sketch-plate,
 html[data-view-mode="presentation"] .sketch-plate * {
   cursor: grab !important;
@@ -315,7 +424,9 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   transition: opacity 0.4s ease;
 }
 
-.view-mode-exit > button {
+.view-mode-exit > button,
+.view-mode-background > button,
+.view-mode-save > button {
   display: inline-flex;
   height: 32px;
   padding: 0 12px 0 10px;
@@ -332,8 +443,13 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
 }
 
 .view-mode-exit > button:hover,
+.view-mode-background > button:hover,
+.view-mode-save > button:hover,
 .view-mode-exit > button:focus-visible,
-.view-mode-exit > button.active {
+.view-mode-background > button:focus-visible,
+.view-mode-save > button:focus-visible,
+.view-mode-exit > button.active,
+.view-mode-background > button.active {
   color: var(--group-help);
 }
 
@@ -353,6 +469,254 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   }
 }
 
+/* "Save" beside the turntable (Discussion #3031): its menu and what became of the file hang below the button. So does
+   the colour window of "Background" (Discussion #3092). */
+.view-mode-background,
+.view-mode-save {
+  position: relative;
+}
+
+.view-mode-background-menu,
+.view-mode-save-menu,
+.view-mode-save-note {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 20px));
+  margin: 0;
+  color: #634729;
+  font-size: 13px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-edge);
+  border-radius: 9px;
+  box-shadow: 0 6px 18px rgba(72, 53, 32, 0.16);
+}
+
+.view-mode-save-menu {
+  display: grid;
+  padding: 4px;
+}
+
+.view-mode-background-menu {
+  display: grid;
+  width: min(270px, calc(100vw - 20px));
+  max-height: calc(100vh - 64px);
+  padding: 12px;
+  overflow-y: auto;
+  gap: 12px;
+}
+
+.view-mode-background-editor {
+  display: flex;
+  min-height: 34px;
+  padding: 6px 10px;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 1px solid var(--toolbar-edge);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.view-mode-background-editor:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.view-mode-background-editor svg {
+  flex: none;
+  opacity: 0;
+}
+
+.view-mode-background-editor[aria-pressed="true"] svg {
+  opacity: 1;
+}
+
+.view-mode-background-menu .workspace-hex-color-picker.react-colorful {
+  height: 140px;
+}
+
+/* "Explode" (Discussion #3129): the same window with a slider and the ways the parts can go. */
+.view-mode-explode-amount {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+}
+
+.view-mode-explode-amount output {
+  font-variant-numeric: tabular-nums;
+}
+
+.view-mode-explode-amount input {
+  width: 100%;
+  margin: 0;
+  grid-column: 1 / -1;
+  accent-color: var(--group-help);
+}
+
+.view-mode-explode-directions > button:first-child {
+  flex: 0 1 auto;
+}
+
+.view-mode-explode-note {
+  margin: 0;
+}
+
+.view-mode-explode-note[hidden] {
+  display: none;
+}
+
+/* "Text" (Discussion #3173): the same window with a field, and rows of buttons to choose from. */
+.view-mode-text-show {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.view-mode-text-menu textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 78px;
+  padding: 7px 9px;
+  color: inherit;
+  font: inherit;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  border: 1px solid var(--toolbar-edge);
+  border-radius: 7px;
+  resize: vertical;
+}
+
+.view-mode-text-row {
+  display: flex;
+  gap: 6px;
+}
+
+.view-mode-text-row > button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 1px solid var(--toolbar-edge);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.view-mode-text-row > button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.view-mode-text-row > button[aria-pressed="true"] {
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: currentColor;
+}
+
+/* Over the model; the mouse goes through it. Its size and place come from presentationTextDrawing.ts. */
+.presentation-text {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.view-mode-background-footer {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.view-mode-save-note {
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.view-mode-save-note[hidden] {
+  display: none;
+}
+
+/* On a phone and a small tablet the menu and the note hang from the whole row, so their left side stays on the screen:
+   the row is about 600 px wide in French, and the menu of its second button began left of the window up to 660 px. */
+@media (max-width: 720px) {
+  .view-mode-background,
+  .view-mode-save {
+    position: static;
+  }
+
+  /* Three buttons in a language with long words take two rows. */
+  .view-mode-exit {
+    left: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .view-mode-exit > * {
+    pointer-events: auto;
+  }
+
+  .view-mode-exit > button,
+  .view-mode-background > button,
+  .view-mode-save > button {
+    white-space: nowrap;
+  }
+}
+
+.view-mode-save-note.failed {
+  font-weight: 600;
+}
+
+.view-mode-save-menu > button {
+  display: flex;
+  padding: 8px 10px;
+  align-items: flex-start;
+  gap: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.view-mode-save-menu > button svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.view-mode-save-menu > button span {
+  display: grid;
+  gap: 2px;
+}
+
+.view-mode-save-menu > button small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.view-mode-save-menu > button:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.view-mode-save-menu > .guide-help-link {
+  justify-self: end;
+}
+
+.view-mode-save-menu > button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .view-mode-exit.resting {
   opacity: 0;
 }
@@ -367,11 +731,15 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   opacity: 1;
 }
 
-html[data-theme="dark"] .view-mode-exit > button {
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button,
+html[data-theme="dark"] :is(.view-mode-background-menu, .view-mode-save-menu) .guide-help-link,
+html[data-theme="dark"] .view-mode-text-menu,
+html[data-theme="dark"] .view-mode-text-row > button,
+html[data-theme="dark"] .view-mode-save-note {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] .view-mode-exit > button:hover,
-html[data-theme="dark"] .view-mode-exit > button.active {
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button:hover,
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background) > button.active {
   color: #f7f2ea;
 }

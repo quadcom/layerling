@@ -47,7 +47,8 @@ describe("4: server cards wait for the working copy's save or rename", () => {
     ["const takeSharedProjectIntoBrowser = useCallback(", "const saveActiveProjectToShared"],
   ])("%s", (from, to) => {
     const action = slice(page, from, to);
-    expect(action).toContain("await settledSharedCard(sharedProject)");
+    // The two that take the file over read it in the working copy's queue, which waits the same way first.
+    expect(action).toMatch(/await (settledSharedCard\(sharedProject\)|readSharedInTurn\(sharedProject, read\))/);
     expect(action).not.toMatch(/storeQuery\([^)]*sharedProject\.fileName\)/);
     expect(action).not.toContain("\"If-Match\": `\"${sharedProject.revision}\"`");
   });
@@ -70,7 +71,7 @@ describe("38.1: a backup brings back a design deleted on the server", () => {
   it("working copies of server files alone count only while the files are on the server", () => {
     const restore = slice(page, "const restoreBackup = useCallback(", "const restoreBackupFromFolder");
     expect(restore).toContain("fetch(`${SHARED_PROJECTS_ENDPOINT}?all=1`");
-    expect(restore).toContain("if (!goneFromServer && backupDesignAlreadyThere(projects,");
+    expect(restore).toContain("if (!goneFromServer && backupDesignAlreadyThere(cards,");
     // An older server lists only the top folder: then nothing is concluded from the list.
     expect(restore).toContain("!Array.isArray(payload.emptyFolders) || payload.truncated) return null;");
   });

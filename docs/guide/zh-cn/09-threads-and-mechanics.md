@@ -3,7 +3,7 @@ title: 螺纹、齿轮和其他零件
 summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、弯管、燕尾、泪滴孔、沉孔和锥形沉孔。
 ---
 
-除了基本形状，形状库里还有一些自己拼起来会很麻烦的零件。它们之后都可以在设置中修改。
+除了基本形状，形状库里还有一些自己拼起来会很麻烦的零件。它们之后都可以在设置中修改。本章说到设置下方的一行时，点击设置名称旁的小 **i** 即可看到它。
 
 ## 螺纹
 
@@ -11,7 +11,7 @@ summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、�
 
 - **{{ui:thread.rod}}：** 带螺纹的圆柱体，例如没有头的螺钉。
 - **{{ui:thread.screw}}：** 带头部。你可以选择 {{ui:inspector.threadHead}}：{{ui:thread.headCylinder}}、{{ui:thread.headCountersunk}} 或 {{ui:thread.headHex}}。另有{{ui:thread.headSquare}}、{{ui:thread.headFlange}}（六角下带一个圆盘）、{{ui:thread.headWing}}和{{ui:thread.headKnob}}：后两种用手拧，初始宽度为螺纹直径的五倍，可平放打印、无需支撑；其{{ui:prop.headDiameter}}（蝶形头为{{ui:prop.headSpan}}）为螺纹直径的两倍（蝶形头为 2.4 倍）到八倍。
-  再往下可以设置{{ui:prop.headDiameter}}(六角头为{{ui:prop.headAcrossFlats}};沉头的直径随高度而定)以及头部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手拧的螺丝选{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是内六角的对边宽度、梅花星形的外径或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多为头部的十分之九,0 表示不要。只要不改动,这些值就随尺寸变化;六角头默认没有驱动。驱动属于精确实体,因此也会出现在 STEP 导出中。选择{{ui:thread.driveSlot}}时，{{ui:prop.driveSize}}是槽的长度，宽度为长度的五分之一，一字螺丝刀或硬币都能拧；初始长度为头部允许的最大值。 {{ui:thread.driveRobertson}}是加拿大常见的方头驱动：{{ui:prop.driveSize}}是方孔的对边宽度，默认取与规格相配的批头，M4 和 M5 为 2 号（2.84 毫米）。
+  再往下可以设置{{ui:prop.headDiameter}}(六角头为{{ui:prop.headAcrossFlats}};沉头的直径随高度而定)以及头部端面的{{ui:inspector.threadDrive}}:{{ui:thread.driveHex}}、{{ui:thread.driveTorx}}、{{ui:thread.drivePhillips}}、{{ui:thread.driveSlot}}、{{ui:thread.driveRobertson}},或用手或扳手拧的螺丝选{{ui:thread.driveNone}}。{{ui:prop.driveSize}}是内六角的对边宽度、梅花星形的外径或十字的跨度;{{ui:prop.driveDepth}}是它的深度,最多为头部的十分之九,0 表示不要。只要不改动,这些值就随尺寸变化;六角头默认没有驱动。驱动属于精确实体,因此也会出现在 STEP 导出中。选择{{ui:thread.driveSlot}}时，{{ui:prop.driveSize}}是槽的长度，宽度为长度的五分之一，一字螺丝刀或硬币都能拧；初始长度为头部允许的最大值。 {{ui:thread.driveRobertson}}是加拿大常见的方头驱动：{{ui:prop.driveSize}}是方孔的对边宽度，默认取与规格相配的批头，M4 和 M5 为 2 号（2.84 毫米）。 {{ui:prop.driveBit}}按工具选择尺寸：梅花 T5 到 T100、公制和英制内六角扳手、Robertson #00 到 #4。凹槽会留出 0.2 毫米的间隙，让真正的批头能插进打印的螺丝。头部放不下的尺寸不在列表中，星形尖端与螺头外缘之间剩余壁厚小于 0.35 毫米的梅花批头也不会出现；{{ui:thread.customSize}}则是你自己设定的任意尺寸。把螺丝改小后，如果原来的梅花批头放不下了，会自动换用下一个放得下的较小规格。
   {{ui:prop.collarHeight}} 在头部与螺纹之间加一个圆形轴肩，例如作为星形旋钮下的垫块，或让头部离开零件的台阶；0 表示不加。{{ui:prop.collarDiameter}} 起始为螺纹直径的两倍，并始终在头部之内，因此轴肩无需支撑就能打印在头部上；螺纹保持原长。沉头没有轴肩。螺母有相同的两个字段：它的轴肩立在上表面上，比螺母窄，螺纹从中穿过，高度只计算主体。
   {{ui:thread.headHammer}}是横跨杆身的扁平条，像用于 2020 型材的锤头螺栓的头部；{{ui:prop.headLength}}和{{ui:prop.headWidth}}由你自己设置。扁平条起初长为螺纹直径的 2.4 倍（1.6 到 8 倍），宽为 1.2 倍（但至少比螺纹宽 0.4 毫米），高为 0.6 倍。
 - **{{ui:thread.nut}}：** 配套的螺母。配套的垫圈是一个{{ui:shape.washer}}（{{ui:library.section.connections}}，从 M6 起）：在{{ui:prop.washerSize}}中选择螺钉规格，外径、内径和厚度即按 ISO 7089 设置。在{{ui:inspector.threadNutShape}}中还可选{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下带圆盘）、{{ui:thread.nutWing}}或用手拧的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺母无需支撑即可打印。调整握持部分时螺纹保持不变：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋钮螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形头和星形头螺丝同样可以设置宽度、角数和缺口。{{ui:thread.nutRound}}螺母是螺纹外的一个光滑圆环：宽度由{{ui:prop.outerDiameter}}决定。
@@ -19,19 +19,21 @@ summary: 相互配合的螺钉、螺母与螺纹孔，以及齿轮、弹簧、�
 
 ![一个带圆柱头的螺钉。右侧：类型和头部形状，往下是规格、螺距和牙型。](shot:thread-screw)
 
-在 {{ui:prop.threadSize}} 下从列表中选择规格：公制从 M2 到 M24，英制 UNC 和 UNF 从 No. 4 到 1 英寸，以及管螺纹 G1/16 到 G4。如果选择 {{ui:thread.customSize}}，就自行设置 {{ui:prop.diameter}} 和 {{ui:prop.pitch}}。对于英制或 G 规格，该字段要求填写 {{ui:prop.threadsPerInch}}，而不是以毫米计的螺距。
+在 {{ui:prop.threadSize}} 下从列表中选择规格：公制从 M2 到 M24，英制 UNC 和 UNF 从 No. 4 到 1 英寸、UNEF 从 No. 12 到 1 11/16 英寸、8-UN 从 1 1/8 到 2 1/4 英寸，管螺纹 G1/16 到 G4，以及 NPT 和瓶口螺纹（见下文）。需要其他规格时，自行修改 {{ui:prop.diameter}} 或 {{ui:prop.pitch}} 即可；列表随后会显示 {{ui:thread.customSize}}。对于英制、G 或 NPT 规格，该字段要求填写 {{ui:prop.threadsPerInch}}，而不是以毫米计的螺距。
 
 列表按系列对规格分组，字段下方的一行会给出所选规格的系列，并附上日常生活中熟悉的例子：
 
 - **M，公制粗牙：** 符合 ISO 261 的 ISO 公制粗牙螺纹，与标准螺钉和螺母相同。
 - **UNC，美制英寸粗牙：** 相机和三脚架螺钉为 1/4"-20 UNC（ISO 1222），较大的三脚架云台使用 3/8"-16 UNC。
 - **UNF，美制英寸细牙：** 与 UNC 相同的直径，螺距更细（ASME B1.1）。
+- **UNEF，美制英寸超细牙：** 从 No. 12 到 1 11/16 英寸，螺距更细，适合薄壁和微调（ASME B1.1）。
+- **8-UN，美制英寸每英寸 8 牙：** 从 1 1/8 到 2 1/4 英寸，所有直径均为每英寸 8 牙（ASME B1.1；1"-8 已在 UNC 组中）。常用于木工车床主轴、卡盘和大尺寸螺栓，例如用于墙面卡盘挂架、螺纹保护套或检测规。
 - **G，管螺纹：** 淋浴软管用 G1/2 连接，洗衣机进水管用 G3/4。花园水龙头末端为 G3/4，较小的水龙头为 G1/2；快接软管系统的水龙头接头就拧在这里。
 - **{{ui:thread.group.NPT}}：** 美制锥管螺纹，符合 ASME B1.20.1，从 1/16" 到 4"，用于管件、阀门、压力表和气动工具。它靠锥度密封，通常配合生料带或密封胶。规格指的是管子：直径是管子的外径，也就是螺纹在大端的直径。选择 NPT 规格会打开{{ui:prop.threadTaper}}，并把牙型设为{{ui:thread.profileCustom}}，牙侧角 60°；之后再选其他规格，螺纹又变回直的。
 
-G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、液压和气动接头。规格指的是管子，而不是螺纹：G1 在螺纹处测得 33.249 mm。选择 G 规格会把牙型设为 {{ui:thread.profileWhitworth}}，选择公制或英制规格则设回 {{ui:thread.profileV}}。自己选定的 {{ui:thread.profileTrapezoidal}} 或 {{ui:thread.profileRound}} 牙型会保留。标准只定义螺纹，所以 G 规格的螺钉头和螺母会得到与你自行设置直径时相同的比例。锥形管螺纹 R、Rc 和 Rp 不包括在内。
+G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、液压和气动接头。规格指的是管子，而不是螺纹：G1 在螺纹处测得 33.249 mm。选择 G 规格会把牙型设为 {{ui:thread.profileWhitworth}}，选择公制或英制规格则设回 {{ui:thread.profileV}}。自己选定的 {{ui:thread.profileTrapezoidal}} 或 {{ui:thread.profileRound}} 牙型会保留。标准只定义螺纹，所以 G 规格的螺钉头和螺母会得到与你自行设置直径时相同的比例。管螺纹 R、Rc 和 Rp（ISO 7-1）不包括在内。
 
-列表中的最后一个系列 {{ui:thread.group.bottle}} 包含 PCO 1881：大多数水瓶和汽水瓶的 28 mm 瓶口，螺纹外径 27.4 mm，螺距 2.7 mm。它的螺纹牙顶宽而平，所以选择它时牙型会切换为 {{ui:thread.profileCustom}}，{{ui:prop.threadDepth}} 为 1.6 mm，{{ui:prop.threadFlankAngle}} 为 30°；之后选择的其他规格会恢复各自的牙型。瓶口用 {{ui:thread.rod}} 制作，瓶盖用 {{ui:thread.nut}}，或者从圆柱体中减去一个 {{ui:thread.bore}}。尺寸依照 OpenSCAD 库 BOSL2 所载的标准图纸；打印整个瓶盖之前先打印一个试件。该系列还包含 S60x6 (IBC)，即 IBC 吨桶出口的螺纹（DIN 6063-1，KS 60 行）：外径 60 mm，螺距 6 mm，深 3 mm，同样设置，{{ui:prop.threadFlankAngle}} 为 30°。标准中的两个牙侧不对称，一侧与竖直方向约成 10°，另一侧 20°；这里的牙型两侧相等，因此打印出的一对配合时会有一些间隙。油桶和洗洁精瓶没有统一标准：请测量你手上的瓶口，并在 {{ui:thread.customSize}} 中输入数值。
+列表中的最后一个系列 {{ui:thread.group.bottle}} 包含 PCO 1881：大多数水瓶和汽水瓶的 28 mm 瓶口，螺纹外径 27.4 mm，螺距 2.7 mm。它的螺纹牙顶宽而平，所以选择它时牙型会切换为 {{ui:thread.profileCustom}}，{{ui:prop.threadDepth}} 为 1.6 mm，{{ui:prop.threadFlankAngle}} 为 30°；之后选择的其他规格会恢复各自的牙型。瓶口用 {{ui:thread.rod}} 制作，瓶盖用 {{ui:thread.nut}}，或者从圆柱体中减去一个 {{ui:thread.bore}}。尺寸依照 OpenSCAD 库 BOSL2 所载的标准图纸；打印整个瓶盖之前先打印一个试件。该系列还包含 S60x6 (IBC)，即 IBC 吨桶出口的螺纹（DIN 6063-1，KS 60 行）：外径 60 mm，螺距 6 mm，深 3 mm，同样设置，{{ui:prop.threadFlankAngle}} 为 30°。标准中的两个牙侧不对称，一侧与竖直方向约成 10°，另一侧 20°；这里的牙型两侧相等，因此打印出的一对配合时会有一些间隙。油桶和洗洁精瓶没有统一标准：请测量你手上的瓶口，并输入它的 {{ui:prop.diameter}} 和 {{ui:prop.pitch}}。
 
 更多设置：
 
@@ -40,8 +42,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 - **{{ui:prop.threadProfile}}：** {{ui:thread.profileV}} 是公制和英制螺纹的标准牙型，{{ui:thread.profileWhitworth}} 是 G 管螺纹的牙型：55°，牙顶和牙底为圆角。{{ui:thread.profileTrapezoidal}} 的牙顶和牙底是平的，{{ui:thread.profileRound}} 则是圆弧形的。这种牙型通常打印更可靠，因为不会产生细薄的牙尖。
 - **{{ui:prop.threadTaper}}：** 螺纹直径按 1:16 收窄，就像锥管螺纹一样；此时{{ui:prop.diameter}}是大端的直径。{{ui:thread.rod}}或{{ui:thread.screw}}朝顶部的末端变细，{{ui:thread.nut}}或{{ui:thread.bore}}朝顶部的入口变宽，所以把锥形螺杆倒过来就能拧进去。任何牙型都可以做成锥形，锥形螺纹也是精确实体，可用于边缘工具和 STEP 导出。
 - **{{ui:thread.profileCustom}}：** 自行塑造的梯形，带有等宽的平牙顶和平牙底。{{ui:prop.threadFlankAngle}} 是一颗牙两个牙侧之间的夹角：60° 是尖锐的 V 形螺纹，30° 是梯形螺纹；在 90° 或更小时，任何牙侧都不会比 45° 更平，因此螺纹无需支撑即可打印。{{ui:prop.threadDepth}} 和 {{ui:prop.threadCoreDiameter}} 是同一个尺寸的两种说法：芯径等于直径减去两倍深度，改动其中一个就会改变另一个。新的自定义牙型从 60° 的 V 形螺纹深度开始。深度有限制，取决于角度和螺距：不得浅于螺距的十分之一，不得深于直径的 40%，也不得深到两个牙侧占据超过十分之九的螺距。如果改变螺距，深度按比例跟随；如果缩放螺纹，深度也同样跟随。间隙和倒角的作用与其他牙型相同。通过 MCP 桥接时，牙型为 `custom`，并带 `threadFlankAngle` 和 `threadDepth`。
-- **{{ui:prop.clearance}}：** 对于螺母和螺纹孔，这是确保打印出的一对零件真能转动起来的余量。打印机越粗，这一对需要的间隙越大。它是整个直径上的额外余量，而 V 形螺纹牙侧之间的缝隙大约只有它的一半，所以打印件需要比想象中更大的值：新螺母从 0.4 mm 开始，0.3 偏紧，0.5 偏松。先打印一对测试件。螺纹杆和螺钉在这里有自己的间隙，会让螺栓的直径相应变细。它设为 0。余量加在哪一侧取决于你如何配对：
-  - **打印的螺钉配打印的螺母：** 螺钉保持 0，把余量给螺母（它初始的 0.4 mm）。
+- **{{ui:prop.clearance}}：** 对于螺母和螺纹孔，这是确保打印出的一对零件真能转动起来的余量。打印机越粗，这一对需要的间隙越大。它是整个直径上的额外余量，而 V 形螺纹牙侧之间的缝隙大约只有它的一半，所以打印件需要比想象中更大的值：新螺母从 0.4 mm 开始（如果你已测过打印机间隙，则为其两倍），0.3 偏紧，0.5 偏松。先打印一对测试件。螺纹杆和螺钉在这里有自己的间隙，会让螺栓的直径相应变细。它设为 0。余量加在哪一侧取决于你如何配对：
+  - **打印的螺钉配打印的螺母：** 螺钉保持 0，把余量给螺母（它初始的数值）。
   - **真实螺钉配打印螺母或螺纹孔：** 打印的一侧承担全部余量，所以螺母保留 0.4 mm。如果螺钉晃动，值得试试更紧的 0.3 mm。
   - **打印的螺钉配真实螺母：** 真实螺母没有间隙，所以螺钉必须更细：这里用 0.3 到 0.4 mm，与打印螺母本来会有的量相当。
 - **{{ui:prop.axialClearance}}：** 对于螺母和螺纹孔，这是在 {{ui:prop.clearance}} 之外沿轴向的活动量。螺母的每颗牙都会变薄这么多，直径保持不变。原因在于：{{ui:prop.clearance}} 只作用于直径，把 V 形螺纹的牙侧张开到其数值的约 0.58 倍。想要牙侧之间留出空隙的人只能把直径开大，代价是左右晃动。沿轴向的活动量把两者分开。它设为 0，所以已保存的螺纹不会改变；最大可到螺距的五分之一（最多 1 mm），因为超过这个值螺母的牙就不剩什么了。该字段只对螺母和螺纹孔存在；螺纹杆和螺钉保留自己的间隙。更多内容见下文“3D 打印用的螺纹”。
@@ -81,45 +83,53 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 边缘工具会把螺纹当作精确实体。你可以在螺纹已就位的情况下，对承载它的零件倒角或圆角，也可以处理螺钉头的边缘，参见[断开边与抽壳](chapter:edges-and-hollowing)。计算螺纹的边需要一些时间：M6 几秒钟，G1/2 管螺纹约半分钟。给螺钉头断边最快的方法仍然是属性里的头部倒角。
 
-**要受力的螺钉：剖开后平躺打印。** 竖直打印的螺钉在第一次真正受力时就会沿层断裂。选中螺钉或螺杆，在属性中点击 {{ui:inspector.boltSplit}}：它会沿轴线剖成两半，两半都以剖切面贴床，放在螺钉原来的位置。平躺时每一圈螺纹都由长线条打印，螺钉强度高出许多倍；牙侧从打印床升起，无需支撑。承载靠粘合面：每一半把自己那份力从头部经自己的螺纹传到螺母，牙侧还会把两半压在一起。关键是两半要精确对齐，包括轴向，否则螺纹圈对不上，螺母会卡住。{{ui:inspector.boltSplitPins}} 就负责这个：头部一根销，螺纹部分按长度一到三根，装在垂直于剖切面的孔中，孔以 45° 锥面收尾，因此任何孔都不需要搭桥；销竖着打印。装上销后粘合两半，例如用瞬干胶，压紧一分钟。撤销会恢复带全部设置的螺钉。M6 以下的螺钉太细，螺纹里放不下打印销钉：打开 {{ui:inspector.boltSplitFilament}}，改用 1.75 mm 耗材剪成销钉。一段放进沿螺纹的槽里，两半各嵌一半，使两半在横向对准；螺钉头有位置时，另一段横穿螺钉头，使两半在轴向也对准，否则在胶水固化前把两半的端面推齐。提示信息会告诉你剪多长。M4 起可用。
+**要受力的螺钉：剖开后平躺打印。** 竖直打印的螺钉在第一次真正受力时就会沿层断裂。选中螺钉或螺杆，在属性中点击 {{ui:inspector.boltSplit}}：它会沿轴线剖成两半，两半都以剖切面贴床，放在螺钉原来的位置。平躺时每一圈螺纹都由长线条打印，螺钉强度高出许多倍；牙侧从打印平台升起，无需支撑。承载靠粘合面：每一半把自己那份力从头部经自己的螺纹传到螺母，牙侧还会把两半压在一起。关键是两半要精确对齐，包括轴向，否则螺纹圈对不上，螺母会卡住。{{ui:inspector.boltSplitPins}} 就负责这个：头部一根销，螺纹部分按长度一到三根，装在垂直于剖切面的孔中，孔以 45° 锥面收尾，因此任何孔都不需要搭桥；销竖着打印。装上销后粘合两半，例如用瞬干胶，压紧一分钟。撤销会恢复带全部设置的螺钉。M6 以下的螺钉太细，螺纹里放不下打印销钉：打开 {{ui:inspector.boltSplitFilament}}，改用 1.75 mm 耗材剪成销钉。一段放进沿螺纹的槽里，两半各嵌一半，使两半在横向对准；螺钉头有位置时，另一段横穿螺钉头，使两半在轴向也对准，否则在胶水固化前把两半的端面推齐。提示信息会告诉你剪多长。M4 起可用。
 
 ## 齿轮
 
-{{ui:shape.gear}} 有 {{ui:gear.spur}}、{{ui:gear.helical}}、{{ui:gear.herringbone}} 和 {{ui:gear.bevel}}，还有 {{ui:gear.internal}} 和 {{ui:gear.rack}}（见下文）。新齿轮在 {{ui:prop.gearProfile}} 下为 {{ui:gear.profileInvolute}}：带有渐开线牙侧的齿，与齿轮生成器和工程中的用法一致。这样的齿能彼此平顺地滚动。你设置 {{ui:prop.teeth}} 的齿数（6 到 500）和 {{ui:prop.gearModule}}，尺寸随之确定：外径为模数 ×（齿数 + 2），分度圆为模数 × 齿数。新齿轮从模数 2 开始。两个齿轮啮合的条件是模数相同、{{ui:prop.gearPressureAngle}} 相同（通常为 20°），并且中心距为（齿数 + 齿数）× 模数 / 2。同时选中两个齿轮，属性面板会给出该中心距以及当前的中心距。如果齿轮应保持在原位，它还会给出使它们在此处啮合的模数，{{ui:inspector.gearPairFitApply}} 一步即可让两个齿轮都采用该模数；每个齿轮的齿数、高度和中心孔保持不变。如果有两个以上的齿轮，这样做会破坏前一对：中间齿轮的模数又会改变。这时改用 {{ui:inspector.gearPairKeep}}，对两个齿轮各用一次：该齿轮保持原样，另一个齿轮采用它的模数，并沿两个中心的连线移到二者啮合的距离。齿轮链要一对一对地调整，每次都保留已经就位的那个齿轮。如果此时一齿对着另一齿而不是齿槽，就把其中一个齿轮转半个齿，即 180° 除以其齿数。{{ui:prop.gearBacklash}} 会从齿上削去一点，避免打印出的一对零件卡死。该值针对这一对齿轮，每个齿轮承担一半；0.2 mm 是不错的起点，0 则得到精确的齿轮。在基圆以下，牙侧笔直向下延伸到齿根，不像刀具加工那样有根切。这适合打印，但齿数低于约 17 的很小齿轮可能会在齿根处轻微摩擦。
+{{ui:shape.gear}} 有 {{ui:gear.spur}}、{{ui:gear.helical}}、{{ui:gear.herringbone}} 和 {{ui:gear.bevel}}，还有 {{ui:gear.internal}}、{{ui:gear.rack}}、{{ui:gear.worm}}、{{ui:gear.wormWheel}} 和 {{ui:gear.ratchet}}（见下文）。新齿轮在 {{ui:prop.gearProfile}} 下为 {{ui:gear.profileInvolute}}：带有渐开线齿面的齿，与齿轮生成器和工程中的用法一致。这样的齿能彼此平顺地滚动。你设置 {{ui:prop.teeth}} 的齿数（6 到 500）和 {{ui:prop.gearModule}}，尺寸随之确定：外径为模数 ×（齿数 + 2），分度圆为模数 × 齿数。新齿轮从模数 2 开始。两个齿轮啮合的条件是模数相同、{{ui:prop.gearPressureAngle}} 相同（通常为 20°），并且中心距为（齿数 + 齿数）× 模数 / 2。同时选中两个齿轮，属性面板会给出该中心距以及当前的中心距。如果齿轮应保持在原位，它还会给出使它们在此处啮合的模数，{{ui:inspector.gearPairFitApply}} 一步即可让两个齿轮都采用该模数；每个齿轮的齿数、高度和中心孔保持不变。如果有两个以上的齿轮，这样做会破坏前一对：中间齿轮的模数又会改变。这时改用 {{ui:inspector.gearPairKeep}}，对两个齿轮各用一次：该齿轮保持原样，另一个齿轮采用它的模数，并沿两个中心的连线移到二者啮合的距离。齿轮链要一对一对地调整，每次都保留已经就位的那个齿轮。如果此时一齿对着另一齿而不是齿槽，就把其中一个齿轮转半个齿，即 180° 除以其齿数。{{ui:prop.gearBacklash}} 会从齿上削去一点，避免打印出的一对零件卡死。该值针对这一对齿轮，每个齿轮承担一半；0.2 mm 是不错的起点，0 则得到精确的齿轮。在基圆以下，齿面笔直向下延伸到齿根，不像刀具加工那样有根切。这适合打印，但齿数低于约 17 的很小齿轮可能会在齿根处轻微摩擦。
 
 ![齿轮及其设置。](shot:gear)
 
-斜齿轮增加了 {{ui:prop.helixAngle}}。使用渐开线齿时，它是分度圆上的真实螺旋角：两个斜齿轮啮合的条件是模数相同、角度相同，一个为正、一个为负。{{ui:gear.herringbone}} 是两半旋向相反的斜齿轮：齿沿一个方向延伸到一半高度，然后反向回来，像箭头一样。这对 3D 打印有两个好处：齿轮会在轴上自行对中，而且没有轴向推力，因为两半的力相互抵消。相比之下，斜齿轮会沿其轴线向侧面推。你像设置斜齿轮那样设置 {{ui:prop.helixAngle}} 和 {{ui:prop.helixQuality}}；角度对每一半都适用。两个人字齿轮啮合的条件是模数相同、角度相同且符号相反，一个为正、一个为负。中间没有铣削人字齿轮那样的退刀槽：两半无台阶地相接。
+斜齿轮增加了 {{ui:prop.helixAngle}}。使用渐开线齿时，它是分度圆上的真实螺旋角：两个斜齿轮啮合的条件是模数相同、角度相同，一个为正、一个为负。{{ui:gear.herringbone}} 是两半旋向相反的斜齿轮：齿沿一个方向延伸到一半高度，然后反向回来，像箭头一样。这对 3D 打印有两个好处：齿轮会在轴上自行对中，而且没有轴向推力，因为两半的力相互抵消。相比之下，斜齿轮会沿其轴线向侧面推。你像设置斜齿轮那样设置 {{ui:prop.helixAngle}} 和 {{ui:prop.quality}}；角度对每一半都适用。两个人字齿轮啮合的条件是模数相同、角度相同且符号相反，一个为正、一个为负。中间没有铣削人字齿轮那样的退刀槽：两半无台阶地相接。
 
-锥齿轮采用渐开线齿，并让齿向顶部逐渐变小。这是一种近似，不是精确计算出的锥齿轮副。它自己的 {{ui:prop.helixAngle}}（初始为 0）会让齿在逐渐变小的同时扭转，就像螺旋锥齿轮那样，例如用来重做旧机器上的斜齿锥齿轮。这样的齿轮仍是三角形网格：边工具和 STEP 导出会略过它。
+锥齿轮采用渐开线齿，并让齿向顶部逐渐变小。这是一种近似，不是精确计算出的锥齿轮副。它自己的 {{ui:prop.helixAngle}}（初始为 0）会让齿在逐渐变小的同时扭转，就像螺旋锥齿轮那样，例如用来重做旧机器上的斜齿锥齿轮。这样的齿轮仍是三角形网格：边工具在这个网格上工作，STEP 导出则会略过它。
 
 {{ui:gear.profileRound}} 是由圆弧构成的圆形齿，类似 Tinkercad 的 Useful gear：齿顶与齿槽无棱角地相接。小齿轮这样打印更宽容，转动也更轻松，在旋钮上齿还能带来舒适的握感。圆齿同样由 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 和 {{ui:prop.gearBacklash}} 设定；它们没有压力角。它们比渐开线齿矮，所以外径为模数 ×（齿数 + 1.2）。相同模数的圆齿齿轮可以啮合，中心距与渐开线齿轮相同；与渐开线齿轮则配不上。
 
 {{ui:gear.profileSimple}} 是目前所有齿轮都用的直齿。在那里手动设置 {{ui:prop.toothSize}} 和 {{ui:prop.toothWidth}}。旧设计会一直保留它们，直到你更改齿形。三种齿形都有 {{ui:prop.centerHole}}。
 
-{{ui:gear.internal}} 的齿朝内：一个较小的齿轮在其中运行的外齿圈，就像行星齿轮组的外轮。它像渐开线或圆齿齿轮那样通过 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 和 {{ui:prop.gearBacklash}} 设置，另外还有 {{ui:prop.gearRim}}，即齿外侧的轮缘。其外径为模数 ×（齿数 + 2.5）加上两倍轮缘；圆齿则为模数 ×（齿数 + 1.7）。相同模数的齿轮在其中运行的条件是，其中心距齿圈中心（齿圈齿数 − 其齿数）× 模数 / 2；同时选中两者，属性面板会给出该距离。对于行星齿轮组，齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数，例如 30 = 12 + 2 × 9。齿圈没有中心孔，它本身就是环。齿数在 25 到 33 之间时，其齿顶最多短四分之一个模数，因为否则会在基圆处形成极小的棱边；啮合不受影响。
+{{ui:gear.internal}} 的齿朝内：一个较小的齿轮在其中运行的外齿圈，就像行星齿轮组的外轮。它像渐开线或圆齿齿轮那样通过 {{ui:prop.teeth}}、{{ui:prop.gearModule}} 和 {{ui:prop.gearBacklash}} 设置，另外还有 {{ui:prop.gearRim}}，即齿外侧的轮缘。其外径为模数 ×（齿数 + 2.5）加上两倍轮缘；圆齿则为模数 ×（齿数 + 1.7）。相同模数的齿轮在其中运行的条件是，其中心距齿圈中心（齿圈齿数 − 其齿数）× 模数 / 2；同时选中两者，属性面板会给出该距离。对于行星齿轮组，齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数，例如 30 = 12 + 2 × 9。齿圈没有中心孔，它本身就是环。齿数在 25 到 33 之间时，其齿顶最多短四分之一个模数，因为否则会在基圆处形成极小的棱边；啮合不受影响。对于渐开线齿，layerling 会根据两个齿轮的齿数、压力角和侧隙计算齿是否会相互干涉，并在重叠超过二十分之一个模数时发出提示。
 
-{{ui:shape.hirth}} 是一个圆盘，顶面是一圈从中心向外放射的 V 形齿。把它的副本翻过来，就能在一个齿的任意整数倍角度上与它啮合：可用于可调角度的铰链、三脚架云台或会咔哒定位的旋钮。每条齿顶线和齿根线都是穿过轴上同一点的直线，因此齿从中心的零高度增长到边缘的全高，两半会彼此自动对中。你设定 {{ui:prop.teeth}} 的数量（6 到 90）、边缘处的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示无）和 {{ui:prop.diameter}}；齿顶达到全高。齿高最多可达接头的整个高度：此时齿根在边缘处一直到达底面，适合放在另一个实体上面的齿。新接头的齿为直角，改变齿数或尺寸时会保持齿面之间的夹角，属性面板会显示该角度；只有齿高会改变它。{{ui:prop.hirthProfile}} 可以从 {{ui:hirth.profileSymmetric}} 切换为 {{ui:hirth.profileSaw}}：此时每个齿的一个齿面在边缘处以 {{ui:prop.hirthSteepFlank}} 中设定的角度立于端面（45° 到 90°，90° 即直角台阶），另一个齿面占据齿的其余部分，因此接头朝一个方向可沿平缓齿面转过，朝另一个方向则卡住。{{ui:prop.hirthReverse}} 会交换两者。此时属性面板显示平缓齿面的角度。翻转的副本同样能与锯齿啮合。接头像圆柱一样保持圆形，因为拉伸后齿就无法在整圈上啮合：工作平面上的每个手柄都只改变它唯一的直径。要做配对件，复制接头，绕 X（前后方向）转 180°，放到第一个上面，中心对中心，抬高其高度减去齿高：这样每个齿顶都落在齿根里。绕其他轴旋转可能对不上，因为那样会齿顶对齿顶。Hirth 接头对边工具和 STEP 导出来说是精确实体。
+{{ui:gear.rack}} 是半径无穷大的齿轮：一根沿一侧带齿的条，使用渐开线齿时齿面是压力角下的直线。其宽度（沿 X）为齿数 × 齿距，齿距为 π × 模数，所以同一模数的齿条可以首尾相接，每一端都落在齿槽里。其长度（沿 Y）是条的厚度，可自由设置，只要齿和半毫米的条能放得下。齿朝前，即朝向主视图的观察者；根据需要转动齿条。相同模数的齿轮在其上滚动的条件是，其中心位于节线前方齿数 × 模数 / 2 处；节线在齿顶后方一个模数处，圆齿则为 0.6 个模数。齿圈和齿条有渐开线和圆齿两种，没有简单齿；切换齿轮类型会保留模数。
 
-{{ui:shape.pulley}} 是用于节距 2 mm 的 GT2 同步带的带轮，大多数 3D 打印机都用这种皮带；齿槽为由圆弧构成的 GT2 形状。节距固定，因此由 {{ui:prop.teeth}}（10 到 200）决定大小：外径 = 齿数 × 2 mm / π 减 0.51 mm，20 齿为 12.22 mm。自下而上依次为：挡边、宽度为 {{ui:prop.pulleyBeltWidth}} 的齿部（6 mm 皮带约 7 mm）、第二个挡边和轮毂；{{ui:prop.pulleyFlange}}（0 表示没有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示没有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在属性中设置。侧边手柄改变齿数，顶部手柄改变皮带宽度；如需顶丝，用一个孔圆柱穿过轮毂。带轮是精确实体，可用于边工具和 STEP 导出；从约 117 齿起，边工具将其作为三角形网格处理，而 STEP 导出仍保持精确。
+{{ui:gear.internal}} 和 {{ui:gear.rack}} 也有 {{ui:prop.helixAngle}}（起初为 0，即直齿），这样就能与斜齿轮或人字齿轮配合运转。给它们与该齿轮相同的角度，正负号也相同，而不是像两个斜齿轮之间那样取相反的角度。{{ui:prop.ringRackHerringbone}} 让它们的齿在一半高度处折回，用于相同角度的人字齿轮。齿条保持原来的长度：倾斜的齿在两端被切平。对于内齿圈，{{ui:prop.quality}} 与斜齿轮一样，决定扭转画得多细。边缘工具和 STEP 导出都把两者作为精确实体处理，内齿圈的限制与下文的斜齿轮相同。
 
-在 {{ui:prop.pulleyGroove}} 中，皮带轮可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用于三角带和绳索，按槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 和 {{ui:prop.pulleyGrooveWidth}} 设置）与 {{ui:prop.pulleyGrooveRound}}（用于 {{ui:prop.pulleyRopeDiameter}} d 的半圆绳槽，半径 d/2 加少量间隙并带两侧挡边；也可在形状库中直接以 {{ui:shape.ropePulley}} 插入）之间切换。为减少摩擦，三种槽型均可选配两端面的 {{ui:prop.pulleyThrustRing}}，或替代轴孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支持单侧底部或双侧带挡肩安装）。V 形槽和圆弧绳轮均为精确旋转 CAD 实体，支持边工具和 STEP 导出。
-
-齿轮、Hirth 联轴器和带轮可以装在带平面的电机轴上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 双 D 形）的轴孔。其他轴请把 {{ui:prop.boreForm}} 设为 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，并按数据手册输入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位于形状创建时的右侧（+X）。{{ui:prop.boreClearance}} 在每一侧（包括平面）加上余量：为 0 时孔与轴一样大，打印出来通常太紧；0.1 到 0.2 mm 可以推入。对于舵机的带齿输出轴,{{ui:prop.boreForm}} 还有 {{ui:prop.boreFormSpline}},可设置 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 会填入 25 齿(Futaba)、24 齿(Hitec)和 21 齿(SG90)的数值。不同厂家的舵机略有差异,而且齿非常细:请测量你的轴,并先打印一个薄的试件。{{ui:prop.boreRotation}} 可以以度为单位绕轴旋转 D 形、双 D 形或花键轴孔而不移动齿的位置;在齿轮上,旁边的按钮可一键设置半齿偏移 (360° ÷ (2 × 齿数))。
-
-![电机轴设为 NEMA 17 的 GT2 同步轮：孔形状 D 和平面到对侧的尺寸已自动填好。](shot:motor-shaft-bore)
-
-{{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 生成一个由独立内环与外环组成的一体打印滑动轴承，平放在打印平台上无需支撑即可打印。默认采用常用的 608 规格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支持 {{ui:prop.bearingPreset}} 并可自由修改所有尺寸。内环上的 45° V形凸脊卡入外环对应凹槽（{{ui:prop.bearingRidgeDepth}}），以设定的径向{{ui:prop.bearingClearance}}（读取打印机间隙，未设置时为 0.4 mm）在轴向互不脱落且自由转动。两个环在精确 CAD 实体、STEP 导出及间隙检查（{{ui:clearance.splitParts}}）中始终保持为两个独立零件。
-
-{{ui:gear.rack}} 是半径无穷大的齿轮：一根沿一侧带齿的条，使用渐开线齿时牙侧是压力角下的直线。其宽度（沿 X）为齿数 × 齿距，齿距为 π × 模数，所以同一模数的齿条可以首尾相接，每一端都落在齿槽里。其长度（沿 Y）是条的厚度，可自由设置，只要齿和半毫米的条能放得下。齿朝前，即朝向主视图的观察者；根据需要转动齿条。相同模数的齿轮在其上滚动的条件是，其中心位于节线前方齿数 × 模数 / 2 处；节线在齿顶后方一个模数处，圆齿则为 0.6 个模数。齿圈和齿条有渐开线和圆齿两种，没有简单齿；切换齿轮类型会保留模数。
-
-{{ui:gear.internal}} 和 {{ui:gear.rack}} 也有 {{ui:prop.helixAngle}}（起初为 0，即直齿），这样就能与斜齿轮或人字齿轮配合运转。给它们与该齿轮相同的角度，正负号也相同，而不是像两个斜齿轮之间那样取相反的角度。{{ui:prop.ringRackHerringbone}} 让它们的齿在一半高度处折回，用于相同角度的人字齿轮。齿条保持原来的长度：倾斜的齿在两端被切平。对于内齿圈，{{ui:prop.helixQuality}} 与斜齿轮一样，决定扭转画得多细。边缘工具和 STEP 导出都把两者作为精确实体处理，内齿圈的限制与下文的斜齿轮相同。
-
-{{ui:gear.worm}}与{{ui:gear.wormWheel}}共用{{ui:prop.gearModule}}、{{ui:prop.gearPressureAngle}}、{{ui:prop.gearBacklash}}、{{ui:prop.wormStarts}}（1–4）、{{ui:prop.wormDiameterFactor}} q（默认 11，单头导程角约 5°）与{{ui:prop.wormHand}}。蜗杆采用带两端倒角与可选轴孔的梯形轴向齿廓；蜗轮自动按蜗杆导程角倾斜轮齿，并可用圆环面启用{{ui:prop.wormThroated}}包络。同时选中两者会显示中心距 a = m · (q + z₂) / 2，{{ui:library.section.mechanics}}中的{{ui:shape.wormGearSet}}可直接插入已啮合的一对零件。两者均为精确 CAD 实体，支持倒角圆角与 STEP 导出。 为避免齿面干涉，导程角限制在 22° 以内（1–2 头 q 至少为 6，3 头为 8，4 头为 10）。
+{{ui:gear.worm}}与{{ui:gear.wormWheel}}共用{{ui:prop.gearModule}}、{{ui:prop.gearPressureAngle}}、{{ui:prop.gearBacklash}}、{{ui:prop.wormStarts}}（1–4）、{{ui:prop.wormDiameterFactor}} q（默认 11，单头导程角约 5°）与{{ui:prop.wormHand}}。蜗杆采用带两端倒角与可选轴孔的梯形轴向齿廓；蜗轮自动按蜗杆导程角倾斜轮齿，并可用圆环面启用{{ui:prop.wormThroated}}包络。同时选中两者会显示中心距 a = m · (q + z₂) / 2，{{ui:library.section.mechanics}}中的{{ui:shape.wormGearSet}}可直接插入已啮合的一对零件。两者均为精确 CAD 实体，支持倒角圆角与 STEP 导出；只有约 31 齿及以上的蜗轮对边工具来说是三角形网格。 为避免齿面干涉，导程角限制在 22° 以内（1–2 头 q 至少为 6，3 头为 8，4 头为 10）。
 
 {{ui:gear.ratchet}} 是配合棘爪使用的锯齿齿轮：每个齿一侧为径向陡峭齿面，另一侧为斜坡，因此可单向自由旋转并在反方向锁止。可直接设置外径以及 {{ui:prop.teeth}}、{{ui:prop.ratchetToothDepth}}（占齿距的比例）、{{ui:prop.ratchetDirection}}（{{ui:gear.ratchetClockwise}} 或 {{ui:gear.ratchetAnticlockwise}}） 和 {{ui:prop.centerHole}}（包括电机轴的削平面）。它是可用于倒角圆角工具和 STEP 导出的精确 CAD 实体。
 
-边缘工具和 STEP 导出把每个齿轮当作其精确实体，渐开线牙侧是平滑曲线。椭圆形轮廓上的斜齿轮仍是三角形网格，从约 31 齿起的渐开线斜齿轮也是如此。人字齿轮在这两种情况下同样仍是三角形网格。从约 31 齿起，这只适用于边缘工具：STEP 导出在任何齿数下都按精确实体写出这种齿轮，非常大的齿轮最多需要约一分钟。小齿限制了边能圆角到什么程度：对于简单齿的齿轮，直径 30 mm、12 齿时，两齿之间齿根处的平面只有约 0.65 mm 宽，所以给每条边倒圆最多到约 0.5 mm；锥齿轮顶部更小，最多约 0.4 mm。斜齿轮和人字齿轮的齿是倾斜的，这会在其斜边上收窄那个平面：螺旋角相对于齿轮高度越大，能容纳的圆角越小。两个平端面的边可以倒圆，但只给这些边倒角会在 CAD 内核中失败；请改为倒圆，或以更小的尺寸（例如 0.2 mm）给所有边一起倒角。渐开线齿、螺旋角约 15 度及以上（默认即如此）的人字齿轮不能一次给所有边倒圆或倒角；请分别给两端或两半相接处的边倒圆。
+边缘工具和 STEP 导出把齿轮当作其精确实体，渐开线齿面是平滑曲线；带螺旋角的锥齿轮是例外（见上文）。椭圆形轮廓上的斜齿轮仍是三角形网格，从约 31 齿起的渐开线斜齿轮和从约 15 齿起的圆齿斜齿轮也是如此。人字齿轮在同样的情况下也仍是三角形网格。渐开线直齿轮则从约 117 齿起是三角形网格。这些齿数限制只适用于边缘工具：STEP 导出在任何齿数下都按精确实体写出这种齿轮，非常大的齿轮最多需要约一分钟。小齿限制了边能圆角到什么程度：对于简单齿的齿轮，直径 30 mm、12 齿时，两齿之间齿根处的平面只有约 0.65 mm 宽，所以给每条边倒圆最多到约 0.5 mm；锥齿轮顶部更小，最多约 0.4 mm。斜齿轮和人字齿轮的齿是倾斜的，这会在其斜边上收窄那个平面：螺旋角相对于齿轮高度越大，能容纳的圆角越小。两个平端面的边可以倒圆，但只给这些边倒角会在 CAD 内核中失败；请改为倒圆，或以更小的尺寸（例如 0.2 mm）给所有边一起倒角。渐开线齿、螺旋角约 15 度及以上（默认即如此）的人字齿轮不能一次给所有边倒圆或倒角；请分别给两端或两半相接处的边倒圆。
+
+{{ui:shape.hirth}} 是一个圆盘，顶面是一圈从中心向外放射的 V 形齿。把它的副本翻过来，就能在一个齿的任意整数倍角度上与它啮合：可用于可调角度的铰链、三脚架云台或会咔哒定位的旋钮。每条齿顶线和齿根线都是穿过轴上同一点的直线，因此齿从中心的零高度增长到边缘的全高，两半会彼此自动对中。你设定 {{ui:prop.teeth}} 的数量（6 到 90）、边缘处的 {{ui:prop.hirthToothHeight}}、{{ui:prop.centerHole}}（0 表示无）和 {{ui:prop.diameter}}；齿顶达到全高。齿高最多可达接头的整个高度，但不超过其直径的一半。达到整个高度时，齿根在边缘处一直到达底面，适合放在另一个实体上面的齿。新接头的齿为直角，改变齿数或尺寸时会保持齿面之间的夹角，属性面板会显示该角度；只有齿高会改变它。{{ui:prop.hirthProfile}} 可以从 {{ui:hirth.profileSymmetric}} 切换为 {{ui:hirth.profileSaw}}：此时每个齿的一个齿面在边缘处以 {{ui:prop.hirthSteepFlank}} 中设定的角度立于端面（45° 到 90°，90° 即直角台阶），另一个齿面占据齿的其余部分，因此接头朝一个方向可沿平缓齿面转过，朝另一个方向则卡住。{{ui:prop.hirthReverse}} 会交换两者。此时属性面板显示平缓齿面的角度。翻转的副本同样能与锯齿啮合。接头像圆柱一样保持圆形，因为拉伸后齿就无法在整圈上啮合：工作平面上的每个手柄都只改变它唯一的直径。要做配对件，复制接头，绕 X（前后方向）转 180°，放到第一个上面，中心对中心，抬高其高度减去齿高：这样每个齿顶都落在齿根里。绕其他轴旋转可能对不上，因为那样会齿顶对齿顶。Hirth 接头对边工具和 STEP 导出来说是精确实体。
+
+{{ui:shape.pulley}} 最初设置为用于节距 2 mm 的 GT2 同步带，大多数 3D 打印机都用这种皮带；齿槽为由圆弧构成的 GT2 形状。节距固定，因此由 {{ui:prop.teeth}}（10 到 200）决定大小：外径 = 齿数 × 2 mm / π 减 0.51 mm，20 齿为 12.22 mm。自下而上依次为：挡边、宽度为 {{ui:prop.pulleyBeltWidth}} 的齿部（6 mm 皮带约 7 mm）、第二个挡边和轮毂；{{ui:prop.pulleyFlange}}（0 表示没有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示没有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在属性中设置。侧边手柄改变齿数，顶部手柄改变皮带宽度；如需顶丝，用一个孔圆柱穿过轮毂。带轮是精确实体，可用于边工具和 STEP 导出；从约 117 齿起，边工具将其作为三角形网格处理，而 STEP 导出仍保持精确。
+
+在 {{ui:prop.pulleyGroove}} 中，皮带轮可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用于三角带和绳索，按槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 和 {{ui:prop.pulleyGrooveWidth}} 设置）与 {{ui:prop.pulleyGrooveRound}}（用于 {{ui:prop.pulleyRopeDiameter}} d 的半圆绳槽，半径 d/2 加少量间隙并带两侧挡边；也可在形状库中直接以 {{ui:shape.ropePulley}} 插入）之间切换。为减少摩擦，三种槽型均可选配两端面的 {{ui:prop.pulleyThrustRing}}，或替代轴孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支持单侧底部或双侧带挡肩安装）。V 形槽和圆弧绳轮均为精确旋转 CAD 实体，支持边工具和 STEP 导出。
+
+对于其他同步带，{{ui:prop.pulleyGroove}}中还有 HTD 3M、HTD 5M、HTD 8M、T5 和 AT5。HTD 的齿槽采用 ISO 13050 的公称尺寸，T5 和 AT5 采用制造商的尺寸表。节距越大，带轮越大：20 齿的 HTD 5M 外径为 30.69 mm。HTD 3M 和 T5 最少 10 齿，HTD 5M 为 12，AT5 为 15，HTD 8M 为 22。请将{{ui:prop.pulleyBeltWidth}}设得比皮带宽约 1 mm，并先打印一个薄的试件。边线工具从约 88 齿起把这些带轮作为三角网格处理，HTD 8M 从约 117 齿起。
+
+齿轮、Hirth 联轴器和带轮可以装在带平面的电机轴上：在 {{ui:prop.centerHole}} 下方，{{ui:prop.boreShaft}} 可填入 NEMA 17、14 或 11（5 mm D 形）、NEMA 23（6.35 mm D 形）或 28BYJ-48（5 mm 双 D 形）的轴孔。其他轴请把 {{ui:prop.boreForm}} 设为 {{ui:prop.boreFormD}} 或 {{ui:prop.boreFormDoubleD}}，并按数据手册输入 {{ui:prop.boreFlatD}} 或 {{ui:prop.boreFlatDoubleD}}。平面位于形状创建时的右侧（+X）。{{ui:prop.boreClearance}} 在每一侧（包括平面）加上余量：为 0 时孔与轴一样大，打印出来通常太紧；0.1 到 0.2 mm 可以推入。对于舵机的带齿输出轴,{{ui:prop.boreForm}} 还有 {{ui:prop.boreFormSpline}},可设置 {{ui:prop.boreTeeth}} 和 {{ui:prop.boreFlatSpline}};{{ui:prop.boreShaft}} 会填入 25 齿(Futaba)、24 齿(Hitec)和 21 齿(SG90)的数值。不同厂家的舵机略有差异,而且齿非常细:请测量你的轴,并先打印一个薄的试件。{{ui:prop.boreRotation}} 可以以度为单位绕轴旋转轴孔而不移动齿的位置;在齿轮上,旁边的按钮可一键设置半齿偏移 (360° ÷ (2 × 齿数))。
+
+对于带平键的轴，请将{{ui:prop.boreForm}}设为{{ui:prop.boreFormKeyway}}。键槽按轴径遵循 DIN 6885-1，例如 20 mm 时宽 6 mm、深 2.8 mm；{{ui:prop.boreKeyWidth}}和{{ui:prop.boreFlatKeyway}}也可输入其他尺寸。它位于形状创建时的右侧（+X）。由于键槽超出圆孔，可用的最粗轴比圆孔时略小，带轮的轮毂也会随之变大。
+
+![电机轴设为 NEMA 17 的 GT2 同步轮：孔形状 D 和平面到对侧的尺寸已自动填好。](shot:motor-shaft-bore)
+
+![用于 GT2、HTD 5M 和 T5 皮带的三个皮带轮，孔内均有键槽；属性中显示按 DIN 6885-1 的键槽尺寸。](shot:pulley-belts-keyway)
+
+{{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 生成一个由独立内环与外环组成的一体打印滑动轴承，平放在打印平台上无需支撑即可打印。默认采用常用的 608 规格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支持 {{ui:prop.bearingPreset}} 并可自由修改所有尺寸。内环上的 45° V形凸脊卡入外环对应凹槽（{{ui:prop.bearingRidgeDepth}}），以设定的径向{{ui:prop.bearingClearance}}（读取打印机间隙，未设置时为 0.4 mm）在轴向互不脱落且自由转动。两个环在精确 CAD 实体、STEP 导出及间隙检查（{{ui:clearance.splitParts}}）中始终保持为两个独立零件。
+
+![由两个分开的环一体打印的轴承，设置中有标准规格、内径、外径和宽度。](shot:bearing)
 
 ## 弹簧
 
@@ -135,11 +145,33 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 一个 {{ui:shape.bentTube}} 最多由十二段组成：一段直管，接着一个弯。每一段你设置 {{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}} 和 {{ui:prop.bentTubeRoll}}。正在编辑的段会在管上以橙色高亮，方便你跟上顺序。滚转角为 0° 时在工作平面内弯曲，90° 时管子向上弯。轮廓可以是圆形、方形、六边形或八边形，内部同样如此，也可以完全实心。如果管子撞到自己，layerling 会提醒你。
 
-圆形截面设置{{ui:prop.outerDiameter}}，方形、六边形或八边形截面设置{{ui:prop.bentTubeAcrossFlats}}。内部截面相同时，还会显示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；输入它，{{ui:prop.bentTubeWall}}会随之调整。{{ui:prop.quality}}排在最前，位于普通管子显示边数的位置：它决定圆形截面有多少个角，以及弯曲部分分得多细。{{ui:prop.bentTubeBendAngle}}为 0° 的弯管就是直管，因此也可以用它做出方管、六角管或八角管。
+圆形截面设置{{ui:prop.outerDiameter}}，方形、六边形或八边形截面设置{{ui:prop.bentTubeAcrossFlats}}。内部截面相同时，还会显示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；输入它，{{ui:prop.bentTubeWall}}会随之调整。{{ui:prop.quality}}位于尺寸上方，决定圆形截面有多少个角，以及弯曲部分分得多细。{{ui:prop.bentTubeBendAngle}}为 0° 的弯管就是直管，因此也可以用它做出方管、六角管或八角管。
 
 {{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分别设置。起点处宽度横放，位于第一个弯的一侧。内部可以是圆形、方形、六边形、八边形或实心。
 
-{{ui:bentTube.profileUChannel}}剖面是用于LED灯带、LED软管或电缆的开口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是外部尺寸，{{ui:prop.bentTubeWall}}是槽底和侧壁的厚度，每个侧壁外侧有一条45°的凸棱。{{ui:prop.uChannelLid}}会在槽前放一个按打印方向倒扣的盖子：一块板，两侧各有向下的裙边，裙边的45°卡钩以打印机的间隙卡在凸棱下方。盖子在每个弯曲和每次修改时都会跟随槽，两者都可平放无支撑打印。所有剖面中，尺寸下方的一行都会显示内部剩余的尺寸。
+{{ui:bentTube.profileUChannel}}剖面是用于LED灯带、LED软管或电缆的开口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是不含凸棱的外部尺寸，{{ui:prop.bentTubeWall}}是槽底和侧壁的厚度，每个侧壁外侧有一条45°的凸棱。{{ui:prop.uChannelLid}}会在槽前放一个按打印方向倒扣的盖子：一块板，两侧各有向下的裙边，裙边的45°卡钩以打印机的间隙卡在凸棱下方。盖子在每个弯曲和每次修改时都会跟随槽，因此没有自己的尺寸手柄；两者都可平放无支撑打印。所有剖面中，尺寸下方的一行都会显示内部剩余的尺寸。
+
+![一段带弯曲的U形槽，前面是它的盖子，按打印方向倒扣。设置中的“卡扣盖”开关已打开。](shot:u-channel-lid)
+
+{{ui:prop.channelDovetail}}：将槽首尾相扣：起点在底部有插座，终点有燕尾，从上方落入下一段槽的插座。外侧保持平整，两者都可平放无支撑打印。插座在起点需要 18.5 mm 的直槽，燕尾在终点需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每侧的间隙：越小越紧，越大越松。只改变插座，因此任何燕尾都能配合。
+
+对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将起点、终点或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自打印机实测间隙）和内部 45° 止档锥面。承口位于端部直段内，开启 {{ui:prop.tubeBoreHole}} 时其较宽内孔也会随分组一同挖空。承口朝下放置时因内部 45° 锥面无需支撑（朝上也能打印）；请先试打一小段检查配合，打印插接接头不保证气密。
+
+## 管件
+
+{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同轴两端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+
+![打印平台上带有两种尺寸的弯头和带有三种尺寸的 Y 形三通。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} 最多可弯到 180°：{{ui:prop.pipeFittingAngle}} 设为 180° 时成为 U 形弯管，两个管口都朝下。{{ui:prop.pipeFittingEndACentre}} 和 {{ui:prop.pipeFittingEndBCentre}} 决定管口离弯曲中心多远，例如 12 英寸为 305 mm。中心是两条轴线的交点；超过 90° 时，它与弯管中心线的最高点等高。这段距离由直管补足，端部保持自己的长度。
+
+选择 {{ui:pipeFitting.type.coupler}} 时，A 端在下、B 端在上同轴直连，按同一套规则即可生成直通、异径管、延长管或内接头。{{ui:prop.pipeFittingMiddleLength}}（0 至 200 mm，默认 0）设置两端锥面之间的直段；为 0 时两个相同承口共用中间一道双面 45° 可打印限位台。
+
+对于 {{ui:pipeFitting.type.tee}} 或 {{ui:pipeFitting.type.wye}}，开启 {{ui:prop.pipeFittingCurvedBranch}} 会让支管以平滑弧线从主管引出，而非直线相交——如同顺水三通（以 60° 引出并弯至 90°）或大弧度 Y 形三通（以 45° 引出并弯至 60°–90°，默认 90°）。此时 {{ui:prop.pipeFittingBendRadius}} 像在弯头上一样控制弧度半径。
+
+A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端为支管。选择 {{ui:pipeFitting.connection.socket}} 时输入插入管道的**外径**；选择 {{ui:pipeFitting.connection.spigot}} 时输入要插入的管道或管件**内径**。在弯头上各选一种即可得到直接插入下一个管件的承插弯头。{{ui:prop.pipeFittingClearance}} 为每侧增加插接间隙（初始值为您打印机测得的间隙），{{ui:prop.pipeFittingWall}} 让各处壁厚保持一致。
+
+以 A 端朝下直立打印：45° 的 Y 形支管可无支撑打印，而三通水平支管和 90° 弯头外侧需要支撑。设置中的 {{ui:pipeFitting.testRings}} 会为每一端在平台上放置一个 8 mm 高、直径和间隙相同的环：打印大件前请先打印这些环，并在你的管子上试配。PLA 在热废气附近会软化，打印的插接接口也不能保证气密或防烟——请务必检查接缝，并在需要时用胶带密封。
 
 ## 放样
 
@@ -173,21 +205,11 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 - **{{ui:gridfinity.baseplate}}：** 收纳盒所站的底板，高 5 mm，每个网格单元有一个插槽。它是没有底面的开放框架；开启 {{ui:prop.gridfinityMagnets}} 或 {{ui:prop.gridfinitySwallowtail}} 后，它立在底面上（见下文）。
 - **{{ui:gridfinity.tray}}：** 任意尺寸的平底托盘，用于桌游收纳和不需要网格的零件。{{ui:prop.length}}、{{ui:prop.width}} 和 {{ui:prop.height}} 可以自由设置（mm）：长宽 10 到 252 mm，高 3 到 140 mm。它没有底脚、堆叠卡边和磁铁孔，因此不能放进底板，也不能堆叠；它的四角与收纳盒一样，按 3.75 mm 半径倒圆。下文关于收纳盒内部的内容同样适用于托盘：底面厚 1.2 mm，可以设置；隔板和标签台一直延伸到顶部；它们和取物口在任何留有空间的高度都可以使用；隔间数量以每个至少 6 mm 宽为限，每边最多 24 个，总共最多 40 个。收纳盒改为托盘时保持尺寸，底板改为托盘时高 20 mm，托盘改回收纳盒或底板时取整到整网格单元；在 {{ui:workspace.title}} 的 {{ui:workspace.shapeDefaults}} 中把类型设为 {{ui:gridfinity.tray}} 时，新托盘起始为宽 80 mm、长 40 mm、高 20 mm。打开高度下方的 {{ui:prop.gridfinityTrayRim}} 后，托盘也能堆叠：它获得收纳盒的堆叠卡边（计入高度，此时高度至少 11.4 mm）和空心底脚，同尺寸的托盘或收纳盒能卡进它的卡边，它也能卡进对方的卡边；只有一个单元大小（41.5 × 41.5 mm）时才能放进底板。壁厚最多 1.4 mm，内侧沿底脚一直延伸到底面，因此在 1.2 mm 的底面上、壁厚 0.95 mm 时，内部每侧比底脚上方窄 2.15 mm。隔板和标签台像收纳盒一样止于卡边下方，并会出现 {{ui:prop.gridfinityLipChamfer}}；底脚的斜面代替取物口。底脚在敞开的一侧下方照常延续；四面都设为打开时无法打开 {{ui:prop.gridfinityTrayRim}}。
 
-收纳盒和底板的尺寸始终是整数网格单元（或下文半尺寸网格的 21 mm 单元），最大 6 × 6（252 mm，适合 256 mm 的打印床）；拖动手柄会吸附到最近的单元。打印床更大时，可以打开 {{ui:prop.gridfinityLargePlate}}，底板最多 16 × 16 个单元（672 mm）；在 {{ui:workspace.title}} 中选好打印机后，比打印床大的底板会被标出。关闭后，更大的底板会回到 6 个单元并保留留边；16 × 16 时，在较快的电脑上计算它的边大约需要 20 秒，导出 STEP 大约 15 秒，开启 {{ui:prop.gridfinityHalfCells}} 时分别约 35 秒和 30 秒；在慢三倍的电脑上（开启 {{ui:prop.gridfinityHalfCells}} 时为慢两倍的电脑），边缘工具处理这样的底板会超时，所以请先用 {{ui:inspector.gridfinitySplit}} 把它切开（见下文），这样每块的边只需几秒。壁厚（0.95 mm）、底面（1.2 mm）和磁铁孔深度（2.4 mm）不在规范中；孔深固定，壁厚可以设置，底面可以抬高（见下文）。本节中的尺寸均以 0.95 mm 壁厚为准。规范中的 M3 螺钉孔不会做出。卡边顶部是尖的，与规范画法一致；如果你的打印机打出来有毛边，可用 {{ui:prop.gridfinityLipChamfer}} 倒角（最大 1 mm，即内置的同尺寸边缘倒角），或用边缘工具倒圆。叠在上面的收纳盒靠在卡边斜面上一直到顶部，因此倒角会削去顶部一部分：0.25 mm 时约十分之一，1 mm 时超过三分之一。收纳盒、底板和托盘是精确实体，所以圆角、倒角和 STEP 导出都能用。要给收纳盒分格，把薄长方体作为隔墙分组进去：让它们立在底面上，即高 5.95 mm 处（托盘中为 1.2 mm，或立在抬高的底面上），对于带卡边的收纳盒，顶部至少保持在每个高度单元 7 mm 下方 0.5 mm 处，从收纳盒底面量起（3 单元为 20.5 mm），因为下一个收纳盒的支脚会向下伸入收纳盒 0.35 mm。打印收纳盒和底板时无需支撑，按它们在打印床上的姿态直立打印，带平底悬挑的收纳盒除外（见下文）。
+收纳盒和底板的尺寸始终是整数网格单元（或下文半尺寸网格的 21 mm 单元），最大 6 × 6（252 mm，适合 256 mm 的打印平台）；拖动手柄会吸附到最近的单元。打印平台更大时，可以打开 {{ui:prop.gridfinityLargePlate}}，底板最多 16 × 16 个单元（672 mm）；在 {{ui:workspace.title}} 中选好打印机后，比打印平台大的底板会被标出。关闭后，更大的底板会回到 6 个单元并保留留边；16 × 16 时，在较快的电脑上计算它的边大约需要 20 秒，导出 STEP 大约 15 秒，开启 {{ui:prop.gridfinityHalfCells}} 时分别约 35 秒和 30 秒；在慢三倍的电脑上（开启 {{ui:prop.gridfinityHalfCells}} 时为慢两倍的电脑），边缘工具处理这样的底板会超时，所以请先用 {{ui:inspector.gridfinitySplit}} 把它切开（见下文），这样每块的边只需几秒。壁厚（0.95 mm）、底面（1.2 mm）和磁铁孔深度（2.4 mm）不在规范中；孔深固定，壁厚可以设置，底面可以抬高（见下文）。本节中的尺寸均以 0.95 mm 壁厚为准。规范中的 M3 螺钉孔不会做出。卡边顶部是尖的，与规范画法一致；如果你的打印机打出来有毛边，可用 {{ui:prop.gridfinityLipChamfer}} 倒角（最大 1 mm，即内置的同尺寸边缘倒角），或用边缘工具倒圆。叠在上面的收纳盒靠在卡边斜面上一直到顶部，因此倒角会削去顶部一部分：0.25 mm 时约十分之一，1 mm 时超过三分之一。收纳盒、底板和托盘是精确实体，所以圆角、倒角和 STEP 导出都能用。要给收纳盒分格，把薄长方体作为隔墙分组进去：让它们立在底面上，即高 5.95 mm 处（托盘中为 1.2 mm，或立在抬高的底面上），对于带卡边的收纳盒，顶部至少保持在每个高度单元 7 mm 下方 0.5 mm 处，从收纳盒底面量起（3 单元为 20.5 mm），因为下一个收纳盒的支脚会向下伸入收纳盒 0.35 mm。打印收纳盒和底板时无需支撑，按它们在打印平台上的姿态直立打印，带平底悬挑的收纳盒除外（见下文）。
 
 {{ui:prop.gridfinityLipChamfer}} 下方的 {{ui:prop.gridfinityLipStoppers}} 在收纳盒堆叠卡边每一侧的每条网格线处加一个挡块，每隔 42 mm 一个（半尺寸网格上每隔 21 mm），这样放在卡边里的较小收纳盒，例如 3 单元收纳盒上的 1 单元收纳盒，就不能沿卡边滑动（Discussion #2724）。每个挡块长 6 mm，从壁内一直伸到距外表面 2.55 mm 处，在那里从卡边下方的斜面升起，止于卡边顶部下方 0.3 mm 处，或卡边倒角内缘下方 0.1 mm 处（取较低者）；它的竖直角倒圆 1 mm。挡块按叠放在上面的收纳盒支脚的形状做出，在每个高度都留 0.3 mm 间隙，因此同样尺寸的收纳盒，或放在挡块两侧任一格中的 1 单元收纳盒，仍能卡入，而 1 单元收纳盒在碰到挡块前可以滑动约 0.32 mm。挡块的每个面都朝上或竖直，因此收纳盒仍无需支撑即可打印。设为开口的一侧没有挡块；距部分开口或墙面标签插袋（两者都会切掉卡边）不到 3 mm 的线上也没有；有外伸的一侧同样没有，除非开启了 {{ui:prop.gridfinityOverhangLipOnGrid}}。在半尺寸网格上，每隔一个挡块就有一个位于 42 mm 网格收纳盒的支脚下方，那样的收纳盒便不再能放在它上面。开启 {{ui:prop.gridfinityTrayRim}} 时，托盘的卡边不加挡块：否则同样尺寸的托盘就不能再卡在上面。只有一格的收纳盒没有网格线，也没有这个开关。
 
-在 {{ui:workspace.title}} 中选了打印机后，收纳盒和托盘可以更大，最大到打印平台的范围：在 320 × 330 mm 的平台上，收纳盒最多 7 个单元（293.5 mm），托盘最多 330 mm。未选打印机时仍为 6 个单元和 252 mm。底板保持 6 个单元（开启 {{ui:prop.gridfinityLargePlate}} 时为 16 个）。
-
-不是矩形的抽屉（切掉一角、后壁是圆的或呈 L 形）可以用贴合其轮廓的底板。把抽屉内部画成草图，或使用任何站在工作平面上的形状，把它和一块底板一起选中，然后在属性中点击 {{ui:inspector.gridfinityOutlineFit}}。底板会填满该形状所在的底面区域，向内缩进 0.25 mm：42 mm 整格排在同一网格上，网格移到能放下最多格的位置（横向和纵向各最多 6 格，打开 {{ui:prop.gridfinityLargePlate}} 时各 16 格），其余全部为实心，因此每个插槽仍能放普通收纳盒。底板会移到那里；形状保持不动。之后底板的尺寸以 mm 计，{{ui:prop.length}} 和 {{ui:prop.width}} 会拉伸它的轮廓；{{ui:prop.width}} 下方的提示会说明它有多少格。关闭 {{ui:prop.gridfinityOutline}} 后，它会变回带留边的整单元底板。轮廓最大可以和一块底板一样大：每边 334 mm，打开 {{ui:prop.gridfinityLargePlate}} 时为 754 mm，只要轮廓需要，它就保持开启；抽屉是斜的话，请在贴合前先把底板随它转过去。轮廓每边至少 10 mm，最多 1000 个点。抽屉的照片也可以提供轮廓：先在两个已量好距离的点上使用 {{ui:sketch.calibrateImage}}，再使用 {{ui:sketch.traceImage}}。斜着拍的照片尺寸并不准确，所以请把描出的轮廓当作起点，并检查它的尺寸。
-
-底板也可以装磁铁：在底板上开启 {{ui:prop.gridfinityMagnets}}，它就立在 3.6 mm 厚的底面上，高度从 5 mm 变为 8.6 mm。插槽止于底面，所以收纳盒会高出 3.6 mm。每个插槽的每个角上，在两个方向上距其网格单元中心各 13 mm 处，底面上有一个向上开口的孔，宽 6.5 mm、深 2.4 mm，正好位于收纳盒自身的孔下方，孔下还有 1.2 mm 的底面。从上方把一块 6 × 2 mm 磁铁压入每个孔，或者用胶粘住；磁铁比插槽底部低 0.4 mm，底板无需支撑即可打印。所有磁铁都要以同一面朝上压入，让每块都吸住上方收纳盒的磁铁：先拿一块贴在收纳盒支脚下的磁铁上，并标出与它接触的一面：这一面朝上。衬边里的半格（见上文）有一个孔，位置就是网格延伸到衬边时整格的孔所在之处：距半格中心 2.5 mm，在垂直于这一排的方向上朝向网格，在沿这一排的方向上朝向它所属网格单元的角。半尺寸网格收纳盒的孔只在某些位置正好落在那里，所以压入磁铁前请先检查它的孔落在哪里。同时开启 {{ui:prop.gridfinitySwallowtail}} 时，底板仍只有一层 3.6 mm 的底面，凹槽（见下文）照旧从下方切入其中。并排连接的底板需要把 {{ui:prop.gridfinityMagnets}} 设成一样：开启它的底板比没开启的高 3.6 mm，比只开启 {{ui:prop.gridfinitySwallowtail}} 的高 1.2 mm，所以它们的顶面不会齐平。贴合轮廓的底板没有 {{ui:prop.gridfinityMagnets}} 开关。底板上的磁铁孔同样不属于规范。
-
-分几块打印的底板可以用 {{ui:prop.gridfinitySwallowtail}} 连接，它得名于古埃及神庙中把石块固定在一起的燕尾形扣件。开启后，底板立在 2.4 mm 厚的底面上，高度从 5 mm 变为 7.4 mm：插槽止于底面，所以收纳盒会高出 2.4 mm。每条没有留边的侧边和半格到达的侧边（见上文）下方，在每个格子的中间有半个蝴蝶结形凹槽，深 2 mm，两块底板并排且格子对齐时，就在接缝处合成完整的凹槽。{{ui:prop.gridfinitySwallowtailCorners}} 是 {{ui:prop.gridfinitySwallowtail}} 下方的第二个开关：打开后，只有每条边的第一个和最后一个格子下方有凹槽，每条边两个，而不是每个格子一个，只有一格长的边保留它的那一个，因此大型底板需要的连接件少得多。两块长度不同的底板沿接缝拼在一起时，最多只在两者角部对齐的那一端共用一个凹槽。{{ui:inspector.gridfinityKeys}} 会把连接件平放在底板前方，可以直接打印：后侧和右侧的每个凹槽各一个，这样跨越与下一块底板接缝的每个凹槽都有一个。再次点击会重新放置连接件，之前为这块底板放置的连接件会被替换。从下方把一个连接件压入每个跨越接缝的凹槽：它开槽的两端会挤过凹槽底部的凸台，然后在其后方弹开，于是卡入到位，把底板连在一起。凸台只在连接件两端开槽的位置，所以连接件中间可以自由跨过接缝。{{ui:prop.gridfinitySwallowtailClearance}} 设置每个连接件比它的凹槽小多少，不更改时每侧 0.05 mm：如果连接件在你的打印机上卡住或折断，就调大它；如果装得松，就调小它，然后再次点击 {{ui:inspector.gridfinityKeys}}；底板保持不变。有留边的侧边朝向抽屉的一面内壁，没有凹槽，除非它的半格到达底板侧边；贴合轮廓的底板对其抽屉来说是一整块，没有 {{ui:prop.gridfinitySwallowtail}} 开关。在 {{ui:workspace.title}} 中选好打印机后，{{ui:inspector.gridfinitySplit}} 会沿格子边界把比打印床大的底板切成尽可能少的、能放上打印床的底板，每块都打开 {{ui:prop.gridfinitySwallowtail}}，外侧保留留边，并在前方为每对跨越接缝的凹槽摆一个连接件；这些底板留在原来格子所在的位置，因此超出打印床的底板会被标出，直到移到打印床上（必要时旋转四分之一圈）。旋转四分之一圈就能放上打印床的底板不会被分割：旋转它即可。打开了 {{ui:prop.gridfinitySwallowtailCorners}} 的底板会把这个设置带到切开后的每块上，每块的凹槽只在自己的角部，连接件也只为这些凹槽摆放。在四块底板会交于一点的地方，还可以选择 {{ui:inspector.gridfinitySplitStaggered}}：这时每隔一列会这样切开：把该列前后分开的接缝都不与相邻各列的接缝对齐，像砌砖一样，因此不会有四块底板交于一点，也不会有接缝横贯整个宽度。这样的一列如果按原块数切开后各块仍能放上打印床，块数不变，否则多一块；按钮上方的那一行会显示块数。打开 {{ui:prop.gridfinitySwallowtailCorners}} 时不提供此选项，因为跨过接缝后部分凹槽将没有对应的凹槽；没有这样的切法能放上打印床时也不提供。{{ui:inspector.gridfinitySplitStrips}} 在有一侧留边至少 14.2 mm 时提供，会把留边作为单独的条切下来。每个这样的侧边都会变成留边条，左右两侧的条贯穿抽屉的整个深度，后侧和前侧的条位于它们之间，或在没有留边条的一侧一直延伸到抽屉边缘；比打印床长的条会沿格子边界切开，打开 {{ui:inspector.gridfinitySplitStaggered}} 时，如果多切一段能让切口避开底板的接缝，条就会多分一段。更窄的留边仍留在底板上。这些条与底板及彼此之间用同样的连接件或卡扣连接，和其余部件一起摆放，名称为 {{ui:gridfinity.paddingStrip}} 加编号；留边条没有自己的单元、留边或抽屉。留边全部切下时，底板只含整格，因此尺寸相同的底板可以放在抽屉里的任何位置；此时如果整个网格能放上打印床，它就保持为一块底板。打开 {{ui:prop.gridfinityPuzzle}}、留边内有半格，或同时打开 {{ui:prop.gridfinitySwallowtailCorners}} 和 {{ui:prop.gridfinityClipNotches}} 时，此选项显示为灰色。打开 {{ui:inspector.gridfinitySplitOwnPlates}} 后，每块不再留在原来格子所在的位置，而是端正地放在一个单独打印板的中间，只有旋转四分之一圈才能放上打印床的块会被旋转：先用空的打印板，再用新的打印板，连接件、卡扣和留边条在打印床上摆在各块周围，那里放不下的部件则放到另一个空的或新的打印板上，有帮助时旋转四分之一圈。设计中空闲的打印板（包括设计还能添加、总数最多到 12 个的打印板）少于分割得到的块数时，此选项显示为灰色；分割后底板仍为一整块时、分割得到的块数多于设计能容纳的 12 个打印板时、有打开的分组时，或打印板（与 {{ui:workspace.title}} 中的工作平面一样大）比打印机的打印床小时，不提供此选项。即使 12 个打印板也放不下所有部件时，不进行分割。撤销会恢复整块底板，并移除分割添加的打印板。Swallowtail 同样不属于规范。
-
-{{ui:prop.gridfinityClipNotches}} 用另一种方式连接它们：使用 Gridfinity Extended 底板的小卡扣（卡扣尺寸 10），因此在这里做的底板也能与那里做的底板相连。在每个没有留边的一侧和每个半格到达的一侧，每个单元的中间把边沿切低成一道 10.2 mm 宽的矮壁；两块底板并排时在那里留下一道 2 mm 的壁，卡扣从上方压在上面。底板保持 5 mm 的高度和原有尺寸。{{ui:inspector.gridfinityClips}} 是它下方的第二个开关：打开时在底板前方摆放一个卡扣，脚朝下立着，可直接打印，随后由 {{ui:prop.gridfinityClipCount}} 设定数量，每次更改都会重新摆放；关闭时把它们移除。它们就是 Gridfinity Extended 为直壁生成的卡扣，所以两种卡扣都适用于两种底板。贴合轮廓的底板没有缺口。用 {{ui:inspector.gridfinitySplit}} 分割带 {{ui:prop.gridfinityClipNotches}} 的底板时，{{ui:prop.gridfinitySwallowtail}} 保持原样：各块切开的边上也有缺口，并在前方为接缝处的每对缺口摆放一个卡扣，代替连接件；若同时开启 {{ui:prop.gridfinitySwallowtail}}，卡扣排在连接件后面。如果底板每一侧都有留边，也没有半格伸到任何一侧，就不会有缺口：此时 {{ui:prop.gridfinityClipNotches}} 下方会有一行文字说明原因和解决办法，{{ui:inspector.gridfinityClips}} 则呈灰色不可用。
-
-{{ui:prop.gridfinityPuzzle}} 用 GridFlock 的交叉拼图把分割后的底板各块连起来；GridFlock 是 Jonas Konrad 的 OpenSCAD 底板生成器（MIT 许可），不需要打印连接件或卡扣。打开后对整块底板没有任何改变；随后 {{ui:inspector.gridfinitySplit}} 会在每块切开的边上，于后方和右侧的每个单元角上给出一个凸榫，在前方和左侧给出与之配合的凹槽，高度贯穿整块底板，各块从上方压合在一起。各块紧邻切开边的角保持方正，所以拼合后那里没有缝隙。凸榫伸出本块约 1.2 mm，凹槽包住榫颈的卡爪约伸出 0.5 mm：每块的尺寸已把它们算在内，分割时也在打印平台上为它们留出空间，因此底板可能比不用拼图时多出一块。{{ui:prop.gridfinityPuzzleFit}} 与 GridFlock 的配合度一样，范围从 0（松）到 1（紧），不更改时为 0.7（GridFlock 本身从 1 开始）：用 PLA 和 PETG 打印的测试块在 0.5 时就能连住，在 0.7 时更牢一些。各块压不到一起就调低，太松就调高，然后重新分割。凸榫和凹槽的卡爪都很小，所以拼好的底板适合一次放进抽屉后就留在那里，而不是反复拆装。{{ui:editor.tool.printCheck}} 会把它们列在 {{ui:printCheck.thin.title}} 下，约 0.5 mm：这是 GridFlock 的形状本身带来的。底板保持 {{ui:prop.gridfinitySwallowtail}} 的原有设置，其连接件也照常摆放，各块的卡扣缺口保留，但不再摆放卡扣。贴合轮廓的底板没有拼图。
+在 {{ui:workspace.title}} 中选了打印机后，收纳盒和托盘可以更大，最大到打印平台的范围：在 320 × 330 mm 的平台上，收纳盒最多 7 个单元（293.5 mm），托盘最多 330 mm。未选打印机时，它们的字段仍以 6 个单元和 252 mm 为限；用手柄拖动或在视图中输入尺寸可以更大，最大到 504 mm。底板保持 6 个单元（开启 {{ui:prop.gridfinityLargePlate}} 时为 16 个）。
 
 收纳盒也可以做在半尺寸网格上：开启 {{ui:prop.gridfinityHalfGrid}}，此时 {{ui:prop.gridfinityUnitsX}} 和 {{ui:prop.gridfinityUnitsZ}} 按 21 mm 的单元计数，最多 12（与 6 单元相同的 251.5 mm）。每个单元都有自己的支脚，顶部宽 20.5 mm，带有规范中的台阶，四个这样的支脚站在普通底板的一个插槽里，所以 1½ 或 2½ 单元的收纳盒能与整数单元的并排使用。开启 {{ui:prop.gridfinityHalfGrid}} 时收纳盒保持其轮廓（2 单元变成 4 个单元）；关闭时，奇数个单元会向上取整为整数单元。卡边照旧跟随收纳盒的轮廓。启用 {{ui:prop.gridfinityMagnets}} 后，每个支脚得到一个孔，从其中点向位于 42 mm 网格上的那个单元角偏移两个方向各 2.5 mm，从收纳盒左后角算起：当该角位于网格的一个角上时，这些孔会与 layerling 或其他生成器做的带磁铁底板的孔对齐；奇数单元的收纳盒还可以转 180°，让这个角位于右前方的网格角上。底板仍保持 42 mm 网格。半尺寸网格不属于规范。
 
@@ -205,31 +227,43 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 收纳盒还可以分成隔间，而无需把隔墙分组进去：在 {{ui:inspector.gridfinityCompartments}} 下，就在 {{ui:inspector.properties}} 下方，{{ui:prop.gridfinityCompartmentsX}} 和 {{ui:prop.gridfinityCompartmentsZ}} 设置数量，每个方向每个网格单元最多 4 个（半尺寸网格的每个单元 2 个），沿单侧最多 24 个，总共最多 40 个。隔板贯穿整个高度，从底面（或抬高的底面）一直到每个高度单元 7 mm 下方 0.85 mm 处，标签台也止于那里，所以堆叠在卡边上的收纳盒照常安放。隔板要求收纳盒至少有 2 个高度单元，且底面至少低于其顶部 3 mm；空间不足时收纳盒会在没有隔板的情况下构建，等又有空间时它们会恢复。{{ui:prop.gridfinityDividerThickness}} 在设置前为 1.2 mm，范围为 0.8 到 3 mm。其下方的 {{ui:prop.gridfinityDividerHeight}} 可以让隔板变矮：从底面量起，从 3 mm 到隔板的完整高度，未设置时显示完整高度；与完整高度相差 0.1 mm 以内时，隔板仍贯穿整个高度。只有隔板变矮：墙保持不变，隔间靠墙的标签台也一样；靠隔板的标签台则与隔板顶部齐平，空间更小，低于约 4.6 mm 时就放不下了。隔间里的取物口保持在隔板顶部下方 0.5 mm，隔板低于 4 mm 时省略。隔板初始均匀分布。要移动某一块，在 {{ui:prop.gridfinityDividerAcross}} 或 {{ui:prop.gridfinityDividerDeep}} 下选择它（从左或从后计数），并设置其 {{ui:prop.gridfinityDividerPosition}}，从左墙或后墙内侧量到隔板中间；每个隔间至少保持 6 mm 宽。一旦移动过隔板，调整收纳盒尺寸时，该方向的隔板会以毫米为单位保持位置；重新设置隔间数量会让该方向的隔板再次均匀分布。每个隔间都有收纳盒的内角，按 2.8 mm 倒圆，其底面边也按 2.8 mm 倒圆，无论有没有取物口。取物口会在每个隔间重复：后墙上有取物口时，每个隔间的后侧都有一个，靠着墙或隔板。在狭窄的隔间里，半径会减小，以保留 2 mm 的平整底面；如果隔间窄到连 3.5 mm 都放不下，该方向的取物口就会消失；{{ui:prop.gridfinityScoopRadius}} 下方的提示会说明。隔板同样不属于规范。
 
-单个隔间还可以继续拆分，在大隔间旁放几个小隔间：用 {{ui:prop.gridfinityCompartmentRow}} 和 {{ui:prop.gridfinityCompartmentColumn}} 选中它，再在 {{ui:prop.gridfinityCompartmentSplitX}} 和 {{ui:prop.gridfinityCompartmentSplitZ}} 中设置分成几个等份，每个方向最多 6 份。各部分之间的隔板与其他隔板一样厚、一样高，每部分至少 6 mm 宽，整个收纳盒最多 40 个隔间。指槽会像在任何隔间里一样在各部分中重复，隔间的标签架位于其所在侧最左或最靠后的部分中。把两者都设回 1，隔间就恢复为一个整体。
+单个隔间还可以继续拆分，在大隔间旁放几个小隔间：用 {{ui:prop.gridfinityCompartmentRow}} 和 {{ui:prop.gridfinityCompartmentColumn}} 选中它，再在 {{ui:prop.gridfinityCompartmentSplitX}} 和 {{ui:prop.gridfinityCompartmentSplitZ}} 中设置分成几个等份，每个方向最多 6 份。各部分之间的隔板与其他隔板一样厚、一样高，每部分至少 6 mm 宽，整个收纳盒最多 40 个隔间。指槽会像在任何隔间里一样在各部分中重复，隔间的标签台位于其所在侧最左或最靠后的部分中。把两者都设回 1，隔间就恢复为一个整体。在每个份数下方，各部分之间的每块隔板都有自己的位置输入框，从该隔间的左侧或后侧量起。
 
-选中一个带隔板的收纳盒时，视图中每块隔板顶部都有一个控制点，在视图中足够大的隔间会显示尺寸，即四周墙面和隔板面之间的距离，取整方式与{{ui:editor.tool.hollow}}相同。拖动控制点，就能以 0.5 mm 的步长移动隔板，按住 [[Alt]] 时为 0.1 mm；尺寸随之变化，每个隔间至少保持 6 mm 宽。拖动时按 [[Esc]] 会把隔板放回原处，[[Ctrl]]+[[Z]] 一步撤销整次拖动。尺寸是在竖直面之间量的：堆叠卡边和标签台会让顶部的开口更窄。拆分隔间中各部分之间的隔板也有控制点，可在隔间内以同样方式移动；改变部分的数量会让该方向的隔板重新均匀分布。隔间被拖得太窄、放不下所有部分时，部分会变少，等它重新足够宽时又会恢复。同时选中其他物体、打开了隐藏移动控制点的工具，或收纳盒被锁定或形状被锁定时，不显示控制点。
+选中一个带隔板的收纳盒时，视图中每块隔板顶部都有一个控制点，在视图中足够大的隔间会显示尺寸，即四周墙面和隔板面之间的距离，取整方式与{{ui:editor.tool.hollow}}相同。拖动控制点，就能以 0.5 mm 的步长移动隔板，按住 [[Alt]] 时为 0.1 mm；尺寸随之变化，每个隔间至少保持 6 mm 宽。拖动时按 [[Esc]] 会把隔板放回原处，[[Ctrl]]+[[Z]] 一步撤销整次拖动。尺寸是在竖直面之间量的：堆叠卡边和标签台会让顶部的开口更窄。拆分隔间中各部分之间的隔板也有控制点，可在隔间内以同样方式移动；改变部分的数量会让该方向的隔板重新均匀分布。隔间被拖得太窄、放不下所有部分时，部分会变少，等它重新足够宽时又会恢复。同时选中其他实体、打开了隐藏移动控制点的工具，或收纳盒被锁定或形状被锁定时，不显示控制点。
 
 带隔板的收纳盒可以在每个隔间里设置标签台，而不是沿墙的标签台：沿墙的标签台是给没有隔间的收纳盒用的，当收纳盒重新变成一个隔间时，它们的开关会恢复。在高度为 3 个单元或以上的收纳盒中，用 {{ui:prop.gridfinityCompartmentRow}} 和 {{ui:prop.gridfinityCompartmentColumn}} 选择一个隔间（各自在多于一个时显示），并在 {{ui:prop.gridfinityCompartmentLabel}} 下选择其标签台所靠的一侧，即收纳盒的墙或某块隔板；只有当该侧的标签台仍能让隔间保持开口时，才会提供这一侧。{{ui:prop.gridfinityCompartmentLabelLength}} 的范围是 10 到 100；如果标签台会短于 4 mm，就不做，并在其下方提示说明。较短的标签台会显示 {{ui:prop.gridfinityLabelOffset}}：在后侧或前侧时为 {{ui:gridfinity.alignLeft}}、{{ui:gridfinity.alignMiddle}} 或 {{ui:gridfinity.alignRight}}，在左侧或右侧时为 {{ui:gridfinity.alignBack}}、{{ui:gridfinity.alignMiddle}} 或 {{ui:gridfinity.alignFront}}。{{ui:prop.gridfinityLabelWidth}} 在设置前为 14 mm，在狭窄隔间中更小，而且标签台绝不会伸到把隔间封死：其前方至少保持 6 mm 开口。这些标签台的剖面与沿墙的标签台相同，{{ui:inspector.properties}} 下的 {{ui:prop.gridfinityLabelCorner}} 和 {{ui:prop.gridfinityLabelCornerSize}} 也适用于它们。
 
-每个标签台，无论沿墙还是在隔间里，都可以带一行文字，作为收纳盒的一部分凸出其顶面 0.4 mm：在标签台各项设置下方的 {{ui:prop.text}} 中输入，一行最多 24 个字符。只要有一个标签台带文字，标签台设置下方的 {{ui:prop.font}} 就为所有标签台选择一种字体，内置字体或自己的字体均可，与文字相同：{{ui:font.title}} 窗口里的 {{ui:font.use}} 也能把字体应用到选中的收纳盒上，设计会保存收纳盒所用字母的轮廓，因此在另一台电脑上打开时字母保持不变。文字按字距调整排列，并在标签台顶面允许的范围内尽量放大。{{ui:prop.font}} 下方的 {{ui:gridfinity.labelTextSize}} 设定大写字母的高度，每个标签台都相同，使长短不同的标签彼此一致；对它来说太小的标签台会把字母放大到它允许的程度，设为 0 时每个标签台都把字母尽量放大。带堆叠卡边且壁厚 0.95 mm 时，文字离墙 1.5 mm，因为卡边的支撑在此探到标签台上方；没有卡边或靠着隔板时离墙 0.3 mm；离前缘 0.4 mm，离自由端 0.4 mm，若其角为圆角则离开圆角的大小（未设置时为 2 mm）；并避开内角的圆角和在拐角处相接的另一个标签台。后侧和前侧标签台上的文字从收纳盒前方阅读，侧面标签台上的文字沿其墙从收纳盒内部看去阅读；镜像的收纳盒文字方向仍然正确。文字顶部比叠放在卡边上的收纳盒底脚低 0.1 mm。如果大写字母会低于 3 mm，这段文字将被略过，下方会有提示说明；缩短文字，或加宽、加长标签台即可腾出空间。托盘的标签台一直到顶部，带文字的标签台会低 0.4 mm，使文字与托盘顶部齐平；沿墙的标签台会一起降低。文字是精确实体的一部分，因此 STEP 导出中也有它们。在镜像的组里，文字会反着显示，文本也是如此；取消组合后，收纳盒会把它们恢复正确。边缘工具一次最多精确处理 700 段轮廓，所选全部收纳盒的文字合并计算：Multilanguage 约 35 个字母，Serif 或 Script 约 15 个；超过时，部分收纳盒会以网格交给边缘工具。若要用另一种颜色打印文字，在切片软件中于标签台顶面高度加入换色，3 个单元的收纳盒为 20.15 mm；它也会让上方的一切换色：墙的最上方 0.85 mm 和卡边，共 5.25 mm。20 mm 高的托盘中，带文字的标签台顶面在 19.6 mm，换色还会让墙、隔板以及隔间里没有文字的标签台的最上方 0.4 mm 变色。
+每个标签台，无论沿墙还是在隔间里，都可以带一行文字，作为收纳盒的一部分凸出其顶面 0.4 mm：在标签台各项设置下方的 {{ui:prop.text}} 中输入，一行最多 24 个字符。只要有一个标签台带文字，标签台设置下方的 {{ui:prop.font}} 就为所有标签台选择一种字体，内置字体或自己的字体均可，与文字相同：{{ui:font.title}} 窗口里的 {{ui:font.use}} 也能把字体应用到选中的收纳盒上，设计会保存收纳盒所用字母的轮廓，因此在另一台电脑上打开时字母保持不变。文字按字距调整排列，并在标签台顶面允许的范围内尽量放大。{{ui:prop.font}} 下方的 {{ui:gridfinity.labelTextSize}} 设定大写字母的高度，每个标签台都相同，使长短不同的标签彼此一致；对它来说太小的标签台会把字母放大到它允许的程度，设为 0 时每个标签台都把字母尽量放大。带堆叠卡边且壁厚 0.95 mm 时，文字离墙 1.5 mm，因为卡边的支撑在此探到标签台上方；没有卡边或靠着隔板时离墙 0.3 mm；离前缘 0.4 mm，离自由端 0.4 mm，若其角为圆角则离开圆角的大小（未设置时为 2 mm）；并避开内角的圆角和在拐角处相接的另一个标签台。后侧和前侧标签台上的文字从收纳盒前方阅读，侧面标签台上的文字沿其墙从收纳盒内部看去阅读；镜像的收纳盒文字方向仍然正确。文字顶部比叠放在卡边上的收纳盒底脚低 0.1 mm。如果大写字母会低于 3 mm，这段文字将被略过，下方会有提示说明；缩短文字，或加宽、加长标签台即可腾出空间。托盘的标签台一直到顶部，带文字的标签台会低 0.4 mm，使文字与托盘顶部齐平；沿墙的标签台会一起降低。文字是精确实体的一部分，因此 STEP 导出中也有它们。在镜像的组里，文字会反着显示，文本也是如此；取消分组后，收纳盒会把它们恢复正确。边缘工具一次最多精确处理 700 段轮廓，所选全部收纳盒的文字合并计算：Multilanguage 约 35 个字母，Serif 或 Script 约 15 个；超过时，部分收纳盒会以网格交给边缘工具。若要用另一种颜色打印文字，在切片软件中于标签台顶面高度加入换色，3 个单元的收纳盒为 20.15 mm；它也会让上方的一切换色：墙的最上方 0.85 mm 和卡边，共 5.25 mm。20 mm 高的托盘中，带文字的标签台顶面在 19.6 mm，换色还会让墙、隔板以及隔间里没有文字的标签台的最上方 0.4 mm 变色。
 
 {{ui:prop.gridfinityLabelColor}}位于{{ui:prop.font}}下方，为收纳盒所有标签台上的文字设定单独的颜色。在你选择之前，文字使用收纳盒的颜色，该行下方的提示会说明这一点；旁边的箭头会让文字恢复收纳盒的颜色，选择收纳盒的颜色也一样。可换标签上的文字另有规则，见下文。收纳盒仍是一个实体：视图中文字的顶面和侧面显示为它们的颜色，3MF 会在收纳盒唯一的对象中给这些面赋予该颜色，并像在切片软件中涂色那样，用各自颜色对应的耗材为它们以及文件中的其他所有面涂色，因此 Bambu Studio、PrusaSlicer 2.9、OrcaSlicer 以及基于它的切片软件（如 Snapmaker Orca 和 ElegooSlicer）会用单独的耗材打印文字，无需换色。切片软件会以自己耗材的颜色显示它们：文件中的第一种颜色（通常是收纳盒的颜色）是耗材 1，文字的颜色是下一个，文件中的每个实体都一样，因此请把这些耗材设为你想要的颜色。已在 Snapmaker Orca 中试过；尚未在 Bambu Studio、ElegooSlicer 或 PrusaSlicer 2.9 中试过：欢迎反馈。Cura 既不读取颜色也不读取涂色；对它来说，上文所述的换色方法依然适用。OBJ 只在点上带颜色，因此两种颜色之间的边界并不清晰。STL 和 STEP 导出只有一种颜色；经过边缘工具、{{ui:editor.tool.hollow}}、{{ui:editor.tool.split}}或{{ui:editor.tool.simplify}}之后的收纳盒也是如此，这些操作留下的是不带收纳盒设置的实体，即使之后用{{ui:editor.tool.makeExact}}转为精确实体也一样。如果收纳盒与另一个同色实体重叠，导出时可能会把两者合并为一个实体，这时文字会使用收纳盒的颜色。在组或捆绑中，只要{{ui:inspector.multicolor}}开启，文字就保留自己的颜色，正如各部件保留各自的颜色，组被放入另一个组时也是如此。新建的实体组，以及有孔切到收纳盒的组，开始时该选项为关闭，只有一种颜色。
 
 {{ui:prop.gridfinityLabelSwap}}位于标签台设置下方，为每个有空间的标签台（无论靠墙还是在隔间里）开一个槽口，用来放单独打印的标签，这样不必重新打印收纳盒就能更换它的标签（Discussion #2509）。槽口切入标签台顶面，高 1.2 mm，槽底位于顶面下方 1.8 mm 处，在标签台的前边缘敞开，两端上方各有一条长 1 mm 的压边，其内侧边缘厚 0.6 mm；在槽口的两条压边之间，顶部敞开。每条压边下方，槽顶从压边内缘以 45° 向下倾斜，在槽口末端降到槽底上方 0.2 mm 处，因此压边无需支撑即可打印。从前面推入标签，两端卡在槽口的压边下面：1 mm 厚的标签能自己卡在那里，即使把收纳盒翻过来也是如此。槽口从离墙 0.4 mm 处开始，堆叠卡边的支撑向内探到标签台上方时则从离支撑 0.4 mm 处开始（带堆叠卡边且壁厚 0.95 mm 时为 1.2 mm）。槽口在标签台文字可能到达的位置之前 1.2 mm 处结束，因此避开内角的圆角和立在槽口末端前方的标签台；在圆角或倒角的拐角挡在槽口末端前方的地方，或者末端处的标签台在槽口前方开始得太近、标签会过不去的地方，槽口会在更靠里的位置结束。为了在槽口下方留出空间，每个标签台前部的条带为 2.6 mm 而不是 1.2 mm，所以在收纳盒高度限制标签台的地方，最宽的标签台会窄约 1.9 mm。立在标签台前方的圆角或倒角的拐角，其底面从标签台前边缘以及旁边的墙或标签台以 45° 向上升起，因此它也无需支撑即可打印；拐角太大、这道斜面够不到它整个顶部时，即圆角超过约 8.9 mm 或倒角超过 5.2 mm 时，拐角保持平的底面。在收纳盒太低、放不下这条条带，标签会小于 10 × 4 mm，或者前方没有足够空间推入标签的地方（例如 1 单元深的收纳盒中相对两面墙上两个 14 mm 的标签台），标签台不开槽口，并保留它的文字；没有任何标签台开出槽口时，开关下方的提示会说明这一点。有槽口的标签台不带文字：它的文字改到标签上，在托盘中这段文字不会让标签台降低。{{ui:inspector.gridfinityLabels}}在收纳盒前方为每个槽口摆放一个标签，上下依次排列，平放并可直接打印：每端比槽口短 0.4 mm，前部比槽口窄 1 mm，厚 1 mm，两端顶部切成 0.68 mm 的斜面，顺着槽顶，与槽顶相距 0.2 mm，上面是高 0.4 mm 的标签台文字，使用为收纳盒设置的字体和字母大小。所有标签台的文字都移到标签上时，文字使用为它设置的颜色，即使那是收纳盒本身的颜色；没有设置时，文字在标签上清晰可见：深色或鲜艳的颜色上为白色，浅色上为近黑色，颜色行旁边的箭头可恢复这一点。有些标签台保留文字时，为文字设置的颜色也用于标签上的文字；没有设置时，标签上的文字同样在标签上清晰可见，该行下方的提示会说明这一点。文字与标签两端（位于槽口的压边下面）保持 1 mm 距离，与两侧保持 0.4 mm 距离；如果文字的大写字母会小于 3 mm，这段文字就不放到标签上，文字下方的提示会说明这一点；标签不带文字制作时，消息也会说明。带文字的标签是标签板和文字的捆绑，所以多色打印会把它们当作两个部件。选中的标签会在其各行上方显示{{ui:prop.text}}：输入另一段文字，与标签台上一样最多 24 个字符，标签就会用它在原处重新生成，文字像标签台的标签一样排布适配。这段文字属于标签自己：标签台的文字改变时它保留不变，清空该栏，或在其中输入标签台本身的文字，则让标签重新跟随标签台的文字。单独复制的标签仍属于原来的收纳盒和槽口，因此一个标签的十二个副本就能带十二段不同的文字，每个一段。收纳盒或槽口已不存在的标签，以及添加过部件的标签，不显示该栏。用较早版本的 layerling 单独复制的标签不属于任何收纳盒，也不显示该栏：请复制一个显示该栏的标签，或点击{{ui:inspector.gridfinityLabels}}获取新标签。已摆放的标签会跟随收纳盒：对文字、标签台或收纳盒的修改改变了某个槽口、其文字或颜色时，该槽口的标签（包括副本）会在同一步中在原处重新生成，因此撤销一次就能把两者都撤回；有自己文字的标签会保留它。槽口已不存在的标签和没有标签的槽口保持原样（收纳盒改到低于 3 单元时，消息会说明这一点）；已锁定的标签也保持原样，并有提示说明这一点；添加过部件的标签也一样。再次点击{{ui:inspector.gridfinityLabels}}会在收纳盒前方重新摆放所有标签，并移除之前摆放的标签（包括副本），但有自己文字的标签除外：新标签摆在它们前面。用 layerling 1.197.0、1.198.0 或 1.199.0 摆放的标签两端是平直的，放不进槽顶倾斜的槽口；下次有改动改变它们的槽口或文字时会重新生成，也可以点击{{ui:inspector.gridfinityLabels}}重新摆放。现在生成的标签仍然能放进用这些版本打印的收纳盒。
 
-收纳盒还可以在墙的外侧放标签，这样即使收纳盒叠放在架子上，也能从前面看到收纳盒的标签（Discussion #2509）：在标签台设置下方把{{ui:prop.gridfinityLabelOutsideBack}}、{{ui:prop.gridfinityLabelOutsideFront}}、{{ui:prop.gridfinityLabelOutsideLeft}}或{{ui:prop.gridfinityLabelOutsideRight}}设为{{ui:gridfinity.labelOutsideWall}}，可任意组合，就会在那面墙的中间开一个插袋，用来放单独打印的标签；设为{{ui:gridfinity.labelOutsideWedge}}则会在墙外加一个楔块（见下文）。它不需要{{ui:prop.gridfinityLabelSwap}}，也不需要内部有放标签台的空间。插袋顶部敞开，深 1.8 mm，两端上方各有一条长 1 mm 的压边，其内侧边缘厚 0.6 mm。袋底位于墙顶下方 15 mm 处，墙顶位于每个高度单元 7 mm 处，从收纳盒底面量起（3 单元为 21 mm，所以袋底高 6 mm），插袋上方的堆叠卡边被切掉。从上方滑入标签，两端卡在插袋的压边下面：标签顶部高出墙顶 2 mm，收纳盒有堆叠卡边时位于卡边的缺口内，方便再拔出来。收纳盒叠放时，要先抬起上面的收纳盒才能更换标签。墙厚不足 2.6 mm 的地方，插袋背后的墙在内侧加厚到 2.6 mm，一直加厚到盒底，或者在较高的收纳盒上，加厚部分的底面从墙以 40° 向上升起，因此收纳盒在网格上保持原有大小，并且无需支撑即可打印。标签宽 17 mm、厚 1 mm、长 30 mm，或者取墙的直段所能容纳的长度。有标签台靠着墙（隔间的标签台也算）、墙被开关设为开口或有外伸的地方，以及收纳盒低于 3 个单元或标签会短于 10 mm 的地方（例如开启 {{ui:prop.gridfinityHalfGrid}} 时长一格（20.5 mm）、拐角为常规大小的墙），墙上不开插袋；实心收纳盒或托盘完全没有插袋；原因不明显时，该行下方的提示会说明原因；高度不足 3 个单元的收纳盒不显示标签各行，{{ui:prop.gridfinityUnitsY}}下方的提示会说明它们在 3 个单元时恢复。该行下方墙的{{ui:prop.text}}会放到标签上，文字像标签台的标签一样排布适配。{{ui:inspector.gridfinityLabels}}在槽口的标签之后为每个插袋摆放一个标签，它们像槽口的标签一样跟随收纳盒，也可以有自己的文字。
+收纳盒还可以在墙的外侧放标签，这样即使收纳盒叠放在架子上，也能从前面看到收纳盒的标签（Discussion #2509）：在标签台设置下方把{{ui:prop.gridfinityLabelOutsideBack}}、{{ui:prop.gridfinityLabelOutsideFront}}、{{ui:prop.gridfinityLabelOutsideLeft}}或{{ui:prop.gridfinityLabelOutsideRight}}设为{{ui:gridfinity.labelOutsideWall}}，可任意组合，就会在那面墙的中间开一个插袋，用来放单独打印的标签；设为{{ui:gridfinity.labelOutsideWedge}}则会在墙外加一个楔块（见下文）。它不需要{{ui:prop.gridfinityLabelSwap}}，也不需要内部有放标签台的空间。插袋顶部敞开，深 1.8 mm，两端上方各有一条长 1 mm 的压边，其内侧边缘厚 0.6 mm。袋底位于墙顶下方 15 mm 处，墙顶位于每个高度单元 7 mm 处，从收纳盒底面量起（3 单元为 21 mm，所以袋底高 6 mm），插袋上方的堆叠卡边被切掉。从上方滑入标签，两端卡在插袋的压边下面：标签顶部高出墙顶 2 mm，收纳盒有堆叠卡边时位于卡边的缺口内，方便再拔出来。收纳盒叠放时，要先抬起上面的收纳盒才能更换标签。墙厚不足 2.6 mm 的地方，插袋背后的墙在内侧加厚到 2.6 mm，一直加厚到盒底，或者在较高的收纳盒上，加厚部分的底面从墙以 40° 向上升起，因此收纳盒在网格上保持原有大小，并且无需支撑即可打印。在你为标签单独设定尺寸之前（见下文），标签宽 17 mm、厚 1 mm、长 30 mm，或者取墙的直段所能容纳的长度。有标签台靠着墙（隔间的标签台也算）、墙被开关设为开口或有外伸的地方，以及收纳盒低于 3 个单元或标签会短于 10 mm 的地方（例如开启 {{ui:prop.gridfinityHalfGrid}} 时长一格（20.5 mm）、拐角为常规大小的墙），墙上不开插袋；实心收纳盒完全没有插袋；原因不明显时，该行下方的提示会说明原因；高度不足 3 个单元的收纳盒不显示标签各行，{{ui:prop.gridfinityUnitsY}}下方的提示会说明它们在 3 个单元时恢复。该行下方墙的{{ui:prop.text}}会放到标签上，文字像标签台的标签一样排布适配。{{ui:inspector.gridfinityLabels}}在槽口的标签之后为每个插袋摆放一个标签，它们像槽口的标签一样跟随收纳盒，也可以有自己的文字。
 
-设为{{ui:gridfinity.labelOutsideWedge}}时，标签改为放在墙外的一个楔块上，楔块正面是斜的，所以像抽屉一样，从上方和前面都能看清标签（Discussion #2509）。楔块位于墙的中间，顶部比堆叠卡边顶部低 0.4 mm，并再低一个卡边倒角的量；没有卡边时比墙顶低 0.4 mm，每面墙上的楔块都一样：{{ui:prop.gridfinityLabelWedgeAngle}}为整个收纳盒设置楔块正面与水平面的夹角，从 30° 到 60°，每级 5°，未设置时为 45°。标签从上方顺着正面滑入一个槽口，槽口两端上方各有一条长 1 mm 的压边，与插袋的槽口相同，标签在底部槽口的封闭端停住；正面背后的块体足够深，使标签滑入的路径至少高出堆叠卡边 0.5 mm。楔块从墙面伸出的距离在 30° 时为 13.1 mm，45° 时为 10.8 mm，60° 时为 8.52 mm；它的标签长 30 mm，或者取墙所能容纳的长度，宽度在 30° 时为 6.76 mm，45° 时为 8.01 mm，60° 时为 9.24 mm，厚 1 mm，比插袋的标签窄。收纳盒的外形包含楔块，但底脚在网格上的位置不变；请把那一侧的下一格空出来，该行下方的提示会说明这一点并给出楔块伸出的距离。楔块下方由一个从墙以 40° 向上升起的斜面托住，因此收纳盒无需支撑即可打印，而且楔块任何部分都不低于底脚顶部（4.75 mm）：有堆叠卡边时收纳盒需要 3 个单元高，没有时需要 4 个单元，3 个单元时{{ui:prop.gridfinityLipChamfer}}不得超过 0.1 mm。收纳盒太低放不下楔块，或墙太短放不下 10 mm 的标签时，不放楔块，但收纳盒的外形仍保留楔块的位置，因此收纳盒大小不变：该行下方的提示会说明原因；高度不足 3 个单元的收纳盒不显示标签各行，则由{{ui:prop.gridfinityUnitsY}}下方的提示说明。墙的楔块下方那一行的{{ui:prop.gridfinityLabelWedgePull}}是楔块正面底部一条厚 0.9 mm 的凸棱的高度，可以像抽屉一样把收纳盒拉出来：0 为无，否则为 0.4 至 2 mm，每面墙分别设置；凸棱的侧面竖直，顶面朝上，所以用 0.4 mm 喷嘴走两道线就能打印，也不需要支撑；从 55° 起，它可能伸到槽口封闭端的上方。内侧有标签台的墙也可以放楔块，实心收纳盒也可以有；墙被开关设为开口或有外伸时，设在这面墙上的楔块不会生成，并会有提示说明；为被开关设为开口的墙选择插袋或楔块，会把这面墙关上。叠放在带楔块的收纳盒上的收纳盒不会碰到楔块，但会挡住标签滑入的路径：要更换标签，请抬起上面的收纳盒。{{ui:inspector.gridfinityLabels}}会把楔块的标签和插袋的标签一起摆放，它们也以同样的方式跟随收纳盒。
+设为{{ui:gridfinity.labelOutsideWedge}}时，标签改为放在墙外的一个楔块上，楔块正面是斜的，所以像抽屉一样，从上方和前面都能看清标签（Discussion #2509）。楔块位于墙的中间，顶部比堆叠卡边顶部低 0.4 mm，并再低一个卡边倒角的量；没有卡边时比墙顶低 0.4 mm，每面墙上的楔块都一样：{{ui:prop.gridfinityLabelWedgeAngle}}为整个收纳盒设置楔块正面与水平面的夹角，从 30° 到 60°，每级 5°，未设置时为 45°。标签从上方顺着正面滑入一个槽口，槽口两端上方各有一条长 1 mm 的压边，与插袋的槽口相同，标签在底部槽口的封闭端停住；正面背后的块体足够深，使标签滑入的路径至少高出堆叠卡边 0.5 mm。楔块从墙面伸出的距离在 30° 时为 13.1 mm，45° 时为 10.8 mm，60° 时为 8.52 mm；它的标签长 30 mm，或者取墙所能容纳的长度，宽度在 30° 时为 6.76 mm，45° 时为 8.01 mm，60° 时为 9.24 mm，厚 1 mm，比插袋的标签窄。收纳盒的外形包含楔块，但底脚在网格上的位置不变；请把那一侧的下一格空出来，该行下方的提示会说明这一点并给出楔块伸出的距离。楔块下方由一个从墙以 40° 向上升起的斜面托住，因此收纳盒无需支撑即可打印，而且楔块任何部分都不低于底脚顶部（4.75 mm）：除非给标签设定自己的宽度，否则有堆叠卡边时收纳盒需要 3 个单元高，没有时需要 4 个单元，3 个单元时{{ui:prop.gridfinityLipChamfer}}不得超过 0.1 mm。收纳盒太低放不下楔块，或墙太短放不下 10 mm 的标签时，不放楔块，但收纳盒的外形仍保留楔块的位置，因此收纳盒大小不变：该行下方的提示会说明原因；高度不足 3 个单元的收纳盒不显示标签各行，则由{{ui:prop.gridfinityUnitsY}}下方的提示说明。墙的楔块下方那一行的{{ui:prop.gridfinityLabelWedgePull}}是楔块正面底部一条厚 0.9 mm 的凸棱的高度，可以像抽屉一样把收纳盒拉出来：0 为无，否则为 0.4 至 2 mm，每面墙分别设置；凸棱的侧面竖直，顶面朝上，所以用 0.4 mm 喷嘴走两道线就能打印，也不需要支撑；从 55° 起，它可能伸到槽口封闭端的上方。内侧有标签台的墙也可以放楔块，实心收纳盒也可以有；墙被开关设为开口或有外伸时，设在这面墙上的楔块不会生成，并会有提示说明；为被开关设为开口的墙选择插袋或楔块，会把这面墙关上。叠放在带楔块的收纳盒上的收纳盒不会碰到楔块，但会挡住标签滑入的路径：要更换标签，请抬起上面的收纳盒。{{ui:inspector.gridfinityLabels}}会把楔块的标签和插袋的标签一起摆放，它们也以同样的方式跟随收纳盒。
+
+墙所在行下方的{{ui:prop.gridfinityLabelOutsideLength}}和{{ui:prop.gridfinityLabelOutsideWidth}}可以给这面墙的标签设定自己的尺寸，插袋和楔块都一样（Discussion #2509）；不改动时，标签保持上文的尺寸。这两行属于墙，所以在插袋和楔块之间切换时会保留。长度从 10 mm 到墙在两个拐角之间的直段所能容纳的长度，2 个单元宽的收纳盒上为 72.8 mm，该行下方的提示会说明；插袋会沿标签的长度切掉堆叠卡边，所以叠放在它上面的收纳盒或托盘在那一侧放得没那么稳。宽度从 4 mm 起，最大 60 mm，插袋和楔块都一样，以墙的高度能容纳的为限。插袋的宽度是标签沿墙向下伸到多低，最多到袋底高出底脚 1.2 mm 处为止：3 个单元的收纳盒上为 17.05 mm，4 个单元时为 24.05 mm。楔块的斜面长度等于标签宽度再加上标签止挡和间隙所需的 2.3 mm，所以标签越宽，楔块伸出得越远，收纳盒的外形也随之变大：45° 时用 12 mm 宽的标签，楔块伸出 13.62 mm，而不是 10.8 mm。自己设定的宽度只需让楔块的底面保持在底脚上方，所以没有堆叠卡边、或{{ui:prop.gridfinityLipChamfer}}更大的 3 个单元收纳盒，也能在楔块上放较窄的标签：45° 且没有卡边时最宽 5.23 mm。对所在墙来说太宽的标签（例如把收纳盒改低时）不会生成，该行下方的提示会说明收纳盒需要多少个单元高，或标签需要窄到多少。托盘也可以放墙上标签，任何高度都行。插袋底部始终高出托盘底面或其空心底脚 1.2 mm，楔块则从斜面底端竖直向下一直延伸到打印平台，斜面底端至少高 1.2 mm；开启{{ui:prop.gridfinityTrayRim}}时，楔块竖直向下，直到它从墙以 40° 向上升起的底面在空心底脚顶部与墙相接，因此托盘仍能卡进下面那件的卡边。两者都无需支撑即可打印。托盘的{{ui:prop.length}}和{{ui:prop.width}}仍是其主体的尺寸，外形则包含楔块：一个宽 120 mm、长 80 mm、高 30 mm 的托盘，前面有 60 × 20 mm 的插袋，右侧 45° 楔块上有 40 × 12 mm 的标签，外形宽度为 133.62 mm。托盘太低放不下标签时，提示会说明它需要多高，或标签需要窄到多少。{{ui:inspector.gridfinityLabels}}按各自的尺寸摆放标签，已摆放的标签会在尺寸改变时重新生成；把收纳盒或托盘改得太低、放不下墙上标签时，为它摆放的标签保持原样，并会有消息说明。
 
 收纳盒还可以在任意一侧开放，这样并排放置的收纳盒能连成一长条：打开 {{ui:prop.gridfinityOpenBack}}、{{ui:prop.gridfinityOpenFront}}、{{ui:prop.gridfinityOpenLeft}} 或 {{ui:prop.gridfinityOpenRight}}，可任意组合；四个全开时只剩脚上的底板。开放侧在底板以上没有壁，也没有叠放唇边。旁边的壁和它们的唇边笔直延伸到收纳盒的外形并以直角结束，因此两个相邻的开放收纳盒和任意两个收纳盒一样相距 0.5 mm，底板也平直延伸到边缘并在那里以直角结束。开放侧上的标签台或指槽不会生成，其开关也会消失，该侧靠隔板的指槽也一样；该设置会保留，等你再次关闭该侧时使用。旁边壁上的标签台和指槽，以及与之相接的隔板，都会延伸到边缘；隔间在开放侧不提供标签台，已经在那里选择的会被略去，{{ui:prop.gridfinityCompartmentLabel}} 下的提示会说明。脚和磁铁孔保持不变。叠放在开放收纳盒上的收纳盒只靠封闭侧的唇边支撑。底板抬到顶部（有唇边时抬到唇边顶部）的收纳盒是实心块，不显示开放侧的开关。开放侧同样不属于规范。
 
 打开的一侧也可以只部分开放，做成伸手进去的槽口或前面较低的壁。在开关下方，每个开放侧都有自己的几行，这里以前侧为例：{{ui:prop.gridfinityOpeningDepthFront}} 是开口的深度，从唇边顶部向下量（没有唇边时从收纳盒顶部），至少 2 mm；{{ui:prop.gridfinityOpeningWidthFront}} 是它沿该侧的宽度，至少 5 mm；{{ui:prop.gridfinityOpeningPositionFront}} 是它的位置：{{ui:gridfinity.alignLeft}}、{{ui:gridfinity.alignMiddle}} 或 {{ui:gridfinity.alignRight}}；位于一端时，{{ui:prop.gridfinityOpeningDistanceFront}} 是它离该端的距离。起初开口就是向下到底板的整个侧面，即上面描述的开放侧。深度距底板不到 0.5 mm 时会直通到底板，宽度与整个侧面相差不到 0.5 mm 时就是整个侧面。小于这些的开口会保留该侧的壁、圆角和唇边，并从中切出一个平底直角端的缺口：直通到底板就是槽口，横贯整个侧面就是较低的壁。开口留在两个角之间的直壁部分，或在完全开放的相邻侧旁延伸到边缘（那里的壁没有圆角）；直段短于 5 mm 的侧面会完全开放。缺口两侧的底板、隔板和唇边都保留，因此叠放在上面的收纳盒仍坐在唇边上，而该侧的标签台、指槽和隔间标签台和任何开放侧一样保持关闭。对于因壁而成为实心的收纳盒，打开的一侧会完全开放。部分开放的一侧仍有壁，因此即使四侧都打开，{{ui:prop.gridfinityWallThickness}} 也会保留。一旦某侧部分开放，开放侧各行下方会出现 {{ui:prop.gridfinityOpeningCorner}}（{{ui:gridfinity.labelRound}} 或 {{ui:gridfinity.labelChamfer}}）和 {{ui:prop.gridfinityOpeningCornerSize}}（在你设定之前为 0 即直角；最大 10 mm，该行提供的最大值以最大的角所能容纳的为准），它们对从壁外看到的缺口角——上面两个和下面两个——进行倒圆或倒角，所有部分开放的侧面都一样。上面的角先取用尺寸，下面的角得到深度剩下的部分，因此尺寸超过深度一半时下面的角会更小，一旦上面的角用完全部尺寸，下面的角就保持直角。每个角取用的尺寸以缺口及其旁边的壁所能容纳的为限，因此对于放在一端的开口，那一端的上角不会大于开口到该端的距离；如果某个角会恰好结束在壁边缘旁，它会缩小最多 0.5 mm 以避开边缘，小于 0.5 mm 时保持直角。横贯整个侧面的开口没有上角，在完全开放的相邻侧旁延伸到边缘的开口在那一端也没有。有唇边时，上角只在外壁上完整地倒圆或倒角，在倒角唇边下稍小一些；再往里，唇边向下倾斜的地方会更小。
 
-底板可以加衬边，用于宽度不是整数个网格单元的抽屉：{{ui:prop.gridfinityPaddingBack}}、{{ui:prop.gridfinityPaddingFront}}、{{ui:prop.gridfinityPaddingLeft}} 和 {{ui:prop.gridfinityPaddingRight}} 在网格外加上与底板 5 mm 高度（使用 {{ui:prop.gridfinityMagnets}} 时为 8.6 mm，只使用 {{ui:prop.gridfinitySwallowtail}} 时为 7.4 mm）相同的实心边框，每侧 0 到 41 mm。网格仍是整数个 42 mm 的单元，并远离加了衬边的一侧移动，外角保持圆角，除非 {{ui:prop.gridfinityCornerRadius}} 改变它。底板尺寸是包括衬边的整块底板；改变衬边会保持单元数，拖动一侧会改变单元数并保持衬边。要填满一个抽屉，在 {{ui:prop.gridfinityDrawerWidth}} 和 {{ui:prop.gridfinityDrawerDepth}} 中输入它的内部尺寸：每个方向上底板取能放下的单元数，最多 6 个（使用 {{ui:prop.gridfinityLargePlate}} 时为 16 个），并把剩余部分减去 0.5 mm（让底板能放进去）后平均分给该方向两侧的衬边；这两行显示底板所填满的抽屉。宽 230 mm 的抽屉得到 5 个单元即 210 mm，加上 19.5 mm 的衬边，总共 229.5 mm；请确认底板放得进你的打印床。如果抽屉能放的单元比一块底板能放的多，例如用大底板时纵深 17 个单元，底板就取 16 个单元，后侧和前侧各留 21 mm 的衬边，并在该行下方给出提示。如需第二块底板，请按提示在该行输入一个较小的抽屉，其余的留给第二块底板；如果 {{ui:prop.gridfinityLargePlate}} 是关着的，也可以打开它，再重新输入抽屉的完整尺寸。如果衬边里有一整个底板放得下的单元，也会出现这条提示，点击提示下方的 {{ui:inspector.gridfinityFillDrawer}} 就能把这个单元归入底板。如果输入的抽屉比该行允许的大，底板就取它能放的最多单元，两侧各留 41 mm 的衬边，而关闭 {{ui:prop.gridfinityLargePlate}} 会让底板减到 6 个单元并保留衬边；如果衬边里有一整个单元，这时提示会说抽屉至少能放这么多单元，如果底板还能放更多，会请你重新输入抽屉的完整尺寸，因为 {{ui:inspector.gridfinityFillDrawer}} 只填满该行显示的抽屉。打开 {{ui:prop.gridfinityHalfCells}} 时，只有两侧衬边都是 41 mm 才会出现提示，因为其他情况下衬边里放的是半格；在这样的底板上关闭 {{ui:prop.gridfinityLargePlate}} 后，请重新输入抽屉的尺寸。请在用 {{ui:inspector.gridfinitySplit}} 分割底板之前看这条提示：只有一侧有衬边的分块不会显示它。如果想让网格贴住抽屉的某一面墙，可以在底板设置下方点击 {{ui:inspector.gridfinityPaddingToBack}}、{{ui:inspector.gridfinityPaddingToFront}}、{{ui:inspector.gridfinityPaddingToLeft}} 或 {{ui:inspector.gridfinityPaddingToRight}}：这个方向上的全部衬边移到那一侧，最多 41 mm，其余留在另一侧。底板保持尺寸并留在原处，所以移动的是网格；放在上面的收纳盒留在原处，请把它们重新放到网格上。如果有一侧没有衬边，打开 {{ui:prop.gridfinitySwallowtail}} 时它会得到凹槽，打开 {{ui:prop.gridfinityClipNotches}} 时会得到缺口（见下文）；需要连接件的话再点一次 {{ui:inspector.gridfinityKeys}}。不会改变任何东西的按钮显示为灰色；会给带 {{ui:prop.gridfinityPuzzle}} 的一侧加衬边、或空出一侧让拼图随后占用的按钮也是灰色，因为那会改变底板尺寸。要在保持抽屉尺寸的同时不均匀地分配衬边，打开衬边那几行下面的 {{ui:prop.gridfinityKeepDrawer}}：一侧衬边的改变量会从对侧取用，或还给对侧，因此 {{ui:prop.gridfinityDrawerWidth}} 和 {{ui:prop.gridfinityDrawerDepth}} 保持不变。后侧 10 mm、前侧 30 mm 时，在后侧输入 21 mm，前侧就剩 19 mm；开着 {{ui:prop.gridfinityHalfCells}} 时，那排半格会移到后侧。每侧保持在 0 到 41 mm 之间，所以一侧只能变到对侧能让出或接收的程度；衬边不会移到带 {{ui:prop.gridfinityPuzzle}} 的一侧，也不会从拼图随后要占用的一侧移走。这个开关不随底板保存。一块底板在你的打印床上填不满的抽屉，就用几块底板并排，每块只在朝向抽屉壁的那几侧加衬边；用衬边那几行设定它们的衬边，或者先用一块底板填满抽屉，再用 {{ui:inspector.gridfinitySplit}} 把它切开（见下文）。收纳盒会保留衬边设置，但生成时不使用；变回底板时它们会恢复。
+底板可以加衬边，用于宽度不是整数个网格单元的抽屉：{{ui:prop.gridfinityPaddingBack}}、{{ui:prop.gridfinityPaddingFront}}、{{ui:prop.gridfinityPaddingLeft}} 和 {{ui:prop.gridfinityPaddingRight}} 在网格外加上与底板 5 mm 高度（使用 {{ui:prop.gridfinityMagnets}} 时为 8.6 mm，只使用 {{ui:prop.gridfinitySwallowtail}} 时为 7.4 mm）相同的实心边框，每侧 0 到 41 mm。网格仍是整数个 42 mm 的单元，并远离加了衬边的一侧移动，外角保持圆角，除非 {{ui:prop.gridfinityCornerRadius}} 改变它。底板尺寸是包括衬边的整块底板；改变衬边会保持单元数，拖动一侧会改变单元数并保持衬边。要填满一个抽屉，在 {{ui:prop.gridfinityDrawerWidth}} 和 {{ui:prop.gridfinityDrawerDepth}} 中输入它的内部尺寸：每个方向上底板取能放下的单元数，最多 6 个（使用 {{ui:prop.gridfinityLargePlate}} 时为 16 个），并把剩余部分减去 0.5 mm（让底板能放进去）后平均分给该方向两侧的衬边；这两行显示底板所填满的抽屉。宽 230 mm 的抽屉得到 5 个单元即 210 mm，加上 19.5 mm 的衬边，总共 229.5 mm；请确认底板放得进你的打印平台。如果抽屉能放的单元比一块底板能放的多，例如用大底板时纵深 17 个单元，底板就取 16 个单元，后侧和前侧各留 21 mm 的衬边，并在该行下方给出提示。如需第二块底板，请按提示在该行输入一个较小的抽屉，其余的留给第二块底板；如果 {{ui:prop.gridfinityLargePlate}} 是关着的，也可以打开它，再重新输入抽屉的完整尺寸。如果衬边里有一整个底板放得下的单元，也会出现这条提示，点击提示下方的 {{ui:inspector.gridfinityFillDrawer}} 就能把这个单元归入底板。如果输入的抽屉比该行允许的大，底板就取它能放的最多单元，两侧各留 41 mm 的衬边，而关闭 {{ui:prop.gridfinityLargePlate}} 会让底板减到 6 个单元并保留衬边；如果衬边里有一整个单元，这时提示会说抽屉至少能放这么多单元，如果底板还能放更多，会请你重新输入抽屉的完整尺寸，因为 {{ui:inspector.gridfinityFillDrawer}} 只填满该行显示的抽屉。打开 {{ui:prop.gridfinityHalfCells}} 时，只有两侧衬边都是 41 mm 才会出现提示，因为其他情况下衬边里放的是半格；在这样的底板上关闭 {{ui:prop.gridfinityLargePlate}} 后，请重新输入抽屉的尺寸。请在用 {{ui:inspector.gridfinitySplit}} 分割底板之前看这条提示：只有一侧有衬边的分块不会显示它。如果想让网格贴住抽屉的某一面墙，可以在底板设置下方点击 {{ui:inspector.gridfinityPaddingToBack}}、{{ui:inspector.gridfinityPaddingToFront}}、{{ui:inspector.gridfinityPaddingToLeft}} 或 {{ui:inspector.gridfinityPaddingToRight}}：这个方向上的全部衬边移到那一侧，最多 41 mm，其余留在另一侧。底板保持尺寸并留在原处，所以移动的是网格；放在上面的收纳盒留在原处，请把它们重新放到网格上。如果有一侧没有衬边，打开 {{ui:prop.gridfinitySwallowtail}} 时它会得到凹槽，打开 {{ui:prop.gridfinityClipNotches}} 时会得到缺口（见下文）；需要连接件的话再点一次 {{ui:inspector.gridfinityKeys}}。不会改变任何东西的按钮显示为灰色；会给带 {{ui:prop.gridfinityPuzzle}} 的一侧加衬边、或空出一侧让拼图随后占用的按钮也是灰色，因为那会改变底板尺寸。要在保持抽屉尺寸的同时不均匀地分配衬边，打开衬边那几行下面的 {{ui:prop.gridfinityKeepDrawer}}：一侧衬边的改变量会从对侧取用，或还给对侧，因此 {{ui:prop.gridfinityDrawerWidth}} 和 {{ui:prop.gridfinityDrawerDepth}} 保持不变。后侧 10 mm、前侧 30 mm 时，在后侧输入 21 mm，前侧就剩 19 mm；开着 {{ui:prop.gridfinityHalfCells}} 时，那排半格会移到后侧。每侧保持在 0 到 41 mm 之间，所以一侧只能变到对侧能让出或接收的程度；衬边不会移到带 {{ui:prop.gridfinityPuzzle}} 的一侧，也不会从拼图随后要占用的一侧移走。这个开关不随底板保存。一块底板在你的打印平台上填不满的抽屉，就用几块底板并排，每块只在朝向抽屉壁的那几侧加衬边；用衬边那几行设定它们的衬边，或者先用一块底板填满抽屉，再用 {{ui:inspector.gridfinitySplit}} 把它切开（见下文）。收纳盒会保留衬边设置，但生成时不使用；变回底板时它们会恢复。
 
 在衬边各行与 {{ui:prop.gridfinityCornerRadius}} 之间，{{ui:prop.gridfinityHalfCells}} 会在 21 mm 或以上的衬边里放入半格：紧贴网格并与之对齐的一排 21 mm 插槽，每个单元两个，台阶与整格插槽相同，因此开启 {{ui:prop.gridfinityHalfGrid}} 的收纳盒可以放在这一排里，也可以从整格插槽延伸进来。两排相遇处由一个格子填满拐角；衬边剩下的部分（最多 20 mm）在这排外侧保持实心，底板尺寸不变。{{ui:prop.gridfinityDrawerWidth}} 和 {{ui:prop.gridfinityDrawerDepth}} 仍然平均分配剩余部分。只要底板还没有达到它能有的单元数（6 个，使用 {{ui:prop.gridfinityLargePlate}} 时 16 个），剩余部分就不足一个单元，所以任何一侧都达不到 21 mm：点击 {{ui:inspector.gridfinityPaddingToBack}}、{{ui:inspector.gridfinityPaddingToFront}}、{{ui:inspector.gridfinityPaddingToLeft}} 或 {{ui:inspector.gridfinityPaddingToRight}}，如果那一侧随后达到 21 mm 或以上，就会得到这一排。整单元的收纳盒放不进半格，半格也不属于规范。留边正好 21 mm 时，这排半格到达底板侧边，该侧边会在相同位置像没有留边的一侧一样，打开 {{ui:prop.gridfinitySwallowtail}} 时得到凹槽，打开 {{ui:prop.gridfinityClipNotches}} 时得到缺口，因此能与普通底板或另一条这样的侧边拼接。
 
 收纳盒可以伸到底板的衬边上方，这样沿抽屉壁摆放的收纳盒就能补上到壁的缝隙，旁边不会有东西掉下去：{{ui:prop.gridfinityOverhangBack}}、{{ui:prop.gridfinityOverhangFront}}、{{ui:prop.gridfinityOverhangLeft}} 和 {{ui:prop.gridfinityOverhangRight}} 让收纳盒底脚以上的部分在该侧伸出网格，0 到 41 mm，从网格线量起。底脚留在网格上，因此收纳盒仍放在底板中，而且底脚保持原位：收纳盒在那一侧变大。在同一侧输入底板的衬边，收纳盒就与底板齐平；角落里的收纳盒要设两侧。收纳盒的尺寸是包括外伸在内的整个收纳盒，改变单元数会保持外伸。收纳盒一直空心到新的壁，唇边沿新壁延伸，隔间、标签台和指槽铺满整个内部。外伸部分的底面平贴在衬边上，打印机无法凭空打印，所以这样的收纳盒要加支撑打印，或者设定 {{ui:prop.gridfinityOverhangChamfer}}：底面会从底脚结束处（收纳盒的壁上，网格线以内 0.25 mm）笔直斜升到外壁处的该高度，斜面上方留有 1.2 mm 厚的底。每一侧都升到相同的高度，因此伸出较少的一侧更陡，斜面在角上整齐相接。只有四个侧面都外伸的收纳盒，边缘工具才能对外伸的外侧底边倒圆角或倒角：否则这条边会绕过角延伸到没有外伸的一侧，工具无法沿着它继续。升高至少与伸出一样多的一侧，即 45° 或更陡，无需支撑即可打印；提示会列出可能需要支撑的较平缓的侧面。较矮的收纳盒容不下很高的斜面；实心外伸在外壁处最高可升到其顶面下方 0.6 mm。{{ui:prop.gridfinityOverhangSolid}} 让外伸部分成为实心，并把内部、隔间和隔板留在网格上；有唇边时，它的平整顶面与唇边顶部齐平，唇边的锐边削去 0.05 mm 与之相接。完全打开的一侧在实心外伸处同样保持敞开，底一直延伸到外形边缘；而部分开口只切在收纳盒自身的壁上，外伸会把它封住；外伸那几行下方的提示会说明这一点。叠放在带外伸的收纳盒上的收纳盒只在没有外伸的几侧被卡住；{{ui:prop.gridfinityOverhangLipOnGrid}} 把唇边留在网格上，这样普通收纳盒就能像叠在其他收纳盒上一样叠在它上面，同时让外伸部分成为实心，顶面平整，与唇边根部齐平，因此开启时 {{ui:prop.gridfinityOverhangSolid}} 显示为灰色。外伸不属于 Gridfinity 规范。
+
+不是矩形的抽屉（切掉一角、后壁是圆的或呈 L 形）可以用贴合其轮廓的底板。把抽屉内部画成草图，或使用任何站在工作平面上的形状，把它和一块底板一起选中，然后在属性中点击 {{ui:inspector.gridfinityOutlineFit}}。底板会填满该形状所在的底面区域，向内缩进 0.25 mm：42 mm 整格排在同一网格上，网格移到能放下最多格的位置（横向和纵向各最多 6 格，打开 {{ui:prop.gridfinityLargePlate}} 时各 16 格），其余全部为实心，因此每个插槽仍能放普通收纳盒。底板会移到那里；形状保持不动。之后底板的尺寸以 mm 计，{{ui:prop.length}} 和 {{ui:prop.width}} 会拉伸它的轮廓；{{ui:prop.width}} 下方的提示会说明它有多少格。关闭 {{ui:prop.gridfinityOutline}} 后，它会变回带留边的整单元底板。轮廓最大可以和一块底板一样大：每边 334 mm，打开 {{ui:prop.gridfinityLargePlate}} 时为 754 mm，只要轮廓需要，它就保持开启；抽屉是斜的话，请在贴合前先把底板随它转过去。轮廓每边至少 10 mm，最多 1000 个点。抽屉的照片也可以提供轮廓：先在两个已量好距离的点上使用 {{ui:sketch.calibrateImage}}，再使用 {{ui:sketch.traceImage}}。斜着拍的照片尺寸并不准确，所以请把描出的轮廓当作起点，并检查它的尺寸。
+
+底板也可以装磁铁：在底板上开启 {{ui:prop.gridfinityMagnets}}，它就立在 3.6 mm 厚的底面上，高度从 5 mm 变为 8.6 mm。插槽止于底面，所以收纳盒会高出 3.6 mm。每个插槽的每个角上，在两个方向上距其网格单元中心各 13 mm 处，底面上有一个向上开口的孔，宽 6.5 mm、深 2.4 mm，正好位于收纳盒自身的孔下方，孔下还有 1.2 mm 的底面。从上方把一块 6 × 2 mm 磁铁压入每个孔，或者用胶粘住；磁铁比插槽底部低 0.4 mm，底板无需支撑即可打印。所有磁铁都要以同一面朝上压入，让每块都吸住上方收纳盒的磁铁：先拿一块贴在收纳盒支脚下的磁铁上，并标出与它接触的一面：这一面朝上。衬边里的半格（见上文）有一个孔，位置就是网格延伸到衬边时整格的孔所在之处：距半格中心 2.5 mm，在垂直于这一排的方向上朝向网格，在沿这一排的方向上朝向它所属网格单元的角。半尺寸网格收纳盒的孔只在某些位置正好落在那里，所以压入磁铁前请先检查它的孔落在哪里。同时开启 {{ui:prop.gridfinitySwallowtail}} 时，底板仍只有一层 3.6 mm 的底面，凹槽（见下文）照旧从下方切入其中。并排连接的底板需要把 {{ui:prop.gridfinityMagnets}} 设成一样：开启它的底板比没开启的高 3.6 mm，比只开启 {{ui:prop.gridfinitySwallowtail}} 的高 1.2 mm，所以它们的顶面不会齐平。贴合轮廓的底板没有 {{ui:prop.gridfinityMagnets}} 开关。底板上的磁铁孔同样不属于规范。
+
+分几块打印的底板可以用 {{ui:prop.gridfinitySwallowtail}} 连接，它得名于古埃及神庙中把石块固定在一起的燕尾形扣件。开启后，底板立在 2.4 mm 厚的底面上，高度从 5 mm 变为 7.4 mm：插槽止于底面，所以收纳盒会高出 2.4 mm。每条没有留边的侧边和半格到达的侧边（见上文）下方，在每个格子的中间有半个蝴蝶结形凹槽，深 2 mm，两块底板并排且格子对齐时，就在接缝处合成完整的凹槽。{{ui:prop.gridfinitySwallowtailCorners}} 是 {{ui:prop.gridfinitySwallowtail}} 下方的第二个开关：打开后，只有每条边的第一个和最后一个格子下方有凹槽，每条边两个，而不是每个格子一个，只有一格长的边保留它的那一个，因此大型底板需要的连接件少得多。两块长度不同的底板沿接缝拼在一起时，最多只在两者角部对齐的那一端共用一个凹槽。{{ui:inspector.gridfinityKeys}} 会把连接件平放在底板前方，可以直接打印：后侧和右侧的每个凹槽各一个，这样跨越与下一块底板接缝的每个凹槽都有一个。再次点击会重新放置连接件，之前为这块底板放置的连接件会被替换。从下方把一个连接件压入每个跨越接缝的凹槽：它开槽的两端会挤过凹槽底部的凸台，然后在其后方弹开，于是卡入到位，把底板连在一起。凸台只在连接件两端开槽的位置，所以连接件中间可以自由跨过接缝。{{ui:prop.gridfinitySwallowtailClearance}} 设置每个连接件比它的凹槽小多少，不更改时每侧 0.05 mm：如果连接件在你的打印机上卡住或折断，就调大它；如果装得松，就调小它，然后再次点击 {{ui:inspector.gridfinityKeys}}；底板保持不变。有留边的侧边朝向抽屉的一面内壁，没有凹槽，除非它的半格到达底板侧边；贴合轮廓的底板对其抽屉来说是一整块，没有 {{ui:prop.gridfinitySwallowtail}} 开关。在 {{ui:workspace.title}} 中选好打印机后，{{ui:inspector.gridfinitySplit}} 会沿格子边界把比打印平台大的底板切成尽可能少的、能放上打印平台的底板，每块都打开 {{ui:prop.gridfinitySwallowtail}}，外侧保留留边，并在前方为每对跨越接缝的凹槽摆一个连接件；这些底板留在原来格子所在的位置，因此超出打印平台的底板会被标出，直到移到打印平台上（必要时旋转四分之一圈）。旋转四分之一圈就能放上打印平台的底板不会被分割：旋转它即可。打开了 {{ui:prop.gridfinitySwallowtailCorners}} 的底板会把这个设置带到切开后的每块上，每块的凹槽只在自己的角部，连接件也只为这些凹槽摆放。在四块底板会交于一点的地方，还可以选择 {{ui:inspector.gridfinitySplitStaggered}}：这时每隔一列会这样切开：把该列前后分开的接缝都不与相邻各列的接缝对齐，像砌砖一样，因此不会有四块底板交于一点，也不会有接缝横贯整个宽度。这样的一列如果按原块数切开后各块仍能放上打印平台，块数不变，否则多一块；按钮上方的那一行会显示块数。打开 {{ui:prop.gridfinitySwallowtailCorners}} 时不提供此选项，因为跨过接缝后部分凹槽将没有对应的凹槽；没有这样的切法能放上打印平台时也不提供。{{ui:inspector.gridfinitySplitStrips}} 在有一侧留边至少 14.2 mm 时提供，会把留边作为单独的条切下来。每个这样的侧边都会变成留边条，左右两侧的条贯穿抽屉的整个深度，后侧和前侧的条位于它们之间，或在没有留边条的一侧一直延伸到抽屉边缘；比打印平台长的条会沿格子边界切开，打开 {{ui:inspector.gridfinitySplitStaggered}} 时，如果多切一段能让切口避开底板的接缝，条就会多分一段。更窄的留边仍留在底板上。这些条与底板及彼此之间用同样的连接件或卡扣连接，和其余部件一起摆放，名称为 {{ui:gridfinity.paddingStrip}} 加编号；留边条没有自己的单元、留边或抽屉。留边全部切下时，底板只含整格，因此尺寸相同的底板可以放在抽屉里的任何位置；此时如果整个网格能放上打印平台，它就保持为一块底板。打开 {{ui:prop.gridfinityPuzzle}}、留边内有半格，或同时打开 {{ui:prop.gridfinitySwallowtailCorners}} 和 {{ui:prop.gridfinityClipNotches}} 时，此选项显示为灰色。打开 {{ui:inspector.gridfinitySplitOwnPlates}} 后，每块不再留在原来格子所在的位置，而是端正地放在一个单独打印板的中间，只有旋转四分之一圈才能放上打印平台的块会被旋转：先用空的打印板，再用新的打印板，连接件、卡扣和留边条在打印平台上摆在各块周围，那里放不下的部件则放到另一个空的或新的打印板上，有帮助时旋转四分之一圈。设计中空闲的打印板（包括设计还能添加、总数最多到 12 个的打印板）少于分割得到的块数时，此选项显示为灰色；分割后底板仍为一整块时、分割得到的块数多于设计能容纳的 12 个打印板时、有打开的分组时，或打印板（与 {{ui:workspace.title}} 中的工作平面一样大）比打印机的打印平台小时，不提供此选项。即使 12 个打印板也放不下所有部件时，不进行分割。撤销会恢复整块底板，并移除分割添加的打印板。Swallowtail 同样不属于规范。
+
+{{ui:prop.gridfinityClipNotches}} 用另一种方式连接它们：使用 Gridfinity Extended 底板的小卡扣（卡扣尺寸 10），因此在这里做的底板也能与那里做的底板相连。在每个没有留边的一侧和每个半格到达的一侧，每个单元的中间把边沿切低成一道 10.2 mm 宽的矮壁；两块底板并排时在那里留下一道 2 mm 的壁，卡扣从上方压在上面。底板保持 5 mm 的高度和原有尺寸。{{ui:inspector.gridfinityClips}} 是它下方的第二个开关：打开时在底板前方摆放一个卡扣，脚朝下立着，可直接打印，随后由 {{ui:prop.gridfinityClipCount}} 设定数量，每次更改都会重新摆放；关闭时把它们移除。它们就是 Gridfinity Extended 为直壁生成的卡扣，所以两种卡扣都适用于两种底板。贴合轮廓的底板没有缺口。用 {{ui:inspector.gridfinitySplit}} 分割带 {{ui:prop.gridfinityClipNotches}} 的底板时，{{ui:prop.gridfinitySwallowtail}} 保持原样：各块切开的边上也有缺口，并在前方为接缝处的每对缺口摆放一个卡扣，代替连接件；若同时开启 {{ui:prop.gridfinitySwallowtail}}，卡扣排在连接件后面。如果底板每一侧都有留边，也没有半格伸到任何一侧，就不会有缺口：此时 {{ui:prop.gridfinityClipNotches}} 下方会有一行文字说明原因和解决办法，{{ui:inspector.gridfinityClips}} 则呈灰色不可用。
+
+{{ui:prop.gridfinityPuzzle}} 用 GridFlock 的交叉拼图把分割后的底板各块连起来；GridFlock 是 Jonas Konrad 的 OpenSCAD 底板生成器（MIT 许可），不需要打印连接件或卡扣。打开后对整块底板没有任何改变；随后 {{ui:inspector.gridfinitySplit}} 会在每块切开的边上，于后方和右侧的每个单元角上给出一个凸榫，在前方和左侧给出与之配合的凹槽，高度贯穿整块底板，各块从上方压合在一起。各块紧邻切开边的角保持方正，所以拼合后那里没有缝隙。凸榫伸出本块约 1.2 mm，凹槽包住榫颈的卡爪约伸出 0.5 mm：每块的尺寸已把它们算在内，分割时也在打印平台上为它们留出空间，因此底板可能比不用拼图时多出一块。{{ui:prop.gridfinityPuzzleFit}} 与 GridFlock 的配合度一样，范围从 0（松）到 1（紧），不更改时为 0.7（GridFlock 本身从 1 开始）：用 PLA 和 PETG 打印的测试块在 0.5 时就能连住，在 0.7 时更牢一些。各块压不到一起就调低，太松就调高，然后重新分割。凸榫和凹槽的卡爪都很小，所以拼好的底板适合一次放进抽屉后就留在那里，而不是反复拆装。{{ui:editor.tool.printCheck}} 会把它们列在 {{ui:printCheck.thin.title}} 下，约 0.5 mm：这是 GridFlock 的形状本身带来的。底板保持 {{ui:prop.gridfinitySwallowtail}} 的原有设置，其连接件也照常摆放，各块的卡扣缺口保留，但不再摆放卡扣。贴合轮廓的底板没有拼图。
 
 ## 工具内衬
 
@@ -247,17 +281,22 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 如果把不是工具的东西（污点、阴影、纸上的记号）当成了工具，就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.pocket}}，然后单击它的凹槽：凹槽会画成虚线，不会做进内衬。再次单击可恢复。图片右上角的按钮（{{ui:toolInsert.enlarge}}）会在编辑器上方放大显示图片，方便精确放置角点和指槽；同一个按钮或 Escape 可恢复小图。
 
-用 SVG 文件时，每个闭合轮廓就是一件工具。{{ui:toolInsert.drawingWidth}} 设定整个图形的宽度，单位为 mm；初始值是 SVG 自身的尺寸。
+如果许多小工具靠得很近，请放大图片：在图片上滚动鼠标滚轮，用两根手指，或用图片右边缘的按钮。用鼠标右键或中键，或用两根手指拖动，可移动图片；{{ui:toolInsert.zoomWhole}}会恢复显示整张图片。小图和大图中都可以这样做。
+
+如果图片没有得到好的轮廓（带进了阴影，或缺少反光的部分），就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.outline}}：每个轮廓都会显示它的点。拖动点可移动它，单击线条可添加新点，单击某个点可去掉它；在放大的图片中最方便。{{ui:toolInsert.outlineUndo}}撤销上一次改动，{{ui:toolInsert.outlineReset}}恢复所有轮廓。手动修正过的凹槽在更改{{ui:toolInsert.sensitivity}}、{{ui:toolInsert.clearance}}或{{ui:toolInsert.smoothing}}时保持不变，所以请先设置这些。移动纸张的角点或选择其他照片会丢掉修正。与自身交叉或伸进其他凹槽的轮廓会变红，改正后才能制作内衬。
+
+用 SVG 文件时，每个闭合轮廓就是一件工具，小于 12 mm² 的碎点除外。{{ui:toolInsert.drawingWidth}} 设定整个图形的宽度，单位为 mm；初始值是 SVG 自身的尺寸。
 
 其余设置对两者都一样：
 
-- **{{ui:toolInsert.clearance}}：** 工具与凹槽壁之间的间隙，0 到 5 mm。设为 0.5 mm 时，工具容易放入和取出，又不会来回滑动。彼此距离小于这个间隙两倍的工具会共用一个凹槽。
+- **{{ui:toolInsert.clearance}}：** 工具与凹槽壁之间的间隙，0 到 5 mm。设为 0.5 mm 时，工具容易放入和取出，又不会来回滑动。彼此距离小于这个间隙的两倍或小于 1.5 mm 的工具会共用一个凹槽。
 - **{{ui:toolInsert.smoothing}}：** 平滑凹槽的轮廓，0 到 5 mm。比该值两倍更窄的凹坑和锯齿状台阶会被填平，因此照片中粗糙的边缘也能得到干净平直的凹槽。凹槽只会变大，所以每件工具仍然放得进去；比该值两倍更窄的缝隙（例如扳手的开口）也会被填平。0 保持找到的轮廓不变。
 - **{{ui:toolInsert.pocketDepth}}：** 凹槽有多深，1 到 120 mm。所有凹槽一样深；深度约为最厚工具厚度的一半时，工具放得稳，又容易拿起。
 - **{{ui:toolInsert.floor}}：** 凹槽下方保留的厚度，最小 0.6 mm。
-- **{{ui:toolInsert.chamfer}}：** 将凹槽上沿倒成 45° 斜角（0–5 mm），工具更容易放进去。设为 0 时保持直角边。倒角按 0.2 mm 的台阶生成，每级一层打印层，绝不会切穿内衬的侧面。
+- **{{ui:toolInsert.chamfer}}：** 将凹槽上沿倒成 45° 斜角（0–5 mm），工具更容易放进去。设为 0 时保持直角边。倒角按最大 0.2 mm 的台阶生成，每级约为一层打印层，绝不会切穿内衬的侧面。
 - **{{ui:toolInsert.gripDiameter}}：** 指槽的宽度，8 到 50 mm。在 {{ui:toolInsert.view.pockets}} 图片上点击，可放置一个与凹槽同深的圆形指槽，让手指能伸到工具下面——最好横跨在工具的柄上，一半落在柄的旁边。拖动指槽可移动它，再点击一次即可移除；最多可以有 24 个。每个指槽的中心有一个点，虚线圆表示下一次单击会放置指槽的位置。
 - **{{ui:toolInsert.gripShape}}：** {{ui:toolInsert.gripShape.straight}}竖直向下、底部平整；{{ui:toolInsert.gripShape.round}}把指槽像碗一样挖到凹槽底部，手指更舒服。
+- **{{ui:toolInsert.labels}}：** 刻在凹槽旁边的文字，一眼就能看出哪件工具放在哪里。每个凹槽都有一个输入框，编号与图片中一致；留空则不生成标签。标签位于凹槽前方；输入框旁的按钮会旋转标签并把它放到凹槽右侧，适合竖放的长工具。在图片中拖动标签即可移动。标签与凹槽、指槽或其他标签重叠时会变红。{{ui:toolInsert.labelSize}}（3 到 30 mm）和 {{ui:toolInsert.labelDepth}}（0.2 到 5 mm）对所有标签通用，内衬会相应变大以容纳标签。
 
 在 {{ui:toolInsert.base}} 下选择内衬的用途：
 
@@ -266,7 +305,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 设置下方的一行显示成品尺寸。{{ui:toolInsert.ok}} 会把内衬放到平台中央，它是由托盘和它的孔组成的分组：打开分组，可以把某一个凹槽加深、移动指槽或修改托盘。打印大的内衬之前，先拿视图中的一个尺寸与真实工具核对一下。
 
-选择 {{ui:toolInsert.base.gridfinity}} 时，{{ui:toolInsert.magnets}} 会在底脚下开常用的 6 × 2 mm 磁铁孔，让盒子吸在带磁铁的底板上。要修改做好的内衬，选中它，在属性面板中点击 {{ui:toolInsert.edit}}：窗口会带着制作时的设置和凹槽重新打开，{{ui:toolInsert.update}} 在原处重新生成内衬。编辑器开着时照片还在，一切都能改；重新打开的项目里只保存了凹槽，所以在重新选择照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不变。
+选择 {{ui:toolInsert.base.gridfinity}} 时，{{ui:toolInsert.magnets}} 会在底脚下开常用的 6 × 2 mm 磁铁孔，让盒子吸在带磁铁的底板上。要修改做好的内衬，选中它，在属性面板中点击 {{ui:toolInsert.edit}}：窗口会带着制作时的设置和凹槽重新打开，{{ui:toolInsert.update}} 在原处重新生成内衬。编辑器开着时，最近三个内衬的照片还在，一切都能改；重新打开的项目里只保存了凹槽，所以在重新选择照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不变。
 
 ## Wall-System
 
@@ -282,9 +321,9 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.skadisHookStyle}} 在同样的挂钩上给板前面加一个自带的支架：{{ui:skadis.styleStandard}} 和以前一样只有板，{{ui:skadis.styleJ}} 是向上弯起的臂（带 {{ui:prop.skadisOpening}}，挂耳机或线缆），{{ui:skadis.styleDouble}} 是两根末端翘起的直臂，{{ui:skadis.styleFork}} 是两根齿，中间留出 {{ui:prop.skadisForkGap}}，放钳子或螺丝刀，{{ui:skadis.styleShelf}} 是前缘翘起的小托板，{{ui:skadis.stylePins}} 是一排带圆头的挂钉，挂钥匙；{{ui:prop.skadisArm}}（计入深度，板厚不变）、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 可在板的宽度和高度范围内把它们调大，挂更占地方的东西。
 
-{{ui:prop.skadisSnapLock}} 让挂钩在你取下东西时仍留在洞洞板上，默认关闭。挂板背面在顶排每个挂钩上方切出一片弹性舌片，挂钩落到位时，舌片的凸起会咔哒一声卡入槽孔的上端。取下挂钩时，先朝自己方向拉，再用力向上抬。此时挂板会盖住整个槽孔，因此挂钩在板上低 9 mm，挂板至少宽 11 mm、高 26 mm、厚 4 mm。这种挂钩请按悬挂时的样子立着打印，只在挂钩下方加支撑：如果正面朝下平放，舌片就会悬空打印。如需单独的卡入式挂钉，请用 {{ui:shape.skadisSnapPeg}}。
+{{ui:prop.skadisSnapLock}} 让挂钩在你取下东西时仍留在洞洞板上，默认关闭。挂板背面在顶排每个挂钩上方切出一片弹性舌片，挂钩落到位时，舌片的凸起会咔哒一声卡入槽孔的上端。取下挂钩时，先朝自己方向拉，再用力向上抬。最省力的办法是把指甲伸到舌片上缘的斜面后面：把舌片朝自己方向拉，再向上抬。此时挂板会盖住整个槽孔，因此挂钩在板上低 9 mm，挂板至少宽 11 mm、高 26 mm、厚 4 mm。这种挂钩请按悬挂时的样子立着打印，只在挂钩下方加支撑：如果正面朝下平放，舌片就会悬空打印。如需单独的卡入式挂钉，请用 {{ui:shape.skadisSnapPeg}}。
 
-把要承载的东西——杯子、小搁板、盒子——贴在板的正面，并把两者组合成一个零件。挂上时，把挂钩直直插入槽中，让零件向下落；向上抬起即可取下。打印时正面朝下平放，挂钩朝上，并为伸到洞洞板后面的钩唇加支撑。
+把要承载的东西——杯子、小搁板、盒子——贴在板的正面，并把两者分组成一个零件。挂上时，把挂钩直直插入槽中，让零件向下落；向上抬起即可取下。打印时正面朝下平放，挂钩朝上，并为伸到洞洞板后面的钩唇加支撑。
 
 ### 收纳盒、杯子和洞洞板
 
@@ -298,6 +337,10 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.skadisHookEveryRow}}: 背面每一排都用带唇边的挂钩代替普通插销，这样又大又轻的盒子或杯子在每一排都能挂牢，底部不会翘起。挂上时所有唇边会一起落到洞洞板后面。
 
+{{ui:prop.skadisSnapLock}}: 背壁上的弹性舌片会在顶排每个挂钩上方卡入槽孔，因此从盒子或杯子里取东西时，它仍留在洞洞板上。取下时，先朝自己方向拉，再用力向上抬。最省力的办法是把指甲伸到舌片上缘的斜面后面：把舌片朝自己方向拉，再向上抬。此时背壁至少厚 4 mm，内部空间会略小一些；部件至少宽 11 mm、高 26 mm，挂钩在其上低 9 mm。请立着打印，只在挂钩下方加支撑，不要加在细缝里。
+
+{{ui:prop.skadisHookCount}}设定挂钩板、收纳盒或杯子并排有多少个挂钩，并显示当前的数量。输入另一个数字，挂钩就会居中均匀分布，间距始终与洞洞板的槽对应；中间的槽保持空着。宽度放不下时，部件会变宽。把部件拉宽时，输入的数字保持不变；输入 0 则重新在每个槽放一个挂钩。
+
 {{ui:prop.skadisHookMarks}} 让你自己选择背面的哪个槽放挂钩、销或什么都不放，挂钩板和盒子、杯子都可以。打开后，网格从正面显示每个位置，最上面一排在上方，按零件原来的样子填好；点击一次，挂钩变成销，销变成空，空又变回挂钩。挂钩在板后有唇，承担零件的重量；销只是放在槽里，让零件不倾斜。宽度下面的一行随后统计挂钩、销和空位的数量，如果一个挂钩都没有，面板会提醒你。把零件拉大后，新位置得到零件自己会放的东西；关闭后，零件又自己放置全部位置。
 
 {{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 对挖空的盒子所做的那样：盒底上每个方向最多 30 块隔板，均匀分布，横向的从后到前，纵向的从一侧到另一侧。它们沿着圆角的前角和标签夹的口袋走，下面一行显示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改时为 1.2 mm，{{ui:prop.skadisDividerHeight}} 不调低时到达盒沿。打开 {{ui:prop.skadisDividerInsert}} 后，隔板变成一个可单独取出的托盘，带有薄底和薄壁，四周比内部小 0.25 mm：它放在盒子里，{{ui:inspector.separateParts}} 会把它摆好以便打印。指扣缺口也会穿过托盘的壁。
@@ -310,7 +353,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:prop.skadisBoardPattern}} 让板轻很多：{{ui:skadis.patternMesh}} 和 {{ui:skadis.patternVoronoi}} 约节省一半耗材，{{ui:skadis.patternOctagon}} 约节省三分之一。每个槽孔和螺丝孔周围保留实心圆环，板的边缘保留实心边框，宽度为 {{ui:prop.skadisPatternRib}} 的 1.5 倍（不修改时为 3 mm），所以挂钩和螺丝和实心板一样牢固。图案跟随槽孔和螺丝孔，改变尺寸或螺丝孔时会自动重新排布。
 
-{{ui:prop.skadisSlotChamfer}} 在槽口正面边缘做 45° 倒角，最大 1.5 mm，且不超过板厚的一半：正面朝下打印时，首层不会被挤进槽口，挂钩也更容易插入。比打印机热床更大的洞洞板也可以直接在这里分割：打开 {{ui:prop.skadisSplit}}，在 {{ui:prop.skadisSplitBed}} 中填入你的热床尺寸，起始为 256 mm。洞洞板会被切成每块连同榫舌都能放上热床的小块；每条切口都从两列或两行槽口的正中间穿过，因此不会切到槽口。各块在板面内用燕尾榫像拼图一样连接，留 0.2 mm 间隙，切口上大约每 60 mm 一个，相邻两块之间至少一个。下面一行显示块数和最大一块的尺寸。各块保持在原位，所以洞洞板看起来是完整的；{{ui:inspector.separateParts}} 会把它们分开摆放以便打印。平放后从正面把它们拼在一起。
+{{ui:prop.skadisSlotChamfer}} 在槽口正面边缘做 45° 倒角，最大 1.5 mm，且不超过板厚的一半：正面朝下打印时，首层不会被挤进槽口，挂钩也更容易插入。比打印机打印平台更大的洞洞板也可以直接在这里分割：打开 {{ui:prop.skadisSplit}}，在 {{ui:prop.skadisSplitBed}} 中填入你的打印平台尺寸，起始为 256 mm。洞洞板会被切成每块连同榫舌都能放上打印平台的小块；每条切口都从两列或两行槽口的正中间穿过，因此不会切到槽口。各块在板面内用燕尾榫像拼图一样连接，留 0.2 mm 间隙，切口上大约每 60 mm 一个，相邻两块之间至少一个。下面一行显示块数和最大一块的尺寸。各块保持在原位，所以洞洞板看起来是完整的；{{ui:inspector.separateParts}} 会把它们分开摆放以便打印。平放后从正面把它们拼在一起。
 
 {{ui:prop.skadisOpenLeft}}, {{ui:prop.skadisOpenRight}}, {{ui:prop.skadisOpenTop}} 和 {{ui:prop.skadisOpenBottom}} 打开板子的一条边：这条边会穿过一列或一排槽孔的中间，板子以半个槽孔结束，另一半在相邻的板子上。边对边放在一起，这些板子就成为一面没有边框的墙，槽孔以 20 mm 的间距跨过接缝继续排列，墙可以做成任何形状和大小。只有部分边开放的板子是边板，在墙结束的地方是封闭的。每条开放的边都在相同的位置有半个槽孔，所以任意两条开放的边都能对上。两侧都开放时，板子在该方向上是 40 mm 的倍数，宽度或高度会自动对齐。只有两条边都封闭的角才会倒圆，螺丝孔留在内侧完整的列中。用接缝后面的 {{ui:shape.skadisJoiner}} 把板子连起来，或把每块板子分别拧到墙上。
 
@@ -320,27 +363,39 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ### 槽背板和槽钉
 
-{{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 适用于另一种常见的 25 mm 网格墙面：零件不是挂进孔里，而是从上方滑到圆形钉上。背板是一块背面带竖槽的板，槽间距 25 mm、居中排列，宽度能容纳多少就有多少；宽度下方的一行会显示数量。每条槽底部开口，在背面宽 15.3 mm，以 45° 扩展到 20.3 mm，深 5 mm，在上边缘下方 12.5 mm 处有圆形止位，因此零件从上方放到钉上并挂在钉上。{{ui:prop.skadisRailSlot}} 决定槽的种类。{{ui:skadis.railSlotRound}} 就是上面说的槽，适合像 {{ui:shape.skadisRailPeg}} 这样的圆形钉；这类墙面自带的钉也适用，带凹点的旧款和带卡扣的新款都可以，而且槽没有卡位，所以可以自由滑入滑出。{{ui:skadis.railSlotOctagon}} 适合自带八边形钉的墙面：在背面宽 13.75 mm，内部宽 17 mm，深 2.5 mm，止位也是八边形。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的东西贴在正面，然后像挂钩一样把两者编组。
+{{ui:shape.skadisRail}} 和 {{ui:shape.skadisRailPeg}} 适用于另一种常见的 25 mm 网格墙面：零件不是挂进孔里，而是从上方滑到圆形钉上。背板是一块背面带竖槽的板，槽间距 25 mm、居中排列，宽度能容纳多少就有多少；宽度下方的一行会显示数量。每条槽底部开口，在背面宽 15.3 mm，以 45° 扩展到 20.3 mm，深 4.15 mm，在上边缘下方 12.5 mm 处有圆形止位，因此零件从上方放到钉上并挂在钉上。{{ui:prop.skadisRailSlot}} 决定槽的种类。{{ui:skadis.railSlotRound}} 就是上面说的槽，适合像 {{ui:shape.skadisRailPeg}} 这样的圆形钉；这类墙面自带的钉也适用，带凹点的旧款和带卡扣的新款都可以，而且槽没有卡位，所以可以自由滑入滑出。{{ui:skadis.railSlotOctagon}} 适合自带八边形钉的墙面：在背面宽 13.75 mm，内部宽 17 mm，深 2.5 mm，止位也是八边形。{{ui:prop.skadisRailDepth}} 是板的厚度，至少 6.5 mm。把要承托的东西贴在正面，然后像挂钩一样把两者分组。
 
-{{ui:shape.skadisRailPeg}} 只有一种尺寸：直径 20 mm、高 4.8 mm，带一个用于 4 mm 螺丝的沉头孔。把它拧在墙上或木板上，或使用这类墙面的钉子。背板正面朝下、槽朝上平放打印，槽钉以颈部朝下立着打印；两者都不需要支撑。
+{{ui:shape.skadisRailPeg}} 只有一种尺寸：直径 20 mm、高 3.95 mm，带一个用于 4 mm 螺丝的沉头孔。把它拧在墙上或木板上，或使用这类墙面的钉子。背板正面朝下、槽朝上平放打印，槽钉以颈部朝下立着打印；两者都不需要支撑。
 
 ### openGrid
 
 {{ui:shape.skadisOpenGrid}} 和 {{ui:shape.skadisOpenGridSnap}} 就是 openGrid，David D 的开放式墙面系统（CC BY 4.0，opengrid.world），按其公开文件的尺寸制作，所以别处的板、卡扣和 openGrid 零件都能配合。板是间距 28 mm 的格子网格；宽度和高度按整格计，宽度下方的一行会数出格数。{{ui:prop.skadisOpenGridType}}：完整版厚 6.8 mm，两面都能插卡扣；Lite 厚 4 mm，平贴墙面，在每个角旁边筋交叉处有一个沉头螺丝孔。边缘的凹槽用来放连接两块板的 openGrid 连接件。板平放打印。
 
-{{ui:shape.skadisOpenGridSnap}} 从正面压入格子，在筋的窄处后面卡住；它的正面与板齐平。把要固定的东西放在它的正面，并像挂钩那样把两者编组。完整版（6.8 mm）填满完整板的格子，Lite（3.4 mm）两种板都适用。卡扣正面朝下打印；如果插得太紧，稍微打磨一下或按 99.5 % 打印。
+{{ui:shape.skadisOpenGridSnap}} 从正面压入格子，在筋的窄处后面卡住；它的正面与板齐平。把要固定的东西放在它的正面，并像挂钩那样把两者分组。完整版（6.8 mm）填满完整板的格子，Lite（3.4 mm）两种板都适用。卡扣正面朝下打印；如果插得太紧，稍微打磨一下或按 99.5 % 打印。
 
 {{ui:shape.skadisOpenGridConnector}} 把两块板边对边连起来。把它压进一块板边缘的凹槽直到咔哒卡住，再把下一块板推到它的另一半上；沿接缝每个凹槽放一个。它两边都是凹槽的轮廓，四周小 0.1 mm，厚 2.2 mm，所以一种尺寸适合完整版和 Lite 板。平放打印；如果太紧，以 99.5 % 打印。
 
 ### T-Clip
 
-{{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用挂钩就能把零件固定在洞洞板上：零件无需支撑即可打印，转四分之一圈就能取下。它们参照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齐卡扣（CC BY-SA 4.0），采用其公开文件的尺寸，因此从那里打印的卡扣和底座也能配合。在零件要挂的位置，用圆柱作为孔在零件上开一个 28.28 mm 的圆孔，把底座放在孔底：背面贴着洞洞板，槽竖直对准板上的槽。先把零件和孔编成一组，再与底座编组，否则孔也会把底座切掉。卡扣平放打印，竖着穿过底座插入板上的槽，再转四分之一圈：卡脚横在板后，卡头把底座拉紧。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 带有用手转动的把手；{{ui:skadis.tClipFlush}} 止于底座内，孔外不露出任何部分。{{ui:prop.skadisBoard}} 决定卡扣长度：未上漆的 IKEA 板为 5 mm，上漆的约 5.4 mm。
+{{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用挂钩就能把零件固定在洞洞板上：零件无需支撑即可打印，转四分之一圈就能取下。它们参照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齐卡扣（CC BY-SA 4.0），采用其公开文件的尺寸，因此从那里打印的卡扣和底座也能配合。在零件要挂的位置，用圆柱作为孔在零件上开一个 28.28 mm 的圆孔，把底座放在孔底：背面贴着洞洞板，槽竖直对准板上的槽。先把零件和孔编成一组，再与底座分组，否则孔也会把底座切掉。卡扣平放打印，竖着穿过底座插入板上的槽，再转四分之一圈：卡脚横在板后，卡头把底座拉紧。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 带有用手转动的把手；{{ui:skadis.tClipFlush}} 止于底座内，孔外不露出任何部分。{{ui:prop.skadisBoard}} 决定卡扣长度：未上漆的 IKEA 板为 5 mm，上漆的约 5.4 mm。
 
-更简单的做法是使用底座属性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 设为零件在该处的厚度，将底座背面与零件背面齐平放好，再把两者编组一次。底座会自行在零件上切出圆孔，无需事先开孔。
+更简单的做法是使用底座属性中的 {{ui:prop.tClipSeatHole}}：把 {{ui:prop.tClipSeatWall}} 设为零件在该处的厚度，将底座背面与零件背面齐平放好，再把两者分组一次。底座会自行在零件上切出圆孔，无需事先开孔。
 
 ### Snap Peg
 
 {{ui:shape.skadisSnapPeg}} 是一个单独的挂钉，可卡入槽孔，因此从上面取下东西时它仍留在板上。按插入时的样子平放打印，无需支撑。让凸钩朝下推入槽孔，直到咔哒一声：上方的细弹片把挂钉向下压，凸钩便落到板后。取下时，顶着弹片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 决定挂臂。请按你的洞洞板测量 {{ui:prop.skadisBoard}}；挂钉晃动就把 {{ui:prop.skadisClearance}} 调小，难推进去就调大。
+
+![部件设为“卡入式挂钉”的 Nordic Hook 形状及其设置：臂长、臂厚和端部高度。](shot:skadis-snap-peg)
+
+### 法式挂条
+
+{{ui:library.section.wallSystem}} 下的 {{ui:shape.frenchCleat}} 用来把东西挂在墙上，并且可以随时取下：它由两根挂条组成，每根都有一条斜边。一根斜面朝上并向墙倾斜，用螺丝固定在墙上；另一根斜面朝下，装在所挂物品的背面。重量使两个斜面互相拉紧，并把物品压向墙面。
+
+![法式挂条（French cleat）：两根斜面互相钩住的挂条，卡片中有挂条、长度、挂条高度、厚度、角度和间隙。](shot:french-cleat)
+
+{{ui:frenchCleat.part}} 可以并排生成两根挂条，也可以只生成一根：{{ui:frenchCleat.part.wall}} 或 {{ui:frenchCleat.part.hanger}}。两根都以大面平放，因此无需支撑即可打印。墙面挂条带螺丝头的大面朝向房间；另一根的大面朝向墙。要把后者与实体连在一起，请把它翻过来，让小面贴在实体背面，再把两者分组；此时请将 {{ui:frenchCleat.screws}} 设为 0。
+
+{{ui:frenchCleat.angle}} 是斜面与大面之间的角度：角度越小，扣得越深。需要互相配合的挂条，角度和厚度都必须相同。{{ui:frenchCleat.play}} 让物品挂条稍厚一些，使物品不会蹭到墙面挂条。{{ui:frenchCleat.railHeight}} 不能低于斜面所需的高度，螺丝孔也只会放入能容纳的数量。挂条能承受多大重量取决于材料、打印设置、螺丝和墙体，因此挂重物之前请先试一试。
 
 ## VESA 板
 
@@ -350,7 +405,9 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 - {{ui:vesaPlate.hole}} 初始为 4.5 mm，给 M4 螺丝留出打印余量。M3 可试 3.4 mm，M5 可试 5.5 mm；不同打印机略有差异，打印大件前先打一块板试一下螺丝。
 - {{ui:vesaPlate.corner}} 为四个角倒圆，但不会大到让孔周围剩余不到 2 mm 的板料。
 
-无论板有多大，四个孔始终按精确孔距居中分布。如果板小于孔距加上孔径再加各方向 4 mm，板会保持实心不开孔，{{ui:vesaPlate.hole}} 下方的一行会提示所需最小尺寸。在板上画出要承载的结构并与之组合，或复制一块板做成两种支架之间的转接板。
+![75 × 75 mm 孔距的 VESA 板及其设置。](shot:vesa-plate)
+
+无论板有多大，四个孔始终按精确孔距居中分布。如果板小于孔距加上孔径再加各方向 4 mm，板会保持实心不开孔，{{ui:vesaPlate.hole}} 下方的一行会提示所需最小尺寸。在板上画出要承载的结构并与之分组，或复制一块板做成两种支架之间的转接板。
 
 ## 铰链
 
@@ -362,14 +419,6 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 铰链也可以做成{{ui:hinge.styleCone}}（在{{ui:prop.hingeStyle}}下）：每隔一个关节的两端是圆锥，嵌入相邻关节的锥形凹坑。没有销，也没有可能下垂的长悬空桥，所以可以平放打印；圆锥为 45°。和其他样式一样，它是精确实体，因此倒角和圆角对它有效，STEP 导出包含它真正的圆锥；关节对圆锥来说太短时，会做得更少。除了关节数量，也可以指定{{ui:prop.hingeKnuckleWidth}}：关节不会比它更宽，数量由长度决定；输入关节数量会取消宽度。
 
-{{ui:hinge.styleLiftOff}} 做出像许多门上那样的可拆式铰链：两个铰节，下方的带着销子一直到端部，上方的是可以从销子上拔出的套筒，所以盖子或门可以取下再挂回去。它总是两个铰节。它和其他样式一样平放整体打印；要竖着打印、销子朝上，就用 {{ui:inspector.separateParts}} 把它拆开，把带销的那件立在它的铰节上，另一件立在它的套筒上：这样两件都不需要支撑。另一侧用镜像。在 {{ui:prop.hingeScrewHead}} 下，所有样式都可选 {{ui:hinge.screwNut}}：在每个孔上方开一个六角螺母槽，位于合上时朝向另一片的那一面，这样从下方拧入的螺栓能固定；{{ui:hinge.screwCountersunkNut}} 把后片（带销的那片）做成沉头，前片开螺母槽。{{ui:prop.hingeNutWidth}} 是螺母的对边宽度；为 0 时按孔取值（M3 5.8 mm，M4 7.3 mm，含间隙）。槽深等于螺母高度，但下面留 0.6 mm 的叶片，所以叶片越厚，螺母嵌得越深。
-
-{{ui:hinge.styleSnap}} 做出两半分开打印、再咔哒一声扣合的铰链。后片的铰节照常带着销子；前片的铰节是卡夹，顶部开口，开在铰链合上时面对另一片的那一侧。开口比销子窄 {{ui:prop.hingeSnapGrip}} 所设的量，默认 0.3 mm，开口边缘的 45° 倒角把销子引进去。用 {{ui:inspector.separateParts}} 把铰链拆开，两半都按原样平放打印，无需支撑：卡夹正好在孔需要搭桥的地方开口，销子只跨过它的铰节之间的短间隙。组装时，把带卡夹的一半按合上的姿态放到销子上，按下直到咔哒一声卡入；之后它可以自由转动，销子周围留有间隙（{{ui:prop.hingeClearance}}）。卡紧量越大越牢，但需要的力也越大：卡夹裂了就调小，两半太容易脱开就调大。选 {{ui:hinge.leafRaised}} 时，只有前片在开口下方仍连着它的卡夹，才会被抬高。
-
-和盖子的铰链一样，{{ui:prop.hingeTeardrop}} 让孔顶部带一个 45° 的尖角，铰链平躺打印时孔不会下垂。尖角总是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一样，并在上方至少留 0.8 mm 的铰节；小铰节里的粗销子会让尖角从稍低处开始。除了没有孔的 {{ui:hinge.styleCone}} 和卡夹顶部开口的 {{ui:hinge.styleSnap}}，其他样式都可以用。用一段耗材当销子时，选择 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 设为你的耗材（1.75 mm），并打开 {{ui:prop.hingePinTight}}：后片的孔每侧只比销子大一半的间隙（至少 0.05 mm），销子在里面卡紧不会滑出，前片则以完整的间隙绕它转动，规则与盖子的铰链相同。耗材插不进去时，加大 {{ui:prop.hingeClearance}}。
-
-开启 {{ui:inspector.keepProportions}} 缩放铰链时，销子、叶片厚度、圆锥、圆角半径和铰节宽度会随之一起缩放，同时保持间隙不变。
-
 {{ui:prop.hingeStyle}}有五个选项：{{ui:hinge.stylePin}}、{{ui:prop.hingePinless}}（为自备销留的孔）、{{ui:hinge.styleCone}}、{{ui:hinge.styleLiftOff}}和{{ui:hinge.styleSnap}}。选圆锥时，{{ui:prop.hingeConeSize}}决定圆锥从关节长出处的大小；圆锥越大越牢固，默认取能放下的最大值。带圆锥的铰链没有销也没有孔，所以它的翼板可以和整个关节一样厚：把{{ui:prop.hingeLeafThickness}}设为关节直径，翼板就与关节齐平；这样的铰链最多打开约 90°，因为厚翼板会相碰。
 
 要用螺钉固定铰链，设置 {{ui:prop.hingeScrewHoles}}：沿轴最多六个孔，孔径为你选择的 {{ui:prop.hingeScrewDiameter}}。在 {{ui:prop.hingeScrewHead}} 下，它们默认为 {{ui:hinge.screwCountersunk}}，90° 用于沉头螺钉，位于铰链合上时朝向另一片的那一面，因此螺钉头齐平；{{ui:hinge.screwStraight}} 则保持直孔。不设其他数值时，孔平均分配长度并位于每片的中间；{{ui:prop.hingeScrewSpacing}} 和 {{ui:prop.hingeScrewAcross}} 按中心距设定它们，例如为了对上你要替换的购买铰链。每个孔到边缘、铰节和下一个孔之间都至少保留半毫米的片；放不下那么多时就少放，字段会说明。{{ui:prop.hingeCornerRadius}} 会把两片的四个外角倒圆。无论有无销轴，孔和圆角在 STEP 导出和边工具中都保持精确。
@@ -378,15 +427,30 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:hinge.leafRaised}} 把前片抬高，使铰链合上时它平贴在后片上，中间留出 {{ui:prop.hingeClearance}}：它抬高的量为 {{ui:prop.hingeKnuckleDiameter}} 减去两倍 {{ui:prop.hingeLeafThickness}} 再减去间隙，并且起点离轴稍远一些，以保持与其他铰节之间的间隙。这样的铰链在两片相碰之前能打开到远远越过平躺的位置：铰节 6 mm、叶片 1.1 mm 时，低于 0° 约 125°，也就是从闭合算起约 305°，而普通铰链在低于 0° 约 84° 处就会停住。抬高的叶片是悬空打印的，所以要从平台开始给它加支撑。螺钉孔、沉头和螺母槽随它一起移动，合上时仍朝向另一片。使用 {{ui:hinge.styleCone}} 样式时，两片叶片及其间的间隙必须容纳在铰节直径之内，因此较厚的叶片会被调薄。
 
+{{ui:hinge.styleLiftOff}} 做出像许多门上那样的可拆式铰链：两个铰节，下方的带着销子一直到端部，上方的是可以从销子上拔出的套筒，所以盖子或门可以取下再挂回去。它总是两个铰节。它和其他样式一样平放整体打印；要竖着打印、销子朝上，就用 {{ui:inspector.separateParts}} 把它拆开，把带销的那件立在它的铰节上，另一件立在它的套筒上：这样两件都不需要支撑。另一侧用镜像。在 {{ui:prop.hingeScrewHead}} 下，所有样式都可选 {{ui:hinge.screwNut}}：在每个孔上方开一个六角螺母槽，位于合上时朝向另一片的那一面，这样从下方拧入的螺栓能固定；{{ui:hinge.screwCountersunkNut}} 把后片（带销的那片）做成沉头，前片开螺母槽。{{ui:prop.hingeNutWidth}} 是螺母的对边宽度；为 0 时按孔取值（M3 5.8 mm，M4 7.3 mm，含间隙）。槽深等于螺母高度，但下面留 0.6 mm 的叶片，所以叶片越厚，螺母嵌得越深。
+
+{{ui:hinge.styleSnap}} 做出两半分开打印、再咔哒一声扣合的铰链。后片的铰节照常带着销子；前片的铰节是卡夹，顶部开口，开在铰链合上时面对另一片的那一侧。开口比销子窄 {{ui:prop.hingeSnapGrip}} 所设的量，默认 0.3 mm，开口边缘的 45° 倒角把销子引进去。用 {{ui:inspector.separateParts}} 把铰链拆开，两半都按原样平放打印，无需支撑：卡夹正好在孔需要搭桥的地方开口，销子只跨过它的铰节之间的短间隙。组装时，把带卡夹的一半按合上的姿态放到销子上，按下直到咔哒一声卡入；之后它可以自由转动，销子周围留有间隙（{{ui:prop.hingeClearance}}）。卡紧量越大越牢，但需要的力也越大：卡夹裂了就调小，两半太容易脱开就调大。选 {{ui:hinge.leafRaised}} 时，只有前片在开口下方仍连着它的卡夹，才会被抬高。
+
+在当前尺寸下，当 {{ui:prop.hingeAngle}} 使两片叶片互相碰撞时，该栏下方会出现提示，但不会改变合页本身。
+和盖子的铰链一样，{{ui:prop.hingeTeardrop}} 让孔顶部带一个 45° 的尖角，铰链平躺打印时孔不会下垂。尖角总是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一样，并在上方至少留 0.8 mm 的铰节；小铰节里的粗销子会让尖角从稍低处开始。除了没有孔的 {{ui:hinge.styleCone}} 和卡夹顶部开口的 {{ui:hinge.styleSnap}}，其他样式都可以用。用一段耗材当销子时，选择 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 设为你的耗材（1.75 mm），并打开 {{ui:prop.hingePinTight}}：后片的孔每侧只比销子大一半的间隙（至少 0.05 mm），销子在里面卡紧不会滑出，前片则以完整的间隙绕它转动，规则与盖子的铰链相同。耗材插不进去时，加大 {{ui:prop.hingeClearance}}。
+
+开启 {{ui:inspector.keepProportions}} 缩放铰链时，销子、叶片厚度、圆锥、圆角半径和铰节宽度会随之一起缩放，同时保持间隙不变。
+
+小盒子的盖子不需要这个形状：{{ui:editor.tool.lid}}工具可以做出靠两个凸点而不是销钉转动的铰链（勾选{{ui:lid.hingeDots}}）。参见[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)。
+
 ## 折叠提手
 
-{{ui:library.section.connections}} 中的 {{ui:shape.foldingHandle}} 是一种可折平的提手，一次打印即装配完成：一根横杆两端各有一条臂，每条臂末端是一个圆形轴眼，绕着旁边支座伸出的销轴转动。它以折叠状态生成。支座和销轴立在面上，提手悬在其上方 {{ui:foldingHandle.play}} 的高度，就像切片软件在零件和支撑之间留下的缝隙：打印后向上推一次，它就会脱开并转动。在它的卡片中可以设置 {{ui:foldingHandle.span}}（两臂之间的空间）、{{ui:foldingHandle.reach}}（从销轴到横杆外侧）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}} 和 {{ui:foldingHandle.pin}}；销轴会保持足够细，使轴眼保留 1.2 mm 的环。{{ui:foldingHandle.play}} 是每根销轴周围、每个轴眼旁边以及折叠提手下方的缝隙，起始为 0.3 mm；如果你已测量过打印机的间隙，提手会以它为起点。
+{{ui:library.section.connections}} 中的 {{ui:shape.foldingHandle}} 是一种可折平的提手，一次打印即装配完成：一根横杆两端各有一条臂，每条臂末端是一个圆形轴眼，绕着旁边支座伸出的销轴转动。它以折叠状态生成。支座和销轴立在面上，提手悬在其上方 {{ui:foldingHandle.play}} 的高度，就像切片软件在零件和支撑之间留下的缝隙：打印后向上推一次，它就会脱开并转动。在它的卡片中可以设置 {{ui:foldingHandle.span}}（两臂之间的空间）、{{ui:foldingHandle.reach}}（从销轴到横杆外侧）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}} 和 {{ui:foldingHandle.pin}}；销轴会保持足够细，使轴眼保留 1.2 mm 的环，但销轴绝不会细于 1.5 mm。{{ui:foldingHandle.play}} 是每根销轴周围、每个轴眼旁边以及折叠提手下方的缝隙，起始为 0.3 mm；如果你已测量过打印机的间隙，提手会以它为起点。
 
-在 {{ui:foldingHandle.mount}} 下，{{ui:foldingHandle.mount.external}} 把支座放在你拖放提手的面上：将它与主体编组，支座就会与主体连成一体，而提手保持活动。{{ui:foldingHandle.mount.recessed}} 把提手放进自带的托槽：底板和边框围成一个凹槽，折叠的提手躺在其中，顶面与边框齐平，横杆前留有放手指的空间。卡片会显示托槽的尺寸：把它沉入同样厚度的壁中，或用长方体孔切出同样大小的开口再放入托槽。每次修改都会围绕销轴重新生成提手，所以它会留在原处。
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
+在 {{ui:foldingHandle.mount}} 下，{{ui:foldingHandle.mount.external}} 把支座放在你拖放提手的面上：将它与实体分组，支座就会与实体连成一体，而提手保持活动。{{ui:foldingHandle.mount.recessed}} 把提手放进自带的托槽：底板和边框围成一个凹槽，折叠的提手躺在其中，顶面与边框齐平，横杆前留有放手指的空间。卡片会显示托槽的尺寸：把它沉入同样厚度的壁中，或用长方体孔切出同样大小的开口再放入托槽。每次修改都会围绕销轴重新生成提手，所以它会留在原处。
 
 ## 拖链
 
 {{ui:library.section.systems}} 中的 {{ui:shape.energyChain}} 是一体打印的拖链,侧躺成螺旋形,链环从第一层起就在销轴上转动。每节链环下侧内板上的鸟嘴搭在下一节的底面上:它让拖链保持笔直,略微超过笔直,这样永远不会向另一侧下垂,并且只能向一个方向弯曲,直到最小半径(10 × 15 为 R18,15 × 20 为 R27)。15 × 20 是放大的 10 × 15:侧面看到的尺寸全部 1.5 倍,宽度方向 20/15 倍。
+
+![呈螺旋状躺放的拖链及其两个端件，卡片中有尺寸、长度和销轴间隙。](shot:energy-chain)
 
 在它的卡片上选择 {{ui:energyChain.size}} 和 {{ui:energyChain.length}}:滑块每次增加或减少一节,输入框接受所选单位的长度,按整节取整。下方卡片显示共几节以及拖链长度:开启 {{ui:energyChain.ends}} 时从一个端件外缘量到另一个,关闭时首尾之间;最多 1500 mm。{{ui:energyChain.pinPlay}} 是每根销轴在孔中的间隙:孔不变,销轴变细或变粗,直线止挡随之调整,因此任何间隙下拖链都保持笔直。{{ui:energyChain.windows}} 在通道侧壁上开窗,使拖链更轻。开启 {{ui:energyChain.ends}} 时,螺旋两端各有一个端件——带四个沉头螺丝孔的 U 形支架(M3,15 × 20 为 M4),两扇滑门立在拖链旁边。那里放不下时,它们会放到打印板的空角上;整条拖链放不下打印板时,卡片会提示。
 
@@ -404,7 +468,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 选中实体（多个部件会合并，其中的孔会被减去），点击 {{ui:editor.tool.flexi}}。在窗口中设置沿哪一边切分（{{ui:flexi.axis.auto}} 取较长的一边）、{{ui:flexi.joints}} 的数量、{{ui:flexi.clearance}}（一般 0.4 mm 即可）以及 {{ui:flexi.swing}} 的角度。关节大小会按实体自动确定；取消 {{ui:flexi.autoSize}} 后可自己填写 {{ui:flexi.size}}。取消 {{ui:flexi.evenLinks}} 后可以设定第一个关节离起点、最后一个离终点的距离，比如让头部保持为一整块。关节所在处，实体至少应约 6 mm 高、12 mm 宽；放不下时，窗口会告诉你是哪一个。
 
-把 {{ui:flexi.bend}} 设为 {{ui:flexi.bend.fold}} 后，各节改为上下翻折，就像柔性钥匙扣、彩蛋或手环上的条带。每个切口会变成一个平躺着横穿物体、位于一半高度的铰链：三个或五个并排的铰节，轮流属于两侧的两节，其中一节的每个铰节上都有一个 45° 的锥体，伸进另一节相邻的铰节里。铰节旁边的切口从侧面看是一个 V 形，张开的角度由 {{ui:flexi.fold}} 决定。铰链的尺寸取自物体的高度，因此这里不需要设置关节大小；放铰链的位置物体至少应高 3.5 毫米（5 毫米以上更牢固）、宽约 12 毫米。
+把 {{ui:flexi.bend}} 设为 {{ui:flexi.bend.fold}} 后，各节改为上下翻折，就像柔性钥匙扣、彩蛋或手环上的条带。每个切口会变成一个平躺着横穿实体、位于一半高度的铰链：三个或五个并排的铰节，轮流属于两侧的两节，其中一节的每个铰节上都有一个 45° 的锥体，伸进另一节相邻的铰节里。铰节旁边的切口从侧面看是一个 V 形，张开的角度由 {{ui:flexi.fold}} 决定。铰链的尺寸取自实体的高度，因此这里不需要设置关节大小；放铰链的位置实体至少应高 3.5 毫米（5 毫米以上更牢固）、宽约 12 毫米。
 
 结果是一组关节节段（网格）的捆绑，按摆放的样子直接打印。如果不满意切分，撤销后换别的数值再试。先用两三个关节试打一次，就能看出间隙是否适合你的打印机。
 
@@ -412,7 +476,25 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.knurl}} 是布满四周沟槽的圆形握持面，用于旋钮、拨轮和工具手柄。在 {{ui:prop.knurlPattern}} 下选择 {{ui:knurl.straight}}（沿轴线的沟槽，像控制旋钮）、{{ui:knurl.diamond}}（两排斜向沟槽交叉成小菱形），或 {{ui:knurl.round}}（沿轴线的沟槽和凸脊形成柔和的圆弧波纹，握感舒适而没有锐利的棱）。圆形沟槽保持浅于半个齿距，否则凸脊会在根部鼓起；深度过大会自动退让。你设置 {{ui:prop.diameter}} 和 {{ui:prop.height}}、{{ui:prop.knurlCount}} 的数量和 {{ui:prop.knurlDepth}}；交叉滚花还要设置相对轴线的 {{ui:prop.knurlAngle}}。{{ui:prop.knurlChamfer}} 以 45 度断开两端，像车削的旋钮；0 则保持尖锐。
 
+![三种图案并排：直纹、交叉和圆形。](shot:knurls)
+
 直纹和圆形滚花是精确实体，所以其边可以断开和倒圆。交叉滚花仍是网格，因为作为精确实体，30 条沟槽要计算将近一分钟。要给轴上的旋钮用，把滚花与一个孔分组，例如设为螺纹孔的 {{ui:shape.thread}}。浅于 0.4 mm 的沟槽几乎没有打印机能够干净地打出，而且 layerling 不会让它们沿握持面间隔小于 0.8 mm：细的握持面得到的沟槽更少。
+
+## 旋钮
+
+{{ui:library.section.connections}} 中的 {{ui:shape.turningKnob}} 用于制作不带打印螺纹的锁紧与调节旋钮，适配市售螺栓、螺母、热熔螺母或转轴。在 {{ui:prop.turningKnobGrip}} 下可选择 {{ui:turningKnob.grip.star}}（3 至 12 叶平滑切圆弧，适合用力锁紧）、{{ui:turningKnob.grip.wing}}（双翼手柄，便于徒手快速拧紧）、{{ui:turningKnob.grip.pointer}}（单臂指针）或 {{ui:turningKnob.grip.fluted}}（圆弧直纹握柄，适合微调）。
+
+![四种握柄并排展示：星形、蝶形、指针形与直纹。](shot:turning-knob)
+
+旋钮以握柄朝下立在打印板上，可选的圆形凸台在上方朝向工件，因此无需支撑即可打印。{{ui:prop.chamfer}}会在握柄两端外缘加上 45° 倒角，并在凸台边缘加上一个小倒角。
+
+在{{ui:prop.turningKnobCenter}}下选择中心结构：
+- **{{ui:turningKnob.center.hex}}：** 用于螺栓头或螺母的六角槽（M3 到 M20，或{{ui:turningKnob.custom}}）以及贯穿整个旋钮的通孔。将{{ui:prop.turningKnobPocketSide}}设为{{ui:turningKnob.pocketSide.grip}}时，拧紧会把螺栓头或螺母拉向槽底；六角槽朝打印板开口，因此槽顶在打印时是一小段桥接。若螺母抵在工件上，则设为{{ui:turningKnob.pocketSide.collar}}。{{ui:prop.turningKnobPocketRoom}}用于调节松紧。
+- **{{ui:turningKnob.center.insert}}：** 在凸台一侧开孔，用于热熔螺母（比热熔螺母深 1 毫米）。
+- **{{ui:turningKnob.center.shaft}}：** 圆形、D 形、双 D 形、花键或键槽轴孔，带有预设、间隙和旋转角；{{ui:prop.turningKnobHoleDepth}}为 0 时贯通，更大值则朝凸台一侧开口。
+- **{{ui:turningKnob.center.round}}**或**{{ui:turningKnob.center.none}}：** 普通圆孔（贯通或在凸台一侧开盲孔）或实心旋钮。
+
+如果改用更大的螺栓、热熔螺母或轴，凸台和握柄会自动增大，以始终保留至少 1.2 毫米的壁厚和 0.8 毫米的底厚；更换握柄或尺寸时中心轴保持不动。需要带打印螺纹的旋钮时，请使用{{ui:shape.thread}}形状。
 
 ## 燕尾
 
@@ -422,7 +504,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ## 泪滴孔
 
-侧放的孔打印时顶部会形成一段桥，桥会下垂。因此 {{ui:shape.teardrop}} 顶部有一个尖角：每一层都落在下一层上，孔无需支撑就能打得足够圆。把 {{ui:prop.teardropDiameter}} 设为孔的尺寸，M3 螺钉约为 3.4 mm，并让 {{ui:prop.teardropLength}} 足够长，以穿透零件。{{ui:prop.teardropTipAngle}} 为 90°，所以牙侧在 45° 相接。大多数打印机都能干净地处理；更平的尖端需要更多高度，更陡的尖端则更省高度。
+侧放的孔打印时顶部会形成一段桥，桥会下垂。因此 {{ui:shape.teardrop}} 顶部有一个尖角：每一层都落在下一层上，孔无需支撑就能打得足够圆。把 {{ui:prop.teardropDiameter}} 设为孔的尺寸，M3 螺钉约为 3.4 mm，并让 {{ui:prop.teardropLength}} 足够长，以穿透零件。{{ui:prop.teardropTipAngle}} 为 90°，所以两侧在 45° 相接。大多数打印机都能干净地处理；更平的尖端节省高度，但悬垂更多；更陡的尖端则需要更多高度。
 
 把泪滴孔设为孔，并与零件分组。其长度沿深度方向，尖端朝上。要在另一个方向开孔，就让它绕竖直轴旋转 90°。要一次做出许多孔，可在{{ui:holePattern.title}}中选择孔形{{ui:holePattern.form.teardrop}}。
 
@@ -434,21 +516,47 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ![端口开口，是侧躺的孔，设置中有插座列表（这里是 USB-C）和尺寸。](shot:port)
 
-对于航模电池和电机，列表里有{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}和{{ui:port.mpx}}，横放，四周比插头大约宽 0.25 mm，让插头能穿过——尺寸取自 Amass 和 Multiplex 的图纸。{{ui:port.dsub9}}是串口（RS-232 或 RS-485）插头的面板开孔，两侧像插头一样倾斜。它的两个螺丝孔（3.18 mm）一并带上，相距 24.99 mm，位于开口的中间高度：开口和孔是一个组，会一起移动和旋转，与墙壁成组后三者一起被切开。
+对于航模电池和电机，列表里有{{ui:port.xt30}}、{{ui:port.xt60}}、{{ui:port.mt60}}和{{ui:port.mpx}}，横放，四周比插头大约宽 0.25 mm，让插头能穿过——尺寸取自 Amass 和 Multiplex 的图纸。{{ui:port.dsub9}}是串口（RS-232 或 RS-485）插头的面板开孔，两侧像插头一样倾斜。它的两个螺丝孔（3.18 mm）一并带上，相距 24.99 mm，位于开口的中间高度：开口和孔是一个组，会一起移动和旋转，与墙壁分组后三者一起被切开。
 
 对于 Anderson Powerpole（PP15、PP30 和 PP45），列表里有{{ui:port.powerpole1}}到{{ui:port.powerpole4}}：外壳并排拼插，每极 7.9 mm，留出燕尾榫凸舌的位置，四周约有 0.25 mm 余量——尺寸来自 Anderson 的图纸。
 
 对于音频和机箱前面板，列表中有{{ui:port.audioJack35}}和{{ui:port.rca}}：用螺母固定的面板插座所需的直径6.0 mm和9.93 mm圆孔（M6和3/8-32螺纹，依据Same Sky和Switchcraft的图纸）。{{ui:port.toslink}}为10 × 8.7 mm，用于墙后电路板上Toslink模块的前端（Toshiba TORX147），中心上方10 mm处带一个3.2 mm孔，用于其M3自攻螺钉，并像D-Sub的孔一样与它组成一组。{{ui:port.button12}}到{{ui:port.button22}}是厂家为面板按钮给出的圆孔：12.2、16.2、19.2和22.3 mm。带螺丝孔的组（{{ui:port.toslink}} 或 {{ui:port.dsub9}}）被选中时会显示开口的设置，因此可以在 {{ui:prop.portPreset}} 中更换插座：换成其他插座会去掉螺丝孔，或带来它自己的螺丝孔。
 
-它默认是挖空体，朝向前方。把 {{ui:prop.portDepth}} 设得比壁厚稍大，移到电路板上接口所在的位置，再与外壳组合。用于侧壁时，绕竖直轴旋转 90°。
+它默认是挖空体，朝向前方。把 {{ui:prop.portDepth}} 设得比壁厚稍大，移到电路板上接口所在的位置，再与外壳分组。用于侧壁时，绕竖直轴旋转 90°。
 
 ### 单板计算机
 
-{{ui:shape.sbcBoard}} 是按实际尺寸做的单板计算机，用来围绕它设计外壳：带四个安装孔的电路板，以及各自着色的元件：轮廓各异的插座——两端圆形的 USB-C、下角切掉的 HDMI 插座——带开口的 USB 和网口外壳、带圆形套环的音频插孔、每针一个圆点的排针、作为方块的较大芯片。在 {{ui:sbcBoard.board}} 下选择：Raspberry Pi 5、4 Model B、3 Model B+ 或 Zero 2 W、BIGTREETECH Pi V1.2、FriendlyELEC NanoPi NEO3 Plus（按 FriendlyELEC 的 PCB CAD 文件制作，高度为估计值），或小型 ESP32 板之一：Seeed Studio XIAO ESP32-C6、ESP32-C3 Super Mini、ESP32-C6 Super Mini 或 Waveshare ESP32-S3-Zero（按 Waveshare 的 3D 模型与尺寸图制作）——这些没有安装孔，USB-C 在右端，邮票孔引脚或焊盘孔显示为圆点；两块 Super Mini 没有厂商图纸，其尺寸来自社区发布的模型，全部是估计值；之后是 Waveshare ESP32-P4-NANO（50 × 50 mm，带四个安装孔，按 Waveshare 的 3D 模型和图纸制作）。或者选择一块微控制器板：Adafruit ESP32-S3 Feather、Arduino UNO R3、Arduino MEGA 2560 Rev3、Arduino Nano、Arduino Pro Mini（按 SparkFun 的板卡文件制作，高度为估计值）或 LOLIN (WEMOS) D1 mini V4.0.0——它们的 USB 插座（如有）在左端，与厂商自己的 PCB 文件一致，UNO 和 MEGA 保留其阶梯状轮廓。Feather 的高度来自 Adafruit 的 3D 模型；Arduino 的文件没有给出高度，所以 UNO、MEGA 和 Nano 上的高度是估计的。D1 mini 按 Wemos 的尺寸图制作，不含它的两个安装孔；其元件的尺寸和高度是估计的。Raspberry Pi Pico、Pico W、Pico 2 和 Pico 2 W 来自 Raspberry Pi 自己的 3D 模型，micro-USB 在左端；Pico 2 W 没有自己的模型，沿用 Pico W 的元件，属于估计。接着是两块摄像头板：ESP32-CAM（AI-Thinker）及其下方的 ESP32-CAM-MB USB 编程板，以及带 USB-C 的 nulllab ESP32-S3-CAM；两家厂商都没有给出元件的位置和高度，所以是估计的，ESP32-CAM 上的 microSD 卡槽是边缘的一个接口。在这两块板上，{{ui:sbcBoard.lensUp}} 会让镜头按 {{ui:sbcBoard.upReach}} 的长度向上穿过盖子。接下来是带 WROOM 模块的 ESP32 板：乐鑫的 ESP32-DevKitC V4（38 针），按乐鑫自己的尺寸图制作；以及无品牌销售的 30 针 ESP32 DevKit V1，按一份公开的实际尺寸图制作，因此全部是估计值；之后是两块 ESP32-2432S028R（“Cheap Yellow Display”）触摸屏板，带 micro-USB 或同时带 micro-USB 与 USB-C，屏幕朝上平放、接口位于下方（位置和高度为估计值）。在每块带按钮的板上，{{ui:sbcBoard.buttonReach}}（初始为 0，最大 100 mm）让 RESET、BOOT、USER、MASK 和电源按钮沿按压方向延伸：向上穿过盖子，或者在按钮从侧面按压时穿出侧壁（Pi 5 的电源按钮、D1 mini 和 ESP32-CAM-MB 的 RESET、NanoPi NEO3 Plus 的 USER 和 MASK，以及 ESP32-P4-NANO 的 BOOT 和 RESET）。在 Pi 板上带 USB-C 和 HDMI 的前边缘朝向你。轮廓和孔来自厂商的图纸和模型；没有图纸给出的高度是估计的。
+{{ui:shape.sbcBoard}} 是按实际尺寸做的单板计算机，用来围绕它设计外壳：带安装孔的电路板，以及各自着色的元件：轮廓各异的插座——两端圆形的 USB-C、下角切掉的 HDMI 插座——带开口的 USB 和网口外壳、带圆形套环的音频插孔、每针一个圆点的排针、作为方块的较大芯片。在 {{ui:sbcBoard.board}} 下选择：Raspberry Pi 5、4 Model B、3 Model B+ 或 Zero 2 W、BIGTREETECH Pi V1.2、FriendlyELEC NanoPi NEO3 Plus（按 FriendlyELEC 的 PCB CAD 文件制作，高度为估计值），或小型 ESP32 板之一：Seeed Studio XIAO ESP32-C6、ESP32-C3 Super Mini、ESP32-C6 Super Mini 或 Waveshare ESP32-S3-Zero（按 Waveshare 的 3D 模型与尺寸图制作）——这些没有安装孔，USB-C 在右端，邮票孔引脚或焊盘孔显示为圆点；两块 Super Mini 没有厂商图纸，其尺寸来自社区发布的模型，全部是估计值；之后是 Waveshare ESP32-P4-NANO（50 × 50 mm，带四个安装孔，按 Waveshare 的 3D 模型和图纸制作）。或者选择一块微控制器板：Adafruit ESP32-S3 Feather、Arduino UNO R3、Arduino MEGA 2560 Rev3、Arduino Nano、Arduino Pro Mini（按 SparkFun 的板卡文件制作，高度为估计值）或 LOLIN (WEMOS) D1 mini V4.0.0——它们的 USB 插座（如有）在左端，与厂商自己的 PCB 文件一致，UNO 和 MEGA 保留其阶梯状轮廓。Feather 的高度来自 Adafruit 的 3D 模型；Arduino 的文件没有给出高度，所以 UNO、MEGA 和 Nano 上的高度是估计的。D1 mini 按 Wemos 的尺寸图制作，不含它的两个安装孔；其元件的尺寸和高度是估计的。Raspberry Pi Pico、Pico W、Pico 2 和 Pico 2 W 来自 Raspberry Pi 自己的 3D 模型，micro-USB 在左端；Pico 2 W 没有自己的模型，沿用 Pico W 的元件，属于估计。接着是两块摄像头板：ESP32-CAM（AI-Thinker）及其下方的 ESP32-CAM-MB USB 编程板，以及带 USB-C 的 nulllab ESP32-S3-CAM；两家厂商都没有给出元件的位置和高度，所以是估计的，ESP32-CAM 上的 microSD 卡槽是边缘的一个接口。在这两块板上，{{ui:sbcBoard.lensUp}} 会让镜头按 {{ui:sbcBoard.upReach}} 的长度向上穿过盖子。接下来是带 WROOM 模块的 ESP32 板：乐鑫的 ESP32-DevKitC V4（38 针），按乐鑫自己的尺寸图制作；以及无品牌销售的 30 针 ESP32 DevKit V1，按一份公开的实际尺寸图制作，因此全部是估计值；之后是两块 ESP32-2432S028R（“Cheap Yellow Display”）触摸屏板，带 micro-USB 或同时带 micro-USB 与 USB-C，屏幕朝上平放、接口位于下方（位置和高度为估计值）。在每块带按钮的板上，{{ui:sbcBoard.buttonReach}}（初始为 0，最大 100 mm）让 RESET、BOOT、USER、MASK 和电源按钮沿按压方向延伸：向上穿过盖子，在两块 ESP32-2432S028R 板上向下穿过外壳底部，或者在按钮从侧面按压时穿出侧壁（Pi 5 的电源按钮、D1 mini 和 ESP32-CAM-MB 的 RESET、NanoPi NEO3 Plus 的 USER 和 MASK，以及 ESP32-P4-NANO 的 BOOT 和 RESET）。前边缘朝向你：在 Raspberry Pi 5、4、3 和 Zero 上，电源和 HDMI 插座就在这一侧；在 BIGTREETECH Pi 上，USB-C 和 HDMI 则在后侧。轮廓和孔来自厂商的图纸和模型；没有图纸给出的高度是估计的。
 
-电路板显示其螺丝柱应放在哪里，以及外壳需要多高。对于开口，在 {{ui:sbcBoard.clearance}} 下给接口留出余量——打印外壳用 0.2 到 0.5 mm——把电路板的副本设为孔，放到电路板在外壳中的位置并与外壳分组：边缘的每个接口都会在壁上切出它的开口。真实接口只伸出电路板 1 到 3 mm，比许多壁都薄：{{ui:sbcBoard.reach}} 让边缘的每个接口在其一侧再向外伸出这么多，从而完全切穿——比壁厚稍多一点。换一块板或改变设置会在原位重新生成它。每块板都以同样的方式使用这两个设置。
+电路板显示其螺丝柱应放在哪里，以及外壳需要多高。对于开口，在 {{ui:sbcBoard.clearance}} 下给接口留出余量——打印外壳用 0.2 到 0.5 mm——把电路板的副本设为孔，放到电路板在外壳中的位置并与外壳分组：边缘的每个接口都会在壁上切出它的开口。真实接口大多只伸出电路板 1 到 3 mm，比许多壁都薄：{{ui:sbcBoard.reach}} 让边缘的每个接口在其一侧再向外伸出这么多，从而完全切穿——比壁厚稍多一点。换一块板或改变设置会在原位重新生成它。每块板都以同样的方式使用这两个设置。
 
 在 Raspberry Pi 板上，microSD 卡槽也是左边缘的接口，位于电路板下方（Zero 2 W 上在上方），因此延伸量会切出卡穿过壁的通道；这时电路板立在卡槽上，比其底面低约 1.4 mm（其他板则按其 PCB 上的位置放置）。排线也可以引出：{{ui:sbcBoard.ribbonUp}} 让摄像头、显示屏和 PCIe 接口向上穿过盖子开口，{{ui:sbcBoard.ribbonSide}} 让每个接口的开口沿其长边——排线离开的方向——延伸到较近的边缘，再加上延伸量；在 Raspberry Pi 5 上，摄像头和显示屏排线从 PCIe 一端引出，三个开口上下叠放，在 Pi 4 和 3 B+ 上摄像头的开口在显示屏的上方。{{ui:sbcBoard.gpioUp}} 让排针向上穿过盖子，用于 HAT 或杜邦线。向上的部分会伸出其顶部 {{ui:sbcBoard.upReach}}，至少 20 mm，并在周围留出余量。
+
+### 步进电机
+
+{{ui:shape.stepperMotor}} 是按实际尺寸制作的 NEMA 17 电机，可围绕它设计支架或外壳：包括机身、圆形止口、带平面的 D 形轴、四个 M3 螺丝孔和接口。在 {{ui:stepperMotor.motor}} 中选择机身长度，从 20 到 60 mm；20 mm 的电机没有接口，而是引出四根导线。尺寸来自公开的图纸。其他厂家的电机可能略有不同，尤其是接口处，所以打印前请先量一量你的电机。
+
+把它设为孔并与你的零件分组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空间，打印的零件取 0.2 到 0.5 mm。此时轴为圆形，没有平面，这样它能在孔中转动。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 让止口和螺丝孔穿过电机所固定的墙壁，{{ui:stepperMotor.connectorReach}} 让接口的开口向侧面穿过外壳壁：每项都比壁厚稍大一些。无论更改什么，螺丝孔都保持在原位。
+
+### 直线导轨
+
+{{ui:shape.linearRail}} 是按实际尺寸制作的微型导轨，有 MGN9 和 MGN12 两种，并附带滑块，可围绕它设计打印机和机器零件。它的卡片上有 {{ui:linearRail.size}} 和 {{ui:prop.length}}，范围为 50 到 1500 mm。启用 {{ui:linearRail.centred}} 时，螺丝孔在两端留出相同的余量；如果你的导轨孔位不同，请关闭它并设置 {{ui:linearRail.firstHole}}。尺寸来自公开的图纸，打印前请测量你自己的导轨。
+
+![形状库中的直线导轨及其滑块。](shot:linear-rail)
+
+沿导轨拖动滑块（{{ui:shape.linearCarriage}}）；移动或旋转导轨时，滑块会跟着走。关闭 {{ui:linearRail.carriage}}，滑块就会作为独立的物体放到导轨旁边，不用导轨也能使用。C 是短滑块，H 是长滑块。
+
+把导轨或滑块设为孔，并与你的零件编组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 增加空间，{{ui:stepperMotor.screwReach}} 让螺丝孔继续穿过你的零件：导轨的向后，滑块的向上。
+
+打印出来的滑块可在打印的导轨上滑动：滑槽里的两条楔形卡在滚珠槽中。{{ui:linearCarriage.slotGap}} 是它们之间的空间，起始为 0.2 mm：太紧就加大，太松就减小。滑块按原样立着打印，无需支撑。想让滑槽上方的桥接干净，请在 Bambu Studio 中把桥接流量设为 1.6，桥接速度设为 10 mm/s。这些数值是用 PETG 和 0.4 mm 喷嘴在 Bambu Lab P2S 上试过的。
+
+![滑块按打印时的方向立在打印板上，滑槽在下方。](still:linear-carriage-print)
+
+### 风扇
+
+{{ui:shape.fan}} 是按实际尺寸制作的实心参考模型，方便围绕它贴合设计风道、支架或外壳：涡轮离心风扇带有蜗壳、前部出风口和安装耳，轴流风扇为方形框架，表面标有进风口、轮毂、出风口和螺丝孔。在 {{ui:fan.fan}} 下可选择 16 种规格：5 款离心涡轮风扇（5015、宽出风口 5015、5020、4020 以及方形 4010）和 11 款轴流风扇（25 × 10、30 × 10、40 × 10、40 × 20、50 × 15、50 × 20、60 × 15、60 × 25、80 × 25、92 × 25 和 120 × 25 mm）。安装孔位于安装耳或四角，保持真实孔径与孔距（5015 和 5020 为 2 孔，4020 为 3 孔，方形 4010 及所有轴流风扇为 4 孔）。尺寸来自公开图纸和实测样本，不同厂商可能略有差异，打印前请实测你的风扇。
+
+由于本体是实心的，将其切换为 {{ui:inspector.hole}} 并通过 {{ui:editor.tool.group}} 与零件组合，就能切出平整的风扇安装槽。{{ui:fan.clearance}} 会在机身和风口四周增加间隙——3D 打印件一般取 0.2 到 0.5 mm——而螺丝孔的孔径和位置保持不变。设置 {{ui:fan.inletReach}} 可让进风口向上穿透壳壁，{{ui:fan.outletReach}} 可让离心风扇的前出风口向前伸出或轴流风扇的出风口向下穿透，{{ui:fan.screwReach}} 可让螺丝孔向正反两面延伸——各项均略大于壁厚即可。设为 0 时它们只绘制在风扇表面。任何修改都会在原位重新生成风扇。
 
 ## 沉孔与锥形沉孔
 
@@ -458,7 +566,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.doubleCountersink}} 是两面都倒角的孔，用于正面和背面都要整洁的板件。它在形状库里没有单独的条目：取用 {{ui:shape.countersink}}，并在其属性中开启 {{ui:prop.screwHoleBothSides}}（本身就是双面锥形沉孔的实体已显示该开关开启）：两端各有一个锥面张开到 {{ui:prop.screwHoleHead}}，中间是 {{ui:prop.screwHoleShaft}}。你照旧设置 {{ui:prop.screwHoleAngle}} 和 {{ui:prop.screwHoleLength}}。如果孔太短，容不下两个完整的锥面，它们会以该角度在中间相接，杆部会比你设置的更宽：10 mm 的头部、6 mm 的杆部、90° 和 2 mm 的长度会形成两个从 10 mm 收窄到 8 mm 的锥面。作为孔，它像其他孔一样被推穿零件。
 
-把形状设为孔，并与零件分组。让它的顶端略高于头部应贴合的表面，使沉孔开口干净。要给六角螺母做沉孔，就用六边的 {{ui:shape.polygon}} 作为孔。 在{{ui:prop.screwHoleSize}}中可选 M2 到 M30（锥形沉孔到 M20），轴径（ISO 273 中等通孔）、头部直径以及深度或角度即按标准设置（DIN 974-1、ISO 15065），长度不变。对于六棱柱，{{ui:prop.nutPocketSize}}按 ISO 4032 设置螺母的对边宽度和高度，并留 0.4 mm 打印余量。 锥形沉孔还提供 ASME B18.6.1 的英制规格 #2 至 #14：它们的头部为 82°，澳大利亚木螺钉出售时所用的 gauge 规格也是同样的编号（6-gauge 就是 #6）。
+把形状设为孔，并与零件分组。让它的顶端略高于头部应贴合的表面，使沉孔开口干净。要给六角螺母做沉孔，就用六边的 {{ui:shape.polygon}} 作为孔。 在{{ui:prop.screwHoleSize}}中可选 M2 到 M30（锥形沉孔到 M20），轴径（ISO 273 中等通孔）、头部直径以及深度或角度即按标准设置（DIN 974-1、ISO 15065），长度不变，除非头部需要更多长度。对于六棱柱，{{ui:prop.nutPocketSize}}按 ISO 4032 设置螺母的对边宽度和高度，并留 0.4 mm 打印余量。 锥形沉孔还提供 ASME B18.6.1 的英制规格 #2 至 #14：它们的头部为 82°，澳大利亚木螺钉出售时所用的 gauge 规格也是同样的编号（6-gauge 就是 #6）。
 
 钻出的盲孔底部不是平的，而是钻头尖端留下的锥形（Discussion #621）。{{ui:shape.counterbore}}、{{ui:shape.countersink}}以及设为孔的{{ui:shape.cylinder}}都可以这样收尾：在{{ui:prop.holeBottom}}中选择 90°、118°（常见麻花钻）或 135° 的钻尖，或选{{ui:holeBottom.drillPointOther}}，再在{{ui:prop.drillPointAngle}}中输入 60° 到 150° 之间的角度。与图纸相同，深度——圆柱体的{{ui:prop.height}}、螺钉孔的{{ui:prop.screwHoleLength}}——只算到锥形开始的台阶处；尖端在它下方，118° 时约为直径的 0.3 倍，角度下方的一行会写出具体多深。锥形与孔一样宽，螺钉孔则与杆部一样宽。{{ui:holeBottom.flat}}让孔底保持原样。实体圆柱体保留平的端面，贯通的双面锥形沉孔也一样。
 
@@ -474,34 +582,53 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ## 螺丝柱
 
-{{ui:shape.screwBoss}} 是外壳里用来拧紧盖子或电路板的柱子：圆形，从顶部开孔。在 {{ui:prop.screwBossFastener}} 中选择装入什么。{{ui:screwBoss.insert}} 是用烙铁压入的黄铜螺母：{{ui:prop.screwBossSize}} 提供 M2 到 M5 以及 #2-56 到 1/4-20，孔按常见热熔螺母的要求（M3：长 5.7 mm 的螺母用 4.0 mm 孔），比螺母深一毫米，让被挤开的塑料有地方去，柱子约为孔的两倍粗。{{ui:screwBoss.selfTapping}} 自己攻出螺纹：ST2.2 到 ST4.2（DIN 7981）、2.5 到 5 mm (K25–K50) 的塑料螺丝或 #2 到 #10，底孔约为螺丝的 0.8 倍，柱子 2.5 倍，孔深约 2.5 个螺丝直径。{{ui:screwBoss.custom}} 使用你输入的孔径和孔深。
+{{ui:shape.screwBoss}} 是外壳里用来拧紧盖子或电路板的柱子：圆形，从顶部开孔。在 {{ui:prop.screwBossFastener}} 中选择装入什么。{{ui:screwBoss.insert}} 是用烙铁压入的黄铜螺母：{{ui:prop.screwBossSize}} 提供 M2 到 M5 以及 #2-56 到 1/4-20，孔按常见热熔螺母的要求（M3：长 5.7 mm 的螺母用 4.0 mm 孔），比螺母深一毫米，让被挤开的塑料有地方去，柱子约为孔的两倍粗。{{ui:screwBoss.selfTapping}} 自己攻出螺纹：ST2.2 到 ST4.2（DIN 7981）、2.5 到 5 mm (K25–K50) 的塑料螺丝或 #2 到 #10，底孔约为螺丝的 0.8 倍，柱子 2.5 倍，孔深比 2.5 个螺丝直径多一毫米。{{ui:screwBoss.custom}} 使用你输入的孔径和孔深。
+
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
 
 {{ui:prop.screwBossHole}}、{{ui:prop.screwBossHoleDepth}} 和 {{ui:prop.screwBossDiameter}} 都可以手动修改；直径下方会显示孔周壁厚，如果比紧固方式要求的薄会给出提示。孔与柱子一样深时为通孔。孔口有一个小倒角，便于螺母或螺丝进入。{{ui:prop.screwBossGussets}} 从柱子到底面添加一到六条细筋；{{ui:prop.screwBossReach}}、{{ui:prop.screwBossGussetHeight}} 和 {{ui:prop.screwBossGussetThickness}} 设置它们伸出多远、多高、多厚。
 
-把螺丝柱立在已抽壳盒子的底面上并与盒子组合；在盖子上，其上方作为孔的 {{ui:shape.counterbore}} 用来容纳螺丝头。设为孔并与实心零件组合时，它只切出自己的孔——放嵌件或螺钉的孔腔及其倒角——这样你自己的块或立柱就得到一个用于嵌件的盲孔；孔从它的顶面开始。打印出来的孔会比图纸略小：先打印一个柱子试一试，再把 {{ui:prop.screwBossHole}} 调整零点一两毫米。
+把螺丝柱立在已抽壳盒子的底面上并与盒子分组；在盖子上，其上方作为孔的 {{ui:shape.counterbore}} 用来容纳螺丝头。设为孔并与实心零件分组时，它只切出自己的孔——放嵌件或螺钉的孔腔及其倒角——这样你自己的块或立柱就得到一个用于嵌件的盲孔；孔从它的顶面开始。打印出来的孔会比图纸略小：先打印一个柱子试一试，再把 {{ui:prop.screwBossHole}} 调整零点一两毫米。
 
 ## 卡扣
 
 能扣合的盖子不需要螺丝。{{ui:shape.snapFit}} 是带底座的卡钩及其配对件卡座。{{ui:prop.snapFitPart}} 设为 {{ui:snapFit.both}} 时，两者都位于扣合后的位置，可以一起放到盖子和盒子上；{{ui:snapFit.hook}} 或 {{ui:snapFit.catch}} 只生成其中一个。卡齿下方是让它滑入的斜面，即 {{ui:prop.snapFitLeadAngle}}（30° 容易插入），上方是保持面：{{ui:prop.snapFitRetainAngle}} 为 90° 时永久卡住，45° 时还能拆开。{{ui:prop.snapFitUndercut}} 是卡齿伸到卡座下方的深度，{{ui:prop.snapFitClearance}} 是两者之间的间隙。
+如果 {{ui:prop.snapFitClearance}} 大于或等于 {{ui:prop.snapFitUndercut}}，提示会警告卡钩无法扣住。
 
 ![卡扣的卡钩和卡座，呈扣合状态。](shot:snap-fit)
 
 扣合时悬臂会弯曲一个倒扣深度。{{ui:prop.snapFitThickness}} 下方显示根部的拉伸量：PLA 约 2 % 以上会断，PETG 和 ABS 可承受约 4 %。悬臂更长或更薄，或倒扣更小，拉伸就更小。这一对的摆放就像在直立打印的盒子里，盖子在上：卡钩挂在底座下面，卡座顶面倾斜 45°，只有与倒扣深度一样宽的保持面平伸出来，所以在壁上打印无需支撑。
 
-把这一对放在盖子与盒壁相接的地方：卡钩底座在盖子下面，卡座背面贴在盒壁内侧。然后用 {{ui:inspector.separateParts}} 把它们分成两个实体；卡钩与盖子组合，卡座与盒子组合。尽量让盖子打印时悬臂平躺：竖立的悬臂会垂直于层弯曲，更容易断。
+把这一对放在盖子与盒壁相接的地方：卡钩底座在盖子下面，卡座背面贴在盒壁内侧。然后用 {{ui:inspector.separateParts}} 把它们分成两个实体；卡钩与盖子分组，卡座与盒子分组。尽量让盖子打印时悬臂平躺：竖立的悬臂会垂直于层弯曲，更容易断。
 
 ## 搭扣
 
-像相机电池盖那样的卡夹搭扣，可以自己装到任何盒子或盖子上。{{ui:shape.latch}}由两根销钉（各夹在两块侧板之间）和一个两端各有卡座、能同时扣在两根销钉上的卡夹组成。{{ui:prop.snapFitPart}}选{{ui:latch.both}}时，它按闭合时的样子摆放，盖子在上：把它放到壁上，让盒子和盖子之间的接缝位于两根销钉之间，然后用{{ui:inspector.separateParts}}得到盒子的销钉、盖子的销钉和卡夹。把每根销钉与它的部件编组。{{ui:latch.pins}}不含卡夹；{{ui:latch.clip}}只有卡夹，按打印时那样侧放。
+像相机电池盖那样的卡夹搭扣，可以自己装到任何盒子或盖子上。{{ui:shape.latch}}由两根销钉（各夹在两块侧板之间）和一个两端各有卡座、能同时扣在两根销钉上的卡夹组成。{{ui:prop.snapFitPart}}选{{ui:latch.both}}时，它按闭合时的样子摆放，盖子在上：把它放到壁上，让盒子和盖子之间的接缝位于两根销钉之间，然后用{{ui:inspector.separateParts}}得到盒子的销钉、盖子的销钉和卡夹。把每根销钉与它的部件分组。{{ui:latch.pins}}不含卡夹；{{ui:latch.clip}}只有卡夹，按打印时那样侧放。
 
-{{ui:lid.latchWidth}}和{{ui:lid.latchGrip}}与盖子工具中相同，所以一个卡夹适合所有用这两个值做的搭扣。{{ui:prop.latchSpacing}}是两根销钉之间的距离：更长的卡夹能跨过更厚的盖子。侧板以 45° 伸入壁中，因此在竖直的壁上无需支撑即可打印；盖子上的侧板是倒过来的，适合倒着打印的盖子。
+![盒子和盖子上的搭扣：卡夹扣在两根销钉上。](shot:latch)
+
+{{ui:lid.latchWidth}}和{{ui:lid.latchGrip}}与盖子工具中相同，所以一个卡夹适合所有用这两个值和相同{{ui:prop.latchSpacing}}做的搭扣。盖子工具的搭扣采用最小的间距，除非盖子顶部带有堆叠托盘。{{ui:prop.latchSpacing}}是两根销钉之间的距离：更长的卡夹能跨过更厚的盖子。侧板以 45° 伸入壁中，因此在竖直的壁上无需支撑即可打印；盖子上的侧板是倒过来的，适合倒着打印的盖子。
 
 ## 加强筋
 
 {{ui:shape.rib}} 用来加强底面或侧壁。作为 {{ui:rib.straight}}，长度、高度和厚度都按你的设置，{{ui:prop.ribTop}} 可以是平的、圆的或倒角的。作为 {{ui:rib.gusset}}，它是把侧壁撑在底面上的三角形：{{ui:prop.ribGussetFoot}} 沿底面，{{ui:prop.ribGussetLeg}} 沿壁面向上，两端都切短一点，便于干净地打印。
 
+![{{ui:shape.rib}}](shot:tool-shape-rib)
+
 打开 {{ui:prop.ribFoot}} 后，加强筋沿整条长度立在一块薄板上，位于板的中间，板比筋宽（{{ui:rib.gusset}} 的底脚在沿底面的那条边下面）；薄板让筋牢牢附着在打印平台或底面上，更薄的筋也能立住。底脚起初是筋的三倍宽、0.8 mm 厚；{{ui:prop.ribFootWidth}} 按整个宽度计算，所以形状和底脚一样宽，{{ui:prop.ribFootThickness}} 从底部往上算。
 
 {{ui:prop.ribFootShape}} 可选 {{ui:rib.footSquare}} 或 {{ui:rib.footOval}}。椭圆形底脚从上面看是一个椭圆，没有转角，塑料冷却收缩时不会从打印平台上翘起。它和底脚一样宽，长度恰好让它在筋的两端仍有筋的两倍宽，这样两端也立在底脚上（三角加强板下面则是半个椭圆，从壁面一直伸到尖端之外）。底脚比筋的约 2.7 倍还窄时，椭圆会很长：它最长到筋长的 1.5 倍，但绝不会短到让两端悬空。形状会因伸出两端的部分而变长，筋本身的长度不变。
 
-厚度与壁厚相当或略薄、为线宽整数倍（0.4 mm 喷嘴用 0.8 或 1.6 mm）、高度为厚度几倍的加强筋，既能加强又不会让壁面变形。多条排成一行用 {{ui:editor.tool.array}}；把它们与盒子组合。
+厚度与壁厚相当或略薄、为线宽整数倍（0.4 mm 喷嘴用 0.8 或 1.6 mm）、高度为厚度几倍的加强筋，既能加强又不会让壁面变形。多条排成一行用 {{ui:editor.tool.array}}；把它们与盒子分组。
+
+## 层板连接件
+
+{{ui:library.section.wallSystem}} 下的 {{ui:shape.shelfConnector}} 用于生成把板材拼装成置物架的连接件：{{ui:shelfConnector.type.corner}}、{{ui:shelfConnector.type.t}}、{{ui:shelfConnector.type.cross}}、{{ui:shelfConnector.type.straight}} 和 {{ui:shelfConnector.type.corner3d}}。四种平面类型在共同的封闭底面上形成 U 形槽，节点内部无隔墙，板材可直接顶紧拼接。
+
+![五种层板连接件（角、T、十字、直连以及立在底脚上的三维角），另展示一次沿坐标轴放置且槽口内插有三块木板的三维角，右侧为设置面板。](shot:shelf-connector)
+
+四种平面类型以封闭底面平放于打印平台、槽口朝上即可无支撑打印。{{ui:prop.shelfConnectorBoardThickness}} 填写板材实际厚度，{{ui:prop.shelfConnectorClearance}} 为槽宽增加总间隙。开启 {{ui:prop.shelfConnectorPerArm}} 可为各臂分别设定板厚；相对两臂不同时，{{ui:prop.shelfConnectorAlign}} 可选 {{ui:shelfConnector.align.centered}} 或 {{ui:shelfConnector.align.flush}}。{{ui:prop.shelfConnectorArmLength}}、{{ui:prop.shelfConnectorGripDepth}}、{{ui:prop.shelfConnectorWall}}、{{ui:prop.shelfConnectorBase}} 与 {{ui:prop.shelfConnectorBrace}}（{{ui:shelfConnector.brace.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}）控制比例。
+
+{{ui:shelfConnector.type.corner3d}}在箱体角部连接三块板材，例如{{ui:shelfConnector.arm.bottom}}、{{ui:shelfConnector.arm.side}}和{{ui:shelfConnector.arm.back}}。角节点与三条边均为实心，仅保留三个板材槽口；每块板两面夹紧，沿箱边留出一个壁厚的间隙。默认开启 {{ui:prop.shelfConnectorStandOnCorner}} 时，连接件立在实心角上切出的宽大平底脚上，所有板面呈 54.7°，无需支撑即可打印；底脚稳固贴合打印平台（仅壁厚很薄或臂很长时才需加 Brim）。关闭后将沿坐标轴平放且不切底脚。{{ui:prop.shelfConnectorCorner}} 控制外角形状（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}），{{ui:prop.shelfConnectorFaceScrews}} 为每块板在外板与内板上各开一个外侧沉头孔。
+
+平面类型中，{{ui:prop.shelfConnectorBaseScrews}} 经底面攻入板端面，{{ui:prop.shelfConnectorSideScrews}} 经两侧壁攻入板面；在密度板或胶合板中，侧壁螺丝比端面螺丝牢固得多。将 {{ui:prop.shelfConnectorScrewHead}} 设为与 {{ui:prop.shelfConnectorScrewHole}} 相等可生成直孔，放不下的螺丝会自动省略并提示最小尺寸。可用于倒角/圆角与 STEP 导出的精确 CAD 实体。打开{{ui:prop.shelfConnectorCountersinkInside}}后，螺钉头在槽内齐平，可在插入板材之前先把连接件固定好。

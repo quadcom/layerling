@@ -39,11 +39,14 @@ Mana-mana arahan daripada carian arahan boleh ditetapkan pada kekunci anda sendi
 Kekunci yang sudah digunakan oleh editor, yang disimpan oleh pelayar untuk kegunaannya sendiri (seperti [[Ctrl]]+[[W]]) atau salah satu kekunci anda sendiri akan ditolak, dan tetingkap akan menyatakan fungsinya. Klik kekunci dalam senarai untuk menukarnya, X di sebelahnya untuk membuangnya, atau {{ui:customKeys.removeAll}} untuk memulakan semula.
 
 - Kekunci tersebut menjalankan arahan sama seperti carian arahan. Jika ia tidak boleh dijalankan buat masa ini, kebiasaannya kerana tiada apa-apa yang dipilih, bar status akan memaklumkannya.
+- Untuk panel kawalan dengan tombol putar atau kekunci makro, terdapat langkah kecil sebagai arahan: taip "putar", "gerakkan" atau "paparan". Arahan ini memutar pilihan mengelilingi X, Y atau Z sebanyak 1° atau 45° dari kedudukan semasanya, menggerakkannya satu langkah grid sepanjang paksi, atau memutar dan menganjak paparan sementara pilihan dikekalkan. Satu tekanan ialah satu langkah.
 - Kekunci anda dipaparkan di sebelah arahannya dalam carian arahan dan pada senarai yang dicetak.
 - Ia kekal dalam pelayar ini, seperti tema. Kekunci untuk alat lakaran berfungsi dalam mod lakaran, manakala kekunci untuk editor 3D berfungsi di luar mod tersebut.
 - Semasa anda menaip dalam sesuatu medan, kekunci anda tidak akan mengganggu sama seperti pintasan yang lain.
 
 ## Bantuan Interaktif
+
+= Klik mana-mana butang, medan atau pemegang untuk melihat penerangan ringkas dan membuka bahagiannya dalam panduan ([[Shift]]+[[F1]]).
 
 Tidak pasti di mana hendak membaca tentang sesuatu butang atau medan? Biarkan program membawa anda ke sana. Klik tanda soal di kawasan {{ui:editor.group.help}}, atau tekan [[Shift]]+[[F1]]. Penunjuk akan bertukar menjadi tanda soal, dan apa sahaja yang berada di bawahnya akan digariskan.
 
@@ -52,6 +55,7 @@ Tidak pasti di mana hendak membaca tentang sesuatu butang atau medan? Biarkan pr
 - {{ui:interactiveHelp.open}} membuka panduan pada bahagian tersebut dalam tab baharu. Di sana bahagian tersebut digariskan dengan warna, dari tajuk hingga ke penghujungnya, supaya anda nampak di mana ia bermula dan berakhir.
 - Jika panduan tidak menyatakan apa-apa tentang elemen tersebut, tetingkap akan memaklumkannya dan menawarkan {{ui:interactiveHelp.search}}.
 - [[Esc]], atau klik tanda soal sekali lagi, akan keluar daripada mod ini. Pada skrin sentuh tiada fungsi apungan: ketikan pada elemen akan membuka tetingkap tersebut serta-merta.
+- Tetingkap {{ui:whatsNew.footerLink}} boleh digunakan seperti biasa semasa mod ini aktif: anda boleh menatalnya, membuka pautannya dan menutupnya. [[Esc]] menutup tetingkap itu dahulu, kemudian barulah keluar daripada mod.
 
 Tetingkap ini boleh digerakkan melalui bar tajuknya seperti tetingkap yang lain. Program mencari bahagian tersebut berdasarkan nama elemen - label pada butang, nama medan - kerana panduan ini menulis setiap butang sebagaimana ia dipanggil dalam program. Ia mencarinya menggunakan carian yang sama seperti kotak di bahagian atas setiap halaman panduan, dalam bahasa yang sedang anda gunakan, dan berjalan sepenuhnya dalam pelayar anda.
 

@@ -68,7 +68,7 @@ export const FLUSH_HATCH_CONTACT_RENDER_ORDER = -1;
 export type FlushHatchResult = {
   /** Flat world-space triangle positions [x0,y0,z0, ...] (same-facing triangles first, then opposite-facing contact triangles). */
   positions: Float32Array;
-  /** Flat 2D plane-space UVs [u0,v0, ...] in millimetres (scaled by hatch spacing when rendering). */
+  /** Flat 2D plane-space UVs [u0,v0, ...] in millimetres; the texture is scaled to the stripe width (`setFlushHatchSpacing`). */
   uvs: Float32Array;
   /** Total number of output triangles (`sameFacingTriangleCount + oppositeFacingTriangleCount`). */
   triangleCount: number;
@@ -1079,6 +1079,21 @@ export function computeFlushHatch(
   selectedIds: readonly string[],
   options: FlushHatchOptions = {},
 ): FlushHatchResult {
+  const run = flushHatchSteps(bodies, selectedIds, options);
+  let step = run.next();
+  while (!step.done) step = run.next();
+  return step.value;
+}
+
+/**
+ * The same, one pair of bodies at a time, so that a long hatching can be worked out bit by bit (gp33-23). The bodies must
+ * stay as they are until it is through.
+ */
+export function* flushHatchSteps(
+  bodies: readonly FlushHatchBodyInput[],
+  selectedIds: readonly string[],
+  options: FlushHatchOptions = {},
+): Generator<void, FlushHatchResult, void> {
   const mode = options.mode ?? "selected";
   const maxTrianglesPerBody = options.maxTrianglesPerBody ?? FLUSH_HATCH_MAX_TRIANGLES_PER_BODY;
   const minDistTol = options.minDistanceTolerance ?? FLUSH_HATCH_MIN_DISTANCE_TOLERANCE;
@@ -1180,6 +1195,7 @@ export function computeFlushHatch(
 
   const planeCache = options.planeCache;
   for (let p = 0; p < pairs.length; p += 1) {
+    if (p > 0) yield;
     const [entryA, entryB, distTol] = pairs[p];
     if (!entryA.prepared.planes) {
       // Each body's planes use its own tolerance (gp24-01), so the cache key is that tolerance, not the pair's.
@@ -1361,6 +1377,9 @@ export function flushHatchTexels(size = 32): Uint8Array {
   return data;
 }
 
+/** Before a view has set one, in mm. */
+const FLUSH_HATCH_FALLBACK_SPACING = 4;
+
 const flushHatchTextures = new Map<number, THREE.DataTexture>();
 
 export function flushHatchTexture(size = 32): THREE.DataTexture {
@@ -1370,6 +1389,7 @@ export function flushHatchTexture(size = 32): THREE.DataTexture {
   texture.userData.cached = true;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.setScalar(1 / FLUSH_HATCH_FALLBACK_SPACING);
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
@@ -1379,25 +1399,26 @@ export function flushHatchTexture(size = 32): THREE.DataTexture {
   return texture;
 }
 
+/** How many screen pixels one period of the stripes covers, measured along the face's own axes, before the steps. */
+const FLUSH_HATCH_PERIOD_PIXELS = 30;
+/** Leaves the step once the period is this much finer or coarser: more than half a step, so nothing flips at a border. */
+const FLUSH_HATCH_STEP_HOLD = 0.6;
+
 /**
- * Picks a comfortable hatch stripe spacing in mm from the overlay's world span.
+ * The stripe spacing in mm for a view in which one pixel covers this many mm (Discussion #2406): powers of two, so that
+ * the stripes keep their width while the view turns and change in steps as it zooms. It knows nothing of the faces or the
+ * selection, so every flush face has the same stripes, whatever is selected. `previous` is the spacing of the last frame.
  */
-export function flushHatchSpacing(positions: Float32Array): number {
-  if (positions.length < 3) return 4;
-  let minX = Infinity, maxX = -Infinity;
-  let minY = Infinity, maxY = -Infinity;
-  let minZ = Infinity, maxZ = -Infinity;
-  for (let i = 0; i < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z;
-    if (z > maxZ) maxZ = z;
-  }
-  const span = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ);
-  return Math.max(2, Math.min(10, span / 10));
+export function flushHatchSpacing(mmPerPixel: number, previous?: number): number {
+  const exact = Math.log2(FLUSH_HATCH_PERIOD_PIXELS * mmPerPixel);
+  if (!Number.isFinite(exact)) return previous ?? FLUSH_HATCH_FALLBACK_SPACING;
+  if (previous && Math.abs(exact - Math.log2(previous)) <= FLUSH_HATCH_STEP_HOLD) return previous;
+  return 2 ** Math.round(exact);
+}
+
+/** Sets the stripe spacing of everything drawn with the hatch texture from now on; each view does so before its frame. */
+export function setFlushHatchSpacing(spacing: number): void {
+  flushHatchTexture().repeat.setScalar(1 / spacing);
 }
 
 /**
@@ -1417,12 +1438,9 @@ export function collectShapeSurfaceMeshes(object: THREE.Object3D): FlushHatchMes
 const FLUSH_HATCH_SAME_FACING_NAME = "FlushHatchSameFacing";
 const FLUSH_HATCH_CONTACT_NAME = "FlushHatchContact";
 
-function scaleFlushHatchUvs(uvs: Float32Array, invSpacing: number): Float32Array {
-  const scaledUvs = new Float32Array(uvs.length);
-  for (let i = 0; i < uvs.length; i += 1) {
-    scaledUvs[i] = uvs[i] * invSpacing;
-  }
-  return scaledUvs;
+/** The array itself when it fills its buffer, else a copy that does not hold on to the rest of it. */
+function ownArray(slice: Float32Array): Float32Array {
+  return slice.length === slice.buffer.byteLength / 4 ? slice : slice.slice();
 }
 
 function sameFloat32Contents(a: ArrayLike<number> | undefined, b: Float32Array): boolean {
@@ -1451,12 +1469,12 @@ function createFlushHatchSubMesh(
   orientation: "same" | "opposite",
   renderOrder: number,
   positions: Float32Array,
-  scaledUvs: Float32Array,
+  uvs: Float32Array,
   clippingPlanes: THREE.Plane[] | null,
 ): THREE.Mesh {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new THREE.BufferAttribute(scaledUvs, 2));
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
 
   const material = new THREE.MeshBasicMaterial({
     map: flushHatchTexture(),
@@ -1485,7 +1503,6 @@ function syncFlushHatchSubMesh(
   renderOrder: number,
   posSlice: Float32Array,
   uvSlice: Float32Array,
-  invSpacing: number,
   clippingPlanes: THREE.Plane[] | null,
 ): boolean {
   const existing = overlay.children.find((child) => child instanceof THREE.Mesh && child.name === name) as THREE.Mesh | undefined;
@@ -1509,12 +1526,8 @@ function syncFlushHatchSubMesh(
     return changed;
   }
 
-  const scaledUvs = scaleFlushHatchUvs(uvSlice, invSpacing);
   if (!existing) {
-    const ownedPos = posSlice.byteOffset === 0 && posSlice.length === posSlice.buffer.byteLength / 4
-      ? posSlice
-      : posSlice.slice();
-    const mesh = createFlushHatchSubMesh(name, orientation, renderOrder, ownedPos, scaledUvs, clippingPlanes);
+    const mesh = createFlushHatchSubMesh(name, orientation, renderOrder, ownArray(posSlice), ownArray(uvSlice), clippingPlanes);
     mesh.layers.mask = overlay.layers.mask;
     overlay.add(mesh);
     return true;
@@ -1528,13 +1541,10 @@ function syncFlushHatchSubMesh(
   const prevGeo = existing.geometry;
   const prevPos = prevGeo.getAttribute("position")?.array as Float32Array | undefined;
   const prevUv = prevGeo.getAttribute("uv")?.array as Float32Array | undefined;
-  if (!sameFloat32Contents(prevPos, posSlice) || !sameFloat32Contents(prevUv, scaledUvs)) {
-    const ownedPos = posSlice.byteOffset === 0 && posSlice.length === posSlice.buffer.byteLength / 4
-      ? posSlice
-      : posSlice.slice();
+  if (!sameFloat32Contents(prevPos, posSlice) || !sameFloat32Contents(prevUv, uvSlice)) {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(ownedPos, 3));
-    geometry.setAttribute("uv", new THREE.BufferAttribute(scaledUvs, 2));
+    geometry.setAttribute("position", new THREE.BufferAttribute(ownArray(posSlice), 3));
+    geometry.setAttribute("uv", new THREE.BufferAttribute(ownArray(uvSlice), 2));
     existing.geometry = geometry;
     prevGeo.dispose();
     changed = true;
@@ -1555,7 +1565,6 @@ export function updateFlushHatchMesh(
   result: FlushHatchResult,
   clippingPlanes: THREE.Plane[] | null = null,
 ): boolean {
-  const invSpacing = 1 / flushHatchSpacing(result.positions);
   const samePosEnd = result.sameFacingTriangleCount * 9;
   const sameUvEnd = result.sameFacingTriangleCount * 6;
   const samePos = result.positions.subarray(0, samePosEnd);
@@ -1570,7 +1579,6 @@ export function updateFlushHatchMesh(
     FLUSH_HATCH_SAME_FACING_RENDER_ORDER,
     samePos,
     sameUv,
-    invSpacing,
     clippingPlanes,
   );
   const oppChanged = syncFlushHatchSubMesh(
@@ -1580,7 +1588,6 @@ export function updateFlushHatchMesh(
     FLUSH_HATCH_CONTACT_RENDER_ORDER,
     oppPos,
     oppUv,
-    invSpacing,
     clippingPlanes,
   );
   return sameChanged || oppChanged;

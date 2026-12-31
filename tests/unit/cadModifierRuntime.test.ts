@@ -113,6 +113,8 @@ describe("CAD modifier runtime state", () => {
     expect(isCadModifierWasmMemoryFault("shell: unreachable executed", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("fillet: index out of bounds", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("fuse: null function or function signature mismatch", "OcctError")).toBe(true);
+    // Newer browsers leave the second half off.
+    expect(isCadModifierWasmMemoryFault("offset: null function", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("fuse: table index is out of bounds", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("sewAndSolidify: std::bad_alloc", "OcctError")).toBe(true);
     expect(isCadModifierWasmMemoryFault("tessellate: Maximum call stack size exceeded", "OcctError")).toBe(true);
@@ -449,7 +451,7 @@ describe("Vorgabe beim Wiederoeffnen des Kantenwerkzeugs (#1115)", () => {
   it("keeps the size after Apply although no edge comes along", () => {
     expect(cadModifierPresetValues(preset, "fillet", new Set([1, 2]))).toEqual({
       edgeIds: [],
-      values: { amount: 3, chamferAngle: 45, endAmount: null, concave: false, outward: false },
+      values: { amount: 3, chamferAngle: 45, endAmount: null, sideAmount: null, concave: false, outward: false },
     });
   });
 

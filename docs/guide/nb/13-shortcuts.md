@@ -39,11 +39,14 @@ Enhver kommando fra kommandosøket kan legges på din egen tast: et verktøy du 
 En tast som editoren allerede bruker, en som nettleseren holder for seg selv (for eksempel [[Ctrl]]+[[W]]), eller en av dine egne taster blir avvist, og vinduet forteller hva den gjør. Klikk på en tast i listen for å endre den, på X-en ved siden av for å fjerne den, eller på {{ui:customKeys.removeAll}} for å begynne på nytt.
 
 - Tasten kjører kommandoen akkurat som kommandosøket gjør. Hvis den ikke kan kjøres akkurat nå, som oftest fordi ingenting er valgt, sier statuslinjen fra om det.
+- For et kontrollpanel med dreieknotter eller for makrotaster finnes små trinn som kommandoer: skriv «roter», «flytt» eller «visningen». De roterer utvalget om X, Y eller Z med 1° eller 45° fra stillingen det har nå, flytter det ett rutenettrinn langs en akse, eller dreier og forskyver visningen mens utvalget beholdes. Ett trykk er ett trinn.
 - Tastene dine vises ved siden av kommandoene i kommandosøket og på den utskrevne listen.
 - De blir lagret i denne nettleseren, akkurat som temaet. En tast for et skisseverktøy virker i skissemodus, og en tast for 3D-editoren virker utenfor skissemodus.
 - Mens du skriver i et felt, holder tastene dine seg unna akkurat som alle de andre.
 
 ## Interaktiv hjelp
+
+= Klikk på en knapp, et felt eller et håndtak for å se en kort forklaring og åpne avsnittet i veiledningen ([[Shift]]+[[F1]]).
 
 Finner du ikke ut hvor du kan lese om en knapp eller et felt? La programmet ta deg dit. Klikk på spørsmålstegnet i området {{ui:editor.group.help}}, eller trykk [[Shift]]+[[F1]]. Pekeren blir til et spørsmålstegn, og det som ligger under den, får en ramme rundt seg.
 
@@ -52,6 +55,7 @@ Finner du ikke ut hvor du kan lese om en knapp eller et felt? La programmet ta d
 - Knappen {{ui:interactiveHelp.open}} åpner veiledningen på det avsnittet i en ny fane. Der er avsnittet markert med en farget ramme fra overskriften til slutten, slik at du ser hvor det begynner og slutter.
 - Hvis veiledningen ikke sier noe om elementet, gir vinduet beskjed om det og tilbyr {{ui:interactiveHelp.search}}.
 - [[Esc]], eller spørsmålstegnet én gang til, avslutter modusen. På en berøringsskjerm kan du ikke holde pekeren over noe: et trykk på et element åpner vinduet med én gang.
+- Vinduet {{ui:whatsNew.footerLink}} kan brukes som vanlig mens modusen er på: du kan rulle i det, åpne lenkene og lukke det. [[Esc]] lukker først vinduet og avslutter modusen først etter det.
 
 Vinduet kan flyttes i tittellinjen slik som de andre vinduene. Programmet finner avsnittet ut fra navnet på elementet – teksten på en knapp, navnet på et felt – fordi denne veiledningen skriver navnet på hver knapp akkurat slik det står i programmet. Det slår det opp med det samme søket som feltet øverst på hver side i veiledningen, på språket du bruker, og alt kjører helt i nettleseren din.
 

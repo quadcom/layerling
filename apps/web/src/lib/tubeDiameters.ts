@@ -8,8 +8,14 @@
  * entry and the third follows (Discussion #2062), see tubeAfterTyped.
  */
 
-/** The thinnest wall a tube can have, in mm. */
-export const MIN_TUBE_WALL = 0.5;
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
+
+/** The thinnest wall a tube can have, in mm: resin printers print it (Discussion #3142). */
+export const MIN_TUBE_WALL = 0.1;
+
+/** The narrowest bore that is left in a tube, and the smallest outer diameter that leaves it inside the thinnest wall. */
+export const MIN_TUBE_BORE = 0.2;
+export const MIN_TUBE_OUTER = MIN_TUBE_BORE + 2 * MIN_TUBE_WALL;
 
 export type TubeDiameters = { outer: number; wall: number };
 
@@ -24,7 +30,7 @@ export function tubeWallLimit(outer: number) {
 
 /** The bore of a tube of this outer diameter and wall. */
 export function tubeInnerDiameter(outer: number, wall: number) {
-  return Math.max(0.2, outer - 2 * Math.min(wall, tubeWallLimit(outer)));
+  return Math.max(MIN_TUBE_BORE, outer - 2 * Math.min(wall, tubeWallLimit(outer)));
 }
 
 /** The outer diameter was typed: the bore stays, the wall changes (down to the thinnest, then the bore shrinks). */
@@ -64,6 +70,8 @@ export function tubeKeptMeasure(typing: TubeMeasure, tube: TubeDiameters, typed:
 /** The tube after `measure` was typed, keeping the one of the other two typed last; without one, as described at the top. */
 export function tubeAfterTyped(measure: TubeMeasure, value: number, tube: TubeDiameters, typed: readonly TubeTyped[]): TubeDiameters {
   const { inner, wall } = tubeMeasures(tube);
+  if (measure === "outer") value = Math.max(MIN_TUBE_OUTER, value);
+  if (measure === "inner") value = Math.max(MIN_TUBE_BORE, value);
   const kept = tubeKeptMeasure(measure, tube, typed);
   if (measure === "outer") return kept === "wall" ? { outer: value, wall: clamp(wall, MIN_TUBE_WALL, tubeWallLimit(value)) } : tubeAfterOuter(value, inner);
   if (measure === "inner") return kept === "wall" ? { outer: value + 2 * wall, wall } : tubeAfterInner(value, tube.outer, wall);
@@ -71,7 +79,9 @@ export function tubeAfterTyped(measure: TubeMeasure, value: number, tube: TubeDi
     const nextWall = Math.max(MIN_TUBE_WALL, value);
     return { outer: inner + 2 * nextWall, wall: nextWall };
   }
-  return { outer: tube.outer, wall: clamp(value, MIN_TUBE_WALL, tubeWallLimit(tube.outer)) };
+  // A tube scaled narrower than the least one grows to it.
+  const outer = Math.max(MIN_TUBE_OUTER, tube.outer);
+  return { outer, wall: clamp(value, MIN_TUBE_WALL, tubeWallLimit(outer)) };
 }
 
 /** The list with this entry in front, what it came to as its value. */
@@ -79,13 +89,24 @@ export function tubeTypedWith(typed: readonly TubeTyped[], measure: TubeMeasure,
   return [{ measure, value: tubeMeasures(after)[measure] }, ...typed.filter((entry) => entry.measure !== measure)];
 }
 
+const MAX_TUBE_TYPED_SHAPES = 256;
 const typedByShape = new Map<string, TubeTyped[]>();
+registerSessionCacheCleanup(() => {
+  typedByShape.clear();
+});
 
 /** What was typed for this shape in this session, the latest first. */
 export function tubeTyped(shapeId: string): readonly TubeTyped[] {
-  return typedByShape.get(shapeId) ?? [];
+  const known = typedByShape.get(shapeId);
+  if (!known) return [];
+  typedByShape.delete(shapeId);
+  typedByShape.set(shapeId, known);
+  return known;
 }
 
 export function rememberTubeTyped(shapeId: string, measure: TubeMeasure, after: TubeDiameters) {
-  typedByShape.set(shapeId, tubeTypedWith(tubeTyped(shapeId), measure, after));
+  const next = tubeTypedWith(typedByShape.get(shapeId) ?? [], measure, after);
+  typedByShape.delete(shapeId);
+  typedByShape.set(shapeId, next);
+  while (typedByShape.size > MAX_TUBE_TYPED_SHAPES) typedByShape.delete(typedByShape.keys().next().value!);
 }

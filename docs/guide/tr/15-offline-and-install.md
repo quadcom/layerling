@@ -7,7 +7,7 @@ summary: Ağ bağlantısı olmadan bile layerling uygulamasını normal bir prog
 
 layerling normal bir program gibi yüklenebilir. Bu şekilde adres çubuğu olmayan kendi penceresine ve simgesine sahip olur. İlk ziyaretten sonra **internet olmadan** da başlar. Tasarımlarınız bilgisayarınızda kalır. Yüklemeye değer: Uygulama her seferinde yeniden indirilmek zorunda kalmadığı için daha hızlı açılır, internet olmadan çalışır ve sunucu yükünü azaltır. Hiçbir şey kaybetmezsiniz; çünkü layerling yeni bir sürüm çıktığında size yine de bildirir. Bu aynı zamanda tasarımlarınızı da korur: Mac, iPhone ve iPad'deki Safari yedi gün boyunca ziyaret edilmeyen bir web sitesinin depolanan verilerini siler, ancak yüklü bir uygulamanın verilerini silmez.
 
-İlk açılışta layerling çevrimdışı kopyasını (yaklaşık 100 MB) arka planda depolar. İşlem tamamlanır tamamlanmaz sağ altta {{ui:offlineReady.title}} mesajını gösteren bir kart belirir. İlk kez internet bağlantınızı kesmeden önce bu kartın görünmesini bekleyin.
+İlk açılışta layerling çevrimdışı kopyasını (yaklaşık 100 MB) arka planda depolar. İşlem tamamlanır tamamlanmaz sağ altta {{ui:offlineReady.title}} mesajını gösteren bir kart belirir. İlk kez internet bağlantınızı kesmeden önce bu kartın görünmesini bekleyin. Arayüz dillerinden çevrimdışı kopyada İngilizce ve burada kullandıklarınız bulunur; başka bir dili bağlıyken bir kez seçin, o da çevrimdışı çalışır.
 
 Tarayıcınız destekliyorsa başlangıç sayfasında {{ui:installHint.install}} düğmesini içeren bir ipucu görünür. Aksi durumda:
 
@@ -22,7 +22,7 @@ Bilgisayarda, Chrome veya Edge üzerinden yüklenen layerling aynı zamanda `.ly
 
 ## Güncellemeler
 
-Daha yeni bir sürüm mevcut olduğunda layerling bunu başlangıç sayfasında gösterir. Nelerin değiştiğini {{ui:dashboard.updateBannerLink}} üzerinden okuyabilirsiniz. Sürüm numarası sağ alt köşededir. Sayfayı yeniden yükledikten sonra yeni sürüme geçersiniz.
+Daha yeni bir sürüm mevcut olduğunda layerling bunu başlangıç sayfasında gösterir. Nelerin değiştiğini {{ui:dashboard.updateBannerLink}} üzerinden okuyabilirsiniz. Sürüm numarası sağ alt köşededir. layerling.com adresinde sayfayı yeniden yükledikten sonra yeni sürüme geçersiniz. Kendi bilgisayarınızda çalışan bir kopya bunun yerine {{ui:dashboard.updateBannerLocalLink}} bağlantısını gösterir: "layerling server" penceresini kapatıp layerling'i "Start layerling" ile yeniden başlatın, güncellemeyi kendisi alır.
 
 layerling.com üzerinde ve diğer web sunucularında açık bir sayfa güncellemeyi kendiliğinden fark eder. Ara sıra, sekmeye geri döndüğünüzde veya ihtiyaç duyduğu bir program dosyası artık bulunmadığında derhal sunucuya sürümünü sorar. Bu arada yeni bir sürüm yüklendiyse sağ altta bunu bildiren ve yenilikleri listeleyen bir kart görünür. {{ui:newVersion.reload}} önce açık olan tasarımınızı tarayıcıya kaydeder ve ardından sayfayı yeniden yükler; tasarımınız bıraktığınız gibi geri gelir. {{ui:newVersion.later}} kartı 15 dakikalığına erteler. Çok geçmeden sayfayı yeniden yükleyin: Eski sürümde kalan bir sayfa, yeni sürümün uyumsuz parçalarını yükleyebilir. Aynı kart bu durum zaten gerçekleştiğinde de görünür: Yalnızca ilk ihtiyaç duyduğunuzda yüklenen CAD çalışanları (workers) hangi derlemeye ait olduklarını bildirir ve bir güncellemeden sonra ya da eski bir sürümün depolanmış kopyasıyla çalışılırken sayfanın kendi derlemesiyle eşleşmezse, ikisi birbiriyle uyumsuz hale gelmeden önce kart sizden sayfayı yeniden yüklemenizi ister.
 

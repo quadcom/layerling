@@ -3,7 +3,8 @@
 import { ArchiveRestore, ChevronLeft, ChevronRight, CornerLeftUp, Download, FilePlus2, FolderOpen, ListOrdered, LoaderCircle, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { pressedKey } from "@/lib/keyPressed";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import type { HistoryStepDescription } from "@/lib/historyStepDescription";
@@ -14,15 +15,18 @@ import { HISTORY_PLAY_DELAYS, historyKeyTarget, historyPlayNext, historyPlayStar
 import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useTitleInView } from "@/lib/useTitleInView";
 
 /**
  * Die Leiste sitzt unten in der Mitte und laesst sich an der Kopfzeile ueber die
  * Arbeitsflaeche ziehen, wenn sie etwas verdeckt; ein Doppelklick darauf holt
  * sie zurueck.
  */
+const historyBarArea = (panel: HTMLElement) => panel.ownerDocument.querySelector<HTMLElement>(".workplane-stage");
 const HISTORY_BAR: MovablePanelOptions = {
   floatingStyle: { right: "auto", bottom: "auto", margin: 0 },
-  area: (panel) => panel.ownerDocument.querySelector<HTMLElement>(".workplane-stage"),
+  area: historyBarArea,
+  watchSize: true,
 };
 
 export { requestHistoryStepList, formatHistoryStateTime, historyStateNameSuffix } from "@/components/workplane/historyViewNames";
@@ -135,6 +139,8 @@ export function HistoryViewOverlay({
 }) {
   const language = useLanguage();
   const movable = useMovablePanel<HTMLElement>("layerling.editor.historyViewPosition", HISTORY_BAR);
+  // It grows upwards from the foot of the view: with the list and a question open it is higher than a low window's view.
+  useTitleInView(movable, historyBarArea);
   const sliderRef = useRef<HTMLInputElement>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Single steps to delete, with what they free together, while the question is open.
@@ -163,9 +169,23 @@ export function HistoryViewOverlay({
     }
     hadConfirmRef.current = confirmOpen;
   }, [confirmOpen]);
+  // Cancel an open delete confirmation on Escape even when focus moved outside the bar (e.g. clicking the 3D view).
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || editorKeysHeld()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      markEscapeHandled(event);
+      setConfirmingSteps(null);
+      setConfirmingDelete(false);
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [confirmOpen]);
   const max = Math.max(0, count - 1);
   const position = max > 0 ? `${(index / max) * 100}%` : "100%";
-  const time = formatHistoryStateTime(recordedAt, language);
+  const time = formatHistoryStateTime(recordedAt, numberLocale(language));
   const lastText = lastStep ? historyStepText(lastStep, accuracy) : t("historyView.lastStepNone");
   const nextText = nextStep ? historyStepText(nextStep, accuracy) : t("historyView.nextStepNone");
   const distance = index - liveIndex;

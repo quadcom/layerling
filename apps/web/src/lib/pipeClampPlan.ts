@@ -1,7 +1,9 @@
 import { NUT_POCKET_ROOM, nutPocketFields } from "@/lib/nutPocketSizes";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
+import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_EAR_LENGTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_WALL, type PipeClampScrewSize, isPipeClampScrewSize } from "@/lib/pipeClampLimits";
+export { PIPE_CLAMP_SCREW_SIZES, MIN_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_EAR_LENGTH, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_DEPTH, isPipeClampScrewSize, type PipeClampScrewSize } from "@/lib/pipeClampLimits";
 
-// Plain numbers only: the start page loads this through the shapes' settings, so no three.js here (the mesh is in pipeClamp.ts).
+// Plain numbers only, no three.js here: the mesh is in pipeClamp.ts.
 /*
  * Pipe clamp (Discussion #2523, also #2199/#2208 and #2312): a ring around a pipe or rod with a clamping gap and two
  * ears tightened by a socket head cap screw (ISO 4762) and a hex nut (ISO 4032), either in one piece with a single gap
@@ -32,35 +34,24 @@ import { screwHoleFields } from "@/lib/screwHoleSizes";
  *   through both tabs (no head counterbore, no nut pocket); single pipe only.
  */
 
-export type PipeClampScrewSize = "M3" | "M4" | "M5" | "M6" | "M8";
-export const PIPE_CLAMP_SCREW_SIZES: readonly PipeClampScrewSize[] = ["M3", "M4", "M5", "M6", "M8"];
-
 export type PipeClampParts = "onePiece" | "twoHalves" | "strap" | "pClip";
 
 export const DEFAULT_PIPE_CLAMP_DIAMETER = 25;
-export const MIN_PIPE_CLAMP_DIAMETER = 4;
-export const MAX_PIPE_CLAMP_DIAMETER = 200;
 
 export const DEFAULT_PIPE_CLAMP_PLAY = 0.4;
-export const MIN_PIPE_CLAMP_PLAY = 0;
-export const MAX_PIPE_CLAMP_PLAY = 3;
 
 export const DEFAULT_PIPE_CLAMP_WALL = 4;
-export const MIN_PIPE_CLAMP_WALL = 1.2;
-export const MAX_PIPE_CLAMP_WALL = 20;
 
 /** The second pipe of a double clamp (Discussion #2613): 0 is none, else the same range as the first. */
 export const NO_PIPE_CLAMP_SECOND_PIPE = 0;
-/** Screws side by side along the pipe on a wide clamp (Discussion #2613). */
-export const MIN_PIPE_CLAMP_SCREW_ROWS = 1;
-export const MAX_PIPE_CLAMP_SCREW_ROWS = 8;
 export const DEFAULT_PIPE_CLAMP_SCREW_ROWS = 1;
 
 export const DEFAULT_PIPE_CLAMP_WIDTH = 12;
 
 export const DEFAULT_PIPE_CLAMP_GAP = 3;
-export const MIN_PIPE_CLAMP_GAP = 0.5;
-export const MAX_PIPE_CLAMP_GAP = 20;
+
+/** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 = automatic. */
+export const DEFAULT_PIPE_CLAMP_EAR_LENGTH = 0;
 
 export const DEFAULT_PIPE_CLAMP_SCREW_SIZE: PipeClampScrewSize = "M4";
 export const DEFAULT_PIPE_CLAMP_SINK_HEAD = true;
@@ -70,8 +61,6 @@ export const DEFAULT_PIPE_CLAMP_SINGLE_EAR = false;
 
 /** The wall strap's stand-off plate (Discussion #2730): a separate plate between strap and wall, its thickness in mm. */
 export const DEFAULT_PIPE_CLAMP_SPACER = false;
-export const MIN_PIPE_CLAMP_SPACER_THICKNESS = 1;
-export const MAX_PIPE_CLAMP_SPACER_THICKNESS = 50;
 export const DEFAULT_PIPE_CLAMP_SPACER_THICKNESS = 3;
 /** Free space between the strap and its stand-off plate on the print bed, in mm. */
 export const PIPE_CLAMP_SPACER_CLEARANCE = 4;
@@ -81,15 +70,8 @@ export const PIPE_CLAMP_SPACER_CLEARANCE = 4;
  * and many small fingers are left and the ring bends over a large pipe instead of being stressed. Single pipe only.
  */
 export const DEFAULT_PIPE_CLAMP_SLOTS = false;
-export const MIN_PIPE_CLAMP_SLOT_WIDTH = 0.6;
-export const MAX_PIPE_CLAMP_SLOT_WIDTH = 6;
 export const DEFAULT_PIPE_CLAMP_SLOT_WIDTH = 1.5;
-/** Distance from one slot's centre to the next, along the bore, in mm. */
-export const MIN_PIPE_CLAMP_SLOT_PITCH = 2;
-export const MAX_PIPE_CLAMP_SLOT_PITCH = 30;
 export const DEFAULT_PIPE_CLAMP_SLOT_PITCH = 4;
-export const MIN_PIPE_CLAMP_SLOT_DEPTH = 0.4;
-export const MAX_PIPE_CLAMP_SLOT_DEPTH = 19;
 export const DEFAULT_PIPE_CLAMP_SLOT_DEPTH = 2.5;
 /** Outer band of the wall that the slots never cut into, in mm. */
 export const PIPE_CLAMP_SLOT_MIN_BAND = 1.2;
@@ -116,6 +98,7 @@ export type PipeClampFields = {
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: PipeClampScrewSize | string;
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
@@ -154,10 +137,6 @@ export type PipeClampFastener = {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
-export function isPipeClampScrewSize(value: unknown): value is PipeClampScrewSize {
-  return typeof value === "string" && (PIPE_CLAMP_SCREW_SIZES as readonly string[]).includes(value);
-}
-
 export function normalizePipeClampDiameter(value: unknown) {
   return finite(value) ? clamp(value, MIN_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_DIAMETER) : DEFAULT_PIPE_CLAMP_DIAMETER;
 }
@@ -172,6 +151,23 @@ export function normalizePipeClampWall(value: unknown) {
 
 export function normalizePipeClampGap(value: unknown) {
   return finite(value) ? clamp(value, MIN_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_GAP) : DEFAULT_PIPE_CLAMP_GAP;
+}
+
+/** Ear length from the ring's outside to the ear's outer end (mm): 0 or missing = automatic, up to 100. */
+export function normalizePipeClampEarLength(value: unknown) {
+  return finite(value) && value > 0 ? Math.min(MAX_PIPE_CLAMP_EAR_LENGTH, value) : DEFAULT_PIPE_CLAMP_EAR_LENGTH;
+}
+
+/** Validates pipe-clamp parameters passed through the AI bridge (MCP), refusing invalid values with a clear error. */
+export function validatePipeClampMcpParams(params: Record<string, unknown>): void {
+  if (params.pipeClampEarLength !== undefined && params.pipeClampEarLength !== null) {
+    if (typeof params.pipeClampEarLength !== "number" || !Number.isFinite(params.pipeClampEarLength)) {
+      throw new Error("pipeClampEarLength must be a finite number");
+    }
+    if (params.pipeClampEarLength < 0 || params.pipeClampEarLength > MAX_PIPE_CLAMP_EAR_LENGTH) {
+      throw new Error(`pipeClampEarLength must be between 0 and ${MAX_PIPE_CLAMP_EAR_LENGTH}`);
+    }
+  }
 }
 
 /** The second pipe's diameter: 0 (or nothing) is a clamp for one pipe. */
@@ -312,6 +308,10 @@ export type PipeClampPlan = {
   zScrew: number;
   /** Radial distance from the pipe centre to the outer end of the ears (along Z). */
   earOuterZ: number;
+  /** Ear length as built, measured along Z from the primary ring's outside to the ear's outer end (mm). */
+  earLength: number;
+  /** Smallest ear length the screw and its pockets allow (automatic length, mm). */
+  minEarLength: number;
   /** Corner rounding radius on the P-clip's two tab ends (y/z plane, mm); 0 outside pClip mode. */
   tabCornerRadius: number;
   /** Shift added to raw X coordinates so the bounding box is centred on X = 0 (non-zero for strap). */
@@ -440,29 +440,44 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
 
   // Place the screw axis cleanly outside the ring outer radius so pockets never cut into the pipe bore
   // and the z = +-rOut plane always sits strictly between the ring and the pockets.
+  // A set ear length (Discussion #3176) extends the ear beyond the automatic minimum and centres the hole once long enough.
+  const askedEarLength = isPClip ? 0 : normalizePipeClampEarLength(fields.pipeClampEarLength);
   const ringEars = (ringIn: number, ringOut: number) => {
-    const screwAt = Math.max(ringOut, ringIn + 1.5) + pocketRadialRadius + 0.5;
-    return { zScrew: screwAt, earOuterZ: screwAt + pocketRadialRadius + PIPE_CLAMP_EAR_EDGE_MARGIN };
+    const autoScrew = Math.max(ringOut, ringIn + 1.5) + pocketRadialRadius + 0.5;
+    const autoEnd = autoScrew + pocketRadialRadius + PIPE_CLAMP_EAR_EDGE_MARGIN;
+    const autoLength = autoEnd - ringOut;
+    if (askedEarLength <= autoLength) {
+      return { zScrew: autoScrew, earOuterZ: autoEnd, earLength: autoLength, minEarLength: autoLength };
+    }
+    const screwAt = ringOut + Math.min(askedEarLength / 2, askedEarLength - pocketRadialRadius - PIPE_CLAMP_EAR_EDGE_MARGIN);
+    return { zScrew: screwAt, earOuterZ: ringOut + askedEarLength, earLength: askedEarLength, minEarLength: autoLength };
   };
   let zScrew: number;
   let earOuterZ: number;
+  let earLength: number;
+  let minEarLength: number;
   let tabCornerRadius = 0;
   if (isPClip) {
     zScrew = rOut + fastener.headDiameter / 2 + 0.5;
     const tabExtension = Math.max(fastener.shaft / 2 + 2, Math.min(height / (2 * screwRows), fastener.headDiameter / 2 + 2));
     tabCornerRadius = Math.min(height / 2, tabExtension);
     earOuterZ = zScrew + tabExtension;
+    earLength = earOuterZ - rOut;
+    minEarLength = earLength;
   } else {
     const primary = ringEars(rIn, rOut);
     zScrew = primary.zScrew;
     earOuterZ = primary.earOuterZ;
+    earLength = primary.earLength;
+    minEarLength = primary.minEarLength;
   }
   const rings: PipeClampRing[] = [{ centerZ: 0, direction: -1, pipeDiameter, rIn, rOut, zScrew, earOuterZ }];
   if (double) {
     // The second ring sits against the first with one wall between the two bores, its ears at the other end.
     const rIn2 = innerDiameter2 / 2;
     const rOut2 = rIn2 + wall;
-    rings.push({ centerZ: rOut + rIn2, direction: 1, pipeDiameter: secondDiameter, rIn: rIn2, rOut: rOut2, ...ringEars(rIn2, rOut2) });
+    const second = ringEars(rIn2, rOut2);
+    rings.push({ centerZ: rOut + rIn2, direction: 1, pipeDiameter: secondDiameter, rIn: rIn2, rOut: rOut2, zScrew: second.zScrew, earOuterZ: second.earOuterZ });
   }
 
   const halfWidth = Math.max(...rings.map((ring) => ring.rOut), earOuterX);
@@ -513,6 +528,8 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     earOuterX,
     zScrew,
     earOuterZ,
+    earLength,
+    minEarLength,
     tabCornerRadius,
     xShift,
     zShift,

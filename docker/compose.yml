@@ -25,9 +25,11 @@ services:
       # this site"): list the address people use. Normally the proxy just has to pass Host and X-Forwarded-Proto.
       # LAYERLING_ALLOWED_ORIGINS: "https://layerling.example.com"
       # Behind an authenticating reverse proxy (Authelia, oauth2-proxy, Cloudflare Access, Basic Auth, Caddy forward_auth):
-      # isolate each user's shared projects under .users/<user> by naming the header your proxy sets:
+      # isolate each user's shared projects under .users/<user> by naming the header your proxy sets (names with
+      # non-ASCII/special characters get .users/<readable>~<checksum>; earlier short folders are never moved
+      # automatically and are logged once with their old and new names on first sign-in):
       # LAYERLING_USER_HEADER: "X-Forwarded-Email"
-      # Signed-in names (comma-separated) that also read every user's folder, as a read-only "Students" folder:
+      # Signed-in names (comma-separated, matched by full name) that also read every user's folder, as a read-only "Students" folder:
       # LAYERLING_TEACHERS: "teacher@school.org"
       # Pages (full origins, comma-separated) that may frame this copy, open a design of the signed-in user and hear
       # when one was saved (docs/EMBEDDING.md). Off when empty:
@@ -38,13 +40,14 @@ services:
       # LAYERLING_MCP_TOKEN: "a-long-random-secret-of-at-least-16-characters"
       # LAYERLING_MCP_ALLOWED_HOSTS: "layerling.example.com"   # only for a real domain, e.g. behind a reverse proxy
     # With the shared folder: the container runs as the user with the number 999, which must be allowed to write
-    # to the mounted folder ("sudo chown 999:999 ./shared-projects"), or run it as yourself with:
+    # to the mounted folder ("sudo chown 999:999 docker/shared-projects" from the repo root, since relative paths
+    # resolve next to this compose.yml), or run it as yourself with:
     # user: "1000:1000"   # your own numbers: id -u and id -g
     volumes:
       # The preview pictures of the start page. In a named volume they survive a rebuild or update; Docker
       # fills it from the image the first time, so it belongs to the container's user without a chown.
       - layerling-thumbnails:/app/.codex/project-thumbnails
-      # - ./shared-projects:/shared-projects:z
+      # - ./shared-projects:/shared-projects:z   # next to this compose.yml (docker/shared-projects in a checkout)
 
 volumes:
   layerling-thumbnails:

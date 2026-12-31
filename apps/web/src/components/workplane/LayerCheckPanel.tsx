@@ -8,6 +8,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { findingKindName, findingLine, findingRemedy } from "@/components/workplane/findingText";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
+import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { countFindings, filterFindings, type Finding, type FindingKind } from "@/lib/findings";
@@ -15,6 +16,7 @@ import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { LAYER_CHECK_LIMITS, layerCheckMinimumWall, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { capturePointer } from "@/lib/pointerCapture";
 
@@ -214,7 +216,29 @@ export function LayerCheckPanel({
   const shown = filterFindings(all, { kinds: state.filterKind ? [state.filterKind] : null, partId: state.filterPart || null });
   const counts = countFindings(all);
   const kinds = [...new Set(all.map((finding) => finding.kind))];
-  const parts = [...new Map(all.flatMap((finding) => finding.partIds.map((id) => [id, finding.partName] as const))).entries()];
+  const parts = (() => {
+    const namesById = new Map<string, string[]>();
+    const addName = (id: string, name?: string) => {
+      let names = namesById.get(id);
+      if (!names) {
+        names = [];
+        namesById.set(id, names);
+      }
+      if (name && !names.includes(name)) names.push(name);
+    };
+    for (const finding of all) {
+      const tokens = finding.partName ? finding.partName.split(" + ").filter(Boolean) : [];
+      if (finding.partIds.length > 1 && tokens.length === finding.partIds.length) {
+        finding.partIds.forEach((id, index) => addName(id, tokens[index]));
+      } else {
+        for (const id of finding.partIds) {
+          addName(id);
+          for (const name of tokens) addName(id, name);
+        }
+      }
+    }
+    return [...namesById.entries()].map(([id, names]) => [id, names.join(" + ")] as const);
+  })();
   const count = result?.layers.length ?? 0;
   const layerInfo = result?.layers[view.layer - 1];
   const active = all.find((finding) => finding.id === state.activeId) ?? null;
@@ -263,9 +287,14 @@ export function LayerCheckPanel({
     }
   };
 
+  const sliderHint = (name: Limited) =>
+    name === "minWall"
+      ? t("layerCheck.minWallHint", { wall: length(2 * settings.nozzle) })
+      : t(`layerCheck.${name}Hint` as "layerCheck.layerHeightHint");
   const slider = (name: Limited, step: number, unit?: string) => (
     <EdgeModifierSlider
       label={t(`layerCheck.${name}`)}
+      hint={sliderHint(name)}
       value={settings[name]}
       min={LAYER_CHECK_LIMITS[name][0]}
       max={LAYER_CHECK_LIMITS[name][1]}
@@ -310,7 +339,7 @@ export function LayerCheckPanel({
           </div>
         </div>
         <div className="edge-modifier-field shell-openings" role="group" aria-label={t("layerCheck.nozzle")}>
-          <span>{t("layerCheck.nozzle")}</span>
+          <span {...settingHintProps(t("layerCheck.nozzle"), t("layerCheck.nozzleHint"))}>{t("layerCheck.nozzle")}</span>
           <div className="shell-opening-options">
             {[0.2, 0.4, 0.6, 0.8].map((nozzle) => (
               <button key={nozzle} type="button" aria-pressed={Math.abs(settings.nozzle - nozzle) < 1e-9} className={Math.abs(settings.nozzle - nozzle) < 1e-9 ? "active" : ""} disabled={running} onClick={() => onChange({ nozzle })}>
@@ -412,7 +441,7 @@ export function LayerCheckPanel({
               {view.open ? t("layerCheck.view.close") : t("layerCheck.view.open")}
             </button>
             <div className="layer-view-steps">
-              <button type="button" aria-label={t("layerCheck.view.previous")} title={`${t("layerCheck.view.previous")} (⇧N)`} disabled={!all.length} onClick={() => onStep(-1)}><ChevronDown size={16} /></button>
+              <button type="button" aria-label={t("layerCheck.view.previous")} title={`${t("layerCheck.view.previous")} (${comboLabel("Shift+N")})`} disabled={!all.length} onClick={() => onStep(-1)}><ChevronDown size={16} /></button>
               <button type="button" aria-label={t("layerCheck.view.next")} title={`${t("layerCheck.view.next")} (N)`} disabled={!all.length} onClick={() => onStep(1)}><ChevronUp size={16} /></button>
             </div>
           </div>
@@ -436,7 +465,7 @@ export function LayerCheckPanel({
                 onKey={key}
               />
               <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("layerCheck.view.mode")}>
-                <span>{t("layerCheck.view.mode")}</span>
+                <span {...settingHintProps(t("layerCheck.view.mode"), t("layerCheck.view.modeHint"))}>{t("layerCheck.view.mode")}</span>
                 <div className="shell-opening-options">
                   {LAYER_VIEW_MODES.map((mode) => (
                     <button key={mode} type="button" role="radio" aria-checked={view.mode === mode} className={view.mode === mode ? "active" : ""} onClick={() => onView({ mode, ...(mode === "range" && view.from >= view.layer ? { from: Math.max(1, view.layer - 10) } : {}) })}>
@@ -447,14 +476,14 @@ export function LayerCheckPanel({
               </div>
               {view.mode === "range" ? (
                 <label className="edge-modifier-field layer-view-from">
-                  <span>{t("layerCheck.view.from")}</span>
+                  <span {...settingHintProps(t("layerCheck.view.from"), t("layerCheck.view.fromHint"))}>{t("layerCheck.view.from")}</span>
                   <input type="range" min={1} max={view.layer} value={Math.min(view.from, view.layer)} onChange={(event) => onView({ from: Number(event.currentTarget.value) })} />
                   <output>{Math.min(view.from, view.layer)}</output>
                 </label>
               ) : null}
               <label className="edge-modifier-field offset-copy">
                 <input type="checkbox" checked={view.ghost} onChange={(event) => onView({ ghost: event.currentTarget.checked })} />
-                <span>{t("layerCheck.view.ghost")}</span>
+                <span {...settingHintProps(t("layerCheck.view.ghost"), t("layerCheck.view.ghostHint"))}>{t("layerCheck.view.ghost")}</span>
               </label>
               <div className="layer-view-play">
                 <button type="button" className="print-check-show" onClick={() => onView({ playing: !view.playing, ...(view.layer >= count ? { layer: 1 } : {}) })}>

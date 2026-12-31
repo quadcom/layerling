@@ -27,7 +27,7 @@ describe("audit gp2-05: second-pass guide, README, and docs regressions", () => 
         "shapes",
         {
           file: "03-shapes.md",
-          html: '<p><a href="/guide-fr/no-such-chapter.html">Bad</a> and [Label] (chapter:select-and-arrange) vs <code>(chapter:ok-in-code)</code></p>',
+          html: '<p><a href="/guide/fr/no-such-chapter.html">Bad</a> and [Label] (chapter:select-and-arrange) vs <code>(chapter:ok-in-code)</code></p>',
         },
       ],
     ]);
@@ -93,7 +93,7 @@ describe("audit gp2-05: second-pass guide, README, and docs regressions", () => 
 
   it("lists silver under LAYERLING_DEFAULT_THEME and documents LAYERLING_EMBED_HOST_ORIGINS in all README*.md files", () => {
     const readmes = readdirSync(ROOT).filter((name) => /^README(?:\.[a-z-]+)?\.md$/.test(name));
-    expect(readmes.length).toBe(11);
+    expect(readmes.length).toBe(28);
     for (const name of readmes) {
       const text = readFileSync(join(ROOT, name), "utf8");
       const themeLine = text.split("\n").find((line) => line.includes("LAYERLING_DEFAULT_THEME"));
@@ -109,11 +109,11 @@ describe("audit gp2-05: second-pass guide, README, and docs regressions", () => 
     expect(formatDoc).not.toContain("64 MB of serialized history");
   });
 
-  it("describes the view bar touch-handles switch instead of Shift multi-select in Ch 19 across all 27 languages", () => {
+  it("describes the view bar touch-handles switch instead of Shift multi-select in Ch 19 across all 28 languages", () => {
     const langs = readdirSync(GUIDE).filter(
       (d) => d !== "images" && d !== "scenes" && !d.endsWith(".md"),
     );
-    expect(langs.length).toBe(27);
+    expect(langs.length).toBe(28);
     const staleMultiSelect = /without a Shift key|ohne Umschalttaste|sin la tecla Mayús|sans touche Maj|Shift キーなしで|Shift 키 없이|没有 Shift 键|沒有 Shift 鍵/;
     const hits: string[] = [];
     for (const lang of langs) {

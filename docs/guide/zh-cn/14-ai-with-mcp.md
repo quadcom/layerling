@@ -98,7 +98,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_move_object` | 把对象移到对象列表中的另一个位置 |
 | `layerling_shape_settings` | 给出一种或多种形状的设置项及其单位和限制；AI 在设置之前先查询 |
 | `layerling_create_shape` | 创建形状：长方体、圆柱体、文字（也支持弯曲）、螺纹、齿轮、草图实体以及其他所有形状 |
-| `layerling_import_file` | 像导入窗口一样导入文件：彩色 OBJ 或 3MF 按颜色各成一个实体，含多个对象的 3MF 按对象各成一个实体 |
+| `layerling_import_file` | 像导入窗口一样导入文件：彩色 OBJ 或 3MF 按颜色各成一个实体，含多个对象的 3MF 按对象各成一个实体，只有所有颜色合在一起才封闭的实体成为一个上了色的实体 |
 | `layerling_add_font` | 为文字添加自己的字体，支持 TrueType、OpenType 或 WOFF 文件；字体保存在浏览器中，设计只保留 A 到 Z、a 到 z 以及其他用到的字母 |
 | `layerling_list_fonts` | 列出内置字体和自己的字体，含 id 和名称 |
 | `layerling_import_mesh` | 把三角网格带入设计 |
@@ -109,12 +109,12 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_place_on_face` | 把对象放到另一个对象的某个面上，斜面也可以，如同 C 键 |
 | `layerling_perforate_face` | 在平面上或绕圆柱、圆管、孔的侧壁切出孔阵列；孔仍作为孔与实体分组在一起 |
 | `layerling_thread_insert` | 在平面上或圆柱、圆管的外侧壁上做出热熔螺纹嵌件的孔（M2 至 M8、1/4-20 或自定义尺寸），事先检查孔旁的壁厚和孔后的深度是否足够；孔仍作为孔与实体分组在一起 |
-| `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件编组的孔 |
+| `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件分组的孔 |
 | `layerling_sweep_sketch` | 沿一条由点构成的路径拉出矩形或圆形截面，成为一个精确实体；闭合路径会形成圆环 |
 | `layerling_push_face` | 把平面推出，或在其中挖出凹槽，也可同时处理同一实体的多个面（`targetFaces`），可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体，使用 `separate` 时则为独立的自由实体 |
-| `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑、沿路径的画笔笔触、某一高度的水平带、在平面视图中画的套索，或填补零散小缝隙；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面 |
+| `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑、沿路径的画笔笔触、某一高度的水平带、在平面视图中画的套索，或填补零散小缝隙；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面；把一种颜色全部换成另一种 |
 | `layerling_support_rib` | 在以一条棱边倾斜打印的零件下表面下方立一条薄支撑肋，带一层高的连接桥（支撑肋） |
-| `layerling_stencil_bridges` | 用与板组合在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
+| `layerling_stencil_bridges` | 用与板分组在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
 | `layerling_mate_faces` | 把一个对象的面贴到另一个对象的面，可面对面或齐平，把两个圆形面放到同一轴线上，或将一个点（或最多三对点）移动到目标点上 |
 | `layerling_open_group` | 打开分组，以便逐个修改其部件，打开的分组内也可再打开分组 |
 | `layerling_close_group` | 再次关闭分组（“完成”）或取消 |
@@ -125,21 +125,26 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_boolean_cut` | 用孔切割实体 |
 | `layerling_intersect_objects` | 只保留对象共有的部分（交集） |
 | `layerling_hull_objects` | 把对象包成一个凸体，就像用收缩膜包住一样（凸包） |
+| `layerling_blend_objects` | 让对象之间以圆润的填充平滑地融为一体（融合） |
 | `layerling_make_adapter` | 在两个实体之间创建转接件：从一个端面到另一个端面的新实体，实心或带通道（转接件） |
 | `layerling_cookie_cutter` | 用对象制作饼干模具：沿镜像轮廓生成带刃口的壁和平边（饼干模具） |
 | `layerling_flexi_joints` | 把扁平实体切成带原位打印关节的节段，可左右摆动或上下折叠（柔性关节） |
+| `layerling_jigsaw_puzzle` | 把任意轮廓的扁平实体切成拼图块，保留颜色和凸起部分，需要时还可加托盘和背面编号（拼图） |
 | `layerling_make_lid` | 为顶部开口的实体制作盖子：插入式、罩盖式或平盖，自选配合，需要时还可加磁铁（盖子） |
 | `layerling_make_mold` | 用母模制作模具或压模：可直接浇注的两半模（也支持四件模、从分型面浇注、带灯芯孔）、硅胶浇注框、带外壳的硅胶薄壳模、用于容器的型芯模、两个用于浇注半模的盒子、带打印模盒的多块石膏注浆模、开放托盘，或用于薄材料的印章与压模；并给出配料说明（模具与压模） |
+| `layerling_bar_between_points` | 在两点之间生成一根杆，即一个圆柱体，可指定直径和超出每个点的长度（沿测量生成杆） |
 | `layerling_make_cable_channel` | 从入口到出口在实体内部打通一条线缆通道，自动以平缓弯曲寻找路径（线缆通道） |
-| `layerling_loft_sketches` | 将两个草图实体连接为从一个轮廓过渡到另一个轮廓的放样体（草图放样） |
+| `layerling_loft_sketches` | 将 2 到 12 个草图实体连接成放样，可在轮廓之间直连，也可平滑穿过全部 （草图放样） |
 | `layerling_separate_parts` | 把形状分离成松散的部件，把草图实体按轮廓分离为每个轮廓一个实体 |
 | `layerling_split_objects` | 用一个平面把实体或孔切成两半 |
 | `layerling_list_edges` | 列出一个对象真实的 CAD 边 |
 | `layerling_apply_edge_treatment` | 对选定的边做倒角或圆角 |
 | `layerling_change_edge_treatment` | 给已有的倒角或圆角换一个尺寸；较新的会重新应用 |
+| `layerling_add_moulding` | 沿所选的边铺设檐口、踢脚线或边框，作为独立的实体 |
 | `layerling_hollow_object` | 用均匀的壁抽壳实体 |
-| `layerling_cut_out` | 从一个实体中挖出另一个实体使两者配合：零件保留，按间隙放大的副本从另一个实体中减去；使用 `keepBoth` 时零件作为切割形状，实体在原位切成两部分 |
-| `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓笔直冲穿另一个实体；冲头保留，且不必接触它 |
+| `layerling_cut_out` | 从一个实体中挖出一个或多个实体使它们配合：零件保留（`partId` 或 `partIds`），按间隙放大的副本从另一个实体中减去；使用 `keepBoth`（仅限单个零件）时零件作为切割形状，实体在原位切成两部分；`removeLoose` 还会移除中空切割形状内部留下的游离块 |
+| `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓完全冲穿另一个实体或切至 `depth` 毫米深；冲头保留，且不必接触它；贯穿冲切时 `removeLoose` 可移除中空轮廓内的游离芯块 |
+| `layerling_break_bricks` | 在另一个实体覆盖处拆掉带独立砖块的墙，拆成废墟 |
 | `layerling_offset_object` | 移动实体的所有面以得到配合间隙：放大或缩小实体，或把放大的副本作为孔添加，或只移动侧面 |
 | `layerling_list_faces` | 列出精确实体的面 |
 | `layerling_delete_faces` | 删除面并闭合缺口 |
@@ -152,16 +157,24 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_create_tool_insert` | 生成带有贴合工具的凹槽的托盘，如同形状库中的 {{ui:shape.toolInsert}}——依据工具放在一张纸上的照片（A4、Letter 等尺寸，或给出纸张的四个角）或 SVG 图形，可设置工具四周的余量、凹槽深度、底面、指槽，并可做成用于盒子或抽屉的方块，或做成 Gridfinity 收纳盒 |
 | `layerling_create_sbc_board` | 放置按实际尺寸的 SBC 主板，如同形状库中的 {{ui:shape.sbcBoard}}——27 款主板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，带孔和接口，可设置边缘接口的间隙和位置，也可作为孔来切割外壳 |
 | `layerling_create_fan` | 放置按实际尺寸的风扇，如同形状库中的 {{ui:shape.fan}}——16 款离心鼓风机和轴流风扇（如 5015 鼓风机或 30 x 10 轴流风扇）；进风口、出风口和螺丝孔可以向外延伸以切穿墙壁 |
+| `layerling_create_stepper_motor` | 放置按实际尺寸的步进电机，如同形状库中的 {{ui:shape.stepperMotor}}——NEMA 17，机身长 20、34、40、48 或 60 mm；止口、螺丝孔和接口可以向外延伸以切穿墙壁 |
+| `layerling_create_linear_rail` | 放置按实际尺寸制作的直线导轨，与形状库中的 {{ui:shape.linearRail}} 相同 - MGN9 或 MGN12，长 50 到 1500 mm；设为孔时会切出自己的位置和螺丝孔 |
+| `layerling_create_linear_carriage` | 放置这种导轨的滑块 - MGN9C、MGN9H、MGN12C 或 MGN12H；用 `rail` 指定后，它会装在该导轨上并沿其滑动 |
 | `layerling_create_folding_handle` | 放置一个折叠提手，如同形状库中的 {{ui:shape.foldingHandle}}：连同支座和销轴一次打印装配完成，可放在面上或嵌入自带的托槽 |
+| `layerling_create_french_cleat` | 放置法式挂条，如同形状库中的 {{ui:shape.frenchCleat}}：墙面用一根、物品用一根，或两根都要，带斜面和沉头螺丝孔 |
 | `layerling_create_energy_chain` | 放置拖链,如形状库中的 {{ui:shape.energyChain}}:链环呈螺旋一体打印,10 × 15 或 15 × 20,可选带端件和门 |
-| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一样从图片添加参考图片，或移动、旋转、校准（图片上的两个点及其实际距离）、淡化或锁定参考图片——这是一种永远不会被导出或打印的辅助参考；`trace` 将其暗部或亮部变为立在其上的草图实体 |
+| `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一样从图片添加参考图片，或移动、旋转、校准（图片上的两个点及其实际距离）、淡化或锁定参考图片——这是一种永远不会被导出或打印的辅助参考；`trace` 将其暗部或亮部变为立在其上的草图实体；使用 `paint` 可把图片绘制到实体上 |
 | `layerling_measure_section` | 在吸附到轮廓的两点之间的剖切平面上测量——壁厚、间隙、配合 |
 | `layerling_show_overhangs` | 开启或关闭悬垂剖面线，设置角度，并报告每个实体需要支撑的面积 |
 | `layerling_estimate_print` | 估算选中项或整个设计的体积、重量和耗材：既给出实体件的数值，也按与导出窗口相同的壁和填充给出粗略估计 |
-| `layerling_check_clearance` | 打印前检查哪些部件重叠、接触或间距小于最小间隙，也检查同一对象中彼此分离的部件 |
+| `layerling_check_clearance` | 打印前检查哪些部件重叠、接触或间距小于最小间隙，也检查同一对象中彼此分离的部件，还会检查盖上的盖子侧面有多少间隙 |
+| `layerling_fit_piece` | 把两个零件相互插入的部位从双方切出来，作为两个先行打印的小件（制作配合试件） |
 | `layerling_printer_play` | 读取、设置或清除打印机间隙（设置中的{{ui:workspace.printerPlay}}），并放置用来测量它的配合测试件 |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | 打印前检查会出什么问题：对喷嘴来说过薄的壁、悬空的零件、与平台接触过少、悬垂和开放网格 |
-| `layerling_check_layers` | 把打印件切成层，逐层列出会出问题的地方：悬垂、无支撑区域、桥接、薄壁、小岛、陷入热床的零件（打印分析） |
+| `layerling_check_layers` | 把打印件切成层，逐层列出会出问题的地方：悬垂、无支撑区域、桥接、薄壁、小岛、陷入打印平台的零件（打印分析） |
+| `layerling_final_check` | AI 宣布设计完成之前的最后一步：对每个可见对象运行三项检查（间隙、打印、层），与要求的尺寸进行比较，并列出哪里有问题、哪些需要决定、哪些没有检查 |
 | `layerling_split_bolt` | 沿轴线把螺钉或螺杆纵向剖成两半，并以剖切面朝下平放以便打印，可选加定位销 |
 | `layerling_add_reference_points` | 标记参考点——可位于对象的中心、角或边中点，也可位于精确位置——形状会吸附到这些点 |
 | `layerling_list_reference_points` | 列出参考点及其 id 和位置 |
@@ -170,27 +183,27 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_list_guide_lines` | 列出辅助线及其 ID 和端点 |
 | `layerling_remove_guide_lines` | 按 ID 或全部删除辅助线 |
 | `layerling_list_notes` | 读取用户的备注，包括文字、每条所附着的实体，以及它是否是给 AI 的请求 |
-| `layerling_wait_for_notes` | 等待你在注释上勾选 {{ui:note.forAi}}，并立即转交该请求 |
-| `layerling_add_note` | 在模型上放一条备注，附着在对象上或自由放在工作板上 |
+| `layerling_wait_for_notes` | 等待你在备注上勾选 {{ui:note.forAi}}，并立即转交该请求 |
+| `layerling_add_note` | 在模型上放一条备注，附着在对象上或自由放在打印平台上 |
 | `layerling_update_note` | 修改一条备注或回复它；回复会关闭请求 |
 | `layerling_remove_notes` | 按 id 删除备注 |
 | `layerling_inspect_errors` | 显示最后一条消息和最后一个错误，以及本次会话的消息和错误 |
-| `layerling_wrap_around_cylinder` | 把平躺的实体（例如 SVG 或文字）包裹到圆柱上，可向外，也可向内作为雕刻 |
-| `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0；普通的组会在原位重新组合，各部件保留尺寸；传入平面的 `point` 和 `normal` 时，则在不移动实体的情况下将边框对齐到该面（0° 时也可） |
+| `layerling_wrap_around_cylinder` | 把平躺的实体（例如 SVG 或文字）包裹到圆柱上，可向外，也可向内作为雕刻；用 `ids` 可把多个实体一起绕同一根轴包裹 |
+| `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0；普通的组会在原位重新分组，各部件保留尺寸；传入平面的 `point` 和 `normal` 时，则在不移动实体的情况下将边框对齐到该面（0° 时也可） |
 | `layerling_texture_surface` | 给实体加上表面纹理：凹槽、滚花、蜂窝或凸点，用于防滑或美观，之后还可以修改或去除 |
 | `layerling_simplify_mesh` | 减少导入网格的三角面数，可缩减到百分比比例或指定三角面数量 |
 | `layerling_make_exact` | 将导入网格转为精确的 CAD 实体：平面、圆柱面、圆锥面、球面和圆环面成为真正的面，边能干净地倒圆角，STEP 也会带上它们 |
 | `layerling_save_custom_shape` | 把实体保存为自定义形状，可存到服务器或浏览器，以便插入其他设计 |
-| `layerling_new_design_from_selection` | 仅用所选物体（或 `ids`）新建设计，保持当前打开的设计不变 |
+| `layerling_new_design_from_selection` | 仅用所选实体（或 `ids`）新建设计并保留当前视角；可选的 `remove: true` 会在保存后以单步撤销从当前打开的设计中移除已复制的实体 |
 | `layerling_list_custom_shapes` | 列出服务器和浏览器中的自定义形状 |
 | `layerling_insert_custom_shape` | 把自定义形状插入当前设计，可指定 x/z 位置 |
 | `layerling_delete_custom_shape` | 移除自定义形状；已插入的实体保留 |
 | `layerling_show_workplane` | 隐藏和显示带网格的平台，例如为了拍摄底部图片（仅改变视图） |
 | `layerling_focus_mode` | 开启或关闭专注模式：隐藏标题栏和页脚以留出更多空间（只影响编辑器框架） |
-| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏） |
+| `layerling_view_mode` | 开关预览（隐藏工具栏和面板，保留工作平面）或演示（仅显示模型，全屏）；把一圈旋转保存为视频或动态 GIF；为演示设置单独的背景；在模型旁显示文字；以爆炸图方式把零件拉开 |
 | `layerling_detail_level` | 读取或设置编辑器或草图的细节级别：模型周围绘制多少辅助显示（仅改变视图） |
 | `layerling_set_section_view` | 沿一个平面把视图剖开以便查看内部（仅改变视图，不会真正切开任何东西） |
-| `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的物体 |
+| `layerling_measurements` | 显示或隐藏卷尺的测量，并列出它们及其长度，并像 [[Q]] 一样隐藏或显示所选对象周围的尺寸，并可为其中一个测量输入长度，像点击其数字一样移动其一端的实体 |
 | `layerling_measure_angle` | 像量角器一样测量角度：三点的顶点处、两个平面之间或线相对于坐标轴，并在视图中显示 |
 | `layerling_saved_view` | 把当前视图保存在按键 7、8、9 或 0 下，并可回到该视图，如同 Shift+按键和单独按该键（仅改变视图）；也可设置新设计的起始视图；用 frame 缩放视图，使指定对象或全部可见对象充满视图，如同 F |
 | `layerling_build_plates` | 列出、添加、命名、排序和删除打印板，把对象移到某个打印板并分布到各打印板上，如同打印板栏 |

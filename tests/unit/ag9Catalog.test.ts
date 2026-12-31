@@ -55,7 +55,7 @@ describe("a new shape's fields", () => {
     // stays unset and follows the diameter.
     expect(stored(makeShapeFromAsset(asset("thread")))).toEqual([
       ...start, ...box, "threadRole", "threadHead", "threadHand", "threadProfile", "threadDiameter", "threadPitch", "threadClearance", "threadBoltClearance",
-      "threadAxialClearance", "threadDepth", "threadFlankAngle", "threadHeadHeight", "threadChamfer", "threadChamferBottom", "threadHeadChamfer", "locked", "hidden",
+      "threadAxialClearance", "threadDepth", "threadFlankAngle", "threadQuality", "threadQualityAuto", "threadHeadHeight", "threadChamfer", "threadChamferBottom", "threadHeadChamfer", "locked", "hidden",
     ]);
     // A torus read from a scene gets its tube where a new one has it.
     const torus = stored(sceneShape({ name: "Torus", kind: "torus", color: "#d41721", slotEndRatio: 1 }));

@@ -52,9 +52,12 @@ describe("settings file (Discussion #1407)", () => {
       startInPerspective: true,
       startView: null,
       startWithCornerRuler: false,
+      browserBackLeaves: true,
       startCornerRulerPlace: "origin",
+      cornerRulerColor: "",
       fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
       surfaceTextureDefault: null,
+      presentationBackground: "",
     });
     const parsed = parseSettingsFile(settingsFileText(buildSettingsFile(workspace, "2.0 mm", browser, NOW)));
     expect(parsed).not.toBeNull();
@@ -85,9 +88,12 @@ describe("settings file (Discussion #1407)", () => {
       startInPerspective: true,
       startView: null,
       startWithCornerRuler: false,
+      browserBackLeaves: true,
       startCornerRulerPlace: "origin",
+      cornerRulerColor: "",
       fileBackupSettings: { snapshotMinutes: 10, reminderDays: 7 },
       surfaceTextureDefault: null,
+      presentationBackground: "",
     });
     expect(readBrowserSettings(null).shapeColors).toBe(true);
   });

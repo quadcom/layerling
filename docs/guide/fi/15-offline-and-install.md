@@ -7,7 +7,7 @@ summary: Näin käynnistät layerling-ohjelman tavallisen ohjelman tavoin myös 
 
 layerling voidaan asentaa kuten tavallinen ohjelma. Silloin se saa oman kuvakkeen ja oman ikkunan ilman osoitepalkkia. Ensimmäisen käynnin jälkeen se käynnistyy myös **ilman verkkoyhteyttä**. Suunnitelmasi säilyvät omalla tietokoneellasi. Asentaminen kannattaa: sovellus käynnistyy nopeammin, koska sitä ei tarvitse ladata joka kerta uudelleen, se toimii ilman verkkoyhteyttä ja säästää palvelinta. Et menetä mitään, sillä layerling ilmoittaa silti, kun uusi versio on saatavilla. Tämä myös suojaa suunnitelmiasi: Macin sekä iPhonen ja iPadin Safari tyhjentää sellaisen verkkosivuston tallennetut tiedot, jolla ei ole käyty seitsemään päivään – mutta ei asennetun sovelluksen tietoja.
 
-Ensimmäisellä kerralla layerling tallentaa taustalla paikallisen kopion (noin 100 Mt). Heti kun se on valmis, oikeaan alakulmaan ilmestyy ilmoitus {{ui:offlineReady.title}}. Odota sitä, ennen kuin katkaiset verkkoyhteyden ensimmäisen kerran.
+Ensimmäisellä kerralla layerling tallentaa taustalla paikallisen kopion (noin 100 Mt). Heti kun se on valmis, oikeaan alakulmaan ilmestyy ilmoitus {{ui:offlineReady.title}}. Odota sitä, ennen kuin katkaiset verkkoyhteyden ensimmäisen kerran. Käyttöliittymän kielistä offline-kopiossa ovat englanti ja täällä käyttämäsi kielet; valitse muu kieli kerran verkkoyhteyden aikana, niin sekin toimii ilman yhteyttä.
 
 Aloitussivulla näkyy vihje, jossa on painike {{ui:installHint.install}}, jos selaimesi tukee asentamista. Muussa tapauksessa:
 
@@ -22,7 +22,7 @@ Tietokoneella Chromeen tai Edgeen asennettu layerling rekisteröityy myös ohjel
 
 ## Päivitykset
 
-Kun uudempi versio on saatavilla, layerling näyttää siitä ilmoituksen aloitussivulla. Linkin {{ui:dashboard.updateBannerLink}} kautta voit lukea, mikä on muuttunut. Versionumero näkyy oikeassa alakulmassa. Kun lataat sivun uudelleen, käytössäsi on uusi versio.
+Kun uudempi versio on saatavilla, layerling näyttää siitä ilmoituksen aloitussivulla. Linkin {{ui:dashboard.updateBannerLink}} kautta voit lukea, mikä on muuttunut. Versionumero näkyy oikeassa alakulmassa. Sivustolla layerling.com käytössäsi on uusi versio, kun lataat sivun uudelleen. Omalla tietokoneellasi pyörivä kopio näyttää sen sijaan linkin {{ui:dashboard.updateBannerLocalLink}}: sulje ”layerling server” -ikkuna ja käynnistä layerling uudelleen ”Start layerling” -pikakuvakkeella, niin se hakee päivityksen itse.
 
 Sivustolla layerling.com ja muilla verkkopalvelimilla avoinna oleva sivu huomaa päivityksen itsestään. Se kysyy palvelimelta versiota silloin tällöin, kun palaat välilehdelle, sekä heti, jos jokin sen tarvitsema ohjelmatiedosto on kadonnut. Jos sillä välin on asennettu jotakin uutta, oikeaan alakulmaan ilmestyvä kortti kertoo siitä ja luettelee uudet asiat. Painike {{ui:newVersion.reload}} tallentaa ensin avoinna olevan suunnitelmasi selaimeen ja lataa sitten sivun uudelleen; suunnitelma palautuu juuri sellaisena kuin sen jätit. Painike {{ui:newVersion.later}} piilottaa kortin 15 minuutiksi. Lataa sivu pian uudelleen: vanhaan versioon jäänyt sivu saattaa ladata uuden version osia, jotka eivät sovi yhteen sen kanssa. Sama kortti ilmestyy myös silloin, kun näin on jo päässyt käymään: CAD-taustaprosessit, jotka latautuvat vasta kun niitä ensimmäisen kerran tarvitaan, kertovat mistä koontiversiosta ne ovat peräisin – ja jos se ei ole sivun oma päivityksen jälkeen tai vanhemman version tallennetun kopion vuoksi, kortti pyytää lataamaan sivun uudelleen, ennen kuin osapuolet ymmärtävät toisiaan väärin.
 

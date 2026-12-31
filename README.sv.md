@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Enkel 3D-CAD för 3D-utskrift</h3>
         <p align="right">
-          Lägg ut en form, skär ett hål, runda en kant, skriv ut. Direkt i webbläsaren, utan konto och utan CAD-förkunskaper.
+          CAD du kan se: du bygger direkt med kroppar, utan förkunskaper, och resultatet är ändå exakt. I webbläsaren, utan konto.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="Kan styras av AI" src="https://img.shields.io/badge/AI--styrd-MCP--server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <strong>Svenska</strong> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling i webbläsaren">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sex saker gjorda i layerling: Gridfinity-lådor, en Raspberry Pi-kapsling med lock, ett kugghjul med en skruv och en fjäder, byggklossar med en figur, ett tegelhus och två vaser">
 </p>
 
-<p align="center"><em>layerling i webbläsaren</em></p>
+<p align="center"><em>Allt detta är gjort i layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/handbok/index.html"><strong>Användarhandbok</strong></a>, steg för steg och med bilder</p>
+<p align="center"><a href="https://layerling.com/guide/sv/index.html"><strong>Användarhandbok</strong></a>, steg för steg och med bilder</p>
 
 ## Vem det är till för
 
-Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling fungerar som Tinkercad – former på en platta, hål, gruppera, exportera – och fortsätter där Tinkercad slutar: avrundningar, gängor, skisser, urgröpning, delning och exakt CAD-geometri hela vägen in i en STEP-fil.
+Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling är lätt att lära sig, även om du aldrig har använt ett CAD-program. Du börjar inte med en platt ritning och en lista med villkor: du ställer kroppar på en platta, sätter ihop dem, skär hål och ser din del växa fram framför dig.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="Från block till låda i fyra steg: ett block, rundade hörn, urgröpt med fack, ett lock med text">
+</p>
+
+Du börjar sällan från noll: gängor, lock, kapslingsdelar, Gridfinity-lådor, byggklossar och mycket mer finns redan, du ställer bara in dina mått. För allt annat finns skisser, avrundningar och urgröpning. Geometrin förblir exakt, och du kan exportera den som STEP. Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Så förblir det enkelt.
 
 Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och börja bygga. Dina designer stannar i din egen webbläsare – eller, om du kör en egen kopia, på din egen server.
 
+Du kan också **köra det själv**: installera det som en app (då startar det utan internet), eller kör din egen kopia på Windows, en NAS eller en hemmaserver – se [Komma igång](#komma-igång).
+
 ## Vad du kan göra
 
-- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
-- **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt och ändra eller ta bort den senare. Geometrin förblir exakt.
-- **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, adapter, snitt.
-- **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
-- **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
+- **Klart att använda** – över hundra former och verktyg, alla i dina mått:
+  - **Förvaring:** Gridfinity-lådor och bottenplattor, krokar, lådor och muggar för hålskivor med avlånga hål, openGrid, French cleat, verktygsinsatser från ett foto.
+  - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, stegmotorer, skruvtorn, snäpplås, lock, hålmönster.
+  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, lager, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
+  - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.
+  - **Modellbygge:** dörrar, fönster, tak, trappor och tegelmurar.
+  - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ädelstenar, ytstrukturer, namnskyltar, QR-koder, punktskrift.
+- **Börja med enkla former** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
+- **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt eller med två olika mått, lägg en profillist längs den och ändra eller ta bort den senare. Geometrin förblir exakt.
+- **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.
+- **Delar som passar ihop** – gängor (metriska, UNC/UNF/UNEF/8-UN, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2/HTD/T5/AT5-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
-- **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF.
-- **Ditt sätt att arbeta** – 27 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
+- **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF. Spara ett varv av din modell som video eller animerad GIF att visa upp.
+- **Ditt sätt att arbeta** – 28 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
 
-**[Allt layerling kan göra](https://layerling.com/handbok/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
+**[Allt layerling kan göra](https://layerling.com/guide/sv/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
 
 > **En AI kan bygga tillsammans med dig.** layerling skickar med en MCP-server: Claude, Codex, Antigravity och andra AI-klienter ser din öppna
 > redigerare och bygger i den medan du tittar på – lägger till former, ändrar mått, rundar kanter, läser av scenen. Det körs på en kopia
@@ -59,8 +73,6 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 ### Kommer du från Tinkercad?
 
 Du känner igen allt: plattan, solider och hål, gruppera och dela upp grupp, bunta ihop (Ctrl+B), Alt-dra för en kopia, att sätta ner former på ytor som med Cruise – och ett klick i inställningarna får även arbetsytan att se ut som Tinkercad. Det layerling lägger till står uppräknat ovan.
-
-Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Och du kan **köra det själv**: installera det som en app (då startar det utan internet), eller kör din egen kopia på Windows, en NAS eller en hemmaserver – se [Komma igång](#komma-igång).
 
 ### Videor
 
@@ -113,8 +125,8 @@ Om din genväg skapades av en äldre version av skriptet kör du enradskommandot
 Föredrar du att göra det för hand? Öppna PowerShell och kör:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 och öppna sedan `http://127.0.0.1:3000/` själv. `Ctrl+C` i det fönstret stoppar servern i båda fallen.
@@ -154,7 +166,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` visar vilken version containern faktiskt kör. Om du monterade en mapp för serverlagring lägger du till samma `-v`-flagga igen.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` visar vilken version containern faktiskt kör. Om du monterade en mapp för serverlagring lägger du till samma `-v`-flagga igen.
 
 Om du vill bygga avbildningen själv i stället använder du de medföljande filerna [`Dockerfile`](docker/Dockerfile) och [`compose.yml`](docker/compose.yml):
 
@@ -179,7 +191,7 @@ Vardagskommandon:
 
 **Appinstallation och offlineanvändning kräver https och den statiska exporten.** En webbläsare installerar en app och behåller den för offlineanvändning enbart på `https://` eller på `localhost`; på en vanlig `http://192.168.x.x:3000`-adress erbjuder den ingetdera (layerling döljer sitt installationstips där). Även med https skrivs offlinefilerna (`sw.js`) bara ut i den statiska exporten (se [Statisk hosting: vanliga filer på en webbserver](#statisk-hosting-vanliga-filer-på-en-webbserver)), inte i den här avbildningen som kör serverversionen. För installation och offlineanvändning i ett nätverk levererar du den statiska exporten över https; för en https-adress framför containern använder du en omvänd proxy som Caddy eller nginx med ett certifikat (till exempel från mkcert).
 
-Avbildningen kör `node apps/web/server.js` i produktionsläge, så MCP-bryggan är avstängd där om du inte slår på den (se [Låta en AI-klient nå en kopia på en NAS eller server](#låta-en-ai-klient-nå-en-kopia-på-en-nas-eller-server)). För att erbjuda en delad projektmapp monterar du en skrivbar katalog och sätter `LAYERLING_SHARED_PROJECTS_DIR` i `compose.yml` till sökvägen inne i containern där den är monterad, till exempel `./shared-projects:/shared-projects` med `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (se [Delade designer i ett nätverk](#delade-designer-i-ett-nätverk)). Containern körs som användaren med nummer 999, så den användaren måste ha rätt att skriva i mappen: `sudo chown 999:999 ./shared-projects`, eller lägg till `user: "1000:1000"` på tjänsten (dina egna användar- och gruppnummer; `id -u` och `id -g` visar dem) så att containern körs som du. Utan det visas mappen på startsidan men ingenting kan sparas där. Efter en ändring kör du `docker compose up -d`: `docker compose restart` behåller den gamla inställningen. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` visar vilken som används.
+Avbildningen kör `node apps/web/server.js` i produktionsläge, så MCP-bryggan är avstängd där om du inte slår på den (se [Låta en AI-klient nå en kopia på en NAS eller server](#låta-en-ai-klient-nå-en-kopia-på-en-nas-eller-server)). För att erbjuda en delad projektmapp monterar du en skrivbar katalog och sätter `LAYERLING_SHARED_PROJECTS_DIR` i `compose.yml` till sökvägen inne i containern där den är monterad, till exempel `./shared-projects:/shared-projects` med `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (relativa sökvägar i `docker/compose.yml` utgår från `compose.yml`, så `./shared-projects` betyder `docker/shared-projects` i en klonad mapp; se [Delade designer i ett nätverk](#delade-designer-i-ett-nätverk)). Containern körs som användaren med nummer 999, så den användaren måste ha rätt att skriva i mappen: `sudo chown 999:999 docker/shared-projects`, eller lägg till `user: "1000:1000"` på tjänsten (dina egna användar- och gruppnummer; `id -u` och `id -g` visar dem) så att containern körs som du. Utan det visas mappen på startsidan men ingenting kan sparas där. Efter en ändring kör du `docker compose -f docker/compose.yml up -d`: `docker compose -f docker/compose.yml restart` behåller den gamla inställningen. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` visar vilken som används.
 
 För att lägga varje design i den mappen och ingen i webbläsaren finns en komplett guide på engelska och tyska med en egen compose-fil och ett uppdateringsskript som kontrollerar konfigurationen, säkerhetskopierar mappen och rullar tillbaka en misslyckad uppdatering: [docs/docker](docs/docker/README.md), skriven av Jürgen Keller. Med `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` hamnar allt som skapar en design i servermappen: rutan, att öppna eller importera en fil, att återställa en säkerhetskopia (med dess mappar), att duplicera och ett tillstånd hämtat från historiken, och Ny mapp på startsidan skapar en servermapp.
 
@@ -221,7 +233,7 @@ LAYERLING_EDITOR_PROFILE="$(cat docs/examples/editor-profile.json)" npm run dev
 
 - `version` måste vara `1`. Ett valfritt `base` med `simple` eller `full` väljer den layouten för den här sidan, före webbläsarens val och Node-serverns standardvärde. Utelämna det för att behålla den vanliga lägesväxlaren.
 - Sätt `enlargeInSimpleMode: false` för att använda samma storlek på verktygsfält, formmeny och kontroller som i fullständigt läge. Webbläsarens val av storlek på verktygsfältet gäller fortfarande.
-- Under `tools` skriver `visible: true` eller `false` över layouten för verktyg i delarna urklipp, historik, kombinera, ändra och ordna i 3D-verktygsfältet, liksom `import`. Använd verktygets ID (`data-layerling-tool`-attributet på vanliga knappar i verktygsfältet). Inställningarna för verktygsfältet kan fortfarande dölja eller ändra ordningen på verktygen som finns i den aktiva profilen. Ett synligt verktyg behöver fortfarande sin vanliga markering. Okända poster har ingen verkan.
+- Under `tools` skriver `visible: true` eller `false` över layouten för verktyg i delarna urklipp, historik, kombinera, ändra, ordna och utskrift i 3D-verktygsfältet, liksom `import`. Använd verktygets ID (`data-layerling-tool`-attributet på vanliga knappar i verktygsfältet). Inställningarna för verktygsfältet kan fortfarande dölja eller ändra ordningen på verktygen som finns i den aktiva profilen. Ett synligt verktyg behöver fortfarande sin vanliga markering. Okända poster har ingen verkan.
 - Under `tools.fillet.options` är `amount.default` en radie i millimeter. En giltig ihågkommen radie har företräde, och verktygets eget startvärde används när ingetdera får plats på kroppen. `onlyVisibleEdges` tar emot `visible`, en boolesk `default` och `locked`. En låsning kräver en `default` och har företräde framför det ihågkomna värdet.
 - Profiler påverkar verktygsfältet och de anslutna dialogalternativen. Snabbmenyer, kortkommandon, former och kameran behåller sitt vanliga beteende. Använd värdens behörighetskontroll för åtkomst till projekt.
 
@@ -239,7 +251,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 Startsidan visar då designerna i två flikar, **Server** för den delade mappen och **Webbläsare** för den här webbläsarens designer. Med fliken Server öppen startar **Skapa ny 3D-design** en design i den servermapp du befinner dig i, **Ny mapp** skapar en undermapp, och en sökvägsrad under flikarna visar var du är och leder tillbaka ut. Designer flyttas genom att dras till en mapp eller till ett steg i sökvägsraden – eller via **Flytta till …** i sin meny. En design från webbläsaren hamnar på servern genom att dra dess kort till fliken Server, eller med **Lägg på servern** i dess meny; en mapp flyttas på samma sätt, med allt innehåll i sig, och förblir en mapp på servern. Vägen tillbaka är **Lägg i den här webbläsaren** i menyn för en serverdesign, eller genom att dra dess kort till fliken Webbläsare: designen finns då bara i den här webbläsaren och lämnar servermappen, även för alla andra.
 
-Två knappar på startsidan sparar besväret att flytta designer en i taget: **Lägg alla på servern** flyttar alla designer från den här webbläsaren till servermappen på en gång, i samma mappar, och bocken **Nya designer på servern** gör att varje ny design börjar i servermappen så att den sparas där från första ändringen. En design vars namn redan är upptaget på servern stannar i webbläsaren.
+Två knappar på startsidan sparar besväret att flytta designer en i taget: **Lägg alla på servern** flyttar alla designer från den här webbläsaren till servermappen på en gång, i samma mappar, och bocken **Nya designer på servern** gör att varje ny design börjar i servermappen så att den sparas där från första ändringen. Med **Lägg alla på servern** stannar en design vars namn redan är upptaget på servern i webbläsaren; en ny design får ett namn som fortfarande är ledigt.
 
 Sökrutan längst upp söker i hela servermappen, inte bara i den du står i. Varje träff visar vilken mapp den ligger i, och den mappen är en knapp: ett klick och du är där, med sökningen rensad. Mappar hittas på namn också. Medan du söker visar serverrutan på startsidan hur många träffar som väntar där borta.
 
@@ -257,6 +269,8 @@ Att öppna en design från servern ger dig en privat lokal arbetskopia. När du 
 
 Bakom en autentiserande omvänd proxy (som Authelia, oauth2-proxy, Cloudflare Access eller HTTP Basic Auth) sätter du `LAYERLING_USER_HEADER` till den header din proxy skickar (t.ex. `LAYERLING_USER_HEADER=X-Forwarded-Email` eller i Apache `SetEnv LAYERLING_USER_HEADER Remote-User`) för att isolera varje användares designer i `.users/<användare>/`. Detta är bara säkert när layerling enbart går att nå genom proxyn, så att ingen kan skicka godtyckliga headers direkt till servern.
 
+Enkla inloggningsnamn (`a-z`, `0-9`, `_.-`, upp till 80 tecken) och vanliga e-postadresser (`<lokal>@<domän>`, lagrade som `<lokal>_at_<domän>`) behåller sitt mappnamn oförändrat. Namn med andra tecken (som å, ä, ö, icke-latinska tecken, `+` eller avslutande punkter), Windows-enhetsnamn eller namn över 80 tecken får `<läsbar-del>~<kontrollsumma>` (eller `user~<kontrollsumma>` om inga ASCII-tecken återstår) så att olika namn aldrig delar mapp, och `LAYERLING_TEACHERS` jämför det fullständiga inloggningsnamnet. Efter en uppdatering flyttas eller tas befintliga mappar under ett tidigare kort namn aldrig bort automatiskt; första gången en sådan användare loggar in skapar servern den nya mappen och loggar en rad som anger både `.users/<gammal>` och `.users/<ny>`. Kontrollera vem som äger den tidigare mappen, ta bort den tomma mappen `.users/<ny>` och byt namn på `.users/<gammal>` till `.users/<ny>` (eller flytta filerna till `.users/<ny>`).
+
 #### Utan Node: mappen `store`
 
 En installation som levereras som statisk export – vanliga filer på en webbserver – kan inte skriva någonting på egen hand. För det fallet följer `store.php` med exporten. Skapa en mapp med namnet `store` bredvid `index.html` som webbservern får skriva till, så erbjuder layerling samma delade lagring som ovan, med mappar och allt. Utan mappen förblir funktionen osynlig, och snabbguiden i redigeraren förklarar hur du slår på den. Webbservern behöver PHP.
@@ -273,11 +287,11 @@ En sak att komma ihåg vid driftsättning: om du speglar exporten med en flagga 
 
 ### Skolor och klassrum
 
-För klasser, workshops och makerspaces kombineras alternativen ovan till en komplett självhostad klassrumsmiljö (se även [Använda layerling i skolor och klassrum](https://layerling.com/handbok/offline-and-install.html#using-layerling-in-schools-and-classes) i handboken):
+För klasser, workshops och makerspaces kombineras alternativen ovan till en komplett självhostad klassrumsmiljö (se även [Använda layerling i skolor och klassrum](https://layerling.com/guide/sv/offline-and-install.html#using-layerling-in-schools-and-classes) i handboken):
 
 - **Fokuserat gränssnitt och vy i Tinkercad-stil:** Sätt `LAYERLING_SIMPLE_MODE=always` (eller öppna `?mode=simple`) för ett avskalat verktygsfält med större knappar och inga externa länkar, eller använd `LAYERLING_EDITOR_PROFILE` ([Redigerarprofiler](#redigerarprofiler)) för att välja exakt vilka verktyg i verktygsfältet och vilka standardvärden som ska gälla per klass. I inställningarna matchar **Klassiskt utseende** Tinkercads rutnät, kantlinjer och ljus ovanifrån, och **Markera före flytt** förhindrar att delar dras iväg av misstag.
 - **Central lagring i stället för lokala webbläsardata:** Montera `LAYERLING_SHARED_PROJECTS_DIR` och sätt `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) så att varje design sparas som en `.lyl`-fil på skolans eller molnets server i stället för i enskilda webbläsare i datasalen.
-- **Startuppgifter och halvfärdiga designer:** Lägg en påbörjad `.lyl`-fil – med fästa **Anteckningar** på arbetsplanet eller kropparna och arbetsblad som **Bilagor** (`.md`, `.txt`, bilder eller PDF) – i en delad mapp så att eleverna väljer **Öppna en kopia**, eller dela ut `.lyl`-filen direkt.
+- **Startuppgifter och halvfärdiga designer:** Lägg en påbörjad `.lyl`-fil – med fästa **Anteckningar** på arbetsytan eller kropparna och arbetsblad som **Bilagor** (`.md`, `.txt`, bilder eller PDF) – i en delad mapp så att eleverna väljer **Öppna en kopia**, eller dela ut `.lyl`-filen direkt.
 - **Mappar per elev och åtkomst för läraren:** I ett betrott klassrumsnätverk låter undermappar per klass eller elev läraren öppna vilken design som helst från startsidan. För individuell elevinloggning placerar du en autentiserande omvänd proxy (HTTP Basic Auth eller skolans SSO, exempelvis Authelia, oauth2-proxy eller Cloudflare Access) framför layerling och sätter `LAYERLING_USER_HEADER`: varje elev ser bara sin egen mapp `.users/<user>/`, medan läraren kan granska, förbereda med startfiler eller öppna valfri `.users/<user>/*.lyl`-fil på servern. Inbyggda klasskoder, egna elevkonton inne i själva layerling och LMS-checklistor för övningar ingår inte.
 - **Åtkomst för lärare:** Ange lärarnas inloggningsnamn i `LAYERLING_TEACHERS`, åtskilda med kommatecken (till exempel `LAYERLING_TEACHERS=larare@skola.se`). Deras serverflik visar då en mapp **Elever** med alla elevers mappar, endast för läsning: när en elevs design öppnas skapas en kopia i lärarens egen mapp, och elevens fil förblir som den är.
 - **Ett klassverktyg runt layerling:** En sida som bäddar in din kopia i en `<iframe>` kan öppna en design för den inloggade användaren och få reda på när en har sparats, om du anger dess ursprung i `LAYERLING_EMBED_HOST_ORIGINS` (till exempel `LAYERLING_EMBED_HOST_ORIGINS=https://klass.example.org`, flera åtskilda med kommatecken). Avstängt när det är tomt; se [`docs/EMBEDDING.md`](docs/EMBEDDING.md).
@@ -422,7 +436,7 @@ Grok Build, xAI:s kommandoradsverktyg (`grok`), läser också projektets `.mcp.j
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -489,6 +503,6 @@ Copyright (C) 2026 SketchForge contributors.
 
 layerling är en modifierad version av SketchForge-3D och är licensierat under **GNU Affero General Public License v3.0 only** (`AGPL-3.0-only`) – samma licens som originalet. Se [LICENSE](LICENSE).
 
-Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **Source**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
+Om du modifierar layerling och låter människor använda den modifierade versionen över ett nätverk kräver avsnitt 13 i licensen att du erbjuder dem motsvarande källkod. Startsidan har en **GitHub**-länk för just detta: sätt `NEXT_PUBLIC_SOURCE_CODE_URL` vid byggtillfället till den publika URL:en för källkoden som ditt bygge kom ifrån.
 
 Översättningen till engelsk punktskrift grad 2 (UEB) använder [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (byggt oförändrat till WebAssembly i `apps/web/public/liblouis/`), licensierat under **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; se `apps/web/public/liblouis/COPYING.LESSER`).

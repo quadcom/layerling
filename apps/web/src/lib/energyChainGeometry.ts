@@ -2,6 +2,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import type { CadModifierEnergyChainPart, ChainFigure, ChainSolidPrim } from "@/lib/cadModifierTypes";
 import { CHAIN_SLABS, energyChainSpiral, type EnergyChainSpec } from "@/lib/energyChain";
 import { chainPieceFigures, chainPiecePrims, movedFigure, type ChainPieceFigures, type ChainPieceKind } from "@/lib/energyChainShapes";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /*
  * The energy chain's solids in the print frame (x along the chain, y across its height, z across its width, 0 on
@@ -31,13 +32,16 @@ class Scope {
 }
 
 /** A figure as the 2D kernel's cross-section, its arcs drawn a point every ARC_STEP degrees. */
-function crossSectionOf(runtime: ManifoldToplevel, scope: Scope, figure: ChainFigure): CrossSection {
+function crossSectionOf(runtime: ManifoldToplevel, scope: Scope, figure: ChainFigure, memo: Map<ChainFigure, CrossSection>): CrossSection {
+  const cached = memo.get(figure);
+  if (cached) return cached;
   const { CrossSection } = runtime;
   const k = <T extends { delete(): void }>(value: T) => scope.keep(value);
   const empty = () => {
     const square = k(CrossSection.square([1, 1]));
     return k(square.subtract(square));
   };
+  let result: CrossSection;
   switch (figure.kind) {
     case "outline": {
       // In the kernel's plane z is -y.
@@ -57,20 +61,26 @@ function crossSectionOf(runtime: ManifoldToplevel, scope: Scope, figure: ChainFi
       if (Math.hypot(points[0][0] - points[points.length - 1][0], points[0][1] - points[points.length - 1][1]) < 1e-9) points.pop();
       const area = points.reduce((sum, [x, y], i) => sum + x * points[(i + 1) % points.length][1] - points[(i + 1) % points.length][0] * y, 0);
       if (area < 0) points.reverse();
-      return k(new CrossSection([points], "Positive"));
+      result = k(new CrossSection([points], "Positive"));
+      break;
     }
     case "union": {
-      const parts = figure.of.map((part) => crossSectionOf(runtime, scope, part)).filter((part) => !part.isEmpty());
-      return parts.length ? k(CrossSection.union(parts)) : empty();
+      const parts = figure.of.map((part) => crossSectionOf(runtime, scope, part, memo)).filter((part) => !part.isEmpty());
+      result = parts.length ? k(CrossSection.union(parts)) : empty();
+      break;
     }
     case "common":
-      return figure.of.map((part) => crossSectionOf(runtime, scope, part)).reduce((a, b) => k(a.intersect(b)));
+      result = figure.of.map((part) => crossSectionOf(runtime, scope, part, memo)).reduce((a, b) => k(a.intersect(b)));
+      break;
     case "cut": {
-      const from = crossSectionOf(runtime, scope, figure.from);
-      const minus = figure.minus.map((part) => crossSectionOf(runtime, scope, part)).filter((part) => !part.isEmpty());
-      return minus.length ? k(from.subtract(k(CrossSection.union(minus)))) : from;
+      const from = crossSectionOf(runtime, scope, figure.from, memo);
+      const minus = figure.minus.map((part) => crossSectionOf(runtime, scope, part, memo)).filter((part) => !part.isEmpty());
+      result = minus.length ? k(from.subtract(k(CrossSection.union(minus)))) : from;
+      break;
     }
   }
+  memo.set(figure, result);
+  return result;
 }
 
 /** A pin standing along z from z0 to z1, its free end at z1 (`tip` +1) or z0 (-1): chamfered all round, cut flat on its front (+x) at the spec's angle to the plate's face. */
@@ -106,10 +116,11 @@ function primSolid(runtime: ManifoldToplevel, scope: Scope, prim: ChainSolidPrim
 
 /** The slabs' figures pushed up one onto another. */
 function extrude(runtime: ManifoldToplevel, scope: Scope, spec: EnergyChainSpec, figures: ChainPieceFigures): Manifold {
+  const memo = new Map<ChainFigure, CrossSection>();
   const solids = CHAIN_SLABS.map((slab) => {
     const [z0, z1] = spec.z[slab];
     // Sampled arcs leave hairline slivers where a fillet meets its edges; only real areas stay.
-    const pieces = scope.keep(crossSectionOf(runtime, scope, figures[slab])).decompose().map((part) => scope.keep(part)).filter((part) => part.area() > 1e-3);
+    const pieces = scope.keep(crossSectionOf(runtime, scope, figures[slab], memo)).decompose().map((part) => scope.keep(part)).filter((part) => part.area() > 1e-3);
     if (!pieces.length) return null;
     const section = scope.keep(runtime.CrossSection.compose(pieces));
     // Each slab reaches a micrometre into the one below it, so touching slabs always fuse.
@@ -160,17 +171,32 @@ export type ChainPieces = {
   exact: Record<ChainPieceKind, Omit<CadModifierEnergyChainPart, "key" | "transform" | "expected">>;
 };
 
+const RESOLVED_CACHE_SIZE = 6;
+const RESOLVED_CACHE_BYTES = 96 * 1024 * 1024;
 const resolved = new Map<string, ChainPieces>();
+
+export function clearEnergyChainGeometryCache() {
+  resolved.clear();
+}
+registerSessionCacheCleanup(clearEnergyChainGeometryCache);
+
+function chainPiecesBytes(pieces: ChainPieces) {
+  return pieces.meshes.link.byteLength + pieces.meshes.start.byteLength + pieces.meshes.end.byteLength + pieces.meshes.door.byteLength;
+}
 
 /** The pieces of this spec now, made already or made here with the runtime given; null when neither (the 2D kernel not loaded yet). */
 export function energyChainPiecesNow(runtime: ManifoldToplevel | null, spec: EnergyChainSpec, windows: boolean): ChainPieces | null {
   const key = JSON.stringify([spec, windows]);
   const known = resolved.get(key);
-  if (known) return known;
+  if (known) {
+    resolved.delete(key);
+    resolved.set(key, known);
+    return known;
+  }
   if (!runtime) return null;
   const pieces = buildPieces(runtime, spec, windows);
   resolved.set(key, pieces);
-  if (resolved.size > 6) resolved.delete(resolved.keys().next().value!);
+  trimByteLru(resolved, RESOLVED_CACHE_SIZE, RESOLVED_CACHE_BYTES, chainPiecesBytes);
   return pieces;
 }
 

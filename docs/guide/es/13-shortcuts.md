@@ -39,11 +39,14 @@ Cualquier comando de la búsqueda de comandos puede ir en una tecla tuya: una he
 Una tecla que el editor ya usa, una que el navegador guarda para sí (como [[Ctrl]]+[[W]]) o una de tus propias teclas se rechaza, y la ventana dice para qué sirve. Haz clic en una tecla de la lista para cambiarla, en la X de al lado para quitarla, o en {{ui:customKeys.removeAll}} para empezar de nuevo.
 
 - La tecla ejecuta el comando igual que la búsqueda de comandos. Si ahora no puede ejecutarse, casi siempre porque no hay nada seleccionado, la barra de estado lo dice.
+- Para un panel de control con diales o para teclas de macro hay pasos pequeños como comandos: escribe «girar», «mover» o «vista». Giran la selección alrededor de X, Y o Z 1° o 45° desde su posición actual, la mueven un paso de cuadrícula a lo largo de un eje, o giran y desplazan la vista mientras la selección se mantiene. Una pulsación es un paso.
 - Tus teclas aparecen junto a sus comandos en la búsqueda de comandos y en la lista impresa.
 - Se quedan en este navegador, como el tema. Una tecla para una herramienta de boceto funciona en el modo Boceto, una para el editor 3D fuera de él.
 - Mientras escribes en un campo, tus teclas no estorban, como todas las demás.
 
 ## Ayuda interactiva
+
+= Haz clic en cualquier botón, campo o tirador para ver una breve explicación y abrir su sección en la guía ([[Mayús]]+[[F1]]).
 
 ¿No encuentras dónde se explica un botón o un campo? Deja que el programa te lleve. Haz clic en el signo de interrogación del grupo {{ui:editor.group.help}} o pulsa [[Mayús]]+[[F1]]. El puntero se convierte en un signo de interrogación, y lo que tenga debajo se marca con un contorno.
 
@@ -52,6 +55,7 @@ Una tecla que el editor ya usa, una que el navegador guarda para sí (como [[Ctr
 - {{ui:interactiveHelp.open}} abre la guía por esa sección en una pestaña nueva. Allí la sección aparece enmarcada en color, desde su título hasta su final, para que veas dónde empieza y dónde termina.
 - Si la guía no dice nada del elemento, la ventana te lo indica y te ofrece {{ui:interactiveHelp.search}}.
 - [[Esc]], o volver a hacer clic en el signo de interrogación, sale de este modo. En una pantalla táctil no se puede pasar el ratón por encima: al tocar un elemento, la ventana se abre directamente.
+- La ventana {{ui:whatsNew.footerLink}} sigue funcionando como siempre mientras el modo está activo: puedes desplazarte por ella, abrir sus enlaces y cerrarla. [[Esc]] cierra primero esa ventana y solo después sale del modo.
 
 La ventana se mueve desde su barra de título, como las demás. El programa encuentra la sección por el nombre del elemento (el texto de un botón, el nombre de un campo), porque esta guía escribe cada botón tal como se llama en el programa. Lo busca con el mismo buscador que el cuadro de la parte superior de cada página de la guía, en el idioma que estés usando, y todo funciona dentro de tu navegador.
 

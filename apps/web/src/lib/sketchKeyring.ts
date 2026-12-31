@@ -1,6 +1,7 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { orderedCadSketchPaths, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { sampledPath, strokedSketchProfile, type Keep } from "@/lib/sketchStroke";
+import { builtSketchStroke, sampledPath, strokedSketchProfile, type Keep } from "@/lib/sketchStroke";
 import { freeKeyringCenter, freeKeyringExtent, freeKeyringStrip, isFreeKeyring, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, normalizeFreeKeyring, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
 import type { FreeKeyring, SketchKeyring, SketchProfile, TextKeyringSide } from "@/types/layerling";
 
@@ -146,7 +147,7 @@ export function keyringSketchProfile(runtime: ManifoldToplevel, profile: SketchP
       if (!stroked) return null;
       // Only a "Wider" line fills what it closes (#215); a frame drawn inside, centred or outside keeps its inner wall,
       // as the sketch is built without a hole (sketchStroke.ts, editorSketchCad.ts; round 35, 5.3).
-      outline = plain.silhouette && plain.stroke.align === "grow" ? silhouetteSketchProfile(stroked) : stroked;
+      outline = plain.silhouette && builtSketchStroke(plain)?.align === "grow" ? silhouetteSketchProfile(stroked) : stroked;
     }
     const loops = orderedCadSketchPaths(outline).filter((path) => path.closed).map(sampledPath).filter((loop) => loop.length >= 3);
     if (!loops.length) return null;
@@ -180,7 +181,7 @@ export function keyringSketchProfile(runtime: ManifoldToplevel, profile: SketchP
     if (holed.isEmpty() || holed.area() <= 1e-9) return null;
     polygons = holed.toPolygons();
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
   const points: SketchProfile["points"] = [];
   const segments: SketchProfile["segments"] = [];

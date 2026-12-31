@@ -1,45 +1,68 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import { OcctKernel, type OcctModuleFactory, type ShapeHandle } from "occt-wasm";
 import { CAD_MODIFIER_RUNTIME_BASE } from "@/lib/cadModifierRuntime";
 import { announceKernel } from "@/lib/cadKernelGate";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
 import { buildRevolvedSketchSolid } from "@/lib/cadSketchRevolve";
 import { buildStrokedSketchSolid, chamferTopEdges } from "@/lib/cadSketchStroke";
 import { buildSweptSketchSolid } from "@/lib/cadSketchSweep";
 import { buildSketchLoftSolid } from "@/lib/cadSketchLoft";
 import { buildInsetSketchSolid } from "@/lib/cadSketchInset";
-import { pathWire } from "@/lib/sketchCadWire";
+import { cableTagSolid } from "@/lib/tagCableOffset";
 import { buildMessage } from "@/lib/buildStamp";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildRequest, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
 
-/** Past this many edges in a sketch's outlines the kernel's validity check is skipped (it takes seconds to minutes there). */
-const LARGE_SKETCH_EDGES = 1500;
-
 let kernelPromise: Promise<OcctKernel> | null = null;
+let occtModuleFactory: OcctModuleFactory | null = null;
+let occtModuleAttempt = 0;
 
 function kernel() {
   // Without WebAssembly SIMD the kernel cannot even compile; say so instead of failing inside it (#350).
   assertCadKernelRunnable();
-  const moduleUrl = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.js`;
+  if (kernelPromise) return kernelPromise;
+  const baseUrl = `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.js`;
+  // A failed dynamic import(url) stays poisoned in the worker's module map for that exact URL; appending ?retry=N
+  // forces a fresh fetch while the service worker still matches on url.pathname.
+  const moduleUrl = occtModuleAttempt > 0 ? `${baseUrl}?retry=${occtModuleAttempt}` : baseUrl;
+  const loadFactory = occtModuleFactory
+    ? Promise.resolve(occtModuleFactory)
+    : import(/* webpackIgnore: true */ moduleUrl).then(
+        (imported: { default: OcctModuleFactory }) => {
+          occtModuleFactory = imported.default;
+          return imported.default;
+        },
+        (error) => {
+          occtModuleAttempt += 1;
+          throw error;
+        },
+      );
   // Drop a rejected attempt so a transient failure (e.g. a network blip
   // fetching the 22 MB wasm) can be retried on the next call instead of
   // poisoning sketch-to-3D for the rest of the session - same fix as
   // brepKernel.ts's loadBrepWithOcct.
   // The page starts the clock for its requests only once this says the kernel is loaded (#1612).
-  kernelPromise ??= announceKernel(import(/* webpackIgnore: true */ moduleUrl)
-    .then((imported: { default: OcctModuleFactory }) => OcctKernel.init({
-      createModule: imported.default,
+  kernelPromise = announceKernel(loadFactory
+    .then((createModule) => OcctKernel.init({
+      createModule,
       wasm: `${CAD_MODIFIER_RUNTIME_BASE}/occt-wasm.wasm`,
     }))
     .catch((error) => {
       kernelPromise = null;
+      // The script came, its occt-wasm.wasm did not (e.g. a server update in between): fetch both anew next time.
+      if (occtModuleFactory && isProgramLoadError(error)) {
+        occtModuleFactory = null;
+        occtModuleAttempt += 1;
+      }
       throw error;
     }), (message) => self.postMessage(message));
   return kernelPromise;
@@ -77,7 +100,7 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
     }
     let result: ShapeHandle;
     if (request.loft) {
-      result = buildSketchLoftSolid(cad, request.loft.bottom, request.loft.top);
+      result = buildSketchLoftSolid(cad, request.loft.sections, request.loft.smooth);
     } else if (request.revolve) {
       result = buildRevolvedSketchSolid(cad, request.profile, request.revolve.startAngle, request.revolve.sweepAngle);
     } else if (request.sweep) {
@@ -93,17 +116,8 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
     } else {
       const regions = cadSketchRegions(request.profile);
       if (regions.length === 0) throw new Error("No closed profile found. Draw at least one closed loop and ensure it has no degenerate (zero-area) geometry.");
-      const solids: ShapeHandle[] = regions.map((region) => {
-        let face = cad!.makeFace(pathWire(cad!, region.outer));
-        if (region.holes.length > 0) face = cad!.addHolesInFace(face, region.holes.map((hole) => pathWire(cad!, hole)));
-        return cad!.extrude(face, 0, request.height, 0);
-      });
-      result = solids.length === 1 ? solids[0] : cad.makeCompound(solids);
-      // The validity check grows steeply with the edges: a stroked traced drawing (7 000 straight pieces,
-      // a hole in it) took 51 s of a 56 s build (#461). A body that large is checked by its volume instead.
-      const edgeCount = regions.reduce((sum, region) => sum + region.outer.steps.length + region.holes.reduce((inner, hole) => inner + hole.steps.length, 0), 0);
-      const sound = edgeCount > LARGE_SKETCH_EDGES ? cad.getVolume(result) > 1e-9 : cad.isValid(result);
-      if (!sound) throw new Error("OpenCascade produced invalid sketch topology");
+      const pulledUp = (height: number) => buildExtrudedSketchSolid(cad!, regions, height);
+      result = request.cable ? cableTagSolid(cad, pulledUp, request.cable.cut, request.cable.bounds) : pulledUp(request.height);
     }
     if (request.topChamfer && !request.revolve && !request.sweep && !request.loft) {
       const chamfered = chamferTopEdges(cad, result, request.height, request.topChamfer);

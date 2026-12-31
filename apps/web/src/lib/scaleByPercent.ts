@@ -1,15 +1,27 @@
+import { profileBarScaledPatch } from "@/lib/profileBar";
+import { corrugatedScaledPatch } from "@/lib/corrugatedSheet";
+import { gemstoneScaledPatch } from "@/lib/gemstone";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
+import { boxFrameEvenFootprintPatch } from "@/lib/boxFrame";
+import { eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
+import { houseRoofScaledPatch } from "@/lib/houseRoof";
+import { shapedScaledPatch } from "@/lib/shapedCylinder";
+import { turningKnobScaledPatch } from "@/lib/turningKnob";
+import { shelfConnectorScaledPatch } from "@/lib/shelfConnector";
+import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
+import { tubeHasActiveBell } from "@/lib/tubeBell";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -42,10 +54,45 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
   if ((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame) {
     if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
     if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
+    // A tube with an even wall keeps it even when only one side is pulled.
+    Object.assign(patch, boxFrameEvenFootprintPatch(shape, scaleX, scaleZ));
   }
   if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
   if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
   return patch;
+}
+
+/**
+ * The measures these bodies keep in millimetres inside their box, stretched with it: left as they were, a corrugated
+ * sheet at twice its size had twice as many waves and a profile bar thin walls. One list for Scale by percent and for
+ * every drag that keeps the proportions.
+ */
+export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
+  // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
+  if (shape.kind === "houseRoof") return houseRoofScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
+  if (shape.kind === "shapedCylinder") return shapedScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A turning knob's outer grip and collar grow with it while bought-part centre measures stay fixed (Discussion #3116).
+  if (shape.kind === "turningKnob") return turningKnobScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A shelf connector changes only arm length and grip depth; boards, walls, base and screw holes stay fixed (Discussion #3181).
+  if (shape.kind === "shelfConnector") return shelfConnectorScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A pipe fitting changes only end lengths; diameters, wall and clearance stay fixed (Discussion #3212).
+  if (shape.kind === "pipeFitting") return pipeFittingScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  if (shape.kind === "arrow") return arrowScaledPatch({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, scaleX, scaleZ);
+  if (shape.kind === "profileBar") return profileBarScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
+  if (shape.kind === "corrugatedSheet") return corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
+  if (shape.kind === "gemstone") return gemstoneScaledPatch(shape, scaleHeight);
+  return {};
+}
+
+/** What follows beside its box when a body built from its settings is dragged or typed larger with its proportions kept. */
+export function keptProportionsPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
+  const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  return {
+    ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: scaleHeight }) ?? {}),
+    ...(plain && shape.kind === "cagedLadder" ? cagedLadderMeasuresPatch(shape, scaleHeight) : {}),
+    ...(plain ? innerMeasuresScaledPatch(shape, scaleX, scaleZ, scaleHeight) : {}),
+  };
 }
 
 /** The footprint fields that change when a body is stretched sideways - the same the handles change. */
@@ -86,13 +133,8 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
  * with it, or the rungs, hoops and rails kept their thickness and spacing up the height while the box squeezed them
  * across. Its box is the new settings' own, stretched as much as the old box stretched the old ladder.
  */
-function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
-  const settings = cagedLadderSettings(shape);
-  const patch: Partial<WorkplaneShape> = {};
-  for (const key of CAGED_LADDER_KEYS) {
-    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
-    patch[key] = settings[key] * factor;
-  }
+export function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+  const patch = cagedLadderMeasuresPatch(shape, factor);
   const before = cagedLadderNaturalSize(shape);
   const after = cagedLadderNaturalSize({ ...shape, ...patch });
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
@@ -101,12 +143,36 @@ function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<
   return { ...patch, width, depth, size: resizedShapeSize(width, depth) };
 }
 
+/** Its measures alone: a drag sets the box itself, each side on the grid. */
+function cagedLadderMeasuresPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+  const settings = cagedLadderSettings(shape);
+  const patch: Partial<WorkplaneShape> = {};
+  for (const key of CAGED_LADDER_KEYS) {
+    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
+    patch[key] = settings[key] * factor;
+  }
+  return patch;
+}
+
+/** Whether every millimetre measure of a caged ladder scaled by `factor` without hitting its limits. */
+export function cagedLadderIsStretched(before: WorkplaneShape, after: WorkplaneShape, factor: number): boolean {
+  const prev = cagedLadderSettings(before);
+  const next = cagedLadderSettings(after);
+  for (const key of CAGED_LADDER_KEYS) {
+    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
+    const wanted = prev[key] * factor;
+    if (Math.abs(next[key] - wanted) > 1e-3 * Math.max(1, Math.abs(wanted))) return false;
+  }
+  return true;
+}
+
 /**
  * A pipe clamp (Discussion #2523) is its pipe, wall and screws, and its box always theirs: the pipe and the wall grow
- * with it, and so do the flexible slots (Discussion #2725) and the stand-off plate (Discussion #2730); the play, the gap and the screws, which are bought, stay, and
- * the box is what they make.
+ * with it, and so do the flexible slots (Discussion #2725) and the stand-off plate (Discussion #2730); the play, the
+ * gap, the screws and any set ear length (Discussion #3176, sized for bought screws and washers; automatic stays
+ * automatic) stay, and the box is what they make.
  */
-function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
+export function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
   const parts = normalizePipeClampParts(shape.pipeClampParts);
   const second = normalizePipeClampDiameter2(shape.pipeClampDiameter2);
   const patch: Partial<WorkplaneShape> = {
@@ -193,18 +259,23 @@ export function scaleShapesByPercent(
   maxSize: (shape: WorkplaneShape) => number,
   /** The box to grow from together, when the bodies are only a part of what is scaled (the rest was scaled another way). */
   aroundBox?: THREE.Box3,
+  /** Further bodies whose size is not theirs to scale (a lid that follows its channel): only moved, like one of a fixed size. */
+  keepsSize: (shape: WorkplaneShape) => boolean = () => false,
+  /** Where bodies really end below. The box turned with a tilted round one reaches deeper: grown from there, it left the plate. */
+  bottomOf: (shapes: readonly WorkplaneShape[]) => number = (bodies) => worldBoxOfShapes(bodies).min.y,
 ): ScaleByPercentResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
   const together = aroundBox ?? worldBoxOfShapes(shapes);
+  if (!aroundBox && mode === "together" && shapes.length) together.min.y = bottomOf(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
     // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
     // as far above the layout's bottom as the scale says, so it never ends up under the plate.
-    if (hasFixedSize(shape)) {
+    if (hasFixedSize(shape) || keepsSize(shape)) {
       if (mode === "each" || (shapes.length === 1 && !aroundBox)) continue;
       const middle = together.getCenter(new THREE.Vector3());
-      const bottom = worldBoxOfShapes([shape]).min.y;
+      const bottom = bottomOf([shape]);
       patches.push({
         id: shape.id,
         patch: {
@@ -215,41 +286,63 @@ export function scaleShapesByPercent(
       });
       continue;
     }
-    const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);
-    if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
+    const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+    const eggScaled = plain && isParametricEgg(shape) ? eggScaledPatch(shape, factor) : null;
+    const eggOwn = eggScaled ? eggSize(shape) : null;
+    const skadisPart = plain && shape.kind === "skadis" ? normalizeSkadisPart(shape.skadisPart) : null;
+    const isSkadisHolder = skadisPart === "cup" || skadisPart === "bin";
+    const isOpenGrid = skadisPart === "openGrid";
+    const scaledDepth = isOpenGrid
+      ? shapeDepth(shape)
+      : isSkadisHolder
+        ? skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * factor, shape.skadisClearance)
+        : shapeDepth(shape) * factor;
+    const sizes = eggScaled && eggOwn
+      ? [Math.max(eggScaled.width!, eggOwn.width * factor), Math.max(eggScaled.depth!, eggOwn.width * factor), Math.max(eggScaled.height!, eggOwn.height * factor)]
+      : [shapeWidth(shape) * factor, scaledDepth, shape.height * factor];
+    const minSizes = eggOwn ? [eggOwn.width * factor, eggOwn.height * factor] : sizes;
+    if (minSizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: displayShapeName(shape) };
     if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
     const own = mode === "each" ? worldBoxOfShapes([shape]) : together;
     const middle = own.getCenter(new THREE.Vector3());
     // The point it grows from: the middle of the box, at its bottom.
-    const from = new THREE.Vector3(middle.x, own.min.y, middle.z);
+    const from = new THREE.Vector3(middle.x, mode === "each" ? bottomOf([shape]) : own.min.y, middle.z);
     const centre = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
     const next = from.clone().add(centre.sub(from).multiplyScalar(factor));
     const height = shape.height * factor;
+    const depthFactor = scaledDepth / Math.max(MIN_SIZE, shapeDepth(shape));
     // A GT2 pulley (Discussion #1319) is its teeth and belt width: its box set alone went back to what they make.
     // The bottom stays where the scale puts it, whatever height the belt width then gives.
-    const patch = pulleySizedPatch(shape, {
-      ...scaledHorizontalShapePatch(shape, factor, factor),
-      ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
-      ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
-      ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
-      height,
-      x: cleanNearZero(next.x, 0.0005),
-      z: cleanNearZero(next.z, 0.0005),
-      elevation: cleanNearZero(next.y - height / 2, 0.0005),
-    });
-    const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+    const patch = eggScaled
+      ? {
+          ...eggScaled,
+          ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+          x: cleanNearZero(next.x, 0.0005),
+          z: cleanNearZero(next.z, 0.0005),
+          elevation: cleanNearZero(next.y - (eggScaled.height ?? height) / 2, 0.0005),
+        }
+      : pulleySizedPatch(shape, {
+          ...scaledHorizontalShapePatch(shape, factor, depthFactor),
+          ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
+          ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+          ...(plain ? innerMeasuresScaledPatch(shape, factor) : {}),
+          height,
+          x: cleanNearZero(next.x, 0.0005),
+          z: cleanNearZero(next.z, 0.0005),
+          elevation: cleanNearZero(next.y - height / 2, 0.0005),
+        });
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || shape.kind === "pulley" || shape.kind === "bearing" || (plain && (shape.kind === "brick" || shape.kind === "braille"))) {
+    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch" || ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape))))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.
       const nextHeight = rebuilt?.height ?? patch.height ?? height;
       const sized = { ...shape, ...patch, ...(rebuilt ?? {}), elevation: next.y - nextHeight / 2 };
-      const bottom = worldBoxOfShapes([sized]).min.y;
-      const wanted = from.y + (worldBoxOfShapes([shape]).min.y - from.y) * factor;
+      const bottom = bottomOf([sized]);
+      const wanted = from.y + (bottomOf([shape]) - from.y) * factor;
       Object.assign(patch, rebuilt ?? {}, { elevation: cleanNearZero(sized.elevation + wanted - bottom, 0.0005) });
     }
     patches.push({ id: shape.id, patch });

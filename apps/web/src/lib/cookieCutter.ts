@@ -1,5 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchProfile } from "@/types/layerling";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldOnGrid } from "@/lib/gridWeld";
 import { cadSketchRegions, orderedCadSketchPaths, silhouetteSketchProfile, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { sampledPath } from "@/lib/sketchStroke";
 
@@ -596,7 +598,9 @@ export function cookieCutterProfiles(source: SketchProfile, options: CookieCutte
     ...(silhouette ? { silhouette: true } : {}),
     stroke: { width, align, join: "round", cap: "flat", ...(edge ? { edge } : {}) },
   });
-  const holes = options.inner ? innerOutline(outline) : null;
+  // A sketch set to its silhouette (#197) is filled: its holes are not there, so they get no walls either (#3237). The
+  // outline above has lost that setting, hence the source is asked.
+  const holes = options.inner && !source.silhouette ? innerOutline(outline) : null;
   return {
     wall: line(outline, options.wall, "outside", true, options.edge),
     rim: line(outline, options.wall + options.rim, "outside", true),
@@ -629,6 +633,35 @@ function unitedRegionOf(runtime: ManifoldToplevel, profile: SketchProfile | null
   return sections.length === 1 ? sections[0] : keep(runtime.CrossSection.union(sections));
 }
 
+/** Whether a welded fillet mesh has any open, flipped, or non-manifold edge at `1e-5` mm. */
+function filletMeshHasEdgeFault(positions: Float32Array, indices: Uint32Array): boolean {
+  const vertices: Array<[number, number, number]> = new Array(positions.length / 3);
+  for (let i = 0; i < vertices.length; i += 1) {
+    vertices[i] = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
+  }
+  const { ids } = weldOnGrid(vertices, 1e-5);
+  const edges = new EdgeTable(indices.length);
+  const fwd = new Uint32Array(edges.capacity);
+  const bwd = new Uint32Array(edges.capacity);
+  const used: number[] = [];
+  for (let i = 0; i < indices.length; i += 3) {
+    const ia = ids[indices[i]];
+    const ib = ids[indices[i + 1]];
+    const ic = ids[indices[i + 2]];
+    if (ia === ib || ib === ic || ic === ia) continue;
+    for (const [u, v] of [[ia, ib], [ib, ic], [ic, ia]]) {
+      const s = edges.slot(u, v);
+      if (edges.added) used.push(s);
+      if (u < v) fwd[s] += 1;
+      else bwd[s] += 1;
+    }
+  }
+  for (const s of used) {
+    if (fwd[s] !== 1 || bwd[s] !== 1) return true;
+  }
+  return false;
+}
+
 /**
  * The fillets of a cutter (avxmw, #982), as one mesh in the sketch's coordinates (y up): 45° slopes `fillet` mm high and wide,
  * in fine steps, where the outer wall stands on the rim, and where the walls stand on the bridges or the plate - so a thin part
@@ -657,18 +690,20 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
     // wall. Each is never larger than the one on the rim, so a cutter with room for it is built as before.
     const outerRoom = Math.min(size, options.height - supportHeight);
     const innerRoom = Math.min(size, options.height - options.imprint - supportHeight);
-    const pieces: Array<ReturnType<ManifoldToplevel["Manifold"]["cube"]>> = [];
+    const terraces: Array<{ ring: typeof walls; bottom: number; rise: number; hasBelow: boolean }> = [];
     // Each step is set in by one step more, so the steps stay under the 45° slope.
     const layers = (base: typeof walls, clip: typeof walls, bottom: number, tall: number) => {
       if (!(tall > 1e-6)) return;
       const steps = Math.max(2, Math.min(20, Math.round(tall / FILLET_STEP)));
       const rise = tall / steps;
+      let hasBelow = false;
       for (let step = 0; step < steps; step += 1) {
         const reach = tall * (1 - (step + 1) / steps);
         if (reach <= 1e-6) break;
         const ring = keep(keep(keep(base.offset(reach, "Round", 2, 48)).subtract(base)).intersect(clip));
         if (ring.area() <= 1e-9) continue;
-        pieces.push(keep(keep(ring.extrude(rise)).translate([0, 0, bottom + rise * step])));
+        terraces.push({ ring, bottom: bottom + rise * step, rise, hasBelow });
+        hasBelow = true;
       }
     };
     // Outside the outer wall, on the rim.
@@ -684,24 +719,52 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
         layers(innerWalls, support, supportHeight, innerRoom);
       }
     }
-    if (!pieces.length) return null;
-    const mesh = keep(runtime.Manifold.union(pieces)).getMesh();
-    const count = mesh.vertProperties.length / mesh.numProp;
-    const positions = new Float32Array(count * 3);
-    // The section lies in x and the sketch's z, the extrusion runs along z: y up is (x, extrusion, sketch z).
-    for (let vertex = 0; vertex < count; vertex += 1) {
-      positions[vertex * 3] = mesh.vertProperties[vertex * mesh.numProp];
-      positions[vertex * 3 + 1] = mesh.vertProperties[vertex * mesh.numProp + 2];
-      positions[vertex * 3 + 2] = mesh.vertProperties[vertex * mesh.numProp + 1];
+    if (!terraces.length) return null;
+    const extract = (solid: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
+      const mesh = solid.getMesh();
+      const count = mesh.vertProperties.length / mesh.numProp;
+      const positions = new Float32Array(count * 3);
+      // The section lies in x and the sketch's z, the extrusion runs along z: y up is (x, extrusion, sketch z).
+      for (let vertex = 0; vertex < count; vertex += 1) {
+        positions[vertex * 3] = mesh.vertProperties[vertex * mesh.numProp];
+        positions[vertex * 3 + 1] = mesh.vertProperties[vertex * mesh.numProp + 2];
+        positions[vertex * 3 + 2] = mesh.vertProperties[vertex * mesh.numProp + 1];
+      }
+      // Swapping two axes mirrors the mesh, so each triangle turns the other way round to keep facing out.
+      const indices = new Uint32Array(mesh.triVerts.length);
+      for (let index = 0; index < mesh.triVerts.length; index += 3) {
+        indices[index] = mesh.triVerts[index];
+        indices[index + 1] = mesh.triVerts[index + 2];
+        indices[index + 2] = mesh.triVerts[index + 1];
+      }
+      return { ok: solid.status() === "NoError", positions, indices };
+    };
+    const build = (withOverlap: boolean) => {
+      const pieces = terraces.map(({ ring, bottom, rise, hasBelow }) => {
+        const overlap = withOverlap && hasBelow ? rise * 0.5 : 0;
+        return keep(keep(ring.extrude(rise + overlap)).translate([0, 0, bottom - overlap]));
+      });
+      const solid = keep(runtime.Manifold.union(pieces));
+      return { solid, ...extract(solid) };
+    };
+    const plain = build(false);
+    if (!plain.indices.length && plain.ok) return null;
+    if (plain.ok && !filletMeshHasEdgeFault(plain.positions, plain.indices)) {
+      return { positions: plain.positions, indices: plain.indices };
     }
-    // Swapping two axes mirrors the mesh, so each triangle turns the other way round to keep facing out.
-    const indices = new Uint32Array(mesh.triVerts.length);
-    for (let index = 0; index < mesh.triVerts.length; index += 3) {
-      indices[index] = mesh.triVerts[index];
-      indices[index + 1] = mesh.triVerts[index + 2];
-      indices[index + 2] = mesh.triVerts[index + 1];
+    // Coplanar step faces left pinched non-manifold seams: re-extrude upper terraces overlapping into the one below.
+    const overlapped = build(true);
+    if (overlapped.ok && overlapped.indices.length && !filletMeshHasEdgeFault(overlapped.positions, overlapped.indices)) {
+      return { positions: overlapped.positions, indices: overlapped.indices };
     }
-    return indices.length ? { positions, indices } : null;
+    // Overlapping coplanar vertical walls can still leave zero-area collinear bridge slivers at a sharp corner: collapse them.
+    if (overlapped.ok && overlapped.indices.length) {
+      const simplified = extract(keep(overlapped.solid.simplify(1e-5)));
+      if (simplified.ok && simplified.indices.length && !filletMeshHasEdgeFault(simplified.positions, simplified.indices)) {
+        return { positions: simplified.positions, indices: simplified.indices };
+      }
+    }
+    return overlapped.indices.length ? { positions: overlapped.positions, indices: overlapped.indices } : null;
   } finally {
     new Set(made).forEach((item) => item.delete());
   }
@@ -748,7 +811,14 @@ export function unitedFootprint(runtime: ManifoldToplevel, bodies: ReadonlyArray
 export function outlineFromLoops(loops: readonly OutlineLoop[]): { profile: SketchProfile; x: number; z: number } | null {
   const rings = loops
     .filter((loop) => loop.closed)
-    .map((loop) => loop.points.filter((point, index, all) => index === 0 || Math.hypot(point.u - all[index - 1].u, point.v - all[index - 1].v) >= MIN_POINT_GAP))
+    .map((loop) => {
+      const kept: Array<{ u: number; v: number }> = [];
+      for (const point of loop.points) {
+        const last = kept[kept.length - 1];
+        if (!last || Math.hypot(point.u - last.u, point.v - last.v) >= MIN_POINT_GAP) kept.push(point);
+      }
+      return kept;
+    })
     // The closing edge: the last point may lie on the first.
     .map((ring) => (ring.length > 1 && Math.hypot(ring[0].u - ring[ring.length - 1].u, ring[0].v - ring[ring.length - 1].v) < MIN_POINT_GAP ? ring.slice(0, -1) : ring))
     .filter((ring) => ring.length >= 3);

@@ -1,4 +1,6 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { t } from "@/lib/i18n";
+import { freeManifold } from "@/lib/manifoldHandle";
 import type { FlushLayer, SketchStrokeJoin } from "@/types/layerling";
 
 /**
@@ -26,7 +28,7 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 /** How deep the layers are set in on a bottom layer this high: the depth asked for, kept within its limits and a floor under it. */
 export function flushDepthFor(depth: number, bottomHeight: number) {
   const wanted = Number.isFinite(depth) ? depth : DEFAULT_FLUSH_DEPTH;
-  const most = Math.max(MIN_FLUSH_DEPTH, Math.min(MAX_FLUSH_DEPTH, bottomHeight - MIN_FLUSH_FLOOR));
+  const most = Number.isNaN(bottomHeight) ? MAX_FLUSH_DEPTH : Math.max(MIN_FLUSH_DEPTH, Math.min(MAX_FLUSH_DEPTH, bottomHeight - MIN_FLUSH_FLOOR));
   return round(Math.min(most, Math.max(MIN_FLUSH_DEPTH, wanted)));
 }
 
@@ -36,8 +38,8 @@ const JOINS: readonly SketchStrokeJoin[] = ["miter", "round", "bevel"];
 export function normalizeFlushLayer(value: unknown): FlushLayer | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const candidate = value as Record<string, unknown>;
-  const depth = Number(candidate.depth);
-  const height = Number(candidate.height);
+  const depth = round(Number(candidate.depth));
+  const height = round(Number(candidate.height));
   if (!Number.isFinite(depth) || depth <= 0 || !Number.isFinite(height) || height <= 0) return undefined;
   let pocket: FlushLayer["pocket"];
   if (candidate.pocket !== undefined) {
@@ -55,13 +57,13 @@ export function normalizeFlushLayer(value: unknown): FlushLayer | undefined {
       ...(raw.plate ? { plate: true } : {}),
     };
   }
-  return { depth: round(depth), height: round(height), ...(pocket ? { pocket } : {}) };
+  return { depth, height, ...(pocket ? { pocket } : {}) };
 }
 
 /**
  * A layer with its pocket as one closed body, from the 2D kernel: `region` extruded `height` high, with `pocket` taken out of
  * its top `depth` deep. A pocket as deep as the layer is high leaves the outline round it, worked out flat. Positions with y
- * up (x, height, the region's second axis), ready for a mesh; null when nothing is left.
+ * up (x, height, the region's second axis), ready for a mesh; null when nothing is left, throws if the kernel reports an error status.
  */
 export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection, pocket: CrossSection, height: number, depth: number): { positions: Float32Array; indices: Uint32Array } | null {
   const made: Array<{ delete(): void }> = [];
@@ -83,7 +85,8 @@ export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection,
       const cut = keep(keep(pocket.extrude(depth + 0.01)).translate([0, 0, safeHeight - depth]));
       solid = keep(body.subtract(cut));
     }
-    if (solid.status() !== "NoError" || solid.isEmpty() || solid.numTri() < 1) return null;
+    if (solid.status() !== "NoError") throw new Error(t("error.solidNotValid"));
+    if (solid.isEmpty() || solid.numTri() < 1) return null;
     const mesh = solid.getMesh();
     const count = mesh.vertProperties.length / mesh.numProp;
     const positions = new Float32Array(count * 3);
@@ -102,6 +105,6 @@ export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection,
     }
     return indices.length ? { positions, indices } : null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }

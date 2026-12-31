@@ -1,6 +1,7 @@
 import { CUSTOM_SHAPES_FOLDER, listServerCustomShapes, readServerCustomShapeWithRevision } from "@/lib/customShapesServer";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
+import { loadRepairing } from "@/lib/programFileRepair";
 import type { createBackupWriter } from "@/lib/projectBackup";
 import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, type BackupEntry } from "@/lib/projectBackupNames";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -15,16 +16,27 @@ import type { WorkplaneShape } from "@/types/layerling";
 /**
  * The picture of the design as its card shows it, for the file it is saved in (#1226), or "" when the view cannot give
  * one: a view of no size (a hidden tab) throws at once. The file then goes without it; saving never fails over it.
+ * `deadlineMs` ends the wait in any case, Infinity never; without one a view that is shown may take its time, and one that is
+ * hidden is waited for no longer than an export waits.
  */
 export async function capturedDesignPicture(onlyIds?: readonly string[], deadlineMs?: number): Promise<string> {
+  let look: ReturnType<typeof setTimeout> | undefined;
   try {
     const picture = Promise.resolve(window.layerlingCaptureCanvasAsync?.(onlyIds) ?? "");
-    if (deadlineMs === undefined) return await picture;
+    if (deadlineMs === Infinity) return await picture;
     picture.catch(() => undefined);
     // A canvas of a hidden tab or a minimised window never gives its picture back (toBlob waits for a frame).
-    return await Promise.race([picture, new Promise<string>((resolve) => setTimeout(() => resolve(""), deadlineMs))]);
+    return await Promise.race([picture, new Promise<string>((resolve) => {
+      const giveUp = () => {
+        if (deadlineMs !== undefined || typeof document === "undefined" || document.hidden) resolve("");
+        else look = setTimeout(giveUp, EXPORT_PICTURE_DEADLINE_MS);
+      };
+      look = setTimeout(giveUp, deadlineMs ?? EXPORT_PICTURE_DEADLINE_MS);
+    })]);
   } catch {
     return "";
+  } finally {
+    clearTimeout(look);
   }
 }
 
@@ -252,47 +264,57 @@ export async function writeServerBackup(writer: BackupWriter, fallbackName: stri
  * The custom shapes of the server, in the same folder and list as the browser's in a backup, so
  * "Restore backup" puts them among the custom shapes of a browser. The server keeps no body count
  * or fingerprint beside a shape, so each one is read to work them out, as for a loose shape file.
+ * Throws when they cannot be read as a whole.
  */
 export async function serverCustomShapesBackupEntries() {
   const listed = await listServerCustomShapes();
-  if (!listed || listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0, skipped: [] as string[] };
+  // Only asked for once the server has given its designs: no answer means they cannot be read, not that there are none.
+  if (!listed) throw new Error("Could not list the custom shapes on the server");
+  if (listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0, skipped: [] as string[] };
   // The fingerprint needs the mesh code, which the start page does not load otherwise.
-  const { customShapeFingerprint } = await import("@/lib/customShapePackage");
+  const { customShapeFingerprint } = await loadRepairing(() => import("@/lib/customShapePackage"));
   const shapes: CustomShapeBackupItem[] = [];
   const skipped: string[] = [];
-  for (const shape of listed.shapes) {
-    // One shape that cannot be read (damaged, or deleted meanwhile) is left out and named, as a design is in
-    // writeServerBackup; before, it cost the backup every other shape (Antigravity round 31).
-    let bytes: Uint8Array;
-    let revision: string | undefined;
-    let bodies: WorkplaneShape[];
-    try {
-      const downloaded = await readServerCustomShapeWithRevision(shape);
-      bytes = downloaded.bytes;
-      revision = downloaded.revision;
-      const { importLylProject } = await import("@/lib/lylProject");
-      bodies = (await importLylProject(bytes)).shapes;
-    } catch {
-      skipped.push(shape.name);
-      continue;
+  // The fingerprint measures texts in the font the shape brought; no design opened later is offered it.
+  let fontsRead: (() => void) | undefined;
+  try {
+    for (const shape of listed.shapes) {
+      // One shape that cannot be read (damaged, or deleted meanwhile) is left out and named, as a design is in
+      // writeServerBackup; before, it cost the backup every other shape (Antigravity round 31).
+      let bytes: Uint8Array;
+      let revision: string | undefined;
+      let bodies: WorkplaneShape[];
+      try {
+        const downloaded = await readServerCustomShapeWithRevision(shape);
+        bytes = downloaded.bytes;
+        revision = downloaded.revision;
+        const { importLylProject, readingPassingFonts } = await loadRepairing(() => import("@/lib/lylProject"));
+        fontsRead ??= readingPassingFonts();
+        bodies = (await importLylProject(bytes, { inPassing: true })).shapes;
+      } catch {
+        skipped.push(shape.name);
+        continue;
+      }
+      // Without its picture it is still kept. Ask for the picture at the revision just fetched, as writeServerBackup
+      // does: a save between listing and here makes shape.thumbnailUrl a 404.
+      const listedUrl = shape.thumbnailUrl;
+      const shapePath = shape.folder ? `${CUSTOM_SHAPES_FOLDER}/${shape.folder}` : CUSTOM_SHAPES_FOLDER;
+      const thumbnailUrl = revision && (listedUrl || (shape.revision && revision !== shape.revision))
+        ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: shape.fileName, path: shapePath, revision })
+        : listedUrl;
+      const thumbnail = await projectThumbnailPngBytes(thumbnailUrl).catch(() => null);
+      shapes.push({
+        bytes,
+        name: shape.name,
+        createdAt: shape.updatedAt,
+        thumbnail: thumbnail ? pngDataUrl(thumbnail) : "",
+        bodyCount: bodies.length,
+        fingerprint: bodies.length ? customShapeFingerprint(bodies) : undefined,
+        ...(shape.folder ? { folder: shape.folder } : {}),
+      });
     }
-    // Without its picture it is still kept. Ask for the picture at the revision just fetched, as writeServerBackup
-    // does: a save between listing and here makes shape.thumbnailUrl a 404.
-    const listedUrl = shape.thumbnailUrl;
-    const shapePath = shape.folder ? `${CUSTOM_SHAPES_FOLDER}/${shape.folder}` : CUSTOM_SHAPES_FOLDER;
-    const thumbnailUrl = revision && (listedUrl || (shape.revision && revision !== shape.revision))
-      ? sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: shape.fileName, path: shapePath, revision })
-      : listedUrl;
-    const thumbnail = await projectThumbnailPngBytes(thumbnailUrl).catch(() => null);
-    shapes.push({
-      bytes,
-      name: shape.name,
-      createdAt: shape.updatedAt,
-      thumbnail: thumbnail ? pngDataUrl(thumbnail) : "",
-      bodyCount: bodies.length,
-      fingerprint: bodies.length ? customShapeFingerprint(bodies) : undefined,
-      ...(shape.folder ? { folder: shape.folder } : {}),
-    });
+  } finally {
+    fontsRead?.();
   }
   return { entries: packCustomShapesBackup(shapes, listed.folders), count: shapes.length, skipped };
 }

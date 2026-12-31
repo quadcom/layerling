@@ -3,6 +3,7 @@ import { flushSketchSolid } from "@/lib/flushSketch";
 import { t, tPlural } from "@/lib/i18n";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -17,9 +18,10 @@ import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { cubicPoint } from "@/lib/sketchPaths";
 import { solidSketchProfile } from "@/lib/sketchConstruction";
 import { sweepPlan, type SweepProblem } from "@/lib/cadSketchSweep";
+import type { CableCut } from "@/lib/tagCableOffset";
 import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
-import { filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import { keyringSketchProfile } from "@/lib/sketchKeyring";
 import { bakedSketchPose, placeKeepingBase, sketchBodyAnchor } from "@/lib/sketchPlacement";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -27,7 +29,7 @@ import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
 import { insetSketchProfile } from "@/lib/faceTool";
 import type { SketchInset, SketchOperation, SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape } from "@/types/layerling";
-import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
+import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshForShape, shapePlacementOf } from "@/lib/editorMeshCore";
 
 export function emptySketchProfile(): SketchProfile {
   return { points: [], segments: [], images: [] };
@@ -193,7 +195,7 @@ function sketchOutlineExtent(profile: SketchProfile) {
 }
 
 /** A value written with its keys in order, so two settings alike compare alike whatever order their keys were set in. */
-function orderedJson(value: unknown): string {
+export function orderedJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(orderedJson).join(",")}]`;
   if (value && typeof value === "object") {
     return `{${Object.keys(value).sort().filter((key) => (value as Record<string, unknown>)[key] !== undefined)
@@ -236,7 +238,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   // A silhouette leaves its holes out first, so its outer line runs round the outside only (#197).
   const buildProfile = profile.silhouette ? silhouetteSketchProfile(profile) : profile;
   // A cutting edge (#982) is chamfered onto whatever the stroke is built as, the kernel's own outline or the straight pieces.
-  const topChamfer = strokeEdgeChamfer(profile.stroke, safeHeight);
+  const topChamfer = strokeEdgeChamfer(builtSketchStroke(profile), safeHeight);
   const buildOnWorker = (build: SketchProfile, stroke?: SketchStroke, inset?: SketchInset) =>
     requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}) });
   // An icon tag layer laid in flush (#215): the layer above lies in a pocket in its top, which the 2D kernel builds as a mesh.
@@ -249,7 +251,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   // With No holes and a "Wider" line, parts that touch once wider can close a pocket between
   // them; without holes means without those too, as for a text (#215). Only then is the outline
   // worked out here, as the polygon stroke with its outer rings only, and built as an area.
-  const pocketsFilled = profile.stroke?.align === "grow" && profile.silhouette && !profile.inset ? filledGrowPockets(await getManifoldRuntime(), buildProfile) : null;
+  const pocketsFilled = builtSketchStroke(profile)?.align === "grow" && profile.silhouette && !profile.inset ? filledGrowPockets(await getManifoldRuntime(), buildProfile) : null;
   // A face tool body given a stroke: the stroke runs along the outline set in, built as straight lines.
   const strokedInset = profile.stroke && profile.inset ? insetSketchProfile(await getManifoldRuntime(), buildProfile, profile.inset) : null;
   if (profile.stroke && profile.inset && !strokedInset) throw new Error(t("faceTool.empty"));
@@ -327,6 +329,14 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   return withExtrudeDeformsKept({ ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchPose: undefined }, existing);
 }
 
+/** The offset body of a name tag with a cable channel (tagCableOffset.ts): its outline pulled up, the channel cut along it. No sketch to edit. */
+export async function cadShapeFromCableTag(profile: SketchProfile, height: number, cable: { cut: CableCut; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } }): Promise<WorkplaneShape | null> {
+  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height, cable });
+  if (response.type === "error") throw new Error(response.message);
+  const stand = canonicalizeShape({ id: createLocalId("cable-tag"), name: "Mesh", kind: "mesh" as const, color: "#d41721", x: 0, z: 0, size: 1, width: 1, depth: 1, height, rotation: 0 });
+  return shapeFromCadMesh(stand, response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, { x: false, y: false, z: false });
+}
+
 /**
  * A sketch body built again after its sketch was edited keeps its taper, twist and lean (Federico Garcia, Facebook,
  * 11.11.2026). They are settings on top of the extruded outline, not part of it: shapeFromCadMesh drops them because a
@@ -380,7 +390,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
     );
   }
   const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS);
-  if (response.type === "error") throw new Error(t("sketch.sweepFailed"));
+  if (response.type === "error") throw new Error(isProgramLoadErrorMessage(response.message) ? response.message : t("sketch.sweepFailed"));
   const source = canonicalizeShape({
     ...(existing ?? {
       id: createLocalId("sketch-sweep"),
@@ -404,22 +414,23 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
   });
   const shape = shapeFromCadMesh(sketchMeshReference(source, existing), response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, sketchRebuildSnap(profile, existing, undefined, true));
   if (!shape) throw new Error(t("sketch.sweepFailed"));
-  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const };
+  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const, sketchPose: undefined };
 }
 
 /**
- * A loft from the outline of one sketch to the outline of another, each placed where its body stands: an exact CAD body
+ * A loft through the outlines of sketches, lowest first, each placed where its body stands: an exact CAD body
  * standing in the world, so its middle and bottom are where the loft is. A sketch built as a line goes as that line,
  * which the kernel widens itself so its corners stay arcs; where it cannot, `filled` gives the line's area as straight
  * pieces instead. Throws with a sentence for what does not fit.
  */
-export async function cadShapeFromSketchLoft(bottom: SketchLoftSection & { filled: SketchProfile }, top: SketchLoftSection & { filled: SketchProfile }) {
+export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftSection & { filled: SketchProfile }>, smooth = false) {
   const section = ({ profile, stroke, place }: SketchLoftSection): SketchLoftSection => ({ profile: cloneSketchProfile(profile), ...(stroke ? { stroke } : {}), place });
-  const build = (lower: SketchLoftSection, upper: SketchLoftSection) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(lower.profile), height: MIN_SHAPE_DIMENSION, loft: { bottom: section(lower), top: section(upper) } });
-  let response = await build(bottom, top);
+  // Through many sketches the kernel works for longer than a single sketch takes.
+  const build = (parts: readonly SketchLoftSection[]) =>
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth } }, parts.length > 2 ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS);
+  let response = await build(sections);
   if (response.type === "error" && response.message === SKETCH_LOFT_STROKE_UNSUPPORTED) {
-    response = await build({ profile: bottom.filled, place: bottom.place }, { profile: top.filled, place: top.place });
+    response = await build(sections.map(({ filled, place }) => ({ profile: filled, place })));
   }
   if (response.type === "error") {
     throw new Error(response.message === SKETCH_LOFT_OUTLINES
@@ -521,6 +532,7 @@ async function cadShapeFromSketchRevolve(
       sketchProfile: cloneSketchProfile(drawn),
       sketchOperation: "revolve",
       sketchRevolve: settings,
+      sketchPose: undefined,
     });
     return existing ? canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, revolved))) : revolved;
   } catch {
@@ -824,6 +836,49 @@ export function sketchReferenceShapeOnWorkplane(shape: WorkplaneShape, workplane
   });
 }
 
+/** A picture of the 3D editor as a sketch on some workplane shows it: `width` x `depth` mm about 0,0, laid in place by an SVG transform. */
+export type SketchReferencePicture = { transform: string; width: number; depth: number };
+
+/** A picture turned less than this from the sketch plane is shown (cosine of 1 degree); it is drawn as seen from the plane, so it stays true. */
+const PICTURE_FACES_SKETCH_COSINE = Math.cos(Math.PI / 180);
+
+/**
+ * How a reference image (#680) lies in a sketch on a workplane that is not simply the plate under it (Discussion #2993): a
+ * photo of a house stood upright shows in a sketch on the wall. Its three corners go the way its body goes, through its
+ * placement and onto the plane, so its turn and mirroring come along. Null when the sketch does not look at the picture: it
+ * stands at an angle to the plane, edge-on, or with its back to the viewer. Then its outline is shown.
+ *
+ * The viewer's side comes from the plane's axes, not from its normal: the side view of a revolve has its normal pointing
+ * away (REVOLVE_REFERENCE_WORKPLANE). It is told before `mirrorAbout`, which only flips the drawing.
+ */
+export function sketchReferencePictureOnWorkplane(shape: WorkplaneShape, workplane: PlacementWorkplane, mirrorAbout?: SketchMirrorAbout | null): SketchReferencePicture | null {
+  if (!shape.imagePlate?.dataUrl || shape.kind !== "box" || shape.importedMesh) return null;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  if (!(width > 0) || !(depth > 0)) return null;
+  const { place } = shapePlacementOf(shape);
+  const placed = (x: number, y: number, z: number) => {
+    const [worldX, worldY, worldZ] = place([x, y, z]);
+    return placementWorkplaneCoordinates(workplane, { x: worldX, y: worldY, z: worldZ });
+  };
+  const middle = placed(0, shape.height, 0);
+  const under = placed(0, shape.height - 1, 0);
+  const { xAxis, zAxis, normal } = workplane;
+  const normalToViewer = (zAxis.y * xAxis.z - zAxis.z * xAxis.y) * normal.x
+    + (zAxis.z * xAxis.x - zAxis.x * xAxis.z) * normal.y
+    + (zAxis.x * xAxis.y - zAxis.y * xAxis.x) * normal.z;
+  if ((middle.y - under.y) * Math.sign(normalToViewer) < PICTURE_FACES_SKETCH_COSINE) return null;
+  const drawn = (local: { x: number; z: number }) => ({
+    x: mirrorAbout?.x !== undefined ? 2 * mirrorAbout.x - local.x : local.x,
+    z: mirrorAbout?.z !== undefined ? 2 * mirrorAbout.z - local.z : local.z,
+  });
+  const origin = drawn(middle);
+  const across = drawn(placed(1, shape.height, 0));
+  const down = drawn(placed(0, shape.height, 1));
+  const matrix = [across.x - origin.x, across.z - origin.z, down.x - origin.x, down.z - origin.z, origin.x, origin.z];
+  return { transform: `matrix(${matrix.map((value) => Number(value.toFixed(9)) || 0).join(" ")})`, width, depth };
+}
+
 export function defaultMcpSketchProfile(width: number, depth: number): SketchProfile {
   const halfWidth = Math.max(0.01, width) / 2;
   const halfDepth = Math.max(0.01, depth) / 2;
@@ -899,19 +954,20 @@ export function switchedSketchBodyPlace(existing: WorkplaneShape, _operation: Sk
  * extruded, revolved it gives a vase. The new body takes the old one's place, name and colour and stands
  * where it stood, turned as it was, the middle of its foot where it was (switchedSketchBodyPlace). A revolve
  * takes the outline left of its axis; an extrusion made from another kind is 10 mm high, as a new sketch
- * is. Edge treatments go, as when a sketch is edited.
+ * is, unless `extrudeHeight` says otherwise. Edge treatments go, as when a sketch is edited.
  */
 export async function sketchBodyAsOperation(
   existing: WorkplaneShape,
   profile: SketchProfile,
   operation: SketchOperation,
   revolveSettings: Partial<SketchRevolveSettings> = existing.sketchRevolve ?? {},
+  extrudeHeight = 10,
 ) {
   const built = operation === "revolve"
     ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), revolveSettings, null)
     : operation === "sweep"
       ? await cadShapeFromSketchSweep(profile, null)
-      : await cadShapeFromSketchProfile(profile, 10, null);
+      : await cadShapeFromSketchProfile(profile, extrudeHeight, null);
   if (!built) return null;
   // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
   // folder the object list took the switch for taking it out of the folder (Antigravity round 35).

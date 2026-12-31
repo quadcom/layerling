@@ -122,6 +122,19 @@ export function withGlyphRepairs(name: string, data: FontData): FontData {
   return { ...data, glyphs } as FontData;
 }
 
+/**
+ * The Romanian letters with a comma below, which the built-in faces lack in part ("Ț" in all of them): the letter with
+ * a cedilla stands in, as old Romanian texts are written, where a "?" was drawn before.
+ */
+const COMMA_BELOW_STAND_INS = { "Ș": "Ş", "ș": "ş", "Ț": "Ţ", "ț": "ţ" };
+
+export function withCommaBelow(data: FontData): FontData {
+  const own = data.glyphs as Record<string, GlyphData>;
+  const lent = Object.entries(COMMA_BELOW_STAND_INS).filter(([char, standIn]) => !own[char] && own[standIn]);
+  if (!lent.length) return data;
+  return { ...data, glyphs: { ...own, ...Object.fromEntries(lent.map(([char, standIn]) => [char, own[standIn]])) } } as FontData;
+}
+
 export function loadTextFonts(): Promise<void> {
   if (loadedFonts) return Promise.resolve();
   fontsPromise ??= Promise.all(
@@ -135,7 +148,7 @@ export function loadTextFonts(): Promise<void> {
       entries = entries.map(([name, data]) => {
         let fixed = repaired.get(data);
         if (!fixed) {
-          fixed = withGlyphRepairs(name, data);
+          fixed = withCommaBelow(withGlyphRepairs(name, data));
           repaired.set(data, fixed);
         }
         return [name, fixed] as const;
@@ -161,6 +174,13 @@ export function loadTextFonts(): Promise<void> {
         }
         return [name, font];
       }));
+      // If Japanese or Chinese files arrived before the built-in faces finished loading, lend them now
+      // and give the Japanese face its Greek/Cyrillic fallbacks from Sans.
+      if (japaneseData) {
+        if (japaneseFont && sansData) japaneseFont = loader.parse(withFallbackGlyphs(japaneseFont.data as FontData, sansData));
+        const borrowed = japaneseData.glyphs as Record<string, GlyphData>;
+        for (const font of new Set(Object.values(loadedFonts))) lend(font, borrowed, japaneseData.resolution);
+      }
     })
     .catch((error) => {
       // A failed fetch must not poison every later attempt.
@@ -365,20 +385,21 @@ export async function loadGlyphsForText(text: string, font?: string): Promise<vo
  * from a file or from the computer is complete; one a design brought along holds only A to Z,
  * a to z and the other letters its texts use. A complete one always wins; the letters of several designs add up.
  */
-type CustomFontEntry = { id: string; name: string; data: FontData; complete: boolean; font: Font | null; revision: number };
+type CustomFontEntry = { id: string; name: string; data: FontData; complete: boolean; font: Font | null; revision: number; passing: boolean };
 
 let sansData: FontData | null = null;
 const customFonts = new Map<string, CustomFontEntry>();
 const customFontListeners = new Set<() => void>();
 
-export function registerCustomFont(typeface: CustomTypeface, complete: boolean) {
+/** `passing`: only for as long as a design is read and stored without being opened (readingPassingFonts). */
+export function registerCustomFont(typeface: CustomTypeface, complete: boolean, passing = false) {
   const existing = customFonts.get(typeface.id);
   if (existing?.complete && !complete) return;
   let data = typeface.data;
   if (existing && !existing.complete && !complete) {
     data = { ...existing.data, glyphs: { ...(existing.data.glyphs as object), ...(typeface.data.glyphs as object) } } as FontData;
   }
-  customFonts.set(typeface.id, { id: typeface.id, name: existing?.complete ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1 });
+  customFonts.set(typeface.id, { id: typeface.id, name: existing && (existing.complete || (passing && !existing.passing)) ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1, passing: passing && (existing?.passing ?? true) });
   fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }
@@ -394,9 +415,41 @@ export function unregisterCustomFont(id: string) {
   customFontListeners.forEach((listener) => listener());
 }
 
-/** Every font of one's own the editor knows now, by name. */
+/**
+ * Forgets the letters designs brought along that were only read and stored, as when a backup is put in: they stayed for
+ * the session, and every design opened later offered them as "from this design", with the letters missing that no text
+ * of theirs used. A font an opened design has brought too stays.
+ */
+export function forgetPassingFonts() {
+  const passing = [...customFonts.values()].filter((entry) => entry.passing);
+  if (!passing.length) return;
+  passing.forEach(({ id }) => customFonts.delete(id));
+  fontChanges += 1;
+  customFontListeners.forEach((listener) => listener());
+}
+
+/** How many are reading designs in passing now: a backup can be put in while another one is written. */
+let passingReaders = 0;
+
+/**
+ * To be called before designs are read in passing; the answer ends it. The letters go with the last reader only: they are
+ * the same store for all, and one that packs a design without them loses its texts' font.
+ */
+export function readingPassingFonts() {
+  let reading = true;
+  passingReaders += 1;
+  return () => {
+    if (!reading) return;
+    reading = false;
+    passingReaders -= 1;
+    if (passingReaders === 0) forgetPassingFonts();
+  };
+}
+
+/** Every font of one's own the editor offers now, by name. Not those that go again in a moment: a text given one would lose it. */
 export function customFontList() {
   return [...customFonts.values()]
+    .filter((font) => !font.passing)
     .map(({ id, name, complete }) => ({ id, name, complete }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -404,6 +457,13 @@ export function customFontList() {
 export function customFontEntry(id: string) {
   const entry = customFonts.get(id);
   return entry ? { id: entry.id, name: entry.name, data: entry.data, complete: entry.complete } : null;
+}
+
+/** The font saved as a default, or undefined where it is one of one's own this browser does not have (any more) or that goes again in a moment. */
+export function availableTextFont(id: string | undefined) {
+  if (!isCustomFontId(id)) return id;
+  const font = customFonts.get(id);
+  return font && !font.passing ? id : undefined;
 }
 
 /** Changes whenever a font's letters change - a font of one's own, or the Japanese face arriving for all - so cached text shapes are drawn again. */
@@ -416,15 +476,17 @@ export function fontChangeCount() {
   return fontChanges;
 }
 
-/** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing. */
+/** The display name of a text's font: a built-in name, a font of one's own, or null when it is missing or goes again in a moment. */
 export function textFontLabel(id: string | undefined) {
   if (!isCustomFontId(id)) return id ?? "Multilanguage";
-  return customFonts.get(id)?.name ?? null;
+  const font = customFonts.get(id);
+  return font && !font.passing ? font.name : null;
 }
 
 /** Forgets every font of one's own - for tests, which share this module's state. */
 export function resetCustomFontsForTests() {
   customFonts.clear();
+  fontChanges += 1;
 }
 
 /** Forgets the Japanese face - for tests. */
@@ -437,6 +499,7 @@ export function resetJapaneseTypefaceForTests() {
   chinesePromises.clear();
   chineseDone.clear();
   japaneseRevision = 0;
+  fontChanges += 1;
   japaneseFetcher = fetchJapaneseFile;
 }
 
@@ -450,4 +513,19 @@ export function onCustomFontsChanged(listener: () => void) {
   return () => {
     customFontListeners.delete(listener);
   };
+}
+
+/**
+ * A text whose accents came as characters of their own (pasted from a Mac or a PDF), put together where the typeface draws
+ * it only that way. A letter whose parts it has all of stays as typed, and so does a sign it has a drawing of its own for:
+ * those were drawn right before, in Script with accents of its own.
+ */
+export function textAsDrawn(text: string, fontName: string | undefined): string {
+  if (!loadedFonts || text.normalize("NFC") === text) return text;
+  const glyphs = (textFont(fontName).data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
+  const missing = (part: string) => Array.from(part).filter((char) => !glyphs[char]).length;
+  return text.replace(/[^\p{M}]\p{M}*/gu, (cluster) => {
+    const composed = cluster.normalize("NFC");
+    return composed !== cluster && missing(composed) < missing(cluster) ? composed : cluster;
+  });
 }

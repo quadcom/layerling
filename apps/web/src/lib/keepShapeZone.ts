@@ -17,9 +17,14 @@ import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { hasFollowers, selectionHoldsFollowingPart } from "@/lib/followingParts";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
+import { canPaintShape } from "@/lib/paint";
+import { paintedWorldMesh, rebasePaintStrokes } from "@/lib/paintMesh";
+import { withFaceColors } from "@/lib/pieceOfPaintedBody";
+import { madeToKeep } from "@/lib/manifoldHandle";
 
 /** Kinds of body that can be a keep-shape zone: the simple solids, as for a texture mask. */
 export const KEEP_SHAPE_ZONE_KINDS: readonly ShapeKind[] = ["box", "roundedBox", "cylinder", "ellipse", "sphere", "halfSphere", "cone", "pyramid"];
@@ -32,9 +37,9 @@ function isLooseGroup(shape: WorkplaneShape) {
   return Boolean(shape.groupedShapes?.length) && !(shape.kind === "mesh" && shape.importedMesh);
 }
 
-/** Whether this body can be marked as a keep-shape zone. */
+/** Whether this body can be marked as a keep-shape zone: not a reference image, a box only by its kind. */
 export function offersKeepShapeZone(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape && KEEP_SHAPE_ZONE_KINDS.includes(shape.kind) && !shape.groupedShapes?.length && !shape.importedMesh && !shape.surfaceTexture);
+  return Boolean(shape && KEEP_SHAPE_ZONE_KINDS.includes(shape.kind) && !isNonSolidShape(shape) && !shape.groupedShapes?.length && !shape.importedMesh && !shape.surfaceTexture);
 }
 
 /** Whether this body is a marked keep-shape zone. */
@@ -160,6 +165,52 @@ export function cutTrianglesAtPlanes(positions: readonly number[], axis: number,
   return out;
 }
 
+/** Cuts triangles at all planes on `axis`, keeping a 1:1 colour per output triangle when `colors` is given. */
+function cutTrianglesAtPlanesWithColors(
+  positions: readonly number[],
+  axis: number,
+  values: readonly number[],
+  colors: readonly string[],
+): { positions: number[]; colors: string[] } {
+  const planes = [...new Set(values)].sort((p, q) => p - q);
+  if (!planes.length) return { positions: [...positions], colors: [...colors] };
+  const out: number[] = [];
+  const outColors: string[] = [];
+  for (let base = 0, tri = 0; base + 8 < positions.length; base += 9, tri += 1) {
+    const color = colors[tri];
+    const corners = [base, base + 3, base + 6];
+    const heights = corners.map((corner) => positions[corner + axis]);
+    const low = Math.min(...heights);
+    const high = Math.max(...heights);
+    const inside = planes.filter((value) => value > low && value < high);
+    if (!inside.length) {
+      for (let k = 0; k < 9; k += 1) out.push(positions[base + k]);
+      outColors.push(color);
+      continue;
+    }
+    const outline: Array<[number, number, number]> = [];
+    for (let k = 0; k < 3; k += 1) {
+      const a = corners[k];
+      const b = corners[(k + 1) % 3];
+      outline.push([positions[a], positions[a + 1], positions[a + 2]]);
+      const from = positions[a + axis];
+      const to = positions[b + axis];
+      const crossed = inside.filter((value) => value > Math.min(from, to) && value < Math.max(from, to));
+      if (to < from) crossed.reverse();
+      crossed.forEach((value) => outline.push(edgePoint(positions, a, b, axis, value)));
+    }
+    const bounds = [low, ...inside, high];
+    for (let k = 0; k + 1 < bounds.length; k += 1) {
+      const piece = outline.filter((point) => point[axis] >= bounds[k] && point[axis] <= bounds[k + 1]);
+      for (let j = 1; j + 1 < piece.length; j += 1) {
+        out.push(...piece[0], ...piece[j], ...piece[j + 1]);
+        outColors.push(color);
+      }
+    }
+  }
+  return { positions: out, colors: outColors };
+}
+
 /** The cuts grouped by axis, each axis cut in one pass. */
 function cutTrianglesAtAll(positions: readonly number[], cuts: ReadonlyArray<[number, number]>) {
   let cut: number[] = [...positions];
@@ -168,6 +219,25 @@ function cutTrianglesAtAll(positions: readonly number[], cuts: ReadonlyArray<[nu
     if (values.length) cut = cutTrianglesAtPlanes(cut, axis, values);
   }
   return cut;
+}
+
+/** Cuts grouped by axis while carrying each triangle's painted colour onto every piece it splits into. */
+function cutTrianglesAtAllWithColors(
+  positions: readonly number[],
+  cuts: ReadonlyArray<[number, number]>,
+  colors: readonly string[],
+): { positions: number[]; colors: string[] } {
+  let cutPos: number[] = [...positions];
+  let cutColors: string[] = [...colors];
+  for (let axis = 0; axis < 3; axis += 1) {
+    const values = cuts.filter(([along]) => along === axis).map(([, value]) => value);
+    if (values.length) {
+      const next = cutTrianglesAtPlanesWithColors(cutPos, axis, values, cutColors);
+      cutPos = next.positions;
+      cutColors = next.colors;
+    }
+  }
+  return { positions: cutPos, colors: cutColors };
 }
 
 /**
@@ -266,18 +336,30 @@ const AXES = ["X", "Y", "Z"] as const;
  * there when it stands upright. A zone in the selection is moved with them, never scaled, unless only zones are picked.
  * Bodies no zone reaches into are scaled as `scaleShapesByPercent` scales them.
  */
-export function scaleShapesByPercentKeepingZones(
+export function scaleShapesByPercentKeepingZones(...how: Parameters<typeof scaledKeepingZones>): KeepZonesScaleResult {
+  return madeToKeep(() => scaledKeepingZones(...how));
+}
+
+function scaledKeepingZones(
   shapes: readonly WorkplaneShape[],
   percent: number,
   mode: ScaleByPercentMode,
   maxSize: (shape: WorkplaneShape) => number,
   scene: readonly WorkplaneShape[],
+  /** Where bodies really end below, see scaleShapesByPercent. */
+  bottomOf?: (shapes: readonly WorkplaneShape[]) => number,
 ): KeepZonesScaleResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
+  // A U channel's lid scaled without its channel keeps its size, and is never made a mesh of, which would take it from
+  // its channel for good (#2977). Scaled with the channel it is a body like the others.
+  const sceneById = new Map(scene.map((shape) => [shape.id, shape]));
+  const channelIds = shapes.filter(hasFollowers).map((shape) => shape.id);
+  const keepsSize = (shape: WorkplaneShape) => selectionHoldsFollowingPart(sceneById, [shape.id, ...channelIds], true);
+  const canCut = (shape: WorkplaneShape) => canKeepSizeScale(shape) && !keepsSize(shape);
   // 100 % changes nothing: no body is to become a mesh for it (the window does not offer it, the MCP tool may).
   if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone) || Math.abs(factor - 1) < 1e-12) {
-    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize);
+    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize, undefined, keepsSize, bottomOf);
     return plain.ok ? { ...plain, zones: 0 } : plain;
   }
   const bodies = shapes.filter((shape) => !isKeepShapeZone(shape));
@@ -291,10 +373,10 @@ export function scaleShapesByPercentKeepingZones(
     if (!zones.length) continue;
     // A group a zone reaches into is refused (its parts would be lost in the one mesh); one no zone reaches is left out of
     // the cut and scaled plainly with the rest, so a zone elsewhere in the layout does not stop it.
-    const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape) && keepShapeZonesReaching([shape], scene).length > 0);
+    const grouped = group.find((shape) => isLooseGroup(shape) && canCut(shape) && keepShapeZonesReaching([shape], scene).length > 0);
     if (grouped) return { ok: false, reason: "zoneGroup", name: displayShapeName(grouped) };
-    const mapped = group.filter((shape) => !(isLooseGroup(shape) && canKeepSizeScale(shape)));
-    const cutBodies = mapped.filter(canKeepSizeScale);
+    const mapped = group.filter((shape) => !(isLooseGroup(shape) && canCut(shape)));
+    const cutBodies = mapped.filter(canCut);
     if (!cutBodies.length) continue;
     const bodyBoxes = cutBodies.map(meshAabb);
     const box = boxOfCuboids(bodyBoxes);
@@ -353,7 +435,7 @@ export function scaleShapesByPercentKeepingZones(
     });
     for (const shape of mapped) {
       handled.add(shape.id);
-      if (!canKeepSizeScale(shape)) {
+      if (!canCut(shape)) {
         // A part of one size, a reference image or a sketch moves as the plain scale moves its middle.
         const own = meshAabb(shape);
         const middle: Vec3 = [(own.minX + own.maxX) / 2, (own.minY + own.maxY) / 2, (own.minZ + own.maxZ) / 2];
@@ -361,11 +443,23 @@ export function scaleShapesByPercentKeepingZones(
         patches.push({ id: shape.id, patch: { x: cleanNearZero(shape.x + to[0] - middle[0], 0.0005), z: cleanNearZero(shape.z + to[2] - middle[2], 0.0005), elevation: cleanNearZero((shape.elevation ?? 0) + to[1] - middle[1], 0.0005) } });
         continue;
       }
-      const mesh = meshForShape(shape);
+      const painted = shape.paint?.length && canPaintShape(shape) ? paintedWorldMesh(shape) : null;
+      const mesh = painted ? painted.mesh : meshForShape(shape);
       if (!mesh.faces.length) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
       const positions: number[] = [];
       mesh.faces.forEach((face) => face.forEach((index) => positions.push(...mesh.vertices[index])));
-      const moved = blendAroundZones(positions, cuts, scaled, placed);
+      let moved: number[];
+      let movedColors: string[] | null = null;
+      if (painted) {
+        const cut = cutTrianglesAtAllWithColors(positions, cuts, painted.faceColors);
+        moved = [];
+        for (let i = 0; i + 2 < cut.positions.length; i += 3) {
+          moved.push(...blendPointAroundZones([cut.positions[i], cut.positions[i + 1], cut.positions[i + 2]], scaled, placed));
+        }
+        movedColors = cut.colors;
+      } else {
+        moved = blendAroundZones(positions, cuts, scaled, placed);
+      }
       const sizes = [0, 1, 2].map((axis) => {
         let low = Infinity;
         let high = -Infinity;
@@ -379,7 +473,8 @@ export function scaleShapesByPercentKeepingZones(
       if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
       const rebuilt = splitShapeFromWorldPositions(shape, moved, shape.id, shape.name);
       if (!rebuilt) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
-      const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+      const colored = movedColors ? withFaceColors(rebuilt, movedColors) : rebuilt;
+      const withMeta = carryPreservedShapeMetadata(shape, colored);
       const worldPivot = shapePivotWorld(shape);
       const mappedPivot = worldPivot ? blendPointAroundZones([worldPivot.x, worldPivot.y, worldPivot.z], scaled, placed) : null;
       const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
@@ -416,7 +511,7 @@ export function scaleShapesByPercentKeepingZones(
     const around = all
       ? new THREE.Box3(new THREE.Vector3(all.minX, all.minY, all.minZ), new THREE.Vector3(all.maxX, all.maxY, all.maxZ))
       : undefined;
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around);
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around, keepsSize, bottomOf);
     if (!plain.ok) return plain;
     patches.push(...plain.patches);
   }
@@ -525,13 +620,22 @@ const DEFORM_SLICES = 48;
  * own id and name.
  */
 export function deformKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
+  return madeToKeep(() => deformedKeepingZones(shape, scene));
+}
+
+function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
   if (isLooseGroup(shape)) return { ok: false, reason: "zoneGroup" };
   if (shapeHasAlongDeform(shape)) return { ok: false, reason: "slope" };
   const zones = keepShapeZonesForDeform(shape, scene);
   const hulls = zones.map(zoneHullOf).filter((hull): hull is ZoneHull => hull !== null);
   if (!hulls.length) return { ok: false, reason: "noZones" };
   const plain = { ...shape, ...UNDEFORMED_PATCH } as WorkplaneShape;
-  const mesh = meshForShape(plain);
+  // Colours that name triangles of the body's mesh go with those triangles through every cut. All other paint lies where
+  // it was laid on the tapered and twisted body, so it goes onto the finished surface below.
+  const paint = shape.paint?.length && canPaintShape(plain) ? shape.paint : [];
+  const onFaces = paint.filter((stroke) => stroke.mode === "faces" && stroke.faceCount === shape.importedMesh?.triangleCount);
+  const painted = onFaces.length ? paintedWorldMesh({ ...plain, paint: onFaces }) : null;
+  const mesh = painted ? painted.mesh : meshForShape(plain);
   if (!mesh.faces.length) return { ok: false, reason: "zoneMesh" };
   const { place, unplace } = shapePlacementOf(shape);
   // The body in its own frame, before it is turned and placed: the frame its taper and twist work in.
@@ -558,7 +662,9 @@ export function deformKeepingZones(shape: WorkplaneShape, scene: readonly Workpl
       values.filter((value) => value > min + 1e-4 && value < max - 1e-4).forEach((value) => cuts.push([axis, value]));
     }
   });
-  local = cutTrianglesAtAll(local, cuts);
+  let localColors: string[] | null = null;
+  if (painted) ({ positions: local, colors: localColors } = cutTrianglesAtAllWithColors(local, cuts, painted.faceColors));
+  else local = cutTrianglesAtAll(local, cuts);
   const deform = extrudeDeformOf(shape, localVertices);
   // Each zone moves as its middle does: carried along by the deformation there, turned by the twist there, unscaled.
   const rigid = hulls.map((hull) => {
@@ -603,11 +709,15 @@ export function deformKeepingZones(shape: WorkplaneShape, scene: readonly Workpl
   }
   const rebuilt = splitShapeFromWorldPositions(plain, out, shape.id, shape.name);
   if (!rebuilt) return { ok: false, reason: "zoneMesh" };
-  const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+  const colored = localColors ? withFaceColors(rebuilt, localColors) : rebuilt;
+  const withMeta = carryPreservedShapeMetadata(shape, colored);
   const worldPivot = shapePivotWorld(shape);
   const mappedPivot = worldPivot ? place(deformLocalPoint(unplace([worldPivot.x, worldPivot.y, worldPivot.z]))) : null;
   const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
-  return { ok: true, shape: canonicalizeShape(withPivot), zones: hulls.length };
+  const deformed = canonicalizeShape(withPivot);
+  if (!paint.length || !canPaintShape(deformed)) return { ok: true, shape: deformed, zones: hulls.length };
+  const laid = rebasePaintStrokes(paint.filter((stroke) => !onFaces.includes(stroke)), shape, deformed);
+  return { ok: true, shape: { ...deformed, paint: [...(colored.paint ?? []), ...laid] }, zones: hulls.length };
 }
 
 /**
@@ -622,7 +732,8 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   scene: readonly WorkplaneShape[],
   stretch?: { length: number; fill?: string; period?: number },
 ): { plane: T; moved: boolean; zones: number } | null {
-  const zones = keepShapeZonesReaching(targets, scene);
+  // A zone missed because a body only stood in for itself would be drawn out with it.
+  const zones = scene.some(isKeepShapeZone) ? madeToKeep(() => keepShapeZonesReaching(targets, scene)) : [];
   if (!zones.length) return { plane, moved: false, zones: 0 };
   const length = Math.hypot(...plane.normal) || 1;
   const along = ([x, y, z]: readonly number[]) => (x * plane.normal[0] + y * plane.normal[1] + z * plane.normal[2]) / length;
@@ -630,7 +741,7 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   const span = (shape: WorkplaneShape): Interval => {
     let low = Infinity;
     let high = -Infinity;
-    for (const vertex of meshForShape(shape).vertices) {
+    for (const vertex of madeToKeep(() => meshForShape(shape)).vertices) {
       const value = along(vertex);
       if (value < low) low = value;
       if (value > high) high = value;

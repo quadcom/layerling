@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">برنامج CAD ثلاثي الأبعاد سهل للطباعة ثلاثية الأبعاد</h3>
         <p align="right">
-          ضع شكلًا، واقطع ثقبًا، ونعّم حافة، ثم اطبع. في متصفحك، دون حساب ودون خبرة سابقة في CAD.
+          برنامج CAD تراه بعينك: تبني مباشرة بالأجسام، دون خبرة سابقة، وتبقى النتيجة دقيقة. في متصفحك، دون حساب.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="يمكن للذكاء الاصطناعي تشغيله" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <strong>العربية</strong> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <strong>العربية</strong> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/guide/images/ar/editor-overview.webp" width="763" alt="layerling في المتصفح">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="ستة أشياء صُنعت في layerling: صناديق Gridfinity، وعلبة Raspberry Pi بغطاء، وترس مع برغي ونابض، ومكعبات بناء مع شخصية، وبيت من الطوب، ومزهريتان">
 </p>
 
-<p align="center"><em>layerling في المتصفح</em></p>
+<p align="center"><em>كل هذا صُنع في layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/dalil/index.html"><strong>دليل الاستخدام</strong></a>، خطوة بخطوة ومع الصور</p>
+<p align="center"><a href="https://layerling.com/guide/ar/index.html"><strong>دليل الاستخدام</strong></a>، خطوة بخطوة ومع الصور</p>
 
 ## لمن هو
 
-لديك طابعة ثلاثية الأبعاد وتريد قطعة تناسب شيئًا ما، لا مسيرة مهنية في CAD. يعمل layerling مثل Tinkercad – أشكال على اللوحة، وثقوب، وتجميع، وتصدير – ويواصل حيث يتوقف Tinkercad: التنعيم، والأسنان اللولبية، والرسومات التخطيطية، والتفريغ، والتقسيم، وهندسة CAD دقيقة وصولًا إلى ملف STEP.
+لديك طابعة ثلاثية الأبعاد وتريد قطعة تناسب شيئًا ما، لا مسيرة مهنية في CAD. layerling سهل التعلّم، حتى لو لم تستخدم برنامج CAD من قبل. لا تبدأ برسم مسطّح وقائمة من القيود: تضع الأجسام على لوحة، وتركّبها معًا، وتقطع الثقوب، وترى قطعتك تنمو أمامك.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="من كتلة إلى صندوق في أربع خطوات: كتلة، ثم زوايا مستديرة، ثم تفريغ مع حجرات، ثم غطاء عليه كتابة">
+</p>
+
+نادرًا ما تبدأ من الصفر: الأسنان اللولبية والأغطية وأجزاء العلب وصناديق Gridfinity ومكعبات البناء وغيرها الكثير جاهزة لتضبطها على مقاساتك. ولكل ما عدا ذلك هناك الرسومات التخطيطية والتنعيم والتفريغ. تبقى الهندسة دقيقة، ويمكنك تصديرها بصيغة STEP. ليس حزمة CAD كاملة: لا خط زمني بارامتري ولا تجميعات (assemblies). وهكذا يبقى سهلًا.
 
 مجاني، بدون حساب، وبدون تثبيت: افتح **https://layerling.com/** وابنِ. تبقى تصاميمك في متصفحك أنت – أو، إن شغّلت نسختك الخاصة، على خادمك أنت.
 
+يمكنك أيضًا **تشغيله بنفسك**: ثبّته كتطبيق (فيعمل بعدها دون إنترنت)، أو استضف نسختك الخاصة على Windows أو NAS أو خادم منزلي – انظر [البدء](#البدء).
+
 ## ما الذي يمكنك فعله
 
-- **ابنِ بالطريقة التي تعرفها** – اسحب الأشكال إلى اللوحة، وحوّلها إلى ثقوب، وجمّع، وحاذِ، والتقط إلى أجزاء أخرى، واسحب مع Alt لعمل نسخة. اكتب المقاسات والمواضع الدقيقة عندما تحتاج إليها، وضع سطح العمل على أي وجه، وأنزل الأشكال على الأوجه المائلة. وتُبقي المجلدات قائمة الأجسام الطويلة مرتبة.
-- **أنهِ الحواف** – اشطف أي حافة أو نعّمها، ونعّمها بشكل مقعّر، وغيّرها أو أزلها لاحقًا. تبقى الهندسة دقيقة.
-- **ارسم وشكّل** – رسومات تخطيطية بأطوال وزوايا دقيقة، تُبثق أو تُدوَّر أو تُسحب على مسار أو تُنتقل بين رسمين لتصير أجسامًا؛ وصورة تُحوَّل إلى خطوط. فرّغ جسمًا إلى جدار متساوٍ، وقسّمه أو مدّده عند مستوى، وأزِحه، وثقّبه، واصنع الغلاف، وصِل جسمين بوصلة، وخذ التقاطع.
-- **أجزاء تتركّب معًا** – أسنان لولبية (مترية وUNC/UNF وG وNPT)، وبراغي وصواميل وثقوب ملولبة، وثقوب لحشوات ملولبة حرارية ولمغناطيسات، وأغطية تُغلق بالضغط أو بمزلاج أو بحلقة إحكام، ومفصلات وسلاسل كابلات تُطبع في مكانها، وتروس (منها نقل الحركة بالبريمة الدودية والترس الدودي المقعّر)، وبكرات GT2 وبكرات بمجرى V وبكرات للحبال (مع حلقات دفع أو مقاعد لمحامل الكريات اختياريًا)، وفحص للخلوص قبل الطباعة.
-- **أدوات جاهزة** – أكثر من مئة شكل وأداة: صناديق وألواح أساس Gridfinity، ولوحات Raspberry Pi وفتحات للموصلات، ومراوح، ونوابض، ومزهريات، وأنماط ثقوب وملمس للأسطح، وقوالب، وقطّاعات كعك، وتماثيل مرنة، وبطاقات أسماء.
+- **جاهز للاستخدام** – أكثر من مئة شكل وأداة، كلٌّ منها بمقاساتك:
+  - **الترتيب:** صناديق وألواح أساس Gridfinity، وخطاطيف وعلب وأكواب للألواح المثقّبة ذات الفتحات الطولية، وopenGrid، وعلّاقات French cleat، وحشوات أدوات من صورة.
+  - **العلب والإلكترونيات:** لوحات Raspberry Pi وغيرها، وفتحات لمقابس USB وHDMI والشبكة، ومراوح، ومحركات خطوية، وأعمدة براغي، ومشابك طقّ، وأغطية، وأنماط ثقوب.
+  - **الميكانيكا:** أسنان لولبية، وبراغي وصواميل، وتروس، وبكرات، ومحامل، ونوابض، ومفصلات، وسلاسل كابلات، وعوارض وبروفيلات بمجارٍ.
+  - **اللعب والأشغال اليدوية:** مكعبات بناء تناسب ما لديك منها، مع شخصيات، ومسارات كرات زجاجية، وتماثيل مرنة، وقطّاعات كعك، وقوالب.
+  - **المجسّمات:** أبواب، ونوافذ، وأسقف، وسلالم، وجدران من الطوب.
+  - **الزينة واللافتات:** مزهريات، وأغطية مصابيح، وإطارات صور، وأحجار كريمة، وملمس للأسطح، وبطاقات أسماء، ورموز QR، وكتابة برايل.
+- **ابدأ بأشكال بسيطة** – اسحب الأشكال إلى اللوحة، وحوّلها إلى ثقوب، وجمّع، وحاذِ، والتقط إلى أجزاء أخرى، واسحب مع Alt لعمل نسخة. اكتب المقاسات والمواضع الدقيقة عندما تحتاج إليها، وضع سطح العمل على أي وجه، وأنزل الأشكال على الأوجه المائلة. وتُبقي المجلدات قائمة الأجسام الطويلة مرتبة.
+- **أنهِ الحواف** – اشطف أي حافة أو نعّمها، ونعّمها بشكل مقعّر أو بمقاسين مختلفين، أو أضف حلية على طولها، وغيّرها أو أزلها لاحقًا. تبقى الهندسة دقيقة.
+- **ارسم وشكّل** – رسومات تخطيطية بأطوال وزوايا دقيقة، تُبثق أو تُدوَّر أو تُسحب على مسار أو تُنتقل بين رسمين لتصير أجسامًا؛ وصورة تُحوَّل إلى خطوط. فرّغ جسمًا إلى جدار متساوٍ، وقسّمه أو مدّده عند مستوى، وأزِحه، وثقّبه، واصنع الغلاف، وامزج، وصِل جسمين بوصلة، وخذ التقاطع.
+- **أجزاء تتركّب معًا** – أسنان لولبية (مترية وUNC/UNF/UNEF/8-UN وG وNPT)، وبراغي وصواميل وثقوب ملولبة، وثقوب لحشوات ملولبة حرارية ولمغناطيسات، وأغطية تُغلق بالضغط أو بمزلاج أو بحلقة إحكام، ومفصلات وسلاسل كابلات تُطبع في مكانها، وتروس (منها نقل الحركة بالبريمة الدودية والترس الدودي المقعّر)، وبكرات GT2/HTD/T5/AT5 وبكرات بمجرى V وبكرات للحبال (مع حلقات دفع أو مقاعد لمحامل الكريات اختياريًا)، وفحص للخلوص قبل الطباعة.
 - **اطبع بشكل جيد** – أكثر من 230 لوح طابعة، وعدة ألواح للتصميم الواحد، وبروزات مميّزة، وفحص للطباعة يجد الجدران الرقيقة والأجزاء الطائرة، وأضلاع دعم، وتلوين للطباعة متعددة الألوان.
-- **ملفات تدخل وملفات تخرج** – استورد STL وOBJ و3MF وSTEP وSVG وDXF، وحوّل شبكة نزّلتها إلى جسم دقيق. صدّر STL و3MF وOBJ بالألوان، وSTEP وSVG وDXF، ورسمًا بمقياس 1:1 بصيغة PDF.
-- **طريقتك في العمل** – 27 لغة، وملّيمترات أو بوصات، وأزرار فأرة مثل برنامج التقطيع لديك، وفأرة ثلاثية الأبعاد، وجهاز لوحي وقلم، وبحث عن الأوامر (Ctrl+K)، ومفاتيح وشريط أدوات من اختيارك، ووضع مبسّط للصفوف الدراسية.
+- **ملفات تدخل وملفات تخرج** – استورد STL وOBJ و3MF وSTEP وSVG وDXF، وحوّل شبكة نزّلتها إلى جسم دقيق. صدّر STL و3MF وOBJ بالألوان، وSTEP وSVG وDXF، ورسمًا بمقياس 1:1 بصيغة PDF. واحفظ دورة كاملة لنموذجك كفيديو أو صورة GIF متحركة لتعرضها على غيرك.
+- **طريقتك في العمل** – 28 لغة، وملّيمترات أو بوصات، وأزرار فأرة مثل برنامج التقطيع لديك، وفأرة ثلاثية الأبعاد، وجهاز لوحي وقلم، وبحث عن الأوامر (Ctrl+K)، ومفاتيح وشريط أدوات من اختيارك، ووضع مبسّط للصفوف الدراسية.
 
-**[كل ما يستطيع layerling فعله](https://layerling.com/dalil/features.html)** – القائمة الكاملة بكل الخيارات، في دليل الاستخدام.
+**[كل ما يستطيع layerling فعله](https://layerling.com/guide/ar/features.html)** – القائمة الكاملة بكل الخيارات، في دليل الاستخدام.
 
 > **يمكن للذكاء الاصطناعي أن يبني معك.** يأتي layerling مع خادم MCP: يرى Claude وCodex وAntigravity وغيرها من عملاء الذكاء الاصطناعي
 > المحرر المفتوح لديك ويبنون فيه وأنت تشاهد – يضيفون أشكالًا، ويغيّرون المقاسات، وينعّمون الحواف، ويقرؤون المشهد. يعمل ذلك على نسخة
@@ -59,8 +73,6 @@
 ### قادم من Tinkercad؟
 
 ستتعرف على كل شيء: اللوحة، والأجسام الصلبة والثقوب، والتجميع وفك التجميع، والحزمة (Ctrl+B)، والسحب مع Alt لعمل نسخة، وإنزال الأشكال على الأوجه مثل Cruise – ونقرة واحدة في الإعدادات تجعل مساحة العمل تبدو مثل Tinkercad أيضًا. وما يضيفه layerling مذكور أعلاه.
-
-ليس حزمة CAD كاملة: لا خط زمني بارامتري ولا تجميعات (assemblies). ويمكنك **تشغيله بنفسك**: ثبّته كتطبيق (فيعمل بعدها دون إنترنت)، أو استضف نسختك الخاصة على Windows أو NAS أو خادم منزلي – انظر [البدء](#البدء).
 
 ### مقاطع الفيديو
 
@@ -124,8 +136,8 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 تفضّل القيام بذلك يدويًا؟ افتح PowerShell وشغّل:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 ثم افتح `http://127.0.0.1:3000/` بنفسك. و`Ctrl+C` في تلك النافذة يوقفه في الحالتين.
@@ -165,7 +177,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-يُظهر `docker inspect layerling | grep image.version` الإصدار الذي تشغّله الحاوية فعلًا. وإذا ربطت مجلدًا لتخزين الخادم، فأضف خيار `-v` نفسه مرة أخرى.
+يُظهر `docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` الإصدار الذي تشغّله الحاوية فعلًا. وإذا ربطت مجلدًا لتخزين الخادم، فأضف خيار `-v` نفسه مرة أخرى.
 
 لبناء الصورة بنفسك بدلًا من ذلك، استخدم الملفين المرفقين [`Dockerfile`](docker/Dockerfile) و[`compose.yml`](docker/compose.yml):
 
@@ -190,7 +202,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 **التثبيت كتطبيق والاستخدام دون اتصال يحتاجان إلى https وإلى التصدير الثابت.** لا يثبّت المتصفح تطبيقًا ولا يحتفظ به للاستخدام دون اتصال إلا على `https://` أو على `localhost`؛ أما على عنوان `http://192.168.x.x:3000` عادي فلا يعرض أيًّا منهما (ويخفي layerling هناك تلميح التثبيت). وحتى مع https، لا تُكتب ملفات العمل دون اتصال (`sw.js`) إلا في التصدير الثابت (انظر [الاستضافة الثابتة](#الاستضافة-الثابتة-ملفات-عادية-على-خادم-ويب))، لا في هذه الصورة التي تشغّل نسخة الخادم. للتثبيت والاستخدام دون اتصال على شبكة، قدّم التصدير الثابت عبر https؛ وللحصول على عنوان https أمام الحاوية، استخدم وكيلًا عكسيًا مثل Caddy أو nginx مع شهادة (من mkcert مثلًا).
 
-تشغّل الصورة `node apps/web/server.js` في وضع الإنتاج، لذا يكون جسر MCP متوقفًا فيها ما لم تشغّله (انظر [السماح لعميل ذكاء اصطناعي بالوصول إلى نسخة على NAS أو خادم](#السماح-لعميل-ذكاء-اصطناعي-بالوصول-إلى-نسخة-على-nas-أو-خادم)). لتوفير مجلد مشاريع مشترك، اربط دليلًا قابلًا للكتابة واضبط `LAYERLING_SHARED_PROJECTS_DIR` في `compose.yml` على المسار داخل الحاوية حيث رُبط، مثلًا `./shared-projects:/shared-projects` مع `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (انظر [التصاميم المشتركة على الشبكة](#التصاميم-المشتركة-على-الشبكة)). تعمل الحاوية بالمستخدم ذي الرقم 999، لذا يجب أن يُسمح لهذا المستخدم بالكتابة في المجلد: `sudo chown 999:999 ./shared-projects`، أو أضف `user: "1000:1000"` إلى الخدمة (أرقام مستخدمك ومجموعتك، ويُظهرها `id -u` و`id -g`) حتى تعمل الحاوية باسمك. ومن دون ذلك يظهر المجلد في صفحة البداية لكن لا يمكن حفظ أي شيء فيه. بعد تغييره، شغّل `docker compose up -d`: فالأمر `docker compose restart` يُبقي الإعداد القديم. ويُظهر `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` الإعداد المستخدم.
+تشغّل الصورة `node apps/web/server.js` في وضع الإنتاج، لذا يكون جسر MCP متوقفًا فيها ما لم تشغّله (انظر [السماح لعميل ذكاء اصطناعي بالوصول إلى نسخة على NAS أو خادم](#السماح-لعميل-ذكاء-اصطناعي-بالوصول-إلى-نسخة-على-nas-أو-خادم)). لتوفير مجلد مشاريع مشترك، اربط دليلًا قابلًا للكتابة واضبط `LAYERLING_SHARED_PROJECTS_DIR` في `compose.yml` على المسار داخل الحاوية حيث رُبط، مثلًا `./shared-projects:/shared-projects` مع `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (تُفسَّر المسارات النسبية في `docker/compose.yml` بالنسبة لموقع `compose.yml`، لذا يعني `./shared-projects` المسار `docker/shared-projects` في نسخة المستودع؛ انظر [التصاميم المشتركة على الشبكة](#التصاميم-المشتركة-على-الشبكة)). تعمل الحاوية بالمستخدم ذي الرقم 999، لذا يجب أن يُسمح لهذا المستخدم بالكتابة في المجلد: `sudo chown 999:999 docker/shared-projects`، أو أضف `user: "1000:1000"` إلى الخدمة (أرقام مستخدمك ومجموعتك، ويُظهرها `id -u` و`id -g`) حتى تعمل الحاوية باسمك. ومن دون ذلك يظهر المجلد في صفحة البداية لكن لا يمكن حفظ أي شيء فيه. بعد تغييره، شغّل `docker compose -f docker/compose.yml up -d`: فالأمر `docker compose -f docker/compose.yml restart` يُبقي الإعداد القديم. ويُظهر `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` الإعداد المستخدم.
 
 لحفظ كل تصميم في ذلك المجلد وعدم حفظ أي منها في المتصفح، يوجد دليل كامل بالإنجليزية والألمانية مع ملف compose خاص به وسكربت تحديث يفحص الإعدادات ويحفظ نسخة من المجلد ويتراجع عن التحديث الفاشل: [docs/docker](docs/docker/README.md)، كتبه Jürgen Keller. ومع `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` يذهب كل ما ينشئ تصميمًا إلى مجلد الخادم: البطاقة، وفتح ملف أو استيراده، واستعادة نسخة احتياطية (مع مجلداتها)، والتكرار، وحالة مأخوذة من السجل؛ و"مجلد جديد" في صفحة البداية ينشئ مجلدًا على الخادم.
 
@@ -232,7 +244,7 @@ LAYERLING_EDITOR_PROFILE="$(cat docs/examples/editor-profile.json)" npm run dev
 
 - يجب أن تكون `version` هي `1`. و`base` الاختياري بقيمة `simple` أو `full` يختار ذلك التخطيط لهذه الصفحة، قبل اختيار المتصفح والقيمة الافتراضية لخادم Node. احذفه لتُبقي مفتاح تبديل الوضع المعتاد.
 - اضبط `enlargeInSimpleMode: false` ليكون حجم شريط الأدوات وقائمة الأشكال وعناصر التحكم كما في الوضع الكامل. ويظل حجم شريط الأدوات الذي اخترته في المتصفح ساريًا.
-- تحت `tools`، تتجاوز `visible: true` أو `false` التخطيط للأدوات في أقسام الحافظة والسجل والدمج والتعديل والترتيب في الشريط ثلاثي الأبعاد، وكذلك `import`. استخدم معرّف الأداة (السمة `data-layerling-tool` على أزرار الشريط العادية). ويظل بإمكان إعدادات الشريط إخفاء الأدوات المتاحة في ملف التعريف النشط أو إعادة ترتيبها. والأداة الظاهرة ما زالت تحتاج إلى التحديد المعتاد. والإدخالات غير المعروفة ليس لها أثر.
+- تحت `tools`، تتجاوز `visible: true` أو `false` التخطيط للأدوات في أقسام الحافظة والسجل والدمج والتعديل والترتيب والطباعة في الشريط ثلاثي الأبعاد، وكذلك `import`. استخدم معرّف الأداة (السمة `data-layerling-tool` على أزرار الشريط العادية). ويظل بإمكان إعدادات الشريط إخفاء الأدوات المتاحة في ملف التعريف النشط أو إعادة ترتيبها. والأداة الظاهرة ما زالت تحتاج إلى التحديد المعتاد. والإدخالات غير المعروفة ليس لها أثر.
 - تحت `tools.fillet.options`، تكون `amount.default` نصف قطر بالمليمترات. نصف القطر المحفوظ الصالح له الأولوية، وتُستخدم القيمة الابتدائية الخاصة بالأداة حين لا يناسب أيٌّ منهما الجسم. وتقبل `onlyVisibleEdges` الحقول `visible` و`default` منطقيًا و`locked`. والقفل يتطلب قيمة افتراضية وله الأولوية على القيمة المحفوظة.
 - تؤثر ملفات التعريف في الشريط وخيارات مربعات الحوار المرتبطة به. أما قوائم السياق واختصارات لوحة المفاتيح والأشكال والكاميرا فتحتفظ بسلوكها المعتاد. وللوصول إلى المشاريع استخدم تفويض المضيف.
 
@@ -258,7 +270,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 **«ضعه في هذا المتصفح»** في قائمة تصميم على الخادم، أو سحب بطاقته إلى علامة تبويب المتصفح: عندها يعيش التصميم
 في هذا المتصفح فقط ويغادر مجلد الخادم، للآخرين أيضًا.
 
-زران في صفحة البداية يوفّران عناء نقل التصاميم واحدًا واحدًا: **«رفع الكل إلى الخادم»** ينقل كل تصاميم هذا المتصفح إلى مجلد الخادم دفعة واحدة، في المجلدات نفسها، وعلامة **«تصاميم جديدة على الخادم»** تجعل كل تصميم جديد يبدأ في مجلد الخادم، فيُحفظ هناك منذ أول تغيير. والتصميم الذي يكون اسمه مستخدمًا بالفعل على الخادم يبقى في المتصفح.
+زران في صفحة البداية يوفّران عناء نقل التصاميم واحدًا واحدًا: **«رفع الكل إلى الخادم»** ينقل كل تصاميم هذا المتصفح إلى مجلد الخادم دفعة واحدة، في المجلدات نفسها، وعلامة **«تصاميم جديدة على الخادم»** تجعل كل تصميم جديد يبدأ في مجلد الخادم، فيُحفظ هناك منذ أول تغيير. ومع **«رفع الكل إلى الخادم»** يبقى التصميم الذي يكون اسمه مستخدمًا بالفعل على الخادم في المتصفح، أما التصميم الجديد فيحصل على اسم لا يزال متاحًا.
 
 مربع البحث في الأعلى يبحث في مجلد الخادم كله، لا في المجلد الذي تقف فيه فقط. كل نتيجة تذكر
 المجلد الذي يحتويها، وذلك المجلد زر: نقرة واحدة وتصبح هناك، مع مسح البحث. وتُوجد المجلدات
@@ -290,6 +302,8 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 باسم آخر. هذا تخزين ملفات مشترك، لا تحرير متزامن.
 
 خلف وكيل عكسي يتحقق من الهوية (مثل Authelia أو oauth2-proxy أو Cloudflare Access أو HTTP Basic Auth)، اضبط `LAYERLING_USER_HEADER` على الترويسة التي يضعها الوكيل (مثلًا `LAYERLING_USER_HEADER=X-Forwarded-Email`، أو في Apache ‏`SetEnv LAYERLING_USER_HEADER Remote-User`) لعزل تصاميم كل مستخدم في `.users/<user>/`. هذا آمن فقط عندما لا يمكن الوصول إلى layerling إلا عبر الوكيل، حتى لا يستطيع أحد إرسال ترويسات عشوائية إلى الخادم مباشرة.
+
+تحتفظ أسماء تسجيل الدخول البسيطة (`a-z` و`0-9` و`_.-` حتى 80 حرفًا) وعناوين البريد الإلكتروني البسيطة (`<local>@<domain>` المحفوظة باسم `<local>_at_<domain>`) باسم مجلدها كما هو دون تغيير. أما الأسماء التي تحتوي على أحرف أخرى (مثل الأحرف غير اللاتينية أو علامات التشكيل أو `+` أو النقاط في النهاية)، أو أسماء أجهزة Windows، أو الأسماء التي تتجاوز 80 حرفًا، فتحصل على مجلد باسم `<readable>~<checksum>` (أو `user~<checksum>` إذا لم تبقَ أحرف ASCII) حتى لا يشترك اسمان مختلفان في المجلد نفسه، وتقارن `LAYERLING_TEACHERS` اسم تسجيل الدخول الكامل. بعد التحديث، لا تُنقل المجلدات الموجودة تحت اسم مختصر سابق ولا تُحذف تلقائيًا أبدًا؛ في أول مرة يسجّل فيها ذلك المستخدم دخوله، ينشئ الخادم المجلد الجديد ويكتب سطرًا واحدًا في السجل يذكر `.users/<old>` و`.users/<new>`. تحقّق من مالك المجلد السابق، ثم احذف المجلد الفارغ `.users/<new>` وأعد تسمية `.users/<old>` إلى `.users/<new>` (أو انقل الملفات إلى `.users/<new>`).
 
 #### بدون Node: مجلد `store`
 
@@ -323,7 +337,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 ### المدارس والفصول الدراسية
 
-للفصول الدراسية وورش العمل ومساحات الصنّاع (makerspaces)، تجتمع الخيارات أعلاه لتكوين إعداد متكامل لفصل دراسي مستضاف ذاتيًا (انظر أيضًا [استخدام layerling في المدارس والفصول الدراسية](https://layerling.com/dalil/offline-and-install.html#using-layerling-in-schools-and-classes) في دليل الاستخدام):
+للفصول الدراسية وورش العمل ومساحات الصنّاع (makerspaces)، تجتمع الخيارات أعلاه لتكوين إعداد متكامل لفصل دراسي مستضاف ذاتيًا (انظر أيضًا [استخدام layerling في المدارس والفصول الدراسية](https://layerling.com/guide/ar/offline-and-install.html#using-layerling-in-schools-and-classes) في دليل الاستخدام):
 
 - **واجهة مركّزة وعرض بأسلوب Tinkercad:** اضبط `LAYERLING_SIMPLE_MODE=always` (أو افتح `?mode=simple`) للحصول على شريط أدوات مختصر بأزرار أكبر ودون روابط خارجية، أو استخدم `LAYERLING_EDITOR_PROFILE` ([ملفات تعريف المحرر](#ملفات-تعريف-المحرر)) لاختيار أدوات الشريط والقيم الافتراضية بدقة لكل فصل. وفي الإعدادات، يطابق **«المظهر الكلاسيكي»** شبكة Tinkercad وخطوط الحواف والإضاءة العلوية، ويمنع **«التحديد قبل التحريك»** السحب غير المقصود.
 - **تخزين مركزي بدلًا من بيانات المتصفح المحلية:** اربط `LAYERLING_SHARED_PROJECTS_DIR` واضبط `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) حتى يُحفظ كل تصميم كملف `.lyl` على خادم المدرسة أو السحابة بدلًا من متصفحات أجهزة المختبر الفردية.
@@ -490,7 +504,7 @@ Grok Build، أداة سطر الأوامر من xAI (`grok`)، تقرأ أيض�
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -571,7 +585,7 @@ Copyright (C) 2026 SketchForge contributors.
 (`AGPL-3.0-only`) – الترخيص نفسه للأصل. انظر [LICENSE](LICENSE).
 
 إذا عدّلت layerling وسمحت للناس باستخدام النسخة المعدّلة عبر شبكة، فإن البند 13 من الترخيص يلزمك بأن
-توفّر لهم الكود المصدري المقابل. تحمل لوحة التحكم رابط **Source** لهذا الغرض بالضبط: اضبط
+توفّر لهم الكود المصدري المقابل. تحمل لوحة التحكم رابط **GitHub** لهذا الغرض بالضبط: اضبط
 `NEXT_PUBLIC_SOURCE_CODE_URL` وقت البناء على العنوان العام للكود المصدري الذي جاءت منه نسختك.
 
 تستخدم ترجمة برايل الإنجليزية من الدرجة الثانية (UEB) مكتبة [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (المبنية دون تعديل إلى WebAssembly في `apps/web/public/liblouis/`)، والمرخصة بموجب **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`؛ انظر `apps/web/public/liblouis/COPYING.LESSER`).

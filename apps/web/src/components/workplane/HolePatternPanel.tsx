@@ -6,6 +6,7 @@ import { Check, Dices, X } from "lucide-react";
 import { useRef } from "react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import {
@@ -13,12 +14,15 @@ import {
   HOLE_PATTERN_MAX_HOLES,
   HOLE_PATTERN_MAX_EDGE_BORDER,
   HOLE_PATTERN_MAX_MARGIN,
+  HOLE_PATTERN_MAX_PER_ROW,
   HOLE_PATTERN_MAX_PERIMETER_COUNT,
   HOLE_PATTERN_MAX_SEED,
   HOLE_PATTERN_MAX_SIZE,
+  HOLE_PATTERN_MAX_SIZE_SPREAD,
   HOLE_PATTERN_MAX_HOLE_ANGLE,
   HOLE_PATTERN_MAX_HOLE_TILT,
   HOLE_PATTERN_MAX_SPACING,
+  HOLE_PATTERN_MAX_TURN_SPREAD,
   HOLE_PATTERN_MIN_SIZE,
   HOLE_PATTERN_MIN_PERIMETER_COUNT,
   HOLE_PATTERN_MIN_WALL,
@@ -41,7 +45,9 @@ import {
   holePatternEdgeBorder,
   holePatternTopLayer,
   HOLE_PATTERN_TOP_LAYER_MIN,
+  holeSizeSpreads,
   holeTiltApplies,
+  holeTurnSpreads,
   holeHeadDepth,
   holeHeadSize,
   holePatternHasAngle,
@@ -49,10 +55,12 @@ import {
   holePatternMinRowSpacing,
   holePatternMinSpacing,
   holePatternRowSpacing,
+  holePatternRowSpacingPatch,
   holePatternWall,
   withoutHoleTilt,
   type HoleArrangement,
   type HoleForm,
+  type HolePatternRing,
   type HolePatternSettings,
   type HoleType,
   type RackFit,
@@ -103,8 +111,8 @@ export function HolePatternPanel({
   holeCount: number;
   tooMany: boolean;
   countShort?: boolean;
-  /** Holes round the edge (#1232): the length of the line they go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  /** Holes round the edge (#1232): the length of the line they go round on, whether they sit on its corners, and how many the inner edge leaves no room for. */
+  ring?: HolePatternRing;
   /** Mounting holes on a round face (a round box's lid): they go evenly round a circle, any number from three. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through their middles, as a machinist sets it. */
@@ -116,7 +124,7 @@ export function HolePatternPanel({
   /** A hole in the middle was asked for (Discussion #1904): its place among the holes, or null where it does not fit. */
   centerHole?: { index: number | null };
   /** A round wall picked (#1393): its diameter, and round a closed one how many holes a row holds at what step. */
-  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number; noTeardrop?: boolean };
+  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number; rowSpacing?: number; noTeardrop?: boolean };
   /** Own shape (#1235): the other objects of the scene that can be repeated, and whether the chosen one is a hole. */
   customChoices: { id: string; name: string }[];
   customIsHole: boolean;
@@ -164,10 +172,12 @@ export function HolePatternPanel({
       ? t("holePattern.teardropLyingWall")
     : tooMany
       ? t("holePattern.tooMany", { limit: settings.allowMany ? HOLE_PATTERN_MANY_HOLES : HOLE_PATTERN_MAX_HOLES })
+      : perimeter && ring && ring.skipped > 0
+        ? t("holePattern.perimeterSkipped", { count: ring.skipped, placed: holeCount - (centerHole?.index != null ? 1 : 0) })
       : holeCount === 0
         ? t("holePattern.none")
-        : countShort && !wall
-        ? t("holePattern.countShort", { count: holeCount })
+        : countShort
+        ? t(wall?.closed && settings.perRow ? "holePattern.countShortRound" : "holePattern.countShort", { count: holeCount })
         : random && holeCount < randomCount
         ? t("holePattern.randomFewer", { count: holeCount, asked: randomCount })
         : pieces
@@ -179,6 +189,9 @@ export function HolePatternPanel({
   const spaced = wall ? withoutHoleTilt(settings) : settings;
   const arrangements = wall ? ARRANGEMENTS.filter((option) => option !== "perimeter") : ARRANGEMENTS;
   const pattern = !mounting;
+  // A number of holes round a closed wall (Discussion #2982) is shared out evenly: the spacing in the row follows from it,
+  // so only the rows are left to set apart.
+  const roundCount = Boolean(wall?.closed) && !perimeter && !random && (settings.perRow ?? 0) > 0;
   // A top layer in a second colour: a net over the solid body, for a pattern of plain holes in a flat face.
   const layerOffered = pattern && !wall && !custom && !head;
   const netLayer = layerOffered && Boolean(settings.topLayer);
@@ -274,7 +287,7 @@ export function HolePatternPanel({
       {/* What the holes are for: screws of a lid or board, or the rails of a 19" rack. */}
       {mounting ? (
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("holePattern.mounting.for")}>
-          <span>{t("holePattern.mounting.for")}</span>
+          <span {...settingHintProps(t("holePattern.mounting.for"), t("holePattern.mounting.forHint"))}>{t("holePattern.mounting.for")}</span>
           <div className="shell-opening-options">
             {([false, true] as const).map((option) => (
               <button
@@ -293,7 +306,7 @@ export function HolePatternPanel({
       ) : null}
       {forRack ? (
         <label className="edge-modifier-field">
-          <span>{t("holePattern.rack.size")}</span>
+          <span {...settingHintProps(t("holePattern.rack.size"), t("holePattern.rack.sizeHint"))}>{t("holePattern.rack.size")}</span>
           <select value={normalizeRackUnits(settings.rackUnits)} onChange={(event) => onChange({ rackUnits: Number(event.target.value) })}>
             <option value={0}>{t("holePattern.rack.fit")}</option>
             {RACK_STANDARD_PANELS.map((panel) => (
@@ -305,7 +318,7 @@ export function HolePatternPanel({
       {forRack ? <p className="hole-pattern-mounting-note">{rackNote}</p> : null}
 
       {pattern ? <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("holePattern.form")}>
-        <span>{t("holePattern.form")}</span>
+        <span {...settingHintProps(t("holePattern.form"), t("holePattern.formHint"))}>{t("holePattern.form")}</span>
         <div className="shell-opening-options hole-pattern-forms">
           {HOLE_FORMS.map((option) => (
             <button
@@ -325,7 +338,7 @@ export function HolePatternPanel({
       {/* Own shape (#1235): a shape of the scene repeated in place of a hole; its width and depth are its room. */}
       {custom && !customMissing ? (
         <label className="edge-modifier-field">
-          <span>{t("holePattern.customShape")}</span>
+          <span {...settingHintProps(t("holePattern.customShape"), t("holePattern.customShapeHint"))}>{t("holePattern.customShape")}</span>
           <select value={settings.customId ?? ""} onChange={(event) => onChange({ customId: event.target.value })}>
             {customChoices.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
           </select>
@@ -337,7 +350,7 @@ export function HolePatternPanel({
       {/* A round hole can take a screw's head (#1232). */}
       {settings.form === "round" ? (
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("holePattern.holeType")}>
-          <span>{t("holePattern.holeType")}</span>
+          <span {...settingHintProps(t("holePattern.holeType"), t("holePattern.holeTypeHint"))}>{t("holePattern.holeType")}</span>
           <div className="shell-opening-options">
             {HOLE_TYPES.map((option) => (
               <button
@@ -356,7 +369,7 @@ export function HolePatternPanel({
       ) : null}
       {head ? (
         <label className="edge-modifier-field">
-          <span>{t("prop.screwHoleSize")}</span>
+          <span {...settingHintProps(t("prop.screwHoleSize"), t(head === "counterbore" ? "prop.screwHoleSizeCounterboreHint" : "prop.screwHoleSizeCountersinkHint"))}>{t("prop.screwHoleSize")}</span>
           <select
             value={screwSize ?? ""}
             title={t(head === "counterbore" ? "prop.screwHoleSizeCounterboreHint" : "prop.screwHoleSizeCountersinkHint")}
@@ -372,6 +385,7 @@ export function HolePatternPanel({
 
       {custom ? null : <EdgeModifierSlider
         label={sizeLabel}
+        hint={!head && settings.form === "hexagon" ? t("holePattern.size.cornersHint") : undefined}
         value={settings.size}
         min={HOLE_PATTERN_MIN_SIZE}
         max={HOLE_PATTERN_MAX_SIZE / 2}
@@ -422,6 +436,7 @@ export function HolePatternPanel({
       {holePatternHasAngle(settings.form) ? (
         <EdgeModifierSlider
           label={t("holePattern.holeAngle")}
+          hint={t("holePattern.holeAngleHint")}
           value={settings.holeAngle ?? 0}
           min={-HOLE_PATTERN_MAX_HOLE_ANGLE}
           max={HOLE_PATTERN_MAX_HOLE_ANGLE}
@@ -437,6 +452,7 @@ export function HolePatternPanel({
       {!wall && holeTiltApplies(settings) ? (
         <EdgeModifierSlider
           label={t("holePattern.holeTilt")}
+          hint={t("holePattern.holeTiltHint")}
           value={settings.holeTilt ?? 0}
           min={-HOLE_PATTERN_MAX_HOLE_TILT}
           max={HOLE_PATTERN_MAX_HOLE_TILT}
@@ -448,9 +464,10 @@ export function HolePatternPanel({
         />
       ) : null}
       </>)}
-      {byCount || mounting ? null : (
+      {byCount || mounting || roundCount ? null : (
         <EdgeModifierSlider
           label={t("holePattern.spacing")}
+          hint={t("holePattern.spacingHint")}
           value={settings.spacing}
           min={HOLE_PATTERN_MIN_SIZE}
           max={HOLE_PATTERN_MAX_SPACING / 2}
@@ -460,22 +477,26 @@ export function HolePatternPanel({
           onChange={(value) => onChange({ spacing: value })}
         />
       )}
-      {/* A rectangle or slot spaces its rows on its own (#975): narrow holes close in the row, the rows clear of each other. */}
-      {holePatternHasRowSpacing(settings.form) && !perimeter && !random && pattern ? (
+      {/* A rectangle or slot spaces its rows on its own (#975): narrow holes close in the row, the rows clear of each other.
+          With a number of holes round the wall every form does. */}
+      {(holePatternHasRowSpacing(settings.form) || roundCount) && !perimeter && !random && pattern ? (
         <EdgeModifierSlider
           label={t("holePattern.rowSpacing")}
-          value={holePatternRowSpacing(settings)}
+          hint={t("holePattern.rowSpacingHint")}
+          // Round a wall the rows can stand further apart than set, so that they keep clear of each other: what is made is shown.
+          value={roundCount ? wall?.rowSpacing ?? holePatternRowSpacing(settings) : holePatternRowSpacing(settings)}
           min={HOLE_PATTERN_MIN_SIZE}
           max={HOLE_PATTERN_MAX_SPACING / 2}
           step={0.5}
           workspace={workspace}
           length
-          onChange={(value) => onChange({ rowSpacing: value })}
+          onChange={(value) => onChange(holePatternRowSpacingPatch(settings, value))}
         />
       ) : null}
       {/* The same as the spacing, said as the wall left between two holes (#239): set one and the other follows. */}
-      {byCount || mounting ? null : <EdgeModifierSlider
+      {byCount || mounting || roundCount ? null : <EdgeModifierSlider
         label={t("holePattern.wall")}
+        hint={t("holePattern.wallHint")}
         value={Math.max(HOLE_PATTERN_MIN_WALL, holePatternWall(spaced))}
         min={HOLE_PATTERN_MIN_WALL}
         max={HOLE_PATTERN_MAX_SPACING / 2}
@@ -491,7 +512,7 @@ export function HolePatternPanel({
       />}
 
       {pattern ? <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("holePattern.arrangement")}>
-        <span>{t("holePattern.arrangement")}</span>
+        <span {...settingHintProps(t("holePattern.arrangement"), t("holePattern.arrangementHint"))}>{t("holePattern.arrangement")}</span>
         <div className="shell-opening-options">
           {arrangements.map((option) => (
             <button
@@ -508,23 +529,26 @@ export function HolePatternPanel({
         </div>
       </div> : null}
 
-      {/* By number (Discussion #2803): holes per row and rows of a flat face's grid or staggered pattern. */}
-      {pattern && !wall && !perimeter && !random ? (
+      {/* By number: holes per row and rows of a grid or staggered pattern, on a flat face (Discussion #2803) and round a
+          wall (Discussion #2982). The slider runs to 40, the field takes up to 100. */}
+      {pattern && !perimeter && !random ? (
         <>
           {([["perRow", settings.perRow], ["rowCount", settings.rowCount]] as const).map(([key, value]) => (
             <EdgeModifierSlider
               key={key}
-              label={t(`holePattern.${key}`)}
+              label={t(key === "perRow" && wall?.closed ? "holePattern.perRowRound" : `holePattern.${key}`)}
+              hint={t(!wall ? "holePattern.countNote" : wall.closed ? "holePattern.countNoteRound" : "holePattern.countNotePart")}
               value={value ?? 0}
               min={0}
-              max={40}
+              max={HOLE_PATTERN_MAX_PER_ROW}
+              coarse={{ step: 1, max: 40 }}
               step={1}
               decimals={0}
               workspace={workspace}
               onChange={(next) => onChange({ [key]: Math.round(next) })}
             />
           ))}
-          <p className="hole-pattern-mounting-note">{t("holePattern.countNote")}</p>
+          <p className="hole-pattern-mounting-note">{t(!wall ? "holePattern.countNote" : wall.closed ? "holePattern.countNoteRound" : "holePattern.countNotePart")}</p>
         </>
       ) : null}
 
@@ -532,7 +556,7 @@ export function HolePatternPanel({
       {perimeter && !wall ? (
         <>
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("holePattern.perimeterBy")}>
-            <span>{t("holePattern.perimeterBy")}</span>
+            <span {...settingHintProps(t("holePattern.perimeterBy"), t("holePattern.perimeterByHint"))}>{t("holePattern.perimeterBy")}</span>
             <div className="shell-opening-options">
               {(["spacing", "count"] as const).map((option) => (
                 <button
@@ -551,6 +575,7 @@ export function HolePatternPanel({
           {byCount ? (
             <EdgeModifierSlider
               label={t("holePattern.perimeterCount")}
+              hint={t("holePattern.perimeterCountHint")}
               value={settings.perimeterCount ?? 8}
               min={HOLE_PATTERN_MIN_PERIMETER_COUNT}
               max={Math.min(HOLE_PATTERN_MAX_PERIMETER_COUNT, 60)}
@@ -565,12 +590,13 @@ export function HolePatternPanel({
               checked={settings.perimeterCorners !== false}
               onChange={(event) => onChange({ perimeterCorners: event.target.checked })}
             />
-            <span>{t("holePattern.perimeterCorners")}</span>
+            <span {...settingHintProps(t("holePattern.perimeterCorners"), t("holePattern.perimeterCornersHint"))}>{t("holePattern.perimeterCorners")}</span>
           </label>
           {/* Holes on the corners stay there; a ring without them can be turned along the edge. */}
           {ring && !ring.onCorners ? (
             <EdgeModifierSlider
               label={t("holePattern.perimeterStart")}
+              hint={t("holePattern.perimeterStartHint")}
               value={Math.min(settings.perimeterStart ?? 0, Math.max(1, ring.length))}
               min={0}
               max={Math.max(1, Math.round(ring.length * 10) / 10)}
@@ -588,6 +614,7 @@ export function HolePatternPanel({
         <>
           <EdgeModifierSlider
             label={t("holePattern.perimeterCount")}
+            hint={t("holePattern.perimeterCountHint")}
             value={randomCount}
             min={1}
             max={HOLE_PATTERN_MAX_HOLES}
@@ -598,6 +625,7 @@ export function HolePatternPanel({
           <div className="shell-opening-options hole-pattern-seed">
             <EdgeModifierSlider
               label={t("holePattern.randomSeed")}
+              hint={t("holePattern.randomNote")}
               value={seed}
               min={1}
               max={HOLE_PATTERN_MAX_SEED}
@@ -615,12 +643,40 @@ export function HolePatternPanel({
               <Dices size={17} />
             </button>
           </div>
+          {/* Each hole in a size and a turn of its own; at 0 they are all alike. */}
+          {holeSizeSpreads(settings) ? (
+            <EdgeModifierSlider
+              label={t("holePattern.randomSizeSpread")}
+              hint={t("holePattern.randomSizeSpreadHint")}
+              value={settings.randomSizeSpread ?? 0}
+              min={0}
+              max={HOLE_PATTERN_MAX_SIZE_SPREAD}
+              step={1}
+              unit="%"
+              workspace={workspace}
+              onChange={(value) => onChange({ randomSizeSpread: value })}
+            />
+          ) : null}
+          {holeTurnSpreads(settings) ? (
+            <EdgeModifierSlider
+              label={t("holePattern.randomTurnSpread")}
+              hint={t("holePattern.randomTurnSpreadHint")}
+              value={settings.randomTurnSpread ?? 0}
+              min={0}
+              max={HOLE_PATTERN_MAX_TURN_SPREAD}
+              step={1}
+              unit="°"
+              workspace={workspace}
+              onChange={(value) => onChange({ randomTurnSpread: value })}
+            />
+          ) : null}
           <p className="hole-pattern-mounting-note">{t("holePattern.randomNote")}</p>
         </>
       ) : null}
 
       {forRack ? null : <EdgeModifierSlider
         label={t(mounting ? "holePattern.mounting.distance" : "holePattern.margin")}
+        hint={t(mounting ? "holePattern.mounting.distanceHint" : perimeter ? "holePattern.perimeterMarginHint" : "holePattern.marginHint")}
         value={settings.margin}
         min={0}
         max={HOLE_PATTERN_MAX_MARGIN / 2}
@@ -635,6 +691,7 @@ export function HolePatternPanel({
         <>
           <EdgeModifierSlider
             label={t("holePattern.edgeBorder")}
+            hint={holePatternEdgeBorder(settings) > 0 ? t("holePattern.edgeCutBorder", { border: millimetres(holePatternEdgeBorder(settings)) }) : t("holePattern.edgeCut")}
             value={holePatternEdgeBorder(settings)}
             min={0}
             max={HOLE_PATTERN_MAX_EDGE_BORDER / 2}
@@ -660,13 +717,14 @@ export function HolePatternPanel({
         <label className="edge-modifier-check">
           <input type="checkbox" checked={Boolean(settings.cornerToCenter)} onChange={(event) => onChange({ cornerToCenter: event.target.checked })} />
           {/* On a round face the middles lie on a bolt circle: the word a turner or miller looks for (contact form). */}
-          <span>{t(roundFace ? "holePattern.mounting.toCenterRound" : "holePattern.mounting.toCenter")}</span>
+          <span {...settingHintProps(t(roundFace ? "holePattern.mounting.toCenterRound" : "holePattern.mounting.toCenter"), t("holePattern.mounting.toCenterHint"))}>{t(roundFace ? "holePattern.mounting.toCenterRound" : "holePattern.mounting.toCenter")}</span>
         </label>
       ) : null}
       {/* More screws for a watertight lid: on a rectangle in pairs along the sides, round a circle any number. */}
       {screws ? (
         <EdgeModifierSlider
           label={t("holePattern.mounting.count")}
+          hint={t(roundFace ? "holePattern.mounting.roundNote" : "holePattern.mounting.countNote")}
           value={normalizeCornerCount(settings.cornerCount, Boolean(roundFace))}
           min={roundFace ? MIN_ROUND_COUNT : MIN_CORNER_COUNT}
           max={MAX_CORNER_COUNT}
@@ -689,7 +747,7 @@ export function HolePatternPanel({
       {middleOffered ? (
         <label className="edge-modifier-check">
           <input type="checkbox" checked={middleHole} onChange={(event) => onChange({ centerHole: event.target.checked })} />
-          <span>{t("holePattern.centerHole")}</span>
+          <span {...settingHintProps(t("holePattern.centerHole"), t("holePattern.centerHoleHint"))}>{t("holePattern.centerHole")}</span>
         </label>
       ) : null}
       {middleHole && holeCenterTakesOwnSize(settings) ? (
@@ -699,12 +757,13 @@ export function HolePatternPanel({
             checked={middleOwnSize}
             onChange={(event) => onChange({ centerHoleSize: event.target.checked ? settings.size : undefined })}
           />
-          <span>{t("holePattern.centerHoleOwnSize")}</span>
+          <span {...settingHintProps(t("holePattern.centerHoleOwnSize"), t("holePattern.centerHoleOwnSizeHint"))}>{t("holePattern.centerHoleOwnSize")}</span>
         </label>
       ) : null}
       {middleOwnSize ? (
         <EdgeModifierSlider
           label={t("holePattern.centerHoleSize")}
+          hint={t("holePattern.centerHoleOwnSizeHint")}
           value={settings.centerHoleSize ?? settings.size}
           min={HOLE_PATTERN_MIN_SIZE}
           max={HOLE_PATTERN_MAX_SIZE / 2}
@@ -720,7 +779,7 @@ export function HolePatternPanel({
 
       {/* With a top layer in a second colour the holes go through that layer only: no depth to choose. */}
       {custom || netLayer ? null : <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("holePattern.depth")}>
-        <span>{t("holePattern.depth")}</span>
+        <span {...settingHintProps(t("holePattern.depth"), t("holePattern.depthHint"))}>{t("holePattern.depth")}</span>
         <div className="shell-opening-options">
           {[true, false].map((through) => (
             <button
@@ -740,7 +799,7 @@ export function HolePatternPanel({
       {head && settings.depth === null && !wall && !custom && !netLayer ? (
         <label className="edge-modifier-check" title={t("holePattern.headOnFarSideHint")}>
           <input type="checkbox" checked={settings.headOnFarSide === true} onChange={(event) => onChange({ headOnFarSide: event.target.checked })} />
-          <span>{t(head === "counterbore" ? "holePattern.headOnFarSide.counterbore" : "holePattern.headOnFarSide.countersink")}</span>
+          <span {...settingHintProps(t(head === "counterbore" ? "holePattern.headOnFarSide.counterbore" : "holePattern.headOnFarSide.countersink"), t("holePattern.headOnFarSideHint"))}>{t(head === "counterbore" ? "holePattern.headOnFarSide.counterbore" : "holePattern.headOnFarSide.countersink")}</span>
         </label>
       ) : null}
       {settings.depth !== null && !custom && !netLayer ? (
@@ -760,7 +819,7 @@ export function HolePatternPanel({
       {layerOffered ? (
         <label className="edge-modifier-check">
           <input type="checkbox" checked={Boolean(settings.topLayer)} onChange={(event) => onChange({ topLayer: event.target.checked })} />
-          <span>{t("holePattern.topLayer")}</span>
+          <span {...settingHintProps(t("holePattern.topLayer"), t("holePattern.topLayerHint"))}>{t("holePattern.topLayer")}</span>
         </label>
       ) : null}
       {netLayer ? (() => {
@@ -769,6 +828,7 @@ export function HolePatternPanel({
           <>
             <EdgeModifierSlider
               label={t("holePattern.topLayerThickness")}
+              hint={layer ? t("holePattern.topLayerNote", { thickness: millimetres(layer.thickness) }) : t("holePattern.topLayerThin")}
               value={layer?.thickness ?? HOLE_PATTERN_TOP_LAYER_MIN}
               min={HOLE_PATTERN_TOP_LAYER_MIN}
               max={Math.max(HOLE_PATTERN_TOP_LAYER_MIN, Math.round((thickness - HOLE_PATTERN_TOP_LAYER_MIN) * 10) / 10)}
@@ -804,8 +864,12 @@ export function HolePatternPanel({
       ) : null}
 
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" disabled={ready && busy} onClick={ready ? onRepick : onCancel}>
-          {ready ? t("holePattern.repick") : t("common.cancel")}
+        <button type="button" className="secondary" onClick={(event) => {
+          if (!ready || busy) onCancel();
+          // The second click of a double-click on Cancel must not throw the picked face away.
+          else if (event.detail < 2) onRepick();
+        }}>
+          {ready && !busy ? t("holePattern.repick") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!ready || holeCount === 0 || tooMany || busy || customMissing} onClick={onApply}>
           <Check size={17} />

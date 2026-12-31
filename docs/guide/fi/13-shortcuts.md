@@ -28,7 +28,7 @@ Etkö löydä työkalua? Paina [[Ctrl]]+[[K]] tai napsauta suurennuslasia ryhmä
 
 Myös tässä lukemassasi oppaassa on hakukenttä jokaisen sivun yläreunassa: kirjoita sana tai pari, niin se luettelee osiot, joissa ne kaikki esiintyvät, ja korostaa täsmäävät sanat. Napsauta yhtä niistä tai paina [[Enter]] avataksesi ensimmäisen, niin hyppäät suoraan sinne. Avautuva sivu merkitsee kaikki kohdat, joissa sanasi esiintyvät, ja vierittää kyseisen osion ensimmäiseen osumaan; [[Esc]] tai merkinnän napsautus poistaa ne. Lainausmerkeissä olevia sanoja haetaan tarkkana ilmauksena: ”ympyrän kaarella” luettelee vain ne osiot, joissa nämä sanat ovat peräkkäin tässä järjestyksessä, ja yksittäinen sana lainausmerkeissä löytyy vain kokonaisena sanana, ei pidemmän sanan osana.
 
-## Omat näppäimet
+## Omat pikanäppäimet
 
 Minkä tahansa komentohaun komennon voit liittää omalle näppäimellesi: työkalun, jota käytät jatkuvasti, muodon, toiminnon {{ui:editor.tool.centerOnWorkplane}} tai toiminnon {{ui:palette.openShapes}}.
 
@@ -39,11 +39,14 @@ Minkä tahansa komentohaun komennon voit liittää omalle näppäimellesi: työk
 Editorin jo käyttämä näppäin, selaimen itselleen varaama näppäin (kuten [[Ctrl]]+[[W]]) tai jokin omista näppäimistäsi hylätään, ja ikkuna kertoo, mitä se tekee. Napsauta luettelossa olevaa näppäintä vaihtaaksesi sen, sen vieressä olevaa X-merkkiä poistaaksesi sen tai painiketta {{ui:customKeys.removeAll}} aloittaaksesi alusta.
 
 - Näppäin suorittaa komennon samalla tavalla kuin komentohaku. Jos komentoa ei voi suorittaa juuri nyt – yleensä siksi, ettei mitään ole valittu – tilarivi ilmoittaa siitä.
+- Kiertosäätimillä varustettua ohjainta tai makronäppäimiä varten on pieniä askelia komentoina: kirjoita ”käännä”, ”siirrä” tai ”näkymää”. Ne kääntävät valintaa X-, Y- tai Z-akselin ympäri 1° tai 45° sen nykyisestä asennosta, siirtävät sitä yhden ruudukkoaskeleen akselin suunnassa tai kääntävät ja siirtävät näkymää valinnan säilyessä. Yksi painallus on yksi askel.
 - Omat näppäimesi näkyvät komentojensa vieressä komentohaussa ja tulostetussa luettelossa.
 - Ne säilyvät tässä selaimessa, aivan kuten väriteemakin. Luonnostyökalun näppäin toimii luonnostilassa ja 3D-editorin näppäin sen ulkopuolella.
 - Kun kirjoitat kenttään, omat näppäimesi pysyvät poissa tieltä kuten kaikki muutkin.
 
 ## Interaktiivinen ohje
+
+= Napsauta mitä tahansa painiketta, kenttää tai kahvaa nähdäksesi lyhyen selityksen ja avataksesi ohjeen kohdan ([[Shift]]+[[F1]]).
 
 Etkö löydä, missä kerrotaan tietystä painikkeesta tai kentästä? Anna ohjelman viedä sinut sinne. Napsauta kysymysmerkkiä ryhmässä {{ui:editor.group.help}} tai paina [[Shift]]+[[F1]]. Osoitin muuttuu kysymysmerkiksi, ja sen alla oleva kohde saa kehyksen.
 
@@ -52,6 +55,7 @@ Etkö löydä, missä kerrotaan tietystä painikkeesta tai kentästä? Anna ohje
 - Painike {{ui:interactiveHelp.open}} avaa käyttöoppaan kyseisen osion kohdalta uudelle välilehdelle. Siellä osio on kehystetty värillä otsikostaan loppuun saakka, joten näet, missä se alkaa ja päättyy.
 - Jos käyttöoppaassa ei kerrota kohteesta mitään, ikkuna ilmoittaa siitä ja tarjoaa painikkeen {{ui:interactiveHelp.search}}.
 - Näppäimellä [[Esc]] tai napsauttamalla kysymysmerkkiä uudelleen poistut tilasta. Kosketusnäytöllä osoitinta ei voi viedä päälle: kohteen napautus avaa ikkunan heti.
+- Ikkuna {{ui:whatsNew.footerLink}} toimii tavalliseen tapaan myös tilan ollessa päällä: voit vierittää sitä, avata sen linkkejä ja sulkea sen. [[Esc]] sulkee ensin ikkunan ja poistuu tilasta vasta sen jälkeen.
 
 Ikkunaa voi siirtää sen otsikkopalkista kuten muitakin ikkunoita. Ohjelma löytää oikean osion kohteen nimen perusteella – painikkeen tekstin tai kentän nimen avulla – koska tämä opas kirjoittaa jokaisen painikkeen juuri sellaisena kuin se ohjelmassa on. Se hakee osion samalla haulla kuin jokaisen opassivun yläreunassa oleva hakukenttä, käyttämälläsi kielellä, ja kaikki toimii kokonaan omassa selaimessasi.
 

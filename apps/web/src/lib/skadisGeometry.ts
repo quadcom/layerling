@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 import { normalizeSkadisBoardPattern, skadisPatternCells, skadisPatternRing, SKADIS_PATTERN_CORNER, SKADIS_PATTERN_MIN_OPENING } from "@/lib/skadisBoardPattern";
 import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
-import { MAX_SKADIS_FILLET, normalizeSkadisHookMarks, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
+import { MAX_SKADIS_FILLET, normalizeSkadisHookMarks, normalizeSkadisHookCount, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
 
-export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH, normalizeSkadisHookMarks, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS } from "@/lib/shapeSettingLimits";
+export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH, normalizeSkadisHookMarks, normalizeSkadisHookCount, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS } from "@/lib/shapeSettingLimits";
 export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
 
 /*
@@ -48,30 +48,47 @@ export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_AR
  * row then sits lower on the plate, so that the plate covers the whole slot, and a tongue is cut free in the plate's
  * back over every top hook: two legs beside the tab, joined above it, with a catch that stands behind the plate. While
  * the hook goes in, 6 mm raised, the catch lies on the board above the slot and bends the tongue into the room in front
- * of it; when the hook drops, the catch springs into the slot's upper end, which the tab leaves empty. Held off the
- * board as far as the lip lets it and lifted firmly, the hook presses the catch out by its sloped faces. The load stays
- * on tab and lip; the tongue only keeps the hook down.
+ * of it; when the hook drops, the catch springs into the slot's upper end, which the tab leaves empty. The tongue's top
+ * edge is bevelled at the back, so a fingernail gets behind it and pulls the catch out of the slot. Without that, held off
+ * the board as far as the lip lets it and lifted firmly, the hook presses the catch out by its sloped faces. The load
+ * stays on tab and lip; the tongue only keeps the hook down.
+ *
+ * The bin and the cup take the same snap lock: their back carries the tongues as the hook's plate does. It is then at
+ * least as thick as the hook's plate must be, whatever the other walls are, so the room inside gets a little shorter
+ * and the size outside stays; the cup's back also reaches past the cuts beside its outermost tongues.
  */
 
 /*
  * The snap lock's measures, in mm. The catch reaches SNAP_CATCH further back than the plate can stand off the board,
  * and the tongue has SNAP_ROOM to bend into, a little more than that, so it meets the plate's front before it bends too
- * far. With 16 mm from its root to the catch that is a strain of about 1 percent, little enough for PLA and for a part
- * printed standing.
+ * far. The legs are SNAP_TONGUE_ROOT thick where they leave the plate and thin out to SNAP_TONGUE below the catch: near
+ * the root the tongue hardly moves, so it needs little room there, and the plate need not get thicker for it. As thick as
+ * at the catch all the way down, the tongue was too soft to hold in the first prints. 2.2 mm at the root and legs 3.2 mm
+ * wide held in PETG, but in PLA a firm push from below still freed the hook. A thicker tongue bends with more strain, a
+ * wider one does not, so most of the added strength is in the legs' width (SNAP_LEG): where the plate has room for it,
+ * the tongue is almost half as stiff again, and with 16 mm from its root to the catch the strain stays about 1 percent,
+ * little enough for PLA and for a part printed standing. The room in front of the root is as wide as the cuts, so it
+ * does not close in the print.
  */
 const SNAP_TONGUE = 1.2;
+const SNAP_TONGUE_ROOT = 2.3;
 const SNAP_ROOM = 1.7;
 const SNAP_SKIN = 1.1;
 const SNAP_CATCH = 1.2;
 /** How much shorter than the slot's upper end the catch is, so that it springs in, and how far its faces slope. */
 const SNAP_PLAY = 0.4;
-const SNAP_SLOPE = 0.8;
+const SNAP_SLOPE = 0.6;
+/** The bevel at the back of the tongue's top edge, for a fingernail: how deep it goes in and how far down it starts. */
+const SNAP_BEVEL = 0.7;
+const SNAP_BEVEL_HEIGHT = 1.8;
 /** The legs beside the tab: the part of the plate that carries the tab, the cut beside it, the leg, and the cut outside. */
 const SNAP_CARRIER = 2.5;
 const SNAP_CUT = 0.6;
-const SNAP_LEG = 3.2;
+const SNAP_LEG = 4.2;
 /** A rim left beside the outer cut narrower than this is cut away with it. */
 const SNAP_RIM = 2;
+/** How far a cup's back reaches beside the middle of its outermost tongue: legs, cuts and rim, and a hair to spare. */
+const SNAP_CUP_MARGIN = SNAP_CARRIER + 2 * SNAP_CUT + SNAP_LEG + SNAP_RIM + 0.1;
 /** The catch's height at most, from its round top down. */
 const SNAP_CATCH_HEIGHT = 5.2;
 /** The plate above the tab: over the slot's upper end, wherever the tab's room and rounding let it rest (skadisHookSeat). */
@@ -244,9 +261,15 @@ export function skadisHookSeat(clearance?: number, round = 0) {
   return end - round - Math.sqrt(Math.max(0, (end - round) ** 2 - (half - round) ** 2));
 }
 
-/** Whether a part with these settings has the snap lock: only the hook plate, and only when asked for. */
+/** Whether a part can have the snap lock: the hook plate, the bin and the cup, which hang on the same hooks. */
+export function skadisTakesSnapLock(part?: string | null) {
+  const value = normalizeSkadisPart(part);
+  return value === "hook" || value === "bin" || value === "cup";
+}
+
+/** Whether a part with these settings has the snap lock: only a part that can, and only when asked for. */
 export function skadisHasSnapLock(shape: Partial<Pick<WorkplaneShape, "skadisPart" | "skadisSnapLock">>) {
-  return normalizeSkadisPart(shape.skadisPart) === "hook" && shape.skadisSnapLock === true;
+  return skadisTakesSnapLock(shape.skadisPart) && shape.skadisSnapLock === true;
 }
 
 /** The hook plate's least size: enough for one hook, or for the snap lock's tongue (skadisSnapLock). */
@@ -282,21 +305,47 @@ export type SkadisLayout = {
   tabWidth: number;
 };
 
-/** Where the hooks and pegs sit on a plate of this size; with the snap lock lower, and only where its tongue fits beside. */
-export function skadisLayout(width: number, height: number, clearance?: number, snapLock = false): SkadisLayout {
+/**
+ * How the hooks are placed when the part does not do it alone: the marks set by hand (skadisHookMarks), or how many
+ * hooks sit side by side (skadisHookCount).
+ */
+export type SkadisHookPlacing = string | number;
+
+/**
+ * This many hooks spread over that many slots side by side: how many there are, never more than slots, and how many
+ * slots lie from one to the next, as far apart as fits.
+ */
+function skadisHookSpread(slots: number, count: number) {
+  const hooks = Math.min(slots, normalizeSkadisHookCount(count) || slots);
+  return { hooks, step: hooks > 1 ? Math.floor((slots - 1) / (hooks - 1)) : 1 };
+}
+
+/**
+ * Where the hooks and pegs sit on a plate of this size; with the snap lock lower, and only where its tongue fits beside.
+ * A number as `placing` is how many columns there are at most: they stay centred and evenly spaced, a whole number of
+ * slots apart, so they fit the board. Marks set by hand need every slot as a column, so they change nothing here.
+ */
+export function skadisLayout(width: number, height: number, clearance?: number, snapLock = false, placing?: SkadisHookPlacing): SkadisLayout {
   const gap = normalizeSkadisClearance(clearance);
   const tabWidth = SKADIS_SLOT_WIDTH - 2 * gap;
   const minimum = skadisHookMinimum(snapLock);
   const safeWidth = Math.max(minimum.width, width);
   const safeHeight = Math.max(minimum.height, height);
   const reach = Math.max(0, safeWidth - (snapLock ? MIN_SKADIS_SNAP_WIDTH : tabWidth + 2 * SIDE_MARGIN));
-  const count = Math.floor(reach / SKADIS_PITCH + 1e-9) + 1;
-  const columns = Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * SKADIS_PITCH);
+  const slots = Math.floor(reach / SKADIS_PITCH + 1e-9) + 1;
+  const { hooks, step } = skadisHookSpread(slots, typeof placing === "number" ? placing : 0);
+  const columns = Array.from({ length: hooks }, (_, index) => (index - (hooks - 1) / 2) * step * SKADIS_PITCH);
   const tabTop = safeHeight - (snapLock ? SNAP_TOP_MARGIN : TOP_MARGIN);
   const tabBottom = tabTop - TAB_HEIGHT;
   const pegRows: number[] = [];
   for (let bottom = tabBottom - SKADIS_PITCH; bottom >= 0; bottom -= SKADIS_PITCH) pegRows.push(bottom);
   return { columns, tabBottom, tabTop, pegRows, tabWidth };
+}
+
+/** The least width that has room for this many hooks side by side. */
+export function skadisWidthForHooks(count: number, clearance?: number, snapLock = false) {
+  const beside = snapLock ? MIN_SKADIS_SNAP_WIDTH : SKADIS_SLOT_WIDTH - 2 * normalizeSkadisClearance(clearance) + 2 * SIDE_MARGIN;
+  return (Math.max(1, normalizeSkadisHookCount(count)) - 1) * SKADIS_PITCH + beside;
 }
 
 export type SkadisBox = { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number };
@@ -307,7 +356,7 @@ export type SkadisBox = { x0: number; x1: number; y0: number; y1: number; z0: nu
 export type SkadisFillet = { x0: number; x1: number; y: number; z: number; r: number };
 
 type SkadisBodyOptions = Pick<WorkplaneShape, "width" | "height" | "depth" | "skadisClearance" | "skadisFillet"> &
-  Partial<Pick<WorkplaneShape, "skadisPart" | "skadisHookStyle" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisSnapLock" | "skadisHookMarks">>;
+  Partial<Pick<WorkplaneShape, "skadisPart" | "skadisHookStyle" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisSnapLock" | "skadisHookMarks" | "skadisHookCount">>;
 
 /** The body as boxes: the plate, and per column the hook's tab and lip and the pegs below. */
 export function skadisBoxes(shape: SkadisBodyOptions): SkadisBox[] {
@@ -339,8 +388,9 @@ function skadisHookPlan(shape: SkadisBodyOptions) {
 
 type SkadisHookPlan = ReturnType<typeof skadisHookPlan>;
 
-/** The box a hook plate with the snap lock is built in: its own size, but never too small for the tongue. */
-export function skadisSnapLockBox(shape: SkadisBodyOptions) {
+/** The box a hook, bin or cup with the snap lock is built in: its own size, but never too small for the tongue. */
+export function skadisSnapLockBox(shape: SkadisBodyOptions & Partial<Pick<WorkplaneShape, "skadisWall" | "skadisCornerRadius" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness">>) {
+  if (normalizeSkadisPart(shape.skadisPart) !== "hook") return skadisBoxSize(shape as SkadisGeometryOptions);
   const { width, height, depth } = skadisHookPlan(shape);
   return { width, height, depth };
 }
@@ -352,22 +402,28 @@ export function skadisSnapLockBox(shape: SkadisBodyOptions) {
  * `legs` are the two legs' sides, `cut` how far the cut-out reaches to both sides (over the plate's edge where no rim
  * would stay), `split` the height of the cut over the tab, `root` where the tongue leaves the plate; the catch is round
  * at its top like the slot's end, round `catchMiddle`, goes down to `catchBottom` and stands `catchReach` behind the plate.
+ * The tongue's front runs from `rootFront` at its root to `tongueFront` at `catchBottom` and is upright from there on. The
+ * bevel at its back begins at `bevelBottom` and is `bevel` deep at the top.
  */
-export function skadisSnapLockPlan(shape: SkadisBodyOptions & { skadisRound?: number }) {
-  const plan = skadisHookPlan(shape);
-  if (!plan.snapLock) return null;
+export function skadisSnapLockPlan(shape: SkadisBodyOptions & Partial<Pick<WorkplaneShape, "skadisRound" | "skadisWall">>) {
+  if (!skadisHasSnapLock(shape)) return null;
+  // The plate the tongues are cut into: the hook's own, or the bin's or cup's back.
+  const holder = normalizeSkadisPart(shape.skadisPart) === "hook" ? null : skadisPartPlan(shape as SkadisGeometryOptions);
+  const plan = holder ? { ...holder, front: holder.plateBack + holder.back } : skadisHookPlan(shape);
   const { width, height, gap, plateBack, front } = plan;
-  const layout = skadisLayout(width, height, gap, true);
+  const plateWidth = holder ? holder.backWidth : width;
+  const placing = skadisHookPlacing(shape);
+  const layout = skadisLayout(width, height, gap, true, placing);
   const inner = SNAP_CARRIER + SNAP_CUT;
   const seat = skadisHookSeat(gap, normalizeSkadisRound(shape.skadisRound, gap));
   const split = layout.tabTop + TOP_MARGIN + 0.2;
   const catchMiddle = layout.tabBottom - seat + SKADIS_SLOT_HEIGHT - SKADIS_SLOT_WIDTH / 2;
   const catchRadius = SKADIS_SLOT_WIDTH / 2 - SNAP_PLAY;
-  const hooked = skadisHookCells(layout, false, skadisHookMarksFor(shape)).filter((cell) => cell.row === 0 && cell.mark === "hook");
+  const hooked = skadisHookCells(layout, false, placing).filter((cell) => cell.row === 0 && cell.mark === "hook");
   if (hooked.length === 0) return null;
   const tongues = hooked.map(({ x }) => {
     const side = (sign: number) => {
-      const beyond = width / 2 - sign * x;
+      const beyond = plateWidth / 2 - sign * x;
       const leg = Math.min(inner + SNAP_LEG, beyond);
       return { leg, cut: beyond >= inner + SNAP_LEG + SNAP_CUT + SNAP_RIM ? inner + SNAP_LEG + SNAP_CUT : beyond + 1 };
     };
@@ -383,6 +439,9 @@ export function skadisSnapLockPlan(shape: SkadisBodyOptions & { skadisRound?: nu
     height,
     plateBack,
     tongueFront: plateBack + SNAP_TONGUE,
+    rootFront: plateBack + SNAP_TONGUE_ROOT,
+    bevelBottom: height - SNAP_BEVEL_HEIGHT,
+    bevel: SNAP_BEVEL,
     // A thicker plate keeps all it has over in front of the room.
     roomFront: Math.min(front - SNAP_SKIN, plateBack + SNAP_TONGUE + SNAP_ROOM),
     // The slot's end is a half circle; the catch is one too, smaller by its play all round.
@@ -395,6 +454,22 @@ export function skadisSnapLockPlan(shape: SkadisBodyOptions & { skadisRound?: nu
 }
 
 export type SkadisSnapLockPlan = NonNullable<ReturnType<typeof skadisSnapLockPlan>>;
+
+/**
+ * Two triangles seen from the side, as [0, y, z]: the wedge in front of the tongue that thickens its legs towards the root,
+ * which stays out of the room, and the bevel at the back of its top edge, which is cut away. Both reach a little past the
+ * faces they start from. The mesh and the exact body cut with the same two.
+ */
+export function skadisSnapLockSides(lock: SkadisSnapLockPlan): { wedge: Vec3[]; bevel: Vec3[] } {
+  const { root, height, plateBack, tongueFront, rootFront, catchBottom, bevelBottom, bevel } = lock;
+  const lean = (rootFront - tongueFront) / (catchBottom - root);
+  const steep = bevel / (height - bevelBottom);
+  const past = 1;
+  return {
+    wedge: [[0, root - past, tongueFront - past], [0, catchBottom + past / lean, tongueFront - past], [0, root - past, rootFront + past * lean]],
+    bevel: [[0, bevelBottom - past / steep, plateBack - past], [0, height + past, plateBack - past], [0, height + past, plateBack + bevel + past * steep]],
+  };
+}
 
 /**
  * The holder's measures, held to the plate: the arm's thickness below the plate's height and the reach, the tip above
@@ -467,10 +542,10 @@ function skadisArmBoxes(shape: SkadisBodyOptions): SkadisBox[] {
 function skadisBody(shape: SkadisBodyOptions): { boxes: SkadisBox[]; fillets: SkadisFillet[] } {
   const { width, height, gap, front, plateBack, snapLock } = skadisHookPlan(shape);
   const radius = normalizeSkadisFillet(shape.skadisFillet, gap);
-  const marks = skadisHookMarksFor(shape);
+  const placing = skadisHookPlacing(shape);
   return {
-    boxes: [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front }, ...skadisHookBoxes(width, height, plateBack, gap, 0, false, snapLock, marks), ...skadisArmBoxes(shape)],
-    fillets: skadisHookFillets(width, height, plateBack, gap, radius, 0, false, snapLock, marks),
+    boxes: [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front }, ...skadisHookBoxes(width, height, plateBack, gap, 0, false, snapLock, placing), ...skadisArmBoxes(shape)],
+    fillets: skadisHookFillets(width, height, plateBack, gap, radius, 0, false, snapLock, placing),
   };
 }
 
@@ -512,6 +587,15 @@ export function skadisHookMarksFor(shape: Partial<Pick<WorkplaneShape, "skadisPa
 }
 
 /**
+ * How the hooks of a Nordic Hook, Box or Cup are placed: by the marks set by hand, else by how many are asked for side
+ * by side (Discussion #3172), else undefined, one at every slot.
+ */
+export function skadisHookPlacing(shape: Partial<Pick<WorkplaneShape, "skadisPart" | "skadisHookMarks" | "skadisHookCount">>): SkadisHookPlacing | undefined {
+  if (!skadisTakesSnapLock(shape.skadisPart)) return undefined;
+  return skadisHookMarksFor(shape) ?? (normalizeSkadisHookCount(shape.skadisHookCount) || undefined);
+}
+
+/**
  * The marks as a request sets them (create_shape, update_object): a text that is no marks is refused, so a typing error
  * does not quietly leave the part placing its hooks itself; "" takes the marks away, and a part that does not hang by
  * hooks keeps none.
@@ -529,8 +613,9 @@ export function skadisHookMarksSetting(value: unknown, part?: string | null): st
  * the part would place itself: a hook in the top row, or in every row with `everyRow`, and a peg below. Marks beyond the
  * part's rows and columns are left as they are, so they come back when the part is drawn larger again.
  */
-export function skadisHookCells(layout: SkadisLayout, everyRow = false, marks?: string): SkadisHookCell[] {
-  const rows = (normalizeSkadisHookMarks(marks) ?? "").split("/");
+export function skadisHookCells(layout: SkadisLayout, everyRow = false, placing?: SkadisHookPlacing): SkadisHookCell[] {
+  // A number of hooks is in the layout's columns already (skadisLayout).
+  const rows = (typeof placing === "string" ? normalizeSkadisHookMarks(placing) ?? "" : "").split("/");
   const bottoms = [layout.tabBottom, ...layout.pegRows];
   const cells: SkadisHookCell[] = [];
   layout.columns.forEach((x, column) => {
@@ -572,19 +657,37 @@ export function skadisHookMarksWith(layout: SkadisLayout, everyRow: boolean, mar
 }
 
 /**
+ * The marks to start placing by hand from a number of hooks (skadisHookCount): on `layout`, which has every slot as a
+ * column, the same number just as far apart, and nothing in the slots between. Where the hooks lay between those
+ * columns, they move half a step of 40 mm to the right.
+ */
+export function skadisHookMarksFromCount(layout: SkadisLayout, everyRow: boolean, count: number | undefined) {
+  const slots = layout.columns.length;
+  const { hooks, step } = skadisHookSpread(slots, normalizeSkadisHookCount(count));
+  let marks = skadisHookMarksWith(layout, everyRow, undefined);
+  if (hooks === slots) return marks;
+  const first = Math.ceil((slots - 1 - step * (hooks - 1)) / 2);
+  for (const cell of skadisHookCells(layout, everyRow)) {
+    const from = cell.column - first;
+    if (from < 0 || from % step !== 0 || from / step >= hooks) marks = skadisHookMarksWith(layout, everyRow, marks, { row: cell.row, column: cell.column, mark: "none" });
+  }
+  return marks;
+}
+
+/**
  * The hooks and pegs alone, for a back of this width and height whose back face lies at `plateBack`: per column the
- * hook's tab and lip and the pegs below, or with `everyRow` a hook in every row, or where `marks` place them by hand.
+ * hook's tab and lip and the pegs below, or with `everyRow` a hook in every row, or where `placing` has them.
  * `overlap` lets each piece reach that far into the one in front of it, so that Manifold joins them as one body rather
  * than as pieces touching face to face.
  */
-export function skadisHookBoxes(width: number, height: number, plateBack: number, clearance?: number, overlap = 0, everyRow = false, snapLock = false, marks?: string): SkadisBox[] {
+export function skadisHookBoxes(width: number, height: number, plateBack: number, clearance?: number, overlap = 0, everyRow = false, snapLock = false, placing?: SkadisHookPlacing): SkadisBox[] {
   const gap = normalizeSkadisClearance(clearance);
   const tabBack = plateBack - (SKADIS_BOARD_THICKNESS + 2 * gap);
   const lipBack = tabBack - LIP_THICKNESS;
-  const layout = skadisLayout(width, height, gap, snapLock);
+  const layout = skadisLayout(width, height, gap, snapLock, placing);
   const half = layout.tabWidth / 2;
   const boxes: SkadisBox[] = [];
-  for (const { x, bottom, mark } of skadisHookCells(layout, everyRow, marks)) {
+  for (const { x, bottom, mark } of skadisHookCells(layout, everyRow, placing)) {
     if (mark === "none") continue;
     boxes.push({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: tabBack, z1: plateBack + overlap });
     if (mark === "hook") boxes.push({ x0: x - half, x1: x + half, y0: Math.max(0, bottom - LIP_DROP), y1: bottom + TAB_HEIGHT, z0: lipBack, z1: tabBack + overlap });
@@ -594,15 +697,15 @@ export function skadisHookBoxes(width: number, height: number, plateBack: number
 
 /**
  * The rounded inner corners above every tab and peg of a back whose back face lies at `plateBack`, `radius` big; none
- * for 0, and none over a place the marks leave empty. `inset` keeps them that far from the sides of the tab, where its
+ * for 0, and none over a place marks leave empty. `inset` keeps them that far from the sides of the tab, where its
  * outer edges are rounded.
  */
-export function skadisHookFillets(width: number, height: number, plateBack: number, clearance: number | undefined, radius: number, inset = 0, everyRow = false, snapLock = false, marks?: string): SkadisFillet[] {
+export function skadisHookFillets(width: number, height: number, plateBack: number, clearance: number | undefined, radius: number, inset = 0, everyRow = false, snapLock = false, placing?: SkadisHookPlacing): SkadisFillet[] {
   if (radius <= STOP_TOLERANCE) return [];
-  const layout = skadisLayout(width, height, clearance, snapLock);
+  const layout = skadisLayout(width, height, clearance, snapLock, placing);
   const half = layout.tabWidth / 2 - inset;
   if (half <= 0.05) return [];
-  return skadisHookCells(layout, everyRow, marks)
+  return skadisHookCells(layout, everyRow, placing)
     .filter((cell) => cell.mark !== "none")
     .map(({ x, bottom }) => ({ x0: x - half, x1: x + half, y: bottom + TAB_HEIGHT, z: plateBack, r: radius }));
 }
@@ -738,7 +841,7 @@ export type SkadisGeometryOptions = Pick<
  * The bin's label holder and dividers, the bin's and cup's grip notches and hooks in every row, and the board's slot
  * chamfer and split.
  */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisBoardPattern" | "skadisPatternRib";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -857,7 +960,7 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   label: { width: 64, height: 1, holder: 15 },
   // A slot back with three slots, and the peg in its one fixed size (its height is how far it stands off the wall).
   rail: { width: 75, height: 75, holder: 6.5 },
-  railPeg: { width: 20, height: 4.8, holder: 20 },
+  railPeg: { width: 20, height: 3.95, holder: 20 },
   // An openGrid board of 4 x 4 cells, the full kind, and the full snap.
   openGrid: { width: 112, height: 112, holder: 6.8 },
   openGridSnap: { width: 25.6, height: 25.6, holder: 6.8 },
@@ -902,10 +1005,14 @@ export const MIN_SKADIS_CUP_PLATE = 16;
 /**
  * The width of the cup's back: the hooks and pegs with 2.5 mm beside the outermost ones, at least 16 mm for a sound
  * joint with the cup, and never wider than the cup. The bin's back is its back wall and stays as wide as the bin.
+ * With the snap lock it also takes in the cuts beside the outermost tongues with a rim, so that they stay out of the
+ * cup's round wall.
  */
-export function skadisCupPlateWidth(width: number, clearance?: number) {
-  const layout = skadisLayout(width, MIN_SKADIS_HEIGHT, clearance);
-  const outer = Math.max(...layout.columns.map((x) => Math.abs(x))) + layout.tabWidth / 2;
+export function skadisCupPlateWidth(width: number, clearance?: number, snapLock = false) {
+  const layout = skadisLayout(width, MIN_SKADIS_HEIGHT, clearance, snapLock);
+  const column = Math.max(...layout.columns.map((x) => Math.abs(x)));
+  if (snapLock) return Math.min(Math.max(MIN_SKADIS_SNAP_WIDTH, width), 2 * (column + SNAP_CUP_MARGIN));
+  const outer = column + layout.tabWidth / 2;
   return Math.min(Math.max(MIN_SKADIS_WIDTH, width), Math.max(2 * (outer + SKADIS_CUP_PLATE_MARGIN), MIN_SKADIS_CUP_PLATE));
 }
 
@@ -925,8 +1032,8 @@ export function skadisSpacer(shape: Pick<WorkplaneShape, "depth" | "skadisBoard"
   return clamp((shape.depth ?? 0) - normalizeSkadisBoard(shape.skadisBoard), 0, MAX_SKADIS_SPACER);
 }
 
-/** The smallest bin or cup: room for the walls round a 1 mm inside, and the hook's height. */
-export function skadisMinimumSize(part: SkadisPart, wall?: number) {
+/** The smallest bin or cup: room for the walls round a 1 mm inside, and the hook's height, or the snap lock's tongue. */
+export function skadisMinimumSize(part: SkadisPart, wall?: number, snapLock = false) {
   if (part === "hook") return { width: MIN_SKADIS_WIDTH, height: MIN_SKADIS_HEIGHT };
   if (part === "board") return { width: 30, height: 30 };
   if (part === "label") return { width: MIN_SKADIS_LABEL, height: MIN_SKADIS_LABEL_THICKNESS };
@@ -941,7 +1048,8 @@ export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "edgeJoiner") return { width: MIN_SKADIS_EDGE_JOINER_WIDTH, height: MIN_SKADIS_EDGE_JOINER_HEIGHT };
   if (part === "snapPeg") return SKADIS_PART_START.snapPeg;
   const across = 2 * normalizeSkadisWall(wall) + 1;
-  return { width: Math.max(MIN_SKADIS_WIDTH, across), height: MIN_SKADIS_HEIGHT };
+  const least = skadisHookMinimum(snapLock);
+  return { width: Math.max(least.width, across), height: least.height };
 }
 
 export type SkadisBoardLayout = {
@@ -1285,12 +1393,14 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
  * apart and centred, as many as its width holds; each is open at the bottom and ends in a round stop near the top, so
  * the part is set on the pegs from above and hangs on them by its stops (Discussion #2844: the slots ran the other way
  * round before, open at the top, and such a part slid off again). A slot is narrow at the back face (15.3 mm) and
- * widens 45° to 20.3 mm deeper in, 5 mm deep in all, so the peg's head goes in from below and cannot come out towards
+ * widens 45° to 20.3 mm deeper in, 4.15 mm deep in all, so the peg's head goes in from below and cannot come out towards
  * the front. These are the measures of the openly published slot that many grid walls use, on the 25 mm grid of their
- * boards, so their pegs fit as well as this peg does. That wall's pegs come with a dimple (the older ones) or with
+ * boards, so their pegs fit as well as this peg does. The slot was 5 mm deep at first, narrow for 0.85 mm too long:
+ * the edges beside its mouth were then too thick to go between the wall and a head that widens 0.5 mm above it, and the
+ * back could not be slid onto such a peg (Discussion #2449). That wall's pegs come with a dimple (the older ones) or with
  * snaps (the newer ones) that click into a matching slot; this slot has neither, so both kinds slide in and out freely.
  *
- * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 4.8 mm tall in
+ * The peg is that head on a short neck: 20 mm across, 1 mm straight, narrowing 45° to the 15 mm neck, 3.95 mm tall in
  * all, with a countersunk hole for a 4 mm screw. Screwed to a wall or a plank it carries any slot back; it is printed
  * standing on its neck. With 0.2 mm less height than the slot is deep and 0.15 mm room on each side, the back lies
  * flat against the wall.
@@ -1306,14 +1416,14 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
 /** The slot: its width at the back face and deep inside, how deep it stays narrow, and its whole depth. */
 export const SKADIS_RAIL_SLOT_NECK = 15.3;
 export const SKADIS_RAIL_SLOT_HEAD = 20.3;
-const RAIL_SLOT_NECK_DEPTH = 1.288;
-export const SKADIS_RAIL_SLOT_DEPTH = 5;
+const RAIL_SLOT_NECK_DEPTH = 0.438;
+export const SKADIS_RAIL_SLOT_DEPTH = 4.15;
 /** The distance between the slots: the grid of the boards they hang on. */
 export const SKADIS_RAIL_PITCH = 25;
 /** How far the centre of a slot's stop lies below the back's top edge. */
 export const SKADIS_RAIL_STOP = 12.5;
 /** The least material in front of the slots and beside the outermost ones. */
-export const SKADIS_RAIL_FRONT = 1.5;
+export const SKADIS_RAIL_FRONT = 2.35;
 const RAIL_SIDE = 2;
 export const MIN_SKADIS_RAIL_WIDTH = SKADIS_RAIL_SLOT_HEAD + 2 * RAIL_SIDE;
 export const MIN_SKADIS_RAIL_HEIGHT = 25;
@@ -1323,7 +1433,7 @@ export const MAX_SKADIS_RAIL_DEPTH = 50;
 export const SKADIS_RAIL_PEG_DIAMETER = 20;
 export const SKADIS_RAIL_PEG_NECK = 15;
 const RAIL_PEG_HEAD = 1;
-export const SKADIS_RAIL_PEG_HEIGHT = 4.8;
+export const SKADIS_RAIL_PEG_HEIGHT = 3.95;
 
 export function normalizeSkadisRailDepth(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : SKADIS_PART_START.rail.holder, MIN_SKADIS_RAIL_DEPTH, MAX_SKADIS_RAIL_DEPTH);
@@ -1739,9 +1849,10 @@ export type SkadisNotch = {
 export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
   const plan = skadisPartPlan(options);
   if (plan.part !== "bin" && plan.part !== "cup") return [];
-  const { width, height, wall, holder, plateBack, corner, floor } = plan;
-  const label = skadisHasLabel(options);
-  const reach = label ? skadisLabelPlan(options).reach : 0;
+  const { width, height, wall, back, holder, plateBack, corner, floor } = plan;
+  const sized = skadisRaised(options, plan);
+  const label = skadisHasLabel(sized);
+  const reach = label ? skadisLabelPlan(sized).reach : 0;
   const deepest = Math.min(normalizeSkadisNotchDepth(options.skadisNotchDepth), height - Math.max(floor, 0) - 1);
   if (deepest < MIN_SKADIS_NOTCH_DEPTH) return [];
   const notches: SkadisNotch[] = [];
@@ -1752,9 +1863,9 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
   };
   if (plan.part === "bin") {
     const front = plan.front - reach;
-    if (width - 2 * wall < 0.5 || front - plateBack - 2 * wall < 0.5) return [];
+    if (width - 2 * wall < 0.5 || front - plateBack - back - wall < 0.5) return [];
     // The sides between the back wall and the rounded front corner; the front between its two corners.
-    const sideFrom = plateBack + wall + 1;
+    const sideFrom = plateBack + back + 1;
     const sideTo = front - Math.max(corner, wall) - 1;
     for (const side of ["left", "right"] as const) if (options[side === "left" ? "skadisNotchLeft" : "skadisNotchRight"] === true) add(side, sideTo - sideFrom, (sideFrom + sideTo) / 2);
     if (options.skadisNotchFront === true && !label) add("front", width - 2 * Math.max(corner, wall) - 2, 0);
@@ -1763,7 +1874,6 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
   if (width / 2 - wall < 0.25 || holder / 2 - wall < 0.25) return [];
   // The cup's sides in front of its back, its front less than two thirds of its width.
   const middle = plateBack + holder / 2;
-  const back = Math.max(wall, 3);
   for (const side of ["left", "right"] as const) if (options[side === "left" ? "skadisNotchLeft" : "skadisNotchRight"] === true) add(side, holder - 2 * back - 2, middle);
   if (options.skadisNotchFront === true) add("front", Math.min(width - 2 * wall - 2, (width * 2) / 3), 0);
   return notches;
@@ -1794,7 +1904,7 @@ export function normalizeSkadisDividerThickness(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS);
 }
 
-type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert">;
+type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisSnapLock" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert">;
 
 export type SkadisDividerPlan = {
   /** The room the dividers stand in, in the floor plane: x across, z from the back to the front, and its rounded front corners. */
@@ -1825,13 +1935,14 @@ export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerP
   const nx = normalizeSkadisDividers(options.skadisDividersX);
   const nz = normalizeSkadisDividers(options.skadisDividersZ);
   if (nx === 0 && nz === 0) return null;
-  const { width, height, wall, plateBack, corner } = plan;
+  const { width, height, wall, back, plateBack, corner } = plan;
   const floor = Math.max(plan.floor, 0);
-  const face = plan.front - (skadisHasLabel(options) ? skadisLabelPlan(options).reach : 0);
+  const sized = skadisRaised(options, plan);
+  const face = plan.front - (skadisHasLabel(sized) ? skadisLabelPlan(sized).reach : 0);
   const thickness = normalizeSkadisDividerThickness(options.skadisDividerThickness);
   let x0 = -width / 2 + wall;
   let x1 = width / 2 - wall;
-  let z0 = plateBack + wall;
+  let z0 = plateBack + back;
   let z1 = face - wall;
   let inner = Math.max(0, corner - wall);
   let bottom = floor;
@@ -1910,6 +2021,17 @@ function roundedRectangle(x0: number, y0: number, x1: number, y1: number, radii:
   return ring;
 }
 
+/** The part of a convex ring at or above y = `from`. */
+function ringFrom(ring: Ring, from: number): Ring {
+  const kept: Ring = [];
+  ring.forEach(([x, y], index) => {
+    const [nx, ny] = ring[(index + 1) % ring.length];
+    if (y >= from) kept.push([x, y]);
+    if ((y > from && ny < from) || (y < from && ny > from)) kept.push([x + ((nx - x) * (from - y)) / (ny - y), from]);
+  });
+  return kept;
+}
+
 /** An ellipse round (cx, cy), counter-clockwise. */
 function ellipse(cx: number, cy: number, rx: number, ry: number, steps = 96): Ring {
   return Array.from({ length: steps }, (_, step) => {
@@ -1951,11 +2073,20 @@ export function skadisFixedSize(shape: Pick<WorkplaneShape, "skadisPart" | "widt
   return null;
 }
 
+/**
+ * With the snap lock, the settings with the size the part is raised to: whether a label holder fits goes by that size, as
+ * in the plan's depth, also when the shape has not been raised yet. Without the lock they stay as they are.
+ */
+function skadisRaised<T extends Partial<Pick<WorkplaneShape, "width" | "height">>>(options: T, plan: { snapLock: boolean; width: number; height: number }): T {
+  return plan.snapLock ? { ...options, width: plan.width, height: plan.height } : options;
+}
+
 /** The parts' fields, held inside their ranges, and where their back lies. */
 function skadisPartPlan(options: SkadisGeometryOptions) {
   const part = normalizeSkadisPart(options.skadisPart);
   const wall = normalizeSkadisWall(options.skadisWall);
-  const minimum = skadisMinimumSize(part, wall);
+  const snapLock = skadisHasSnapLock(options);
+  const minimum = skadisMinimumSize(part, wall, snapLock);
   const rawWidth = Number.isFinite(options.width) ? options.width : minimum.width;
   const rawHeight = Number.isFinite(options.height) ? options.height : minimum.height;
   // A depth left out (or not a number) stays left out: the openGrid parts, the T-clip and the rail take their own default then.
@@ -1967,8 +2098,16 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const height = fixed ? fixed.height : Math.max(minimum.height, rawHeight);
   const gap = normalizeSkadisClearance(options.skadisClearance);
   const floor = Math.min(normalizeSkadisFloor(options.skadisFloor, part), Math.max(0, height - 1));
-  const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
-  const holder = skadisHolderDepth(rawDepth, gap);
+  let corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
+  let holder = skadisHolderDepth(rawDepth, gap);
+  if (snapLock && part === "bin") {
+    // A label holder moves the bin's front wall back; the tongue, its room and the skin before it still fit behind it.
+    const sized = { ...options, width, height };
+    const reach = skadisHasLabel(sized) ? skadisLabelPlan(sized).reach : 0;
+    holder = Math.max(holder, MIN_SKADIS_SNAP_PLATE + reach);
+    // The front corners of a shallow bin (held to half its depth) end before that back, or they would thin the skin.
+    corner = Math.min(corner, Math.max(holder - reach - MIN_SKADIS_SNAP_PLATE, (holder - reach) / 2 >= MIN_SKADIS_SNAP_PLATE ? corner : 0));
+  }
   // The board is as deep as it is built, the board and the bosses behind it: without screw holes (no bosses) or past
   // the bosses' greatest length its depth was the box's, and the board stood off its middle, turning and mirroring
   // round the wrong point (Antigravity round 34). With screw holes inside the bosses' reach it is the same as before.
@@ -1984,7 +2123,12 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const hooked = !skadisPartWithoutHooks(part);
   const fillet = hooked ? normalizeSkadisFillet(options.skadisFillet, gap) : 0;
   const round = hooked ? normalizeSkadisRound(options.skadisRound, gap) : 0;
-  return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, fillet, round };
+  // The back that carries the hooks: the bin's back wall or the cup's plate, thick enough for the snap lock's tongues.
+  const thickest = Math.max(wall, part === "cup" ? 3 : 0, snapLock ? MIN_SKADIS_SNAP_PLATE : 0);
+  // A cup with walls thicker than it is deep ends at its front: its back stood out there past the shape's own box.
+  const back = part === "cup" ? Math.min(thickest, holder) : thickest;
+  const backWidth = part === "cup" ? skadisCupPlateWidth(width, gap, snapLock) : width;
+  return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, back, backWidth, snapLock, fillet, round };
 }
 
 /**
@@ -2003,7 +2147,7 @@ export function skadisBoxSize(shape: SkadisGeometryOptions): { width: number; he
 /** The bin, cup or board drawn plain from boxes, while Manifold is not there yet. */
 function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
   const plan = skadisPartPlan(options);
-  const { width, height, wall, front, plateBack } = plan;
+  const { width, height, wall, back, front, plateBack } = plan;
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
     return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - board, z1: front }];
@@ -2019,16 +2163,18 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     return [{ x0: -neck, x1: neck, y0: 0, y1: height, z0: -neck, z1: neck }];
   }
   const floor = Math.max(plan.floor, 0);
+  // Without the snap lock the plain cup keeps the back it always had, as thick as its walls.
+  const plainBack = plan.part === "cup" ? Math.min(plan.snapLock ? back : wall, plan.holder) : plan.snapLock ? back : wall;
   const boxes: SkadisBox[] = [
-    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + wall },
-    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - wall, z1: front },
+    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + plainBack },
+    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plan.part === "cup" ? Math.max(front - wall, plateBack) : front - wall, z1: front },
     { x0: -width / 2, x1: -width / 2 + wall, y0: 0, y1: height, z0: plateBack, z1: front },
     { x0: width / 2 - wall, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front },
   ];
   if (floor > 0) boxes.push({ x0: -width / 2, x1: width / 2, y0: 0, y1: floor, z0: plateBack, z1: front });
   const dividers = skadisDividerPlan(options);
   if (dividers) boxes.push(...skadisDividerBoxes(dividers, 0.01));
-  return [...boxes, ...skadisHookBoxes(width, height, plateBack, plan.gap, 0, skadisHooksInEveryRow(options), false, skadisHookMarksFor(options))];
+  return [...boxes, ...skadisHookBoxes(width, height, plateBack, plan.gap, 0, skadisHooksInEveryRow(options), plan.snapLock, skadisHookPlacing(options))];
 }
 
 type Vec3 = [number, number, number];
@@ -2079,21 +2225,21 @@ function filletSolid(runtime: ManifoldToplevel, fillet: SkadisFillet, keep: Keep
  * The hooks and pegs behind a back of this width and height, with their inner corners rounded by `fillet` and their
  * outer edges by `round`. A rounded tab reaches back through its lip, so the two meet without a groove on top.
  */
-function hookSolids(runtime: ManifoldToplevel, width: number, height: number, plateBack: number, gap: number, fillet: number, round: number, keep: Keep, everyRow = false, snapLock = false, marks?: string): Solid[] {
+function hookSolids(runtime: ManifoldToplevel, width: number, height: number, plateBack: number, gap: number, fillet: number, round: number, keep: Keep, everyRow = false, snapLock = false, placing?: SkadisHookPlacing): Solid[] {
   const { Manifold } = runtime;
   const overlap = 0.01;
-  const fillets = skadisHookFillets(width, height, plateBack, gap, fillet, round, everyRow, snapLock, marks).map((entry) => filletSolid(runtime, entry, keep));
+  const fillets = skadisHookFillets(width, height, plateBack, gap, fillet, round, everyRow, snapLock, placing).map((entry) => filletSolid(runtime, entry, keep));
   if (round <= STOP_TOLERANCE) {
-    const cubes = skadisHookBoxes(width, height, plateBack, gap, overlap, everyRow, snapLock, marks).map((box) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0])));
+    const cubes = skadisHookBoxes(width, height, plateBack, gap, overlap, everyRow, snapLock, placing).map((box) => keep(keep(Manifold.cube([box.x1 - box.x0, box.y1 - box.y0, box.z1 - box.z0])).translate([box.x0, box.y0, box.z0])));
     return [...cubes, ...fillets];
   }
   const tabBack = plateBack - (SKADIS_BOARD_THICKNESS + 2 * gap);
   const lipBack = tabBack - LIP_THICKNESS;
-  const layout = skadisLayout(width, height, gap, snapLock);
+  const layout = skadisLayout(width, height, gap, snapLock, placing);
   const half = layout.tabWidth / 2;
   const solids: Solid[] = [];
   const hull = (points: Vec3[]) => keep(Manifold.hull(points));
-  for (const { x, bottom, mark } of skadisHookCells(layout, everyRow, marks)) {
+  for (const { x, bottom, mark } of skadisHookCells(layout, everyRow, placing)) {
     if (mark === "hook") {
       solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: bottom, y1: bottom + TAB_HEIGHT, z0: lipBack, z1: plateBack + overlap }, round, "front")));
       solids.push(hull(roundedBoxPoints({ x0: x - half, x1: x + half, y0: Math.max(0, bottom - LIP_DROP), y1: bottom + TAB_HEIGHT, z0: lipBack, z1: tabBack + overlap }, round)));
@@ -2182,19 +2328,22 @@ function skadisHookSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   const round = normalizeSkadisRound(options.skadisRound, gap);
   const fillet = normalizeSkadisFillet(options.skadisFillet, gap);
   const plateSolid = keep(keep(Manifold.cube([width, height, plate])).translate([-width / 2, 0, plateBack]));
-  const body = keep(Manifold.union([plateSolid, ...hookSolids(runtime, width, height, plateBack, gap, fillet, round, keep, false, plan.snapLock, skadisHookMarksFor(options)), ...armSolids(runtime, options, plan, round, fillet, keep)]));
+  const body = keep(Manifold.union([plateSolid, ...hookSolids(runtime, width, height, plateBack, gap, fillet, round, keep, false, plan.snapLock, skadisHookPlacing(options)), ...armSolids(runtime, options, plan, round, fillet, keep)]));
   const lock = skadisSnapLockPlan(options);
   return lock ? snapLockSolid(runtime, body, lock, keep) : body;
 }
 
 /**
  * The snap lock cut into the plate: over every top hook the cuts round the tongue and the room in front of it are taken
- * out of the plate, open at its top, and the catch is set on the tongue's back.
+ * out of the plate, open at its top, the tongue's top edge is bevelled, and the catch is set on its back. The wedge that
+ * makes the legs thicker towards their root is left out of the room.
  */
 function snapLockSolid(runtime: ManifoldToplevel, body: Solid, lock: SkadisSnapLockPlan, keep: Keep): Solid {
   const { Manifold, CrossSection } = runtime;
   const { root, split, height, plateBack, tongueFront, roomFront, catchRadius, catchMiddle, catchBottom, catchReach } = lock;
   const top = height + 1;
+  const { wedge, bevel } = skadisSnapLockSides(lock);
+  const across = (points: Vec3[], x0: number, x1: number) => keep(Manifold.hull([x0, x1].flatMap((x) => points.map(([, y, z]): Vec3 => [x, y, z]))));
   const outline = (rings: Ring[]) => keep(CrossSection.union(rings.map((ring) => keep(new CrossSection([counterClockwise(ring)], "Positive")))));
   const rectangle = (x0: number, x1: number, y0: number, y1: number): Ring => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
   const between = (section: Section, z0: number, z1: number) => keep(keep(Manifold.extrude(section, z1 - z0)).translate([0, 0, z0]));
@@ -2207,7 +2356,9 @@ function snapLockSolid(runtime: ManifoldToplevel, body: Solid, lock: SkadisSnapL
     // The cuts end round, so that the legs do not break off at a notch.
     const cuts = keep(opening.subtract(tongue));
     cutters.push(between(keep(keep(cuts.offset(-0.25, "Round", 2, 24)).offset(0.25, "Round", 2, 24)), plateBack - 0.02, roomFront));
-    cutters.push(between(opening, tongueFront, roomFront));
+    cutters.push(keep(between(opening, tongueFront, roomFront).subtract(across(wedge, x - left.cut - 1, x + right.cut + 1))));
+    // Only as far as the cuts beside the legs, so that the plate next to them keeps its edge.
+    cutters.push(across(bevel, x - left.leg - SNAP_CUT / 2, x + right.leg + SNAP_CUT / 2));
     // The catch: as wide as the slot less its play, round at the top and straight below, its faces sloping in to its end.
     const points: Vec3[] = [];
     const ring = (z: number, inset: number) => {
@@ -2290,7 +2441,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   const { Manifold, CrossSection } = runtime;
   const plan = skadisPartPlan(options);
   if (plan.part === "hook") return skadisHookSolid(runtime, options, keep);
-  const { width, height, wall, front, plateBack, holder, corner, gap, round } = plan;
+  const { width, height, wall, back, front, plateBack, holder, corner, gap, round } = plan;
   // A ring in the floor plane, as (x, -z) so that it stands upright after the turn below, counter-clockwise.
   const standing = (ring: Ring, from: number, to: number) => {
     const flat: Ring = ring.map(([x, z]) => [x, -z]);
@@ -2301,11 +2452,27 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     if (area < 0) flat.reverse();
     return keep(keep(keep(Manifold.extrude([flat], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
   };
-  const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep, skadisHooksInEveryRow(options), false, skadisHookMarksFor(options));
+  const hooks = () => hookSolids(runtime, width, height, plateBack, gap, plan.fillet, round, keep, skadisHooksInEveryRow(options), plan.snapLock, skadisHookPlacing(options));
+  // The snap lock's tongues, cut into the finished back.
+  const lock = skadisSnapLockPlan(options);
+  const locked = (body: Solid) => (lock ? snapLockSolid(runtime, body, lock, keep) : body);
+  // The ring inside the bin's walls. The snap lock's thicker back makes the room shorter than the outside, which would hold
+  // its front corners to a smaller radius than the wall round them and thin the wall there: drawn as deep as without the
+  // lock and ended at the back, they stay concentric. Where both radii are the same the ring is the plain one.
+  const deeper = plan.snapLock ? back - wall : 0;
+  const roomRing = (x0: number, z0: number, x1: number, z1: number, radius: number): Ring => {
+    const held = (from: number) => clamp(radius, 0, Math.max(0, Math.min(x1 - x0, z1 - from) / 2 - 1e-3));
+    if (held(z0 - deeper) <= held(z0) + 1e-9) return roundedRectangle(x0, z0, x1, z1, [0, 0, radius, radius]);
+    return ringFrom(roundedRectangle(x0, z0 - deeper, x1, z1, [0, 0, radius, radius]), z0);
+  };
   // The grip notches, cut from the rim down through their wall from inside the holder.
   const notchCuts = (front: number, middle: number) => skadisNotches(options).map((notch) => {
     const ring = (from: number) => roundedRectangle(from - notch.width / 2, height - notch.depth, from + notch.width / 2, height + notch.width + 1, [notch.radius, notch.radius, 0, 0]);
-    if (notch.side === "front") return keep(keep(Manifold.extrude([ring(notch.centre)], front + 1 - middle)).translate([0, 0, middle]));
+    if (notch.side === "front") {
+      // On a shallow part the middle lies in the snap lock's back, whose skin the cut would open.
+      const from = plan.snapLock ? Math.max(middle, plateBack + back) : middle;
+      return keep(keep(Manifold.extrude([ring(notch.centre)], front + 1 - from)).translate([0, 0, from]));
+    }
     // Drawn in (-z, y) and turned so that it runs along x: from the middle out through the left or right wall.
     const along = keep(keep(Manifold.extrude([ring(-notch.centre)], width / 2 + 1)).rotate([0, 90, 0]));
     return notch.side === "right" ? along : keep(along.translate([-(width / 2 + 1), 0, 0]));
@@ -2418,13 +2585,14 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   if (plan.part === "bin") {
     // A box open at the top, its back flat against the board and its front corners rounded. With a label holder its
     // front wall stands back by the pocket, so that the pocket stays within the depth.
-    const label = skadisHasLabel(options) ? skadisLabelPlan(options) : null;
+    const sized = skadisRaised(options, plan);
+    const label = skadisHasLabel(sized) ? skadisLabelPlan(sized) : null;
     const face = front - (label?.reach ?? 0);
     const outline = roundedRectangle(-width / 2, plateBack, width / 2, face, [0, 0, corner, corner]);
     let body = standing(outline, 0, height);
-    if (width - 2 * wall >= 0.5 && face - plateBack - 2 * wall >= 0.5) {
+    if (width - 2 * wall >= 0.5 && face - plateBack - back - wall >= 0.5) {
       const innerCorner = Math.max(0, corner - wall);
-      const inner = roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, face - wall, [0, 0, innerCorner, innerCorner]);
+      const inner = roomRing(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, innerCorner);
       body = keep(body.subtract(standing(inner, plan.floor, height + 1)));
       const cuts = notchCuts(face, (plateBack + face) / 2);
       if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
@@ -2442,13 +2610,13 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       const walls = skadisDividerBoxes(dividers, dividers.thickness).map(cube);
       // Cut to the room they stand in, reaching half a wall into it, so that they join the wall and follow its corners.
       const grow = dividers.insert ? dividers.insert.wall / 2 : wall / 2;
-      const room = standing(roundedRectangle(dividers.x0 - grow, dividers.z0 - grow, dividers.x1 + grow, dividers.z1 + grow, [0, 0, dividers.corner + grow, dividers.corner + grow]), dividers.bottom - 0.02, dividers.top);
+      const room = standing(roomRing(dividers.x0 - grow, dividers.z0 - grow, dividers.x1 + grow, dividers.z1 + grow, dividers.corner + grow), dividers.bottom - 0.02, dividers.top);
       const standingWalls = walls.length > 0 ? keep(keep(Manifold.union(walls)).intersect(room)) : null;
       if (dividers.insert) {
         const own = dividers.insert;
         const floor = Math.max(plan.floor, 0) + SKADIS_INSERT_LIFT;
-        const outer = roundedRectangle(own.x0, own.z0, own.x1, own.z1, [0, 0, own.corner, own.corner]);
-        const innerRing = roundedRectangle(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, [0, 0, dividers.corner, dividers.corner]);
+        const outer = roomRing(own.x0, own.z0, own.x1, own.z1, own.corner);
+        const innerRing = roomRing(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, dividers.corner);
         // The plate and the insert's wall up to the dividers' top, hollowed above the plate.
         const tray = keep(standing(outer, floor, dividers.top).subtract(standing(innerRing, dividers.bottom, dividers.top + 1)));
         insert = standingWalls ? keep(Manifold.union([tray, standingWalls])) : tray;
@@ -2458,7 +2626,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       } else if (standingWalls) {
         body = keep(Manifold.union([body, standingWalls]));
         // The dividers' ends in the wall are taken out of a notch again; inside the bin they stay whole.
-        const band = notchBand(roundedRectangle(-width / 2 + wall, plateBack + wall, width / 2 - wall, face - wall, [0, 0, Math.max(0, corner - wall), Math.max(0, corner - wall)]));
+        const band = notchBand(roomRing(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, Math.max(0, corner - wall)));
         if (band) body = keep(body.subtract(band));
       }
     }
@@ -2483,7 +2651,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       }
       extras.push(keep(Manifold.hull(points)));
     }
-    const bin = keep(Manifold.union([body, ...extras, ...hooks()]));
+    const bin = locked(keep(Manifold.union([body, ...extras, ...hooks()])));
     // The insert lies in the bin as a body of its own, not joined to it, so that Separate parts can take it out.
     return insert ? keep(Manifold.compose([bin, insert])) : bin;
   }
@@ -2491,8 +2659,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   // A round cup in front of a back that carries the hooks. Wider than deep, or deeper, it is an oval. The back ends
   // beside the outermost hook (skadisCupPlateWidth), not at the cup's sides.
   const middle = plateBack + holder / 2;
-  const back = Math.max(wall, 3);
-  const half = skadisCupPlateWidth(width, gap) / 2;
+  const half = plan.backWidth / 2;
   const plate = standing(roundedRectangle(-half, plateBack, half, plateBack + back, [0, 0, 0, 0]), 0, height);
   let body = keep(Manifold.union([plate, standing(ellipse(0, middle, width / 2, holder / 2), 0, height)]));
   if (width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25) {
@@ -2500,8 +2667,35 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     body = keep(body.subtract(hollow));
     const cuts = notchCuts(front, middle);
     if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
+    const beside = skadisCupNotchBeside(options);
+    if (beside) {
+      const { width: across, depth: down, radius } = beside.notch;
+      const ring = roundedRectangle(-across / 2, height - down, across / 2, height + across + 1, [radius, radius, 0, 0]);
+      const cut = keep(keep(Manifold.extrude([ring], beside.to + 0.01 - beside.from)).translate([0, 0, beside.from]));
+      body = keep(body.subtract(keep(cut.subtract(plate))));
+    }
   }
-  return keep(Manifold.union([body, ...hooks()]));
+  return locked(keep(Manifold.union([body, ...hooks()])));
+}
+
+/**
+ * What a very shallow cup with the snap lock (some 5 to 6 mm deep) has its front notch cut besides: the lock's back
+ * reaches past the cup's middle there, so the notch starts in front of that back, and beside the plate a skin of the
+ * cup's back wall, down to 0.1 mm thin, stayed standing in the opening. Only where that skin is thinner than any wall
+ * may be: from the cup's middle to where the notch starts, beside the plate. Null for every other cup.
+ */
+export function skadisCupNotchBeside(options: SkadisBodyOptions): { notch: SkadisNotch; from: number; to: number } | null {
+  const plan = skadisPartPlan(options);
+  if (plan.part !== "cup" || !plan.snapLock) return null;
+  const from = plan.plateBack + plan.holder / 2;
+  const to = plan.plateBack + plan.back;
+  const notch = skadisNotches(options).find((entry) => entry.side === "front");
+  const half = plan.backWidth / 2;
+  const across = plan.width / 2 - plan.wall;
+  if (!notch || from >= to || notch.width / 2 <= half || across <= half) return null;
+  // The cup's inside beside the plate: the skin is thinnest there.
+  const inside = from + (plan.holder / 2 - plan.wall) * Math.sqrt(1 - (half / across) ** 2);
+  return inside < to && to - inside < MIN_SKADIS_WALL ? { notch, from, to } : null;
 }
 
 /** A ring counter-clockwise, as Manifold wants its outlines. */
@@ -3176,7 +3370,7 @@ function skadisPlainGeometry(options: SkadisGeometryOptions) {
     return boxesToGeometry(body.boxes, body.fillets);
   }
   if (skadisPartWithoutHooks(plan.part) && plan.part !== "board") return boxesToGeometry(skadisPlainBoxes(options));
-  return boxesToGeometry(skadisPlainBoxes(options), skadisHookFillets(plan.width, plan.height, plan.plateBack, plan.gap, plan.fillet, 0, skadisHooksInEveryRow(options), false, skadisHookMarksFor(options)));
+  return boxesToGeometry(skadisPlainBoxes(options), skadisHookFillets(plan.width, plan.height, plan.plateBack, plan.gap, plan.fillet, 0, skadisHooksInEveryRow(options), plan.snapLock, skadisHookPlacing(options)));
 }
 
 /** The body built by Manifold; plain from boxes until Manifold has loaded, and when it cannot build the body. */
@@ -3201,7 +3395,7 @@ function createSkadisPartGeometry(options: SkadisGeometryOptions): THREE.BufferG
     } catch {
       // Drawn plain below rather than not at all.
     } finally {
-      new Set(made).forEach((value) => value.delete());
+      new Set(made).forEach((value) => freeManifold(value));
     }
   }
   const indexed = skadisPlainGeometry(options);
@@ -3238,11 +3432,11 @@ export function skadisCadHook(shape: SkadisBodyOptions & { skadisRound?: number 
   const { width, height, plateBack } = arm;
   const gap = normalizeSkadisClearance(shape.skadisClearance);
   const radius = normalizeSkadisFillet(shape.skadisFillet, gap);
-  const marks = skadisHookMarksFor(shape);
+  const placing = skadisHookPlacing(shape);
   const snapLock = skadisHasSnapLock(shape);
-  const hooks = skadisHookBoxes(width, height, plateBack, gap, 0, false, snapLock, marks);
+  const hooks = skadisHookBoxes(width, height, plateBack, gap, 0, false, snapLock, placing);
   if (hooks.length > 100) return null;
-  const fillets = skadisHookFillets(width, height, plateBack, gap, radius, 0, false, snapLock, marks);
+  const fillets = skadisHookFillets(width, height, plateBack, gap, radius, 0, false, snapLock, placing);
   // The tongues with their catches, and the measures of the cuts round them.
   const plan = skadisSnapLockPlan(shape);
   const lock = plan ? { ...plan, carrier: SNAP_CARRIER, cut: SNAP_CUT, slope: SNAP_SLOPE, catchLength: SNAP_CATCH } : null;
@@ -3283,12 +3477,91 @@ export function skadisCadRailPeg(shape: SkadisGeometryOptions) {
 
 export type SkadisCadRailPeg = NonNullable<ReturnType<typeof skadisCadRailPeg>>;
 
+/** The most hooks, pegs and lips a box's or cup's exact body is built with; a larger one keeps its mesh, as the hook does. */
+const HOLDER_EXACT_MAX_PIECES = 100;
+
+/** A room of the bin in the floor plane: its two front corners rounded; one that starts before its back ends there. */
+export type SkadisCadRoom = { x0: number; x1: number; z0: number; z1: number; corner: number };
+
 /**
- * A Wall-System part that has an exact body: the hook with or without its snap lock, the slot back, the slot peg or the
- * snap peg. The other accessories keep their mesh.
+ * The radius a rounded rectangle this wide and deep is drawn with (roundedRectangle). It stops a hair before half the
+ * width, which would leave a flat of 2 micrometres between two arcs: the exact body takes the whole half circle.
  */
-export type SkadisCadPart = SkadisCadHook | SkadisCadRail | SkadisCadRailPeg | SkadisCadSnapPeg;
+function heldCorner(radius: number, across: number, deep: number) {
+  const held = clamp(radius, 0, Math.max(0, Math.min(across, deep) / 2 - 1e-3));
+  return across - 2 * held < 2.1e-3 ? across / 2 : held;
+}
+
+/**
+ * The Nordic Box's or Cup's measures for its exact body (skadisSolid.ts), the same as skadisPartSolid builds its mesh
+ * with, less the hundredths by which the mesh lets its pieces overlap. Null for the other parts.
+ */
+export function skadisCadHolder(shape: SkadisGeometryOptions & { skadisRound?: number }) {
+  const plan = skadisPartPlan(shape);
+  if (plan.part !== "bin" && plan.part !== "cup") return null;
+  const { width, height, wall, back, front, plateBack, holder, corner, gap, round, fillet } = plan;
+  const everyRow = skadisHooksInEveryRow(shape);
+  const placing = skadisHookPlacing(shape);
+  const hooks = skadisHookBoxes(width, height, plateBack, gap, 0, everyRow, plan.snapLock, placing);
+  if (hooks.length > HOLDER_EXACT_MAX_PIECES) return null;
+  const rounded = round > STOP_TOLERANCE ? round : 0;
+  const fillets = skadisHookFillets(width, height, plateBack, gap, fillet, rounded, everyRow, plan.snapLock, placing);
+  const locked = skadisSnapLockPlan(shape);
+  const lock = locked ? { ...locked, carrier: SNAP_CARRIER, cut: SNAP_CUT, slope: SNAP_SLOPE, catchLength: SNAP_CATCH } : null;
+  const notches = skadisNotches(shape).map((notch) => ({ ...notch, radius: heldCorner(notch.radius, notch.width, Infinity) }));
+  const floor = Math.max(plan.floor, 0);
+  // `lock` is null without a hook in the top row, set by hand: the back is as thick as with a tongue all the same, and
+  // whatever goes by that thickness asks `snapLock`.
+  const common = { width, height, plateBack, back, front, wall, floor, hooks, fillets, round: rounded, snapLock: plan.snapLock, lock, notches };
+  if (plan.part === "cup") {
+    const inner = width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25 ? { rx: width / 2 - wall, rz: holder / 2 - wall } : null;
+    return { part: "cup" as const, ...common, middle: plateBack + holder / 2, rx: width / 2, rz: holder / 2, half: plan.backWidth / 2, inner, beside: skadisCupNotchBeside(shape) };
+  }
+  const sized = skadisRaised(shape, plan);
+  const label = skadisHasLabel(sized) ? skadisLabelPlan(sized) : null;
+  const face = front - (label?.reach ?? 0);
+  const deeper = plan.snapLock ? back - wall : 0;
+  const room = (x0: number, z0: number, x1: number, z1: number, radius: number): SkadisCadRoom => {
+    // As roomRing: with the snap lock's thicker back the corners may start before the room does.
+    const plain = heldCorner(radius, x1 - x0, z1 - z0);
+    const longer = heldCorner(radius, x1 - x0, z1 - z0 + deeper);
+    return { x0, x1, z0, z1, corner: longer <= plain + 1e-9 ? plain : longer };
+  };
+  const hollow = width - 2 * wall >= 0.5 && face - plateBack - back - wall >= 0.5;
+  const dividers = skadisDividerPlan(shape);
+  const own = dividers?.insert ?? null;
+  return {
+    part: "bin" as const,
+    ...common,
+    face,
+    outline: { x0: -width / 2, x1: width / 2, z0: plateBack, z1: face, corner: heldCorner(corner, width, face - plateBack) },
+    room: hollow ? room(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, Math.max(0, corner - wall)) : null,
+    dividers: dividers && { xs: dividers.xs, zs: dividers.zs, thickness: dividers.thickness, bottom: dividers.bottom, top: dividers.top },
+    insert: dividers && own && {
+      outer: room(own.x0, own.z0, own.x1, own.z1, own.corner),
+      inner: room(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, dividers.corner),
+      bottom: floor + SKADIS_INSERT_LIFT,
+    },
+    label: label && {
+      rail: label.width / 2 + SKADIS_LABEL_PLAY + SKADIS_LABEL_RAIL,
+      slot: label.width / 2 + SKADIS_LABEL_PLAY,
+      window: label.width / 2 + SKADIS_LABEL_PLAY - SKADIS_LABEL_LIP,
+      rest: height - label.height - SKADIS_LABEL_PLAY,
+      bottom: height - label.height - SKADIS_LABEL_PLAY - LABEL_STOP,
+      depth: label.slot,
+      reach: label.reach,
+    },
+  };
+}
+
+export type SkadisCadHolder = NonNullable<ReturnType<typeof skadisCadHolder>>;
+
+/**
+ * A Wall-System part that has an exact body: the hook with or without its snap lock, the box, the cup, the slot back,
+ * the slot peg or the snap peg. The other accessories keep their mesh.
+ */
+export type SkadisCadPart = SkadisCadHook | SkadisCadHolder | SkadisCadRail | SkadisCadRailPeg | SkadisCadSnapPeg;
 
 export function skadisCadPart(shape: SkadisGeometryOptions & { skadisRound?: number }): SkadisCadPart | null {
-  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadSnapPeg(shape) ?? skadisCadHook(shape);
+  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadSnapPeg(shape) ?? skadisCadHolder(shape) ?? skadisCadHook(shape);
 }

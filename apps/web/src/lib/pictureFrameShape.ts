@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldRevision, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { pictureFrameMesh } from "@/lib/pictureFrame/frameGeometry";
 import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE, type PictureFrameKeyhole } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnAlong, pictureFrameTurnBar, pictureFrameTurnBox, pictureFrameTurnLayout, pictureFrameTurnStops, PICTURE_FRAME_TURN } from "@/lib/pictureFrame/frameHolders";
@@ -24,7 +25,13 @@ type Sized = { width?: number; depth?: number; height: number; size?: number };
 type FrameFields = { pictureFrame?: PictureFrameSettings };
 
 const BUILD_CACHE_SIZE = 12;
+const BUILD_CACHE_BYTES = 96 * 1024 * 1024;
 const buildCache = new Map<string, { triangles: Float32Array; size: { width: number; depth: number; height: number }; centre: { x: number; y: number } }>();
+
+export function clearPictureFrameCache() {
+  buildCache.clear();
+}
+registerSessionCacheCleanup(clearPictureFrameCache);
 
 /**
  * The frame at its own size in the editor's frame: its triangles, nine numbers each, centred in x and z and standing on
@@ -33,8 +40,20 @@ const buildCache = new Map<string, { triangles: Float32Array; size: { width: num
  */
 function naturalBuild(settings?: PictureFrameSettings | null) {
   const key = `${pictureFrameSettingsKey(settings)}|kernel:${pictureFrameKernelRevision(settings)}`;
+  // Also when it is kept as it is drawn before the kernel is there: who asks for it whole is told by that (madeWhole).
+  if (pictureFrameNeedsKernel(settings) && !loadedManifoldRuntime()) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the frame stays as it is.
+    }
+  }
   const cached = buildCache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    buildCache.delete(key);
+    buildCache.set(key, cached);
+    return cached;
+  }
   const { positions, indices } = withHangers(settings);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxH = 0;
   for (let i = 0; i < positions.length; i += 3) {
@@ -44,6 +63,10 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
     maxY = Math.max(maxY, positions[i + 1]);
     maxH = Math.max(maxH, positions[i + 2]);
   }
+  // The knuckles of a hinge that closes flat stand out above the face. Drawn without them, before the kernel has loaded,
+  // the frame has the finished one's box already.
+  const { hinge } = pictureFramePair(settings);
+  if (hinge) maxH = Math.max(maxH, hinge.axis + hinge.radius);
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const triangles = new Float32Array(indices.length * 3);
@@ -56,7 +79,7 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
   }
   const build = { triangles, size: { width: Math.max(0.01, maxX - minX), depth: Math.max(0.01, maxY - minY), height: Math.max(0.01, maxH) }, centre: { x: cx, y: cy } };
   buildCache.set(key, build);
-  while (buildCache.size > BUILD_CACHE_SIZE) buildCache.delete(buildCache.keys().next().value!);
+  trimByteLru(buildCache, BUILD_CACHE_SIZE, BUILD_CACHE_BYTES, (entry) => entry.triangles.byteLength);
   return build;
 }
 
@@ -65,7 +88,11 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
  * to cut, turn buttons or two pictures, else 0. For cache keys, so a frame drawn without them is drawn again with them.
  */
 export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
-  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
+  return pictureFrameNeedsKernel(settings) ? manifoldRevision() : 0;
+}
+
+function pictureFrameNeedsKernel(settings?: PictureFrameSettings | null) {
+  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0;
 }
 
 /** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */
@@ -85,19 +112,22 @@ function stadium(x: number, y: number, width: number, length: number): [number, 
 }
 
 /**
- * Two frames for two pictures as they are drawn before the kernel has loaded: whole, side by side, in one list. Their box
- * is the finished frame's.
+ * Two frames for two pictures as they are drawn before the kernel has loaded: whole, side by side, in one list, the right
+ * one mirrored as in the finished frame. Their box is the finished frame's.
  */
 function besideEachOther(mesh: { positions: Float32Array; indices: Uint32Array }, shift: number) {
   const points = mesh.positions.length;
   const positions = new Float32Array(2 * points);
   for (let i = 0; i < points; i += 1) {
     positions[i] = mesh.positions[i] - (i % 3 ? 0 : shift);
-    positions[points + i] = mesh.positions[i] + (i % 3 ? 0 : shift);
+    positions[points + i] = i % 3 ? mesh.positions[i] : shift - mesh.positions[i];
   }
   const indices = new Uint32Array(2 * mesh.indices.length);
   indices.set(mesh.indices);
-  for (let i = 0; i < mesh.indices.length; i += 1) indices[mesh.indices.length + i] = mesh.indices[i] + points / 3;
+  // Mirrored triangles are wound the other way round, so they still face outwards.
+  for (let i = 0; i < mesh.indices.length; i += 3) {
+    indices.set([mesh.indices[i], mesh.indices[i + 2], mesh.indices[i + 1]].map((point) => point + points / 3), mesh.indices.length + i);
+  }
   return { positions, indices };
 }
 
@@ -226,10 +256,12 @@ function withHangers(settings?: PictureFrameSettings | null): { positions: Float
       for (let axis = 0; axis < 3; axis += 1) positions[vertex * 3 + axis] = out.vertProperties[vertex * out.numProp + axis];
     }
     return { positions, indices: Uint32Array.from(out.triVerts) };
-  } catch {
+  } catch (error) {
+    // Told, not thrown: who only asks for the frame's size has it all the same, and who keeps the body is told by madeWhole.
+    noteManifoldFault(error);
     return pair.kind === "one" ? single : besideEachOther(single, pair.shift);
   } finally {
-    for (const value of made) value.delete?.();
+    for (const value of made) freeManifold(value);
   }
 }
 

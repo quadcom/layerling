@@ -39,11 +39,14 @@ Orice comandă din căutarea de comenzi poate primi o tastă proprie: o unealtă
 O tastă pe care editorul o folosește deja, una pe care browserul și-o rezervă (precum [[Ctrl]]+[[W]]) sau una dintre tastele tale este refuzată, iar fereastra spune ce face. Fă clic pe o tastă din listă ca să o schimbi, pe X de lângă ea ca să o elimini, sau pe {{ui:customKeys.removeAll}} ca să o iei de la capăt.
 
 - Tasta rulează comanda exact ca căutarea de comenzi. Dacă nu poate rula acum, de obicei pentru că nu este selectat nimic, bara de stare spune acest lucru.
+- Pentru un panou de control cu butoane rotative sau pentru taste macro există pași mici sub formă de comenzi: scrie „rotește”, „mută” sau „vederea”. Ele rotesc selecția în jurul axei X, Y sau Z cu 1° sau 45° față de poziția ei actuală, o mută cu un pas de grilă de-a lungul unei axe sau rotesc și deplasează vederea, iar selecția rămâne. O apăsare înseamnă un pas.
 - Tastele tale apar lângă comenzile lor în căutarea de comenzi și pe lista tipărită.
 - Rămân în acest browser, ca tema. O tastă pentru o unealtă de schiță funcționează în modul schiță, o tastă pentru editorul 3D în afara lui.
 - Cât timp scrii într-un câmp, tastele tale nu interferează, ca toate celelalte.
 
 ## Ajutorul interactiv
+
+= Fă clic pe orice buton, câmp sau mâner pentru a vedea o scurtă explicație și a deschide secțiunea din ghid ([[Shift]]+[[F1]]).
 
 Nu găsești unde să citești despre un buton sau un câmp? Lasă programul să te ducă acolo. Fă clic pe semnul întrebării din zona {{ui:editor.group.help}} sau apasă [[Shift]]+[[F1]]. Cursorul se transformă într-un semn de întrebare, iar tot ce se află sub el este conturat.
 
@@ -52,6 +55,7 @@ Nu găsești unde să citești despre un buton sau un câmp? Lasă programul să
 - {{ui:interactiveHelp.open}} deschide ghidul la acea secțiune într-o filă nouă. Acolo secțiunea este conturată cu culoare, de la titlu până la sfârșit, astfel încât vezi unde începe și unde se termină.
 - Dacă ghidul nu spune nimic despre element, fereastra spune acest lucru și oferă {{ui:interactiveHelp.search}}.
 - [[Esc]] sau din nou semnul de întrebare părăsește modul. Pe un ecran tactil nu există survolare: o atingere pe un element deschide fereastra imediat.
+- Fereastra {{ui:whatsNew.footerLink}} rămâne utilizabilă ca de obicei cât timp modul este activ: o poți derula, îi poți deschide linkurile și o poți închide. [[Esc]] închide întâi această fereastră și abia apoi părăsește modul.
 
 Fereastra se mută de bara ei de titlu, ca celelalte ferestre. Programul găsește secțiunea după numele elementului - eticheta de pe un buton, numele unui câmp - pentru că acest ghid scrie fiecare buton așa cum se numește în program. O caută în aceeași căutare ca și caseta din partea de sus a fiecărei pagini a ghidului, în limba pe care o folosești, și rulează în întregime în browserul tău.
 

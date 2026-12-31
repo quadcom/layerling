@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">3D 프린팅을 위한 간편한 3D CAD</h3>
         <p align="right">
-          도형을 놓고, 구멍을 뚫고, 모서리를 둥글게 다듬어 바로 출력하세요. 별도의 계정이나 CAD 지식 없이 브라우저에서 바로 사용할 수 있습니다.
+          눈으로 보는 CAD: 사전 지식 없이 입체를 직접 다루며 만들고, 결과는 정밀합니다. 브라우저에서, 계정 없이.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-스킬"><img alt="AI로 제어 가능" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><strong>한국어</strong> · <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <strong>한국어</strong> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="브라우저에서 실행 중인 layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="layerling으로 만든 여섯 가지: Gridfinity 수납함, 뚜껑이 있는 Raspberry Pi 케이스, 기어·나사·스프링, 피규어가 있는 조립 블록, 벽돌집, 꽃병 두 개">
 </p>
 
-<p align="center"><em>브라우저에서 실행 중인 layerling</em></p>
+<p align="center"><em>모두 layerling에서 만들었습니다</em></p>
 
-<p align="center"><a href="https://layerling.com/guide-ko/index.html"><strong>사용자 가이드</strong></a> — 사진과 함께 단계별로 안내합니다</p>
+<p align="center"><a href="https://layerling.com/guide/ko/index.html"><strong>사용자 가이드</strong></a> — 사진과 함께 단계별로 안내합니다</p>
 
 ## 누구를 위한 도구인가
 
-3D 프린터를 가지고 계시고, 전문적인 CAD 경력보다는 어딘가에 꼭 맞는 부품이 필요하신 분들을 위한 도구입니다. layerling은 Tinkercad처럼 작동합니다. 플레이트 위에 도형을 놓고, 구멍으로 바꾸고, 그룹화하고, 내보내면 됩니다. 그리고 Tinkercad가 멈추는 곳에서도 계속됩니다: 모깎기, 나사산, 스케치, 속 비우기, 분할, 그리고 STEP 파일까지 이어지는 정밀한 CAD 지오메트리.
+3D 프린터를 가지고 계시고, 전문적인 CAD 경력보다는 어딘가에 꼭 맞는 부품이 필요하신 분들을 위한 도구입니다. layerling은 CAD 프로그램을 한 번도 써 보지 않았더라도 배우기 쉽습니다. 평면 도면과 구속 조건 목록에서 시작하지 않습니다. 플레이트 위에 입체를 놓고, 합치고, 구멍을 뚫으면서 부품이 눈앞에서 만들어지는 것을 볼 수 있습니다.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="네 단계로 블록에서 상자까지: 블록, 둥근 모서리, 칸막이가 있는 속 비우기, 글자가 있는 뚜껑">
+</p>
+
+처음부터 전부 만들 일은 드뭅니다. 나사산, 뚜껑, 케이스 부품, Gridfinity 수납함, 조립 블록 등 많은 것이 준비되어 있어 원하는 치수만 정하면 됩니다. 그 밖의 것은 스케치, 모깎기, 속 비우기로 만듭니다. 지오메트리는 정밀하게 유지되며 STEP으로 내보낼 수 있습니다. 완전한 전문가용 CAD 패키지는 아니므로 파라메트릭 타임라인이나 어셈블리 기능은 없습니다. 그래서 쉽습니다.
 
 무료이며 계정도 설치도 필요 없습니다. **https://layerling.com/** 을 열고 바로 만드시면 됩니다. 디자인은 사용자의 브라우저에 보관되며, 직접 사본을 운영한다면 자신의 서버에 보관됩니다.
 
+**직접 설치해 실행할 수도 있습니다**: 앱으로 설치하면 인터넷 없이도 실행되며, Windows, NAS 또는 홈 서버에서 직접 호스팅할 수도 있습니다 — [시작하기](#시작하기)를 참고하세요.
+
 ## 할 수 있는 일
 
-- **익숙한 방식 그대로 만들기** – 도형을 플레이트에 끌어다 놓고, 구멍으로 바꾸고, 그룹화하고, 정렬하고, 다른 부품에 스냅하고, Alt를 누른 채 드래그하여 복사합니다. 필요하면 정확한 크기와 위치를 입력하고, 어떤 면에든 작업 평면을 놓고, 경사진 면에도 도형을 놓을 수 있습니다. 긴 객체 목록은 폴더로 깔끔하게 정리합니다.
-- **모서리 다듬기** – 어떤 모서리든 모따기나 모깎기를 할 수 있고, 오목하게 파내는 모깎기도 가능하며, 나중에 바꾸거나 없앨 수 있습니다. 지오메트리는 정밀하게 유지됩니다.
-- **그리고 형태 만들기** – 정확한 길이와 각도의 스케치를 돌출, 회전, 스윕, 로프트로 바디로 만들고, 사진을 선으로 따라 그릴 수도 있습니다. 바디를 균일한 벽 두께로 속 비우기, 평면에서 분할하거나 늘리기, 오프셋, 펀치, 볼록 껍질, 어댑터, 교집합도 가능합니다.
-- **서로 딱 맞는 부품** – 나사산(미터법, UNC/UNF, G, NPT), 나사, 너트, 탭 구멍, 열삽입 인서트와 자석용 구멍, 끼워 맞춤식, 걸쇠식 또는 패킹이 있는 뚜껑, 출력하자마자 움직이는 경첩과 케이블 체인, 기어(웜 및 오목 웜 휠 구동 포함), GT2·V홈·로프 풀리(선택적 스러스트 링 또는 볼 베어링 시트 포함), 출력 전 유격 확인.
-- **바로 쓰는 도우미** – 100가지가 넘는 도형과 도구: Gridfinity 수납함과 베이스플레이트, Raspberry Pi 보드와 커넥터 홈, 팬, 스프링, 꽃병, 구멍 패턴과 표면 텍스처, 몰드, 쿠키 커터, 플렉시 피규어, 이름표.
+- **바로 사용할 수 있는 것들** – 100가지가 넘는 도형과 도구를 원하는 치수로:
+  - **정리와 수납:** Gridfinity 수납함과 베이스플레이트, 긴 구멍 타공판용 후크·상자·컵, openGrid, 프렌치 클리트, 사진으로 만드는 공구 트레이.
+  - **케이스와 전자 부품:** Raspberry Pi를 비롯한 여러 보드, USB·HDMI·네트워크 포트 구멍, 팬, 스테핑 모터, 스크류 보스, 스냅핏, 뚜껑, 구멍 패턴.
+  - **기계 요소:** 나사산, 나사와 너트, 기어, 풀리, 베어링, 스프링, 경첩, 케이블 체인, 빔과 홈 프로파일.
+  - **놀이와 만들기:** 가지고 있는 블록과 맞는 조립 블록과 피규어, 구슬 트랙, 플렉시 피규어, 쿠키 커터, 몰드.
+  - **모형 제작:** 문, 창문, 지붕, 계단, 벽돌 벽.
+  - **장식과 표지판:** 꽃병, 전등갓, 액자, 보석, 표면 텍스처, 네임택, QR 코드, 점자.
+- **간단한 도형으로 시작하기** – 도형을 플레이트에 끌어다 놓고, 구멍으로 바꾸고, 그룹화하고, 정렬하고, 다른 부품에 스냅하고, Alt를 누른 채 드래그하여 복사합니다. 필요하면 정확한 크기와 위치를 입력하고, 어떤 면에든 작업 평면을 놓고, 경사진 면에도 도형을 놓을 수 있습니다. 긴 객체 목록은 폴더로 깔끔하게 정리합니다.
+- **모서리 다듬기** – 어떤 모서리든 모따기나 모깎기를 할 수 있고, 오목하게 파내거나 서로 다른 두 크기로 모깎기하고 모서리를 따라 몰딩을 붙일 수도 있으며, 나중에 바꾸거나 없앨 수 있습니다. 지오메트리는 정밀하게 유지됩니다.
+- **그리고 형태 만들기** – 정확한 길이와 각도의 스케치를 돌출, 회전, 스윕, 로프트로 바디로 만들고, 사진을 선으로 따라 그릴 수도 있습니다. 바디를 균일한 벽 두께로 속 비우기, 평면에서 분할하거나 늘리기, 오프셋, 펀치, 볼록 껍질, 블렌드, 어댑터, 교집합도 가능합니다.
+- **서로 딱 맞는 부품** – 나사산(미터법, UNC/UNF/UNEF/8-UN, G, NPT), 나사, 너트, 탭 구멍, 열삽입 인서트와 자석용 구멍, 끼워 맞춤식, 걸쇠식 또는 패킹이 있는 뚜껑, 출력하자마자 움직이는 경첩과 케이블 체인, 기어(웜 및 오목 웜 휠 구동 포함), GT2/HTD/T5/AT5·V홈·로프 풀리(선택적 스러스트 링 또는 볼 베어링 시트 포함), 출력 전 유격 확인.
 - **출력 잘하기** – 230종이 넘는 프린터 빌드 플레이트, 디자인 하나에 여러 플레이트, 표시되는 오버행, 얇은 벽과 떠 있는 부품을 찾아 주는 출력 점검, 서포트 리브, 다색 출력을 위한 페인트.
-- **가져오기와 내보내기** – STL, OBJ, 3MF, STEP, SVG, DXF를 가져오고, 내려받은 메시를 정밀한 바디로 바꿉니다. STL, 3MF, OBJ는 색상과 함께, 그 밖에 STEP, SVG, DXF와 1:1 도면(PDF)을 내보낼 수 있습니다.
-- **나에게 맞는 작업 방식** – 27개 언어, 밀리미터 또는 인치, 슬라이서와 같은 마우스 버튼, 3D 마우스, 태블릿과 펜, 명령 검색(Ctrl+K), 직접 정하는 단축키와 리본, 수업용 간편 모드.
+- **가져오기와 내보내기** – STL, OBJ, 3MF, STEP, SVG, DXF를 가져오고, 내려받은 메시를 정밀한 바디로 바꿉니다. STL, 3MF, OBJ는 색상과 함께, 그 밖에 STEP, SVG, DXF와 1:1 도면(PDF)을 내보낼 수 있습니다. 모델이 한 바퀴 도는 모습을 동영상이나 움직이는 GIF로 저장해 보여 줄 수도 있습니다.
+- **나에게 맞는 작업 방식** – 28개 언어, 밀리미터 또는 인치, 슬라이서와 같은 마우스 버튼, 3D 마우스, 태블릿과 펜, 명령 검색(Ctrl+K), 직접 정하는 단축키와 리본, 수업용 간편 모드.
 
-**[layerling이 할 수 있는 모든 것](https://layerling.com/guide-ko/features.html)** – 모든 옵션이 담긴 전체 목록은 사용자 가이드에 있습니다.
+**[layerling이 할 수 있는 모든 것](https://layerling.com/guide/ko/features.html)** – 모든 옵션이 담긴 전체 목록은 사용자 가이드에 있습니다.
 
 > **AI가 함께 제작을 도와줄 수 있습니다.** layerling은 MCP 서버를 기본 제공합니다. Claude, Codex, Antigravity 같은 AI 클라이언트가 열려 있는
 > 에디터를 보고, 사용자가 지켜보는 동안 그 안에서 작업합니다. 도형을 추가하고, 치수를 바꾸고, 모서리를 둥글게 다듬고, 장면을 다시 읽어 옵니다.
@@ -59,8 +73,6 @@
 ### Tinkercad에서 넘어오셨나요?
 
 모두 익숙하실 것입니다. 플레이트, 솔리드와 구멍, 그룹화 및 그룹 해제, 묶기(Ctrl+B), Alt+드래그로 복제, Cruise처럼 도형을 면 위에 내려놓기까지. 설정에서 클릭 한 번이면 작업 영역도 Tinkercad처럼 보입니다. layerling이 더하는 기능은 위에 나열되어 있습니다.
-
-물론 완전한 전문가용 CAD 패키지는 아니므로 파라메트릭 타임라인이나 어셈블리 기능은 없습니다. 하지만 **직접 설치해 실행할 수도 있습니다**: 앱으로 설치하면 인터넷 없이도 실행되며, Windows, NAS 또는 홈 서버에서 직접 호스팅할 수도 있습니다 — [시작하기](#시작하기)를 참고하세요.
 
 ### 동영상
 
@@ -113,8 +125,8 @@ layerling을 **업데이트**하고 싶을 때마다 똑같은 한 줄을 다시
 수동으로 실행하는 편을 선호하신다면 PowerShell을 열고 다음을 실행하세요:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 그다음 직접 `http://127.0.0.1:3000/`을 여시면 됩니다. 어느 쪽이든 해당 창에서 `Ctrl+C`를 누르면 중지됩니다.
@@ -154,7 +166,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version`을 실행하면 현재 컨테이너가 실제로 어떤 버전을 실행 중인지 확인할 수 있습니다. 서버 저장소용 폴더를 마운트했다면 같은 `-v` 옵션을 다시 추가하세요.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling`을 실행하면 현재 컨테이너가 실제로 어떤 버전을 실행 중인지 확인할 수 있습니다. 서버 저장소용 폴더를 마운트했다면 같은 `-v` 옵션을 다시 추가하세요.
 
 직접 이미지를 빌드해 쓰려면 저장소에 포함된 [`Dockerfile`](docker/Dockerfile)과 [`compose.yml`](docker/compose.yml)을 사용하세요:
 
@@ -179,7 +191,7 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 **앱으로 설치하기 및 오프라인 사용에는 HTTPS와 정적 내보내기가 필요합니다.** 브라우저는 `https://` 주소나 `localhost`에서만 앱 설치와 오프라인 캐시를 허용하며, 일반 `http://192.168.x.x:3000` 주소에서는 둘 다 제공하지 않습니다(해당 환경에서는 layerling도 설치 안내를 숨깁니다). HTTPS를 적용하더라도 오프라인 파일(`sw.js`)은 정적 내보내기([정적 호스팅: 웹 서버의 일반 파일로 제공](#정적-호스팅-웹-서버의-일반-파일로-제공) 참고)에만 생성되며 서버 버전을 실행하는 이 Docker 이미지에는 포함되지 않습니다. 네트워크에서 설치 및 오프라인 사용이 필요하다면 정적 내보내기를 HTTPS로 제공하세요. 컨테이너 앞단에 HTTPS 주소를 두려면 Caddy나 nginx 같은 리버스 프록시와 인증서(예: mkcert)를 사용하면 됩니다.
 
-이 이미지는 프로덕션 모드로 `node apps/web/server.js`를 실행하므로 별도로 켜지 않는 한 MCP 브리지가 꺼져 있습니다([AI 클라이언트가 NAS 또는 서버의 사본에 접근하도록 허용](#ai-클라이언트가-nas-또는-서버의-사본에-접근하도록-허용) 참고). 공유 프로젝트 폴더를 제공하려면 쓰기 가능한 디렉터리를 바인드 마운트하고 `compose.yml`에서 `LAYERLING_SHARED_PROJECTS_DIR`을 컨테이너 내부 마운트 경로로 지정하세요(예: `./shared-projects:/shared-projects`와 `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"`, [네트워크에서 디자인 공유하기](#네트워크에서-디자인-공유하기) 참고). 컨테이너는 사용자 번호 999로 실행되므로 해당 사용자가 폴더에 쓸 수 있도록 권한을 주어야 합니다(`sudo chown 999:999 ./shared-projects`를 실행하거나, 서비스 설정에 본인의 사용자·그룹 번호(`id -u`, `id -g`로 확인)인 `user: "1000:1000"`을 추가해 본인 권한으로 실행). 권한이 없으면 시작 페이지에 폴더가 보이더라도 저장할 수 없습니다. 설정 변경 후에는 반드시 `docker compose up -d`를 실행하세요(`docker compose restart`는 이전 설정을 유지합니다). `docker exec <컨테이너> printenv LAYERLING_SHARED_PROJECTS_DIR`로 현재 적용된 경로를 확인할 수 있습니다.
+이 이미지는 프로덕션 모드로 `node apps/web/server.js`를 실행하므로 별도로 켜지 않는 한 MCP 브리지가 꺼져 있습니다([AI 클라이언트가 NAS 또는 서버의 사본에 접근하도록 허용](#ai-클라이언트가-nas-또는-서버의-사본에-접근하도록-허용) 참고). 공유 프로젝트 폴더를 제공하려면 쓰기 가능한 디렉터리를 바인드 마운트하고 `compose.yml`에서 `LAYERLING_SHARED_PROJECTS_DIR`을 컨테이너 내부 마운트 경로로 지정하세요(예: `./shared-projects:/shared-projects`와 `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"`, `docker/compose.yml`의 상대 경로는 `compose.yml` 위치를 기준으로 해석되므로 체크아웃에서는 `./shared-projects`가 `docker/shared-projects`를 뜻합니다. [네트워크에서 디자인 공유하기](#네트워크에서-디자인-공유하기) 참고). 컨테이너는 사용자 번호 999로 실행되므로 해당 사용자가 폴더에 쓸 수 있도록 권한을 주어야 합니다(`sudo chown 999:999 docker/shared-projects`를 실행하거나, 서비스 설정에 본인의 사용자·그룹 번호(`id -u`, `id -g`로 확인)인 `user: "1000:1000"`을 추가해 본인 권한으로 실행). 권한이 없으면 시작 페이지에 폴더가 보이더라도 저장할 수 없습니다. 설정 변경 후에는 반드시 `docker compose -f docker/compose.yml up -d`를 실행하세요(`docker compose -f docker/compose.yml restart`는 이전 설정을 유지합니다). `docker exec <컨테이너> printenv LAYERLING_SHARED_PROJECTS_DIR`로 현재 적용된 경로를 확인할 수 있습니다.
 
 모든 디자인을 브라우저가 아닌 서버 폴더에만 저장하고 싶다면, 전용 compose 파일과 설정을 검사하고 폴더를 백업하며 업데이트 실패 시 롤백해 주는 업데이트 스크립트를 포함한 영어/독일어 전체 가이드를 참고하세요: Jürgen Keller가 작성한 [docs/docker](docs/docker/README.md). `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"`를 설정하면 새 디자인 타일, 파일 열기/가져오기, 백업 복원(폴더 포함), 복제, 작업 내역에서 상태 꺼내기 등 디자인을 만드는 모든 작업이 서버 폴더로 들어가며 시작 페이지의 새 폴더 만들기도 서버 폴더를 생성합니다.
 
@@ -221,7 +233,7 @@ LAYERLING_EDITOR_PROFILE="$(cat docs/examples/editor-profile.json)" npm run dev
 
 - `version`은 반드시 `1`이어야 합니다. 선택 사항인 `base`에 `simple` 또는 `full`을 지정하면 브라우저 선택이나 Node 서버 기본값보다 우선하여 해당 레이아웃을 선택합니다. 일반 모드 전환을 유지하려면 생략하세요.
 - `enlargeInSimpleMode: false`로 설정하면 전체 모드와 동일한 도구 모음, 도형 메뉴 및 컨트롤 크기를 사용합니다. 브라우저의 도구 모음 크기 설정은 계속 적용됩니다.
-- `tools` 아래에 `visible: true` 또는 `false`를 지정하면 `import`뿐만 아니라 3D 리본의 클립보드, 작업 내역, 결합, 수정, 정렬 섹션 도구 레이아웃을 재정의합니다. 도구 ID(일반 리본 버튼의 `data-layerling-tool` 속성)를 사용하세요. 리본 설정으로 활성 프로필에 남아 있는 도구를 여전히 숨기거나 순서를 바꿀 수 있습니다. 표시된 도구라도 평소처럼 선택 대상이 필요합니다. 알 수 없는 항목은 무시됩니다.
+- `tools` 아래에 `visible: true` 또는 `false`를 지정하면 `import`뿐만 아니라 3D 리본의 클립보드, 작업 내역, 결합, 수정, 정렬, 출력 섹션 도구 레이아웃을 재정의합니다. 도구 ID(일반 리본 버튼의 `data-layerling-tool` 속성)를 사용하세요. 리본 설정으로 활성 프로필에 남아 있는 도구를 여전히 숨기거나 순서를 바꿀 수 있습니다. 표시된 도구라도 평소처럼 선택 대상이 필요합니다. 알 수 없는 항목은 무시됩니다.
 - `tools.fillet.options` 아래에서 `amount.default`는 밀리미터 단위의 반경입니다. 유효한 기억된 반경이 우선 적용되며, 둘 다 바디에 맞지 않을 때는 도구 자체의 시작 값이 사용됩니다. `onlyVisibleEdges`는 `visible`, 불리언 `default`, 그리고 `locked`를 받습니다. `locked`를 쓰려면 `default`가 필요하며 기억된 값보다 우선 적용됩니다.
 - 프로필은 리본과 연결된 대화상자 옵션에만 영향을 미칩니다. 오른쪽 클릭 메뉴, 키보드 단축키, 도형, 카메라는 기존 동작을 유지합니다. 프로젝트 접근 권한 제어는 호스트 측 인증을 사용하세요.
 
@@ -257,6 +269,8 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 인증 리버스 프록시(Authelia, oauth2-proxy, Cloudflare Access, HTTP Basic Auth 등) 뒤에서 사용할 때는 `LAYERLING_USER_HEADER`를 프록시가 설정하는 헤더 이름으로 지정하면(예: `LAYERLING_USER_HEADER=X-Forwarded-Email` 또는 Apache의 경우 `SetEnv LAYERLING_USER_HEADER Remote-User`) 각 사용자의 디자인을 `.users/<user>/` 경로로 격리합니다. 단, 이는 누구도 임의의 헤더를 서버에 직접 보낼 수 없도록 오직 해당 프록시를 통해서만 layerling에 접근할 수 있을 때만 안전합니다.
 
+단순한 로그인 이름(`a-z`, `0-9`, `_.-`, 최대 80자)과 일반 이메일 주소(`<local>@<domain>`, `<local>_at_<domain>`으로 저장)은 기존 폴더 이름을 그대로 유지합니다. 그 밖의 문자(움라우트, 비라틴 문자, `+`, 끝의 점 등)가 포함된 이름, Windows 장치 이름, 80자를 넘는 이름은 서로 다른 이름이 같은 폴더를 쓰지 않도록 `<readable>~<checksum>`(남는 ASCII 문자가 없으면 `user~<checksum>`) 형식을 사용하며, `LAYERLING_TEACHERS`도 전체 로그인 이름으로 비교합니다. 업데이트 후 이전 짧은 이름으로 된 기존 폴더는 자동으로 이동하거나 삭제되지 않습니다. 해당 사용자가 처음 로그인하면 서버가 새 폴더를 만들고 `.users/<old>`와 `.users/<new>`를 함께 알리는 로그 한 줄을 남깁니다. 이전 폴더의 소유자를 확인한 뒤 빈 `.users/<new>` 폴더를 지우고 `.users/<old>`를 `.users/<new>`로 이름 변경하세요(또는 파일을 `.users/<new>`로 옮기세요).
+
 #### Node 없이 사용하기: `store` 폴더
 
 정적 내보내기(웹 서버 위의 일반 파일들)로 설치한 경우 자체적으로 파일을 쓸 수 없습니다. 이 경우를 위해 내보내기 결과물에 `store.php`가 함께 제공됩니다. `index.html` 옆에 웹 서버가 쓸 수 있는 `store`라는 폴더를 만들면 위에서 설명한 것과 똑같은 공유 저장소(폴더 기능 포함)를 쓸 수 있습니다. 이 폴더가 없으면 기능은 보이지 않으며, 에디터 안의 짧은 안내에서 켜는 방법을 설명합니다. 웹 서버에 PHP가 필요합니다.
@@ -273,7 +287,7 @@ PHP는 기본적으로 업로드 용량을 제한하므로(`upload_max_filesize`
 
 ### 학교 및 교실 환경
 
-수업, 워크숍, 메이커스페이스에서는 위에서 소개한 옵션들을 조합해 자체 호스팅 교실 환경을 완성할 수 있습니다(사용자 가이드의 [학교와 수업에서 layerling 사용하기](https://layerling.com/guide-ko/offline-and-install.html#using-layerling-in-schools-and-classes)도 함께 참고하세요):
+수업, 워크숍, 메이커스페이스에서는 위에서 소개한 옵션들을 조합해 자체 호스팅 교실 환경을 완성할 수 있습니다(사용자 가이드의 [학교와 수업에서 layerling 사용하기](https://layerling.com/guide/ko/offline-and-install.html#using-layerling-in-schools-and-classes)도 함께 참고하세요):
 
 - **집중도를 높인 인터페이스와 Tinkercad 스타일 화면:** `LAYERLING_SIMPLE_MODE=always`를 설정하면(또는 `?mode=simple` 주소로 열면) 외부 링크 없이 버튼이 커진 간소화된 도구 모음이 제공되며, `LAYERLING_EDITOR_PROFILE`([에디터 프로필](#에디터-프로필))을 사용하면 학급별로 표시할 리본 도구와 기본값을 정확히 고를 수 있습니다. 설정에서 **클래식 스타일**을 켜면 Tinkercad와 같은 그리드, 모서리 선, 상단 조명이 적용되고, **선택한 후 이동**을 켜면 실수로 개체를 끌어 옮기는 일을 막아 줍니다.
 - **개별 브라우저 데이터 대신 중앙 저장소 사용:** `LAYERLING_SHARED_PROJECTS_DIR`을 마운트하고 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`([`docs/docker`](docs/docker/README.md))를 설정하면 모든 디자인이 실습실의 개별 브라우저가 아니라 학교 또는 클라우드 서버에 `.lyl` 파일로 저장됩니다.
@@ -425,7 +439,7 @@ xAI의 명령줄 도구인 Grok Build(`grok`)도 프로젝트의 `.mcp.json`을 
 
 사용자가 이 저장소를 전달하며 MCP를 통해 함께 모델링할 수 있도록 layerling을 설정해 달라고 요청한 경우 다음 순서를 따르세요:
 
-1. 사용자의 홈 폴더 아래 `layerling` 폴더에 layerling을 준비합니다. `https://github.com/henmedia/layerling`을 클론하고 그 안에서 `npm install`을 실행하세요. Git과 Node.js 22.18 이상이 필요합니다. Windows에서는 `scripts/windows-quickstart.ps1 -NoStart`를 실행하면 둘 중 없는 항목을 설치하고 클론과 패키지 설치를 마친 뒤 바탕 화면에 “Start layerling” 바로가기를 만듭니다. Mac에서는 `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh`가 클론 및 설치를 수행하고 부족한 도구를 알려 줍니다.
+1. 사용자의 홈 폴더 아래 `layerling` 폴더에 layerling을 준비합니다. `https://github.com/henmedia/layerling`을 클론하고 그 안에서 `npm install`을 실행하세요. Git과 Node.js 22.18 이상이 필요합니다. Windows에서는 `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart`를 실행하면 둘 중 없는 항목을 설치하고 클론과 패키지 설치를 마친 뒤 바탕 화면에 “Start layerling” 바로가기를 만듭니다. Mac에서는 `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh`가 클론 및 설치를 수행하고 부족한 도구를 알려 줍니다.
 2. 해당 폴더에서 백그라운드 상시 실행 프로세스로 `npm run dev`를 실행해 layerling을 시작합니다. `http://127.0.0.1:3000/` 주소로 서비스되며, 서버가 실행 중일 때만 함께 모델링할 수 있습니다.
 3. 사용 중인 클라이언트에 MCP 서버를 등록합니다. 명령어는 `node`, 인자는 `scripts/layerling-mcp-server.mjs`의 절대 경로입니다. Claude Code와 Grok Build는 layerling 폴더에서 작업할 때 저장소의 `.mcp.json`을 자동으로 읽으며, Claude Desktop, Codex, Antigravity는 `docs/mcp/`의 템플릿과 위 섹션을 참고하세요. Antigravity는 전역 `~/.gemini/config/mcp_config.json`에서만 MCP 서버를 읽으므로 반드시 절대 경로를 넣어야 합니다.
 4. 각 클라이언트가 스킬을 찾는 위치에 `docs/skills/layerling-mcp-skill`을 설치합니다. Claude Code(`.claude/skills`)와 Antigravity(`.agents/skills`)는 저장소 안의 사본을 스스로 찾습니다.
@@ -493,6 +507,6 @@ Copyright (C) 2026 SketchForge contributors.
 
 layerling은 SketchForge-3D를 수정한 버전이며, 원저작물과 동일한 **GNU Affero General Public License v3.0 only**(`AGPL-3.0-only`) 라이선스로 배포됩니다. 자세한 내용은 [LICENSE](LICENSE)를 참고하세요.
 
-layerling을 수정하여 네트워크를 통해 다른 사람들이 사용할 수 있게 제공하는 경우, 라이선스 제13조에 따라 해당 수정본의 소스 코드를 제공해야 합니다. 대시보드에는 바로 이 목적을 위한 **Source** 링크가 마련되어 있으므로, 빌드 시 `NEXT_PUBLIC_SOURCE_CODE_URL` 환경 변수에 빌드에 사용된 공개 소스 코드 URL을 설정하세요.
+layerling을 수정하여 네트워크를 통해 다른 사람들이 사용할 수 있게 제공하는 경우, 라이선스 제13조에 따라 해당 수정본의 소스 코드를 제공해야 합니다. 대시보드에는 바로 이 목적을 위한 **GitHub** 링크가 마련되어 있으므로, 빌드 시 `NEXT_PUBLIC_SOURCE_CODE_URL` 환경 변수에 빌드에 사용된 공개 소스 코드 URL을 설정하세요.
 
 영어 점자 2급(UEB) 번역에는 [liblouis](https://github.com/liblouis/liblouis) 3.40.0(`apps/web/public/liblouis/`에 수정 없이 WebAssembly로 빌드됨)을 사용하며, **GNU Lesser General Public License v2.1 or later**(`LGPL-2.1-or-later`, `apps/web/public/liblouis/COPYING.LESSER` 참조) 라이선스로 배포됩니다.

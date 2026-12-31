@@ -48,10 +48,13 @@ function boxDiagonal(box: { xmin: number; xmax: number; ymin: number; ymax: numb
   return Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
 }
 
+function matrixDeterminant(m: Matrix) {
+  return m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
+}
+
 /** Whether a 3x4 placement mirrors (its turning part has a negative determinant). */
 export function stepMatrixMirrors(m: Matrix) {
-  const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
-  return det < 0;
+  return matrixDeterminant(m) < 0;
 }
 
 function translation(x: number, y: number, z: number): Matrix {
@@ -152,6 +155,24 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
 }
 
 /**
+ * The text of a STEP file. Letters beyond ASCII belong in it as escapes, and programs that write them plainly mostly write
+ * UTF-8; some write single bytes of the Windows code page, which as UTF-8 are no letters at all ("Geh\uFFFDuse"). A
+ * file is read so only when it is no sound UTF-8, does not begin with its mark, and holds nothing that is a letter in it.
+ * Two signs of the code page side by side can look like a Hebrew or Arabic letter ("Ø±", "Maß–"): one that stands alone does not count.
+ */
+function stepText(buffer: ArrayBuffer) {
+  const text = new TextDecoder().decode(buffer);
+  const [first, second, third] = new Uint8Array(buffer, 0, Math.min(3, buffer.byteLength));
+  if (!text.includes("\uFFFD") || (first === 0xef && second === 0xbb && third === 0xbf) || /[\u0080-\u058F\u0800-\uFFFC]|[\u0590-\u07FF]{2}/.test(text)) return text;
+  try {
+    // The sign for an unreadable letter can stand in a sound file as well.
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder("windows-1252").decode(buffer);
+  }
+}
+
+/**
  * A STEP file read once through the kernel's XCAF document: several solids come in as one body each (`assembly` true),
  * a single one as one body with the colour the file gives it (Antigravity round 17: the plain read lost it, and the file
  * was parsed twice). Null when the file is empty, holds far too many bodies, or XCAF cannot read it; the caller then reads it
@@ -161,7 +182,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   await loadBrepWithOcct();
   const kernel = occtKernel();
   if (!kernel || typeof kernel.importXCAFFromSTEP !== "function") return null;
-  const text = new TextDecoder().decode(buffer);
+  const text = stepText(buffer);
   const fileColors = stepColors(text);
   const unnamed = stepUnnamedInstances(text);
   const doc = kernel.importXCAFFromSTEP(text);
@@ -171,9 +192,10 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   let assemblies = 0;
   let visits = 0;
   let unwalkable = false;
+  let broken = false;
   try {
     type Label = ReturnType<typeof doc.getRoots>[number];
-    const walk = (label: Label, parent: Matrix, path: StepAssemblyLevel[], above: ReadonlySet<Label> = new Set()) => {
+    const walk = (label: Label, parent: Matrix, path: StepAssemblyLevel[], above: ReadonlySet<Label> = new Set(), inherited?: string) => {
       if (unwalkable || leaves.length > MAX_STEP_ASSEMBLY_BODIES) return;
       if ((visits += 1) > MAX_STEP_ASSEMBLY_VISITS || above.size > MAX_STEP_ASSEMBLY_DEPTH) {
         unwalkable = true;
@@ -186,7 +208,13 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const targetInfo = referred ? doc.getLabelInfo(target) : info;
       if (referred && targetInfo.shapeHandle) handles.push(targetInfo.shapeHandle);
       const matrix = info.isComponent ? multiply(parent, doc.getLocation(label)) : parent;
+      // A singular or non-finite placement yields NaN bounds and zero triangles in the kernel: stop and fall back cleanly.
+      if (matrix.length < 12 || !matrix.every(Number.isFinite) || Math.abs(matrixDeterminant(matrix)) < 1e-12) {
+        unwalkable = true;
+        return;
+      }
       const name = partName(info.name, targetInfo.name, unnamed);
+      const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const children = doc.getChildren(target);
       if (children.length) {
         if (above.has(target)) {
@@ -195,11 +223,11 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
         }
         const inside = [...path, { key: (assemblies += 1), name }];
         const within = new Set(above).add(target);
-        children.forEach((child) => walk(child, matrix, inside, within));
+        const branchColor = color ?? inherited;
+        children.forEach((child) => walk(child, matrix, inside, within, branchColor));
         return;
       }
       if (!targetInfo.shapeHandle) return;
-      const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const pieces = bodiesOf(targetInfo.shapeHandle);
       // The colours the file gives the bodies themselves, which the document leaves out; one per body, in their order.
       const colors = fileColors.bodies.get(targetInfo.name) ?? fileColors.bodies.get(info.name);
@@ -211,7 +239,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       pieces.forEach((shape, index) =>
         leaves.push({
           name: pieces.length > 1 && name ? `${name} ${index + 1}` : name, entryName: name, entry, path, shape, matrix,
-          color: color ?? bodyColor(index) ?? mainFaceColor(shape, faceColors[index]),
+          color: color ?? bodyColor(index) ?? mainFaceColor(shape, faceColors[index]) ?? inherited,
         }));
     };
     // The colour that covers most of a body coloured face by face (#2959); undefined when that is the faces without one.
@@ -227,7 +255,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       } finally {
         // Thousands of faces in a big file: they go at once, not with the document. A kernel that broke says so itself.
         for (const face of own) {
-          try { kernel.release(face); } catch { /* the error that stopped the read is the one to report */ }
+          try { kernel.release(face); } catch (error) { broken ||= isKernelMemoryFault(error); }
         }
       }
     };
@@ -319,13 +347,15 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
     };
 
     // One body: no second read of the file, and the colour the file gives it comes along.
+    // A compound joined from >400 bodies of one colour keeps `joinedFrom` and uses assembly tessellation
+    // rather than single-solid `plainReadDeflection`.
     const alone = (leaf: Leaf) => {
-      const body = meshed(leaf, true);
+      const body = meshed(leaf, !joinedFrom);
       if (!body) return null;
       const shape = importedShapeFromTriangleSoup(fileName, body.positions, body.normals, "step");
       if (shape.importedMesh) shape.importedMesh.brepStep = body.step;
       if (leaf.color) shape.color = leaf.color;
-      return { shapes: [shape], assembly: false, colored: Boolean(leaf.color) };
+      return { shapes: [shape], assembly: false, colored: Boolean(leaf.color), ...(joinedFrom ? { joinedFrom } : {}) };
     };
     if (leaves.length === 1) return alone(leaves[0]);
 
@@ -356,14 +386,16 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
     return { shapes, assembly: true, tree, ...(joinedFrom ? { joinedFrom } : {}) };
   } finally {
     handles.forEach((handle) => {
-      try { kernel.release(handle); } catch { /* already released with its document */ }
+      // Already released with its document, or the kernel is broken.
+      try { kernel.release(handle); } catch (error) { broken ||= isKernelMemoryFault(error); }
     });
     // Closing must not hide the error that stopped the read, nor lose parts already read; a kernel it finds broken
     // is dropped, so the next read starts a fresh one (Antigravity).
     try {
       doc.close();
     } catch (error) {
-      if (isKernelMemoryFault(error)) dropOcctKernel();
+      broken ||= isKernelMemoryFault(error);
     }
+    if (broken) dropOcctKernel();
   }
 }

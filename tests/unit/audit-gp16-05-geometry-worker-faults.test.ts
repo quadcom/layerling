@@ -137,6 +137,41 @@ describe("Audit gp16-05: geometryWorker fault injection", () => {
     expect(w1.terminated).toBe(true);
   });
 
+  it("starts a fresh worker after the kernel ran out of memory, and keeps the one that only refused", async () => {
+    const { simplifyTrianglePositionsOffThread } = await load();
+    const positions = [0, 0, 0, 1, 0, 0, 0, 1, 0];
+    const refused = simplifyTrianglePositionsOffThread(positions, 1);
+    const w1 = FakeWorker.instances[0];
+    w1.hello();
+    await flush();
+    w1.onmessage!({ data: { requestId: w1.posted[0].requestId, ok: false, message: "The operation was aborted.", name: "AbortError" } });
+    await expect(refused).rejects.toThrow("The operation was aborted.");
+    expect(w1.terminated).toBe(false);
+
+    const failed = simplifyTrianglePositionsOffThread(positions, 1);
+    await flush();
+    const waiting = simplifyTrianglePositionsOffThread(positions, 1);
+    await flush();
+    w1.onmessage!({ data: { requestId: w1.posted[1].requestId, ok: false, message: "memory access out of bounds", name: "RuntimeError" } });
+    await expect(failed).rejects.toThrow("memory access out of bounds");
+    expect(w1.terminated).toBe(true);
+    // What was still waiting there goes to the fresh worker, not to the page, where it froze the editor (Discussion
+    // #3090); the failed task itself is not tried again.
+    expect(FakeWorker.instances).toHaveLength(2);
+    const w2 = FakeWorker.instances[1];
+    w2.hello();
+    await flush();
+    expect(w2.posted).toHaveLength(1);
+    w2.answer(w2.posted[0].requestId, { positions, triangleCount: 1 });
+    await expect(waiting).resolves.toMatchObject({ triangleCount: 1 });
+    expect(page.simplifyCalls).toBe(0);
+
+    void simplifyTrianglePositionsOffThread(positions, 1);
+    await flush();
+    expect(FakeWorker.instances).toHaveLength(2);
+    expect(w2.posted).toHaveLength(2);
+  });
+
   it("ignores late replies from a replaced worker even if carrying the new worker's requestId", async () => {
     const { simplifyTrianglePositionsOffThread } = await load();
 

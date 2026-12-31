@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { isMainScript } from "./is-main-script.mjs";
 
 // The list of videos by other people lives in one place, apps/web/src/lib/layerlingVideos.ts, and the video
 // chapter of the guide (docs/guide/<language>/16-*.md) carries it with a description per language.
@@ -20,7 +21,7 @@ const END = "<!-- videos:end -->";
 const DISCUSSION_NUMBER = 296;
 
 /** README file -> the guide language its list is taken from. */
-export const README_LANGUAGES = { "README.md": "en", "README.de.md": "de", "README.es.md": "es", "README.nl.md": "nl", "README.pl.md": "pl", "README.sv.md": "sv", "README.ar.md": "ar", "README.ja.md": "ja", "README.ko.md": "ko", "README.zh-cn.md": "zh-cn", "README.zh-tw.md": "zh-tw" };
+export const README_LANGUAGES = { "README.md": "en", "README.de.md": "de", "README.es.md": "es", "README.nl.md": "nl", "README.pl.md": "pl", "README.sv.md": "sv", "README.ar.md": "ar", "README.ja.md": "ja", "README.ko.md": "ko", "README.zh-cn.md": "zh-cn", "README.zh-tw.md": "zh-tw", "README.cs.md": "cs", "README.da.md": "da", "README.fi.md": "fi", "README.fr.md": "fr", "README.he.md": "he", "README.hu.md": "hu", "README.it.md": "it", "README.ms.md": "ms", "README.nb.md": "nb", "README.pt-br.md": "pt-br", "README.pt-pt.md": "pt-pt", "README.ro.md": "ro", "README.ru.md": "ru", "README.sl.md": "sl", "README.th.md": "th", "README.tr.md": "tr", "README.uk.md": "uk" };
 
 /** The lines of the video chapter of a language: "- [title](https://...) - channel (language). description". */
 export function chapterVideoLines(language, base = root) {
@@ -122,7 +123,7 @@ function syncDiscussion(apply) {
   return false;
 }
 
-const isMain = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+const isMain = isMainScript(import.meta.url);
 if (isMain) {
   const args = new Set(process.argv.slice(2));
   const check = args.has("--check");

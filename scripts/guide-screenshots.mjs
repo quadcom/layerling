@@ -2,10 +2,13 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { loadMessages } from "./build-guide.mjs";
 import { findChromium } from "./find-chromium.mjs";
-import { scenes } from "./guide-scenes.mjs";
+import { scenes as guideScenes } from "./guide-scenes.mjs";
+import { guideFeatureScenes, settingScenes, toolScenes } from "./guide-tool-scenes.mjs";
+import { isMainScript } from "./is-main-script.mjs";
+import { lowerPriority } from "./share-the-machine.mjs";
 
 // Takes the guide's pictures from the running program, once per language.
 //
@@ -16,6 +19,7 @@ import { scenes } from "./guide-scenes.mjs";
 // A scene builds its situation through the MCP bridge and the real buttons,
 // so the picture shows what a person sees - and is renewed whenever the
 // interface changes. Scenes live in scripts/guide-scenes.mjs.
+const scenes = { ...guideScenes, ...toolScenes, ...settingScenes, ...guideFeatureScenes };
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 export function parseCliOption(argv, name, fallback) {
@@ -300,6 +304,11 @@ async function run(edgePath, language, port) {
       if (ids.length) await ctx.mcp("delete_objects", { ids });
       await wait(300);
     },
+    /** Writes a picture a scene has put together itself, given as a data URL. */
+    save(name, dataUrl) {
+      writeFileSync(join(imageDirectory, `${name}.webp`), Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64"));
+      console.log(`  ${language}/${name}.webp`);
+    },
     async shot(name, clip) {
       const options = { format: "webp", quality: 82 };
       if (clip) options.clip = { ...clip, scale: 1 };
@@ -336,7 +345,8 @@ async function run(edgePath, language, port) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
+  lowerPriority();
   const EDGE = findChromium(["EDGE_PATH", "CHROME_PATH"]);
   if (!EDGE) {
     console.error("[guide-screenshots] No Chromium/Edge browser found. Set EDGE_PATH or CHROME_PATH.");

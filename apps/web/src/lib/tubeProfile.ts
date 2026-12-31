@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MIN_TUBE_WALL } from "@/lib/tubeDiameters";
 import {
   bentTubeProfileRadii,
   capTriangles,
@@ -96,7 +97,9 @@ export function tubeProfileWallLimits(profile: BentTubeProfile, innerProfile: Be
   const count = profileQuality(sides);
   const half = (Number.isFinite(size) ? Math.max(0.2, size) : 0.2) / 2;
   const available = profile === "round" && innerProfile !== "round" ? half * Math.cos(Math.PI / count) : half;
-  return { min: MIN_BENT_TUBE_WALL, max: Math.max(MIN_BENT_TUBE_WALL, available - MIN_TUBE_INNER_RADIUS) };
+  // The plain round tube goes thinner than the profiled ones (Discussion #3142).
+  const min = profile === "round" && innerProfile === "round" ? MIN_TUBE_WALL : MIN_BENT_TUBE_WALL;
+  return { min, max: Math.max(min, available - MIN_TUBE_INNER_RADIUS) };
 }
 
 /** Outer and inner circumradii reused directly from the Bent Tube. */
@@ -172,6 +175,27 @@ export function tubeProfileWallForInnerSize(
     wall = outerInradius - innerCircumradius;
   }
   return Math.min(limits.max, Math.max(limits.min, wall));
+}
+
+/**
+ * The outer size that leaves this inner size inside this wall: tubeProfileInnerSize turned round. `sidesAt` gives the
+ * corner count of a round outline at a size, since a wider one may be drawn with more.
+ */
+export function tubeProfileSizeForInnerSize(
+  profile: BentTubeProfile,
+  innerProfile: BentTubeInnerProfile,
+  innerSize: number,
+  wall: number,
+  sidesAt: (size: number) => number,
+): number {
+  if (innerProfile === profile) return innerSize + 2 * wall;
+  const n = polygonSides(innerProfile as BentTubeProfile);
+  const innerCircumradius = n === 0 ? innerSize / 2 : (innerSize / 2) / Math.cos(Math.PI / n);
+  const acrossFlats = 2 * (innerCircumradius + wall);
+  if (profile !== "round") return acrossFlats;
+  let size = acrossFlats;
+  for (let round = 0; round < 3; round += 1) size = acrossFlats / Math.cos(Math.PI / profileQuality(sidesAt(size)));
+  return size;
 }
 
 /** X/Z scale factors mapping the regular profile onto (width, depth); (1, 1) when regular. */

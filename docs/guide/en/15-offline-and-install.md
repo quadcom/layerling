@@ -7,7 +7,7 @@ summary: Start layerling like a normal program, even without a network, and how 
 
 layerling can be installed like a normal program. It then gets an icon and a window of its own, without an address bar. After the first visit it starts even **without internet**. Your designs stay on your computer. Installing is worth it: the app starts faster, because it does not have to be loaded again each time, it works without internet and it spares the server. You lose nothing, as layerling still tells you when a new version is out. This also protects your designs: Safari on the Mac and on iPhone and iPad clears the stored data of a website that has not been visited for seven days, but not that of an installed app.
 
-The first time, layerling stores its offline copy (about 100 MB) in the background. As soon as it is complete, a card at the bottom right says {{ui:offlineReady.title}}. Wait for it before you disconnect for the first time.
+The first time, layerling stores its offline copy (about 100 MB) in the background. As soon as it is complete, a card at the bottom right says {{ui:offlineReady.title}}. Wait for it before you disconnect for the first time. Of the interface languages, the offline copy holds English and those you use here; choose another one once while you are connected, and it works offline too.
 
 On the start page a hint with {{ui:installHint.install}} appears if your browser can do it. Otherwise:
 
@@ -22,7 +22,7 @@ On a computer, an installed layerling in Chrome or Edge also registers as a prog
 
 ## Updates
 
-When a newer version exists, layerling shows it on the start page. Through {{ui:dashboard.updateBannerLink}} you read what has changed. The version number is at the bottom right. After reloading the page you have the new version.
+When a newer version exists, layerling shows it on the start page. Through {{ui:dashboard.updateBannerLink}} you read what has changed. The version number is at the bottom right. On layerling.com you have the new version after reloading the page. A copy that runs on your own computer shows {{ui:dashboard.updateBannerLocalLink}} instead: close the "layerling server" window and start layerling again with "Start layerling", and it fetches the update by itself.
 
 On layerling.com and on other web servers an open page notices an update by itself. It asks the server for its version now and then, when you come back to the tab, and at once if a program file it needs has disappeared. When something new was installed in the meantime, a card at the bottom right says so and lists what is new. {{ui:newVersion.reload}} writes the design you have open into the browser first and then loads the page again; the design comes back as you left it. {{ui:newVersion.later}} holds the card back for 15 minutes. Reload soon: a page that stays on the old version may load parts of the new one that do not fit. The same card appears when that has already happened: the CAD workers, which load only when you first need them, say which build they are from, and if it is not the page's own - after an update, or with a stored copy of an older version - the card asks for a reload before the two misunderstand each other.
 

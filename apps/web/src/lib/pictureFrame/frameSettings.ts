@@ -45,6 +45,11 @@ export type PictureFrameGlass = "none" | "film" | "acrylic1" | "acrylic2" | "gla
 export type PictureFrameSettings = {
   /** One picture, or two of the same size: side by side, or joined by a hinge. */
   pictures?: PictureFramePictures;
+  /**
+   * Hinge: its pin sits just above the face, so the two frames close flat like a book. Off, the hinge stays below the face
+   * and the frames fold about half way. A hinged frame saved before there was this setting has none and keeps its body.
+   */
+  hingeFlat?: boolean;
   outline?: PictureFrameOutline;
   /** Rounded outline: the radius of the sight opening's corners. */
   cornerRadius?: number;
@@ -126,6 +131,7 @@ export type PictureFrameNumberKey = keyof typeof PICTURE_FRAME_LIMITS;
 /** A 13 x 18 cm photo behind 1 mm acrylic in an ogee moulding 24 mm wide and 16 mm high. */
 export const PICTURE_FRAME_DEFAULTS: NormalizedPictureFrameSettings = {
   pictures: "single",
+  hingeFlat: true,
   outline: "rect",
   cornerRadius: 20,
   artWidth: 130,
@@ -206,6 +212,8 @@ export function normalizePictureFrameSettings(input?: PictureFrameSettings | nul
   out.glass = oneOf(source.glass, PICTURE_FRAME_GLASSES, PICTURE_FRAME_DEFAULTS.glass);
   out.hangers = oneOf(source.hangers, PICTURE_FRAME_HANGERS, PICTURE_FRAME_DEFAULTS.hangers);
   out.turnButtons = oneOf(source.turnButtons, PICTURE_FRAME_TURN_BUTTONS, PICTURE_FRAME_DEFAULTS.turnButtons);
+  // Hinged frames from before this setting (1.211 and 1.212) are stored without it: they keep the hinge they had.
+  out.hingeFlat = typeof source.hingeFlat === "boolean" ? source.hingeFlat : out.pictures !== "hinge";
   out.mat = typeof source.mat === "boolean" ? source.mat : PICTURE_FRAME_DEFAULTS.mat;
   return out;
 }
@@ -295,4 +303,17 @@ export function pictureFrameDims(input?: PictureFrameSettings | null): PictureFr
     outerHeight: Math.max(10, sightHeight) + 2 * (faceWidth + edgeAmplitude),
     tooSmall,
   };
+}
+
+/**
+ * The profiles whose curves meet at the mitred corners of a square frame in a way the kernel's offset never got past, each
+ * measured grown and shrunk, by 0.2 and 1 mm. The straight ones it does at once. The bead and some coves it does too, in up
+ * to a minute, so they keep their time.
+ */
+const STOPS_OFFSET: ReadonlySet<PictureFrameProfile> = new Set(["ogee", "channel", "astragal"]);
+
+/** Whether the kernel is known to fail on offsetting this frame on all sides. */
+export function pictureFrameStopsOffset(settings: PictureFrameSettings | null | undefined) {
+  const { outline, profile } = normalizePictureFrameSettings(settings ?? undefined);
+  return outline === "rect" && STOPS_OFFSET.has(profile);
 }

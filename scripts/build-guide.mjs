@@ -2,6 +2,14 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
+import { TOOL_CARDS } from "../apps/web/src/lib/toolCards.ts";
+import {
+  SHAPE_LIBRARY_SECTIONS,
+  SHAPE_LIBRARY_SECTION_LABELS,
+  shapeLibraryIcon,
+  shapeLibraryLabelKey,
+} from "../apps/web/src/lib/shapeLibraryData.ts";
 
 // Builds the user guide: plain static pages from docs/guide/<language>/*.md,
 // written into apps/web/public so the export carries them next to the program.
@@ -123,7 +131,7 @@ const CYRILLIC_TRANSLITERATION = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i",
   й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t",
   у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "", ы: "y",
-  ь: "", э: "e", ю: "yu", я: "ya",
+  ь: "", э: "e", ю: "yu", я: "ya", є: "ye", і: "i", ї: "yi", ґ: "g",
 };
 
 export function slugify(text) {
@@ -133,12 +141,18 @@ export function slugify(text) {
     // Cyrillic is spelled out first - the accent stripping below would take the
     // breve off "й" and leave "и", which would spell "Настройки" as "nastroiki"
     // and move the id a Russian heading already had.
-    .replace(/[а-яё]/g, (letter) => CYRILLIC_TRANSLITERATION[letter] ?? letter)
+    .replace(/[а-яёєіїґ]/g, (letter) => CYRILLIC_TRANSLITERATION[letter] ?? letter)
     // Other accents lose their mark, so Dutch "geïmporteerde" reads "geimporteerde", not "ge-mporteerde".
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/<[^>]*>/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/** Width and height of a PNG file, read from its IHDR chunk; null if unreadable. */
+export function pngSize(buffer) {
+  if (buffer.length < 24 || buffer.readUInt32BE(0) !== 0x89504e47 || buffer.readUInt32BE(4) !== 0x0d0a1a0a) return null;
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
 /** Width and height of a WebP file, read from its header; null if unreadable. */
@@ -196,12 +210,14 @@ export function renderInline(text, context) {
     // number changes); any other {count} needs its number, or the page would print the placeholder.
     const written = (count === undefined ? label.replace(/\s*[(（]\{count\}[)）]/g, "") : label).replace(/\{count\}/g, count ?? "{count}");
     if (written.includes("{count}")) throw new Error(`{{ui:${key}}} needs a number: {{ui:${key}|10}}`);
+    // Hint and note entries are full explanatory sentences reused from the interface texts, not button names (#3043).
+    if (/(?:Hint|Note)$/.test(key)) return escapeHtml(written);
     return `<strong class="ui">${open}${escapeHtml(written)}${close}</strong>`;
   });
   work = work.replace(/\{\{value:([A-Za-z0-9_]+)\}\}/g, (_, name) => {
     const value = context.values?.[name];
     if (typeof value !== "number") throw new Error(`Unknown value {{value:${name}}}`);
-    return new Intl.NumberFormat(GUIDE_LANGUAGES[context.language].htmlLang, { maximumFractionDigits: 6, useGrouping: false }).format(value);
+    return new Intl.NumberFormat(LANGUAGE_INFO[context.language].numberLocale, { maximumFractionDigits: 6, useGrouping: false }).format(value);
   });
   // "+" joins keys, so [[Ctrl+K]] is two; on its own, [[+]] is the plus key.
   // A combination such as [[Ctrl]]+[[S]] keeps its left-to-right order on a right-to-left page too.
@@ -245,6 +261,7 @@ function renderTable(rows, context) {
  * A card: one tool, or one thing to do, with what to do one step to a line (#1322).
  *
  *     ::: icon=line {{ui:sketch.line}} | [[1]]
+ *     = Draws straight lines from point to point.
  *     Click points one after another.
  *     => The length and angle of the new line show at the pointer.
  *     > A tip that belongs to this tool.
@@ -252,8 +269,9 @@ function renderTable(rows, context) {
  *
  * The head is the title, after `icon=NAME` the picture the toolbar shows for that tool (the names of
  * sketchReferenceIcons in SecondaryToolbar.tsx, handed in as `context.toolIcons`), and after a bar
- * what goes on the right, such as its key. Every line of the body is one step; `=>` marks what
- * happens then, `>` a tip. A line indented by two spaces carries on the one above it.
+ * what goes on the right, such as its key. An optional leading `= ` line gives a one-sentence summary
+ * shown under the title and used for the tool's hover card. Every other line of the body is one step;
+ * `=>` marks what happens then, `>` a tip. A line indented by two spaces carries on the one above it.
  */
 export function renderCard(head, body, context) {
   const parts = /^:::\s*(?:icon=([\w-]+)\s+)?(.+?)\s*$/.exec(head);
@@ -266,22 +284,35 @@ export function renderCard(head, body, context) {
     if (!file) throw new Error(`Unknown tool picture icon=${icon}`);
     picture = `<span class="card-icon"><img src="/assets/editor/${file}" alt="" width="30" height="30" loading="lazy"></span>`;
   }
+  let lead = "";
   const items = [];
   for (const line of body) {
     if (!line.trim()) continue;
-    if (/^ {2,}\S/.test(line) && items.length) {
-      items[items.length - 1].text += ` ${line.trim()}`;
-      continue;
+    if (/^ {2,}\S/.test(line)) {
+      if (items.length) {
+        items[items.length - 1].text += ` ${line.trim()}`;
+        continue;
+      }
+      if (lead) {
+        lead += ` ${line.trim()}`;
+        continue;
+      }
     }
     const text = line.trim();
     const result = /^=>\s*(.*)$/.exec(text);
     const tip = /^>\s?(.*)$/.exec(text);
+    const summary = !result && !lead && !items.length ? /^=\s+(.*)$/.exec(text) : null;
+    if (summary) {
+      lead = summary[1];
+      continue;
+    }
     items.push(result ? { kind: "result", text: result[1] } : tip ? { kind: "tip", text: tip[1] } : { kind: "step", text: text.replace(/^[-*]\s+/, "") });
   }
-  if (!items.length) throw new Error(`The card "${head}" is empty`);
-  const steps = items.map((item) => `<li class="${item.kind}">${renderInline(item.text, context)}</li>`).join("");
+  if (!items.length && !lead) throw new Error(`The card "${head}" is empty`);
+  const leadHtml = lead ? `<p class="card-lead">${renderInline(lead, context)}</p>` : "";
+  const steps = items.length ? `<ul class="card-steps">${items.map((item) => `<li class="${item.kind}">${renderInline(item.text, context)}</li>`).join("")}</ul>` : "";
   const keys = aside ? `<span class="card-keys">${renderInline(aside, context)}</span>` : "";
-  return `<div class="tool-card${icon ? "" : " no-icon"}"><div class="card-head">${picture}<span class="card-title">${renderInline(title, { ...context, bareNames: true })}</span>${keys}</div><ul class="card-steps">${steps}</ul></div>`;
+  return `<div class="tool-card${icon ? "" : " no-icon"}"><div class="card-head">${picture}<span class="card-title">${renderInline(title, { ...context, bareNames: true })}</span>${keys}</div>${leadHtml}${steps}</div>`;
 }
 
 /**
@@ -398,6 +429,45 @@ const FORMER_HEADING_IDS = {
   "verktygsfaelt-storlek-och-knappar": ["utseende-knappar-i-verktygsfaeltet"],
   "styrning-markera-och-flytta": ["utseende-markera-och-flytta"],
   "utseende-tema-och-vykub": ["utseende-tema-verktygsfaelt-och-vykub"],
+  "wie-runde-ich-die-ecken-eines-quaders-oder-einer-platte-ab": ["wie-runde-ich-die-ecken-einer-box-oder-platte-ab"],
+  "3d-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim": ["3b-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim"],
+  "renommer-le-design": ["renommer-la-conception"],
+  "nom-du-design": ["nom-du-modele"],
+  "nouveau-design-depuis-la-selection": ["nouveau-projet-depuis-la-selection"],
+  "motifs-rangee-et-cercle": ["modeles-rangee-et-cercle"],
+  "evider-des-corps": ["corps-creux"],
+  "couches-et-badges-nominatifs": ["calques-et-balises-de-nom"],
+  "transition": ["lissage"],
+  "queue-d-aronde": ["prisme-trapezoidal"],
+  "le-ruban-a-mesurer": ["le-metre-ruban"],
+  "l-equerre": ["le-carre-de-cadrage"],
+  "ou-vivent-vos-designs": ["ou-vivent-vos-creations"],
+  "vos-designs-votre-sauvegarde": ["vos-dessins-votre-sauvegarde"],
+  "des-dossiers-pour-vos-designs": ["des-dossiers-pour-vos-dessins"],
+  "comment-reutiliser-des-pieces-dans-d-autres-designs": ["comment-reutiliser-des-pieces-dans-d-autres-projets"],
+  "quelle-taille-peut-avoir-un-design": ["quelle-taille-peut-avoir-un-projet"],
+  "pourquoi-les-copies-d-un-motif-circulaire-sont-elles-si-eloignees": ["pourquoi-les-copies-d-un-modele-circulaire-sont-elles-si-eloignees"],
+  "mon-3mf-s-ouvre-sur-un-seul-plateau-dans-le-trancheur-comment-obtenir-un-plateau-par-piece": ["mon-3mf-s-ouvre-sur-un-seul-plateau-dans-le-slicer-comment-obtenir-un-plateau-par-piece"],
+  "comment-mes-couleurs-arrivent-elles-dans-le-trancheur": ["comment-mes-couleurs-arrivent-elles-dans-le-slicer"],
+  "mi-3mf-se-abre-en-una-sola-placa-en-el-laminador-como-consigo-una-placa-por-pieza": ["mi-3mf-se-abre-en-una-sola-placa-en-el-slicer-como-consigo-una-placa-por-pieza"],
+  "profilna-balka": ["profilniy-brus"],
+  "kub-vida": ["kub-orientatsii"],
+  "gibkiy-kabel-kanal": ["kabel-kanal"],
+  "olhando-para-tras-a-vista-do-historico": ["olhando-para-tras-a-visualizacao-do-historico"],
+  "novo-projeto-a-partir-da-selecao": ["novo-desenho-a-partir-da-selecao"],
+  "rodar-e-definir-o-ponto-de-rotacao": ["rodar-e-definir-o-pivo"],
+  "targyasztalok": ["nyomtatotalcak"],
+  "lohenpyrstoe": ["lastanpaeae"],
+  "omat-pikanaeppaeimet": ["omat-naeppaeimet"],
+  "luknja-za-navojni-vlozek": ["luknja-za-navojno-vlozko"],
+  "porocilo-o-napaki": ["prijava-napake"],
+  "moj-3mf-se-v-rezalniku-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos": ["moj-3mf-se-v-slicerju-odpre-na-eni-plosci-kako-dobim-plosco-za-vsak-kos"],
+  "ulir": ["benang"],
+  "ulir-untuk-percetakan-3d": ["benang-untuk-percetakan-3d"],
+  "standardvaerden-foer-former": ["formstandarder"],
+  "hur-goer-jag-botten-pa-en-urgroept-kropp-tjockare-aen-vaeggarna": ["hur-goer-jag-botten-pa-en-urholkad-kropp-tjockare-aen-vaeggarna"],
+  "rifling": ["riffling"],
+  "skriverens-spillerom-pasningstesten": ["skriverens-spillrom-pasningstesten"],
 };
 
 export function renderBlocks(markdown, context) {
@@ -407,7 +477,7 @@ export function renderBlocks(markdown, context) {
   let index = 0;
   // Counted across the tips rendered inside this chapter as well, as headingIds counts them.
   context.headingCount ??= { value: 0 };
-  const startsBlock = (line) => /^(#{1,3} |> ?|\s*[-*] |\s*\d+\. |```|---+$|\||:::)/.test(line) || /^!\[[^\]]*\]\((?:shot|still):/.test(line);
+  const startsBlock = (line) => /^(#{1,3} |> ?|= |\s*[-*] |\s*\d+\. |```|---+$|\||:::|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line) || /^!\[[^\]]*\]\((?:shot|still):/.test(line);
 
   while (index < lines.length) {
     const line = lines[index];
@@ -450,6 +520,12 @@ export function renderBlocks(markdown, context) {
       index += 1;
       continue;
     }
+    const sectionLead = /^=\s+(.*)$/.exec(line);
+    if (sectionLead) {
+      html.push(`<p class="section-lead">${renderInline(sectionLead[1].trim(), context)}</p>`);
+      index += 1;
+      continue;
+    }
     if (/^:::/.test(line)) {
       if (/^:::\s*$/.test(line)) throw new Error("A ::: that closes no card");
       const head = line;
@@ -475,7 +551,10 @@ export function renderBlocks(markdown, context) {
       // A language that has no picture of its own uses the English one where it
       // lies, instead of a copy of it in its own folder (see the copy below).
       const source = context.imageSrc?.(name) ?? `/${GUIDE_LANGUAGES[context.language].dir}/img/${name}.webp`;
-      html.push(`<figure><img src="${source}" alt="${escapeHtml(alt)}"${dimensions} loading="lazy"><figcaption>${renderInline(alt, context)}</figcaption></figure>`);
+      const caption = renderInline(alt, context);
+      // A caption may be the tool's name alone (`{{ui:…}}`), which the alt text needs in words too.
+      const spoken = alt.includes("{{") ? caption.replace(/<[^>]*>/g, "") : escapeHtml(alt);
+      html.push(`<figure${/\/tool-[\w-]+\.webp/.test(source) ? ' class="tool-picture"' : ""}><img src="${source}" alt="${spoken}"${dimensions} loading="lazy"><figcaption>${caption}</figcaption></figure>`);
       index += 1;
       continue;
     }
@@ -493,9 +572,15 @@ export function renderBlocks(markdown, context) {
       const rows = [];
       index = next;
       while (index < lines.length && /^\|/.test(lines[index])) { rows.push(lines[index]); index += 1; }
-      const label = context.messages?.["shortcuts.print"] ?? "Print";
       // A reference table names each button on its own, as a card's title does, without quotation marks.
-      html.push(`<div class="print-sheet"><p class="print-sheet-actions"><button type="button" class="print-sheet-button">${PRINTER_ICON}<span>${escapeHtml(label)}</span></button></p>${renderTable(rows, { ...context, bareNames: true })}</div>`);
+      html.push(renderPrintSheet(renderTable(rows, { ...context, bareNames: true }), context));
+      continue;
+    }
+    // {{shape-sheet}} draws the whole shape library in sections, printable on its own with a line for notes (#3194).
+    if (/^\{\{shape-sheet\}\}\s*$/.test(line)) {
+      const sheet = context.shapeSheetHtml ?? renderShapeSheet({ messages: context.messages });
+      html.push(`<!-- noindex-search -->${renderPrintSheet(sheet, context, "shape-sheet-wrap")}<!-- /noindex-search -->`);
+      index += 1;
       continue;
     }
     if (/^\|/.test(line) && /^\|?[\s:|-]+\|?$/.test(lines[index + 1] ?? "")) {
@@ -559,6 +644,7 @@ const OWN_ICON_FILES = {
   FramingSquareIcon: "FramingSquareIcon.tsx",
   ProtractorIcon: "ProtractorIcon.tsx",
   ToolbarNoteIcon: "toolbarIcons.tsx",
+  BrickUnitIcon: "BrickUnitIcon.tsx",
 };
 
 const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -615,8 +701,64 @@ export async function readGuideIcons(bodies) {
   return icons;
 }
 
-/** Prints the table of a {{print-table}} alone: a copy of it stands in for the page while the browser prints. */
-const PRINT_SHEET_SCRIPT = `document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".print-sheet-button");if(!b)return;var s=b.closest(".print-sheet");var h=s;while(h&&!/^H[23]$/.test(h.tagName))h=h.previousElementSibling;h=h||document.querySelector("main h1");var c=document.createElement("div");c.className="print-sheet-copy";if(h){var t=document.createElement("h2");t.textContent=h.textContent;c.appendChild(t);}c.appendChild(s.querySelector(".table-scroll").cloneNode(true));document.body.appendChild(c);document.documentElement.classList.add("printing-sheet");var done=function(){document.documentElement.classList.remove("printing-sheet");c.remove();window.removeEventListener("afterprint",done);};window.addEventListener("afterprint",done);window.print();});`;
+/** Wraps a printable block ({{print-table}} or {{shape-sheet}}) with its shared print button. */
+function renderPrintSheet(content, context, extraClass = "") {
+  const label = context.messages?.["shortcuts.print"] ?? "Print";
+  const classes = extraClass ? `print-sheet ${extraClass}` : "print-sheet";
+  return `<div class="${classes}"><p class="print-sheet-actions"><button type="button" class="print-sheet-button">${PRINTER_ICON}<span>${escapeHtml(label)}</span></button></p><div class="print-sheet-body">${content}</div></div>`;
+}
+
+/**
+ * Renders the whole shape library as a printable sheet: per section a heading with its translated name,
+ * below it a grid of tiles, each with picture, translated library name and a writing line for print (#3194).
+ * Fails loudly if a shape has no picture, no name, or no section.
+ */
+export function renderShapeSheet({
+  sections = SHAPE_LIBRARY_SECTIONS,
+  sectionLabels = SHAPE_LIBRARY_SECTION_LABELS,
+  labelKey = shapeLibraryLabelKey,
+  iconPath = shapeLibraryIcon,
+  iconExists = (relativePath) => existsSync(join(publicDirectory, relativePath)),
+  messages = {},
+  knownShapeIds,
+} = {}) {
+  const seen = new Set();
+  const renderedSections = sections.map((section) => {
+    const sectionKey = sectionLabels[section.id];
+    if (!sectionKey) throw new Error(`Shape sheet: section "${section.id}" has no label key`);
+    const sectionName = messages[sectionKey];
+    if (!sectionName || !sectionName.trim()) throw new Error(`Shape sheet: section "${section.id}" has no name (${sectionKey})`);
+    const tiles = section.shapes.map((id) => {
+      if (seen.has(id)) throw new Error(`Shape sheet: shape "${id}" appears more than once`);
+      seen.add(id);
+      const key = labelKey(id);
+      if (!key) throw new Error(`Shape sheet: shape "${id}" has no label key`);
+      const name = messages[key];
+      if (!name || !name.trim()) throw new Error(`Shape sheet: shape "${id}" has no name (${key})`);
+      const icon = iconPath(id);
+      if (!icon || !iconExists(icon)) throw new Error(`Shape sheet: shape "${id}" has no picture (${icon || "none"})`);
+      const src = `/${icon.replace(/^\/+/, "")}`;
+      return `<li class="shape-sheet-tile"><div class="shape-sheet-top"><span class="shape-sheet-pic"><img src="${escapeHtml(src)}" alt="" width="48" height="48" loading="lazy"></span><span class="shape-sheet-name">${escapeHtml(name)}</span></div><span class="shape-sheet-notes" aria-hidden="true"></span></li>`;
+    }).join("");
+    return `<section class="shape-sheet-section"><h3 class="shape-sheet-heading">${escapeHtml(sectionName)}</h3><ul class="shape-sheet-grid">${tiles}</ul></section>`;
+  }).join("\n");
+  if (knownShapeIds) {
+    for (const id of knownShapeIds) {
+      if (!seen.has(id)) throw new Error(`Shape sheet: shape "${id}" has no section`);
+    }
+  }
+  return `<div class="shape-sheet">${renderedSections}</div>`;
+}
+
+/** Upper limit in ms to wait for lazy images before printing a sheet, well inside Firefox and Safari user-gesture windows. */
+export const PRINT_SHEET_IMAGE_TIMEOUT_MS = 4000;
+
+/**
+ * Prints one {{print-table}} or {{shape-sheet}} alone: a copy stands in for the page while the browser prints.
+ * When the sheet holds lazy images, forces them eager and waits for load and decode (capped by a timeout)
+ * before calling window.print(), so clicking Print without scrolling still prints every picture.
+ */
+export const PRINT_SHEET_SCRIPT = `(function(){var LIMIT=${PRINT_SHEET_IMAGE_TIMEOUT_MS};function waitImg(img){return new Promise(function(done){var settled=false;function fin(){if(settled)return;settled=true;if(typeof img.decode==="function"){img.decode().then(done,done);}else{done();}}function fail(){if(settled)return;settled=true;done();}if(img.complete&&img.naturalWidth>0){fin();return;}img.addEventListener("load",fin,{once:true});img.addEventListener("error",fail,{once:true});if(img.complete&&img.naturalWidth===0){var s=img.getAttribute("src");if(s)img.setAttribute("src",s);}});}function waitImages(root){var imgs=Array.prototype.slice.call(root.querySelectorAll("img"));if(!imgs.length)return null;imgs.forEach(function(img){img.removeAttribute("loading");img.loading="eager";});return new Promise(function(done){var finished=false;function go(){if(finished)return;finished=true;clearTimeout(timer);done();}var timer=setTimeout(go,LIMIT);Promise.all(imgs.map(waitImg)).then(go,go);});}document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".print-sheet-button");if(!b||b.disabled)return;var s=b.closest(".print-sheet");if(!s)return;var h=s;while(h&&!/^H[23]$/.test(h.tagName))h=h.previousElementSibling;h=h||document.querySelector("main h1");var c=document.createElement("div");c.className="print-sheet-copy"+(s.classList.contains("shape-sheet-wrap")?" shape-sheet-copy":"");c.setAttribute("aria-hidden","true");if(h){var t=document.createElement("h2");t.textContent=h.textContent;c.appendChild(t);}var body=s.querySelector(".print-sheet-body")||s.querySelector(".table-scroll");if(!body)return;Array.prototype.forEach.call(s.querySelectorAll("img"),function(img){img.removeAttribute("loading");img.loading="eager";});var clone=body.cloneNode(true);c.appendChild(clone);document.body.appendChild(c);var pending=waitImages(clone);var cleaned=false;var done=function(){if(cleaned)return;cleaned=true;document.documentElement.classList.remove("printing-sheet");c.remove();b.disabled=false;window.removeEventListener("afterprint",done);};function runPrint(){document.documentElement.classList.add("printing-sheet");window.addEventListener("afterprint",done);try{window.print();}catch(err){done();}}b.disabled=true;if(!pending){runPrint();return;}pending.then(runPrint);});})();`;
 
 /**
  * The keyboard shortcuts as the editor lists them, read from the same table
@@ -665,24 +807,24 @@ export function renderShortcuts(groups, messages, language) {
 export const STYLE = `
 :root {
   color-scheme: light;
-  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #7a6650; --edge: #ede4d4;
-  --accent: #ad6206; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
+  --ground: #fbf8f0; --card: #ffffff; --ink: #231a11; --muted: #6f5c48; --edge: #ede4d4;
+  --accent: #965204; --accent-ink: #ffffff; --tint: #f6ecd9; --code: #f3ece0;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
+    --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b8a993; --edge: #362d21;
     --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b3a48d; --edge: #362d21;
+  --ground: #17130e; --card: #201a13; --ink: #f1e9dc; --muted: #b8a993; --edge: #362d21;
   --accent: #f0a23a; --accent-ink: #1c1408; --tint: #2b2116; --code: #2a2218;
 }
 /* Graphite is the dark theme with the warm browns turned grey (the program's own Graphite, see scripts/generate-graphite-theme.mjs); the orange accent stays. */
 :root[data-theme="dark"][data-palette="graphite"] {
-  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #8d8d8d; --edge: #303030;
+  --ground: #1a1a1a; --card: #202020; --ink: #e7e7e7; --muted: #929292; --edge: #303030;
   --accent-ink: #191919; --tint: #262626; --code: #272727;
 }
 /* Silver is the light theme with the warm beige/sepia turned neutral grey; the orange accent stays. */
@@ -740,12 +882,13 @@ h3 { margin: 26px 0 6px; font-size: 17px; }
 .lead { color: var(--muted); font-size: 18px; margin: 0 0 20px; }
 p, ul, ol { margin: 0 0 14px; }
 li { margin-bottom: 4px; }
-strong.ui { font-weight: 700; white-space: nowrap; }
+strong.ui { font-weight: 700; }
 kbd { padding: 1px 6px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 5px; background: var(--card); font: 600 0.86em/1.5 ui-monospace, Consolas, monospace; }
 code { padding: 1px 5px; border-radius: 5px; background: var(--code); font: 0.9em ui-monospace, Consolas, monospace; }
 pre { overflow-x: auto; padding: 14px 16px; border-radius: 8px; background: var(--code); direction: ltr; text-align: left; }
 pre code { padding: 0; background: none; }
 figure { margin: 22px 0; }
+figure.tool-picture { max-width: 480px; }
 figure img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); }
 figcaption { margin-top: 6px; color: var(--muted); font-size: 13.5px; }
 aside.tip { margin: 18px 0; padding: 12px 16px; border-radius: 8px; background: var(--tint); border: 1px solid var(--edge); }
@@ -760,8 +903,11 @@ aside.tip > :last-child { margin-bottom: 0; }
 :root[data-theme="dark"] .card-icon { background: #ece4d6; border-color: transparent; }
 :root[data-theme="dark"][data-palette="graphite"] .card-icon { background: #e4e4e4; }
 .card-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
-.card-title strong.ui { white-space: normal; }
 .card-keys { margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.card-lead { margin: 2px 0 6px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.section-lead { margin: 4px 0 10px; color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+.section-lead + .section-lead { margin-top: -6px; }
+.tool-card:not(.no-icon) .card-lead { padding-inline-start: 52px; }
 .card-steps { list-style: none; margin: 0; padding: 0; }
 .tool-card:not(.no-icon) .card-steps { padding-inline-start: 52px; }
 .card-steps li { position: relative; margin: 0; padding: 3px 0; padding-inline-start: 20px; }
@@ -771,7 +917,7 @@ aside.tip > :last-child { margin-bottom: 0; }
 .card-steps li.result { color: var(--accent); }
 .card-steps li.result a { text-decoration: underline; }
 .card-steps li.tip { margin: 6px 0 4px; padding: 7px 12px; border-radius: 8px; background: var(--tint); font-size: 15px; }
-@media (max-width: 560px) { .tool-card:not(.no-icon) .card-steps { padding-inline-start: 0; } }
+@media (max-width: 560px) { .tool-card:not(.no-icon) .card-lead, .tool-card:not(.no-icon) .card-steps { padding-inline-start: 0; } }
 .table-scroll { overflow-x: auto; margin: 0 0 16px; }
 table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
 table.keys { table-layout: fixed; }
@@ -828,13 +974,29 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 .print-sheet-actions { margin: 0 0 10px; }
 .print-sheet-button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--accent); border-radius: 8px; background: var(--tint); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
 .print-sheet-button:hover, .print-sheet-button:focus-visible { background: var(--accent); color: var(--accent-ink); }
-.print-sheet-copy { display: none; }
+.print-sheet-button:disabled { opacity: 0.65; cursor: progress; }
+.print-sheet-copy { position: fixed; inset-inline-start: -99999px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .print-all .print-sheet-actions { display: none; }
+/* Printable overview of the shape library (#3194): responsive grid on screen, compact wall sheet with writing lines in print. */
+.shape-sheet-section { margin: 22px 0 0; }
+.shape-sheet-section:first-child { margin-top: 8px; }
+.shape-sheet .shape-sheet-heading { margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--edge); font-size: 16px; line-height: 1.3; color: var(--ink); }
+.shape-sheet-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.shape-sheet-tile { display: flex; flex-direction: column; margin: 0; padding: 7px 9px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--ink); }
+.shape-sheet-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.shape-sheet-pic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 6px; background: #ffffff; }
+.shape-sheet-pic img { display: block; width: 40px; height: 40px; object-fit: contain; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shape-sheet-pic { background: #ece4d6; } }
+:root[data-theme="dark"] .shape-sheet-pic { background: #ece4d6; }
+:root[data-theme="dark"][data-palette="graphite"] .shape-sheet-pic { background: #e4e4e4; }
+.shape-sheet-name { min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; white-space: pre-line; text-align: start; }
+.shape-sheet-notes { display: none; }
 .print-chapter { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--edge); }
 .print-chapter > h2 { margin-top: 20px; font-size: 28px; }
 .print-contents { margin: 0 0 24px; padding-inline-start: 22px; columns: 2; column-gap: 32px; }
 .print-contents li { break-inside: avoid; }
 @media (max-width: 560px) { .print-contents { columns: 1; } }
+@page shape-sheet { margin: 11mm 10mm; }
 @media print {
   @page { margin: 16mm 14mm; }
   :root, :root[data-theme="dark"], :root[data-theme="dark"][data-palette="graphite"], :root[data-theme="light"][data-palette="silver"] {
@@ -853,15 +1015,27 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
   .print-all .site-footer, .print-all footer.note { display: none; }
   .print-chapter { margin-top: 0; padding-top: 0; border-top: 0; break-before: page; }
   .print-sheet-actions { display: none; }
-  /* The table of a print button alone, on one sheet (#2297). */
+  /* The table or shape sheet of a print button alone (#2297, #3194). */
   html.printing-sheet body > * { display: none !important; }
-  html.printing-sheet body > .print-sheet-copy { display: block !important; font-size: 9.5pt; line-height: 1.35; }
+  html.printing-sheet body > .print-sheet-copy { display: block !important; position: static; inset: auto; width: auto; height: auto; overflow: visible; opacity: 1; font-size: 9.5pt; line-height: 1.35; }
   .print-sheet-copy h2 { margin: 0 0 8px; font-size: 15pt; }
   .print-sheet-copy .table-scroll { overflow: visible; }
   .print-sheet-copy table { width: 100%; }
   .print-sheet-copy th, .print-sheet-copy td { padding: 3px 6px; }
   .print-sheet-copy .ui-icon svg { width: 18px; height: 18px; }
   .print-sheet-copy tr { break-inside: avoid; }
+  .shape-sheet-copy { page: shape-sheet; }
+  .shape-sheet-copy > h2 { margin: 0 0 3mm; font-size: 13.5pt; }
+  .shape-sheet-section { margin: 2.8mm 0 0; }
+  .shape-sheet-section:first-child { margin-top: 0; }
+  .shape-sheet .shape-sheet-heading { margin: 0 0 1.4mm; padding-bottom: 0.6mm; border-bottom: 0.6pt solid #999; font-size: 9.2pt; font-weight: 700; line-height: 1.2; break-after: avoid; page-break-after: avoid; }
+  .shape-sheet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6mm; }
+  .shape-sheet-tile { padding: 1.2mm 1.8mm 1.5mm; border: 0.5pt solid #ccc; border-radius: 1.5mm; background: transparent; break-inside: avoid; page-break-inside: avoid; justify-content: space-between; gap: 1mm; }
+  .shape-sheet-top { gap: 1.6mm; align-items: center; }
+  .shape-sheet-pic { width: 9.8mm; height: 9.8mm; border-radius: 0; background: transparent !important; }
+  .shape-sheet-pic img { width: 9.8mm; height: 9.8mm; }
+  .shape-sheet-name { font-size: 7.8pt; line-height: 1.15; font-weight: 600; hyphens: auto; }
+  .shape-sheet-notes { display: block; width: 100%; height: 4.3mm; border-bottom: 0.6pt solid #777; }
 }
 `;
 
@@ -899,13 +1073,253 @@ export function plainText(html) {
  * the section heading ("" for the chapter itself), `u` the address and `t` the plain text.
  */
 export function searchEntries({ title, summary, html, path }) {
-  const matches = [...html.matchAll(HEADING_PATTERN)];
-  const entries = [{ c: title, h: "", u: path, t: [summary, plainText(html.slice(0, matches[0]?.index ?? html.length))].filter(Boolean).join(" ") }];
+  const searchable = html.replace(/<!-- noindex-search -->[\s\S]*?<!-- \/noindex-search -->/g, "");
+  const matches = [...searchable.matchAll(HEADING_PATTERN)];
+  const entries = [{ c: title, h: "", u: path, t: [summary, plainText(searchable.slice(0, matches[0]?.index ?? searchable.length))].filter(Boolean).join(" ") }];
   matches.forEach((match, position) => {
-    const end = matches[position + 1]?.index ?? html.length;
-    entries.push({ c: title, h: plainText(match[3]), u: `${path}#${match[2]}`, t: plainText(html.slice(match.index + match[0].length, end)) });
+    const end = matches[position + 1]?.index ?? searchable.length;
+    entries.push({ c: title, h: plainText(match[3]), u: `${path}#${match[2]}`, t: plainText(searchable.slice(match.index + match[0].length, end)) });
   });
   return entries;
+}
+
+/** The longest text of a tool's help card, in Latin letters; a first sentence much longer than this is cut at a word. */
+export const TOOL_CARD_LENGTH = 230;
+/** The same for a card of TOOL_CARDS with `long`, as far as the sentence that names the tool. */
+const TOOL_CARD_LENGTH_LONG = 460;
+/** How far a single sentence may go over it before it is cut. */
+const TOOL_CARD_SLACK = 60;
+
+/** How much room a text takes, in Latin letters: a Chinese, Japanese or Korean sign is about two of them wide. */
+function textRoom(text) {
+  let room = 0;
+  for (const sign of text) room += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uff00-\uff60]/.test(sign) ? 2 : 1;
+  return room;
+}
+
+/** The sentences of a plain text. An abbreviation ("z. B.", "e.g. a lid") ends none, a full-width mark ends one without a space. */
+export function sentencesOf(text) {
+  const sentences = [];
+  let start = 0;
+  for (const match of text.matchAll(/[.!?\u061f]+["'\u201d\u201c\u00bb\u00ab)\]]*(?=\s)|[\u3002\uff01\uff1f]+[\u300d\u300f\uff09]*/g)) {
+    const end = match.index + match[0].length;
+    if (/^\./.test(match[0])) {
+      const word = /([\p{L}\p{M}\p{N}.%\u00b0]*)$/u.exec(text.slice(start, match.index))?.[1] ?? "";
+      // One letter before the point, or a small letter after it: an abbreviation, not the end.
+      if (/^\p{L}$/u.test(word) || /\.\p{L}$/u.test(word) || /^\s+\p{Ll}/u.test(text.slice(end))) continue;
+    }
+    sentences.push(text.slice(start, end).trim());
+    start = end;
+  }
+  const rest = text.slice(start).trim();
+  if (rest) sentences.push(rest);
+  return sentences;
+}
+
+/**
+ * The first sentences of a text that fit on a card. `name` is the tool's, and with `fromName` the card begins at the
+ * sentence that has it; `after`: it begins behind the sentence with this name; `most`: at most so many sentences; `long`:
+ * room for more words, up to the sentence with the tool's name.
+ */
+export function toolCardText(text, { name = "", fromName = false, after = "", most = Infinity, long = false } = {}) {
+  const all = sentencesOf(text);
+  const place = (wanted) => (wanted ? all.findIndex((sentence) => sentence.includes(wanted)) : -1);
+  const from = fromName ? Math.max(place(name), 0) : place(after) + 1;
+  const sentences = all.slice(from < all.length ? from : 0).slice(0, most);
+  // Thai writes no full stops: its one long sentence begins at the tool's name, with the quotation mark before it.
+  const at = name && (fromName || after) && sentences[0] ? sentences[0].indexOf(name) : -1;
+  if (at > TOOL_CARD_LENGTH / 2 && textRoom(sentences[0]) > TOOL_CARD_LENGTH + TOOL_CARD_SLACK) sentences[0] = sentences[0].slice(at - 1);
+  // "In the window you choose the kind:" leads into a list the card does not have.
+  while (sentences.length > 1 && /[:\uff1a]$/.test(sentences[sentences.length - 1])) sentences.pop();
+  let card = sentences[0] ?? "";
+  // Chinese and Japanese sentences follow each other without a space.
+  const gap = /[\u3002\uff01\uff1f][\u300d\u300f\uff09]*$/.test(card) ? "" : " ";
+  for (const sentence of sentences.slice(1)) {
+    const longer = `${card}${gap}${sentence}`;
+    // A card does not end with a question, nor a long one before the tool's name: what follows comes in and is cut below.
+    const needed = /[?\uff1f\u061f]["'\u201d\u201c\u00bb\u00ab)\]\u300d\u300f\uff09]*$/.test(card) || (long && name && !card.includes(name));
+    if (!needed && textRoom(longer) > TOOL_CARD_LENGTH) break;
+    card = longer;
+  }
+  const limit = long && name && textRoom(card.slice(0, Math.max(card.indexOf(name), 0))) > TOOL_CARD_LENGTH / 3 ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH;
+  if (textRoom(card) <= limit + TOOL_CARD_SLACK) return card;
+  let end = card.length;
+  while (textRoom(card.slice(0, end)) > limit) end -= 1;
+  // "... as an exact CAD body: a bore becomes ...": the words before the colon are a sentence of their own.
+  const colon = Math.max(card.lastIndexOf(": ", end), card.lastIndexOf("\uff1a", end));
+  if (colon > end / 2) return `${card.slice(0, colon).trimEnd()}${/[\u3000-\u9fff]/.test(card) ? "\u3002" : /[\u0e00-\u0e7f]/.test(card) ? "" : "."}`;
+  // Back to the end of a word, where the language has spaces between them.
+  const words = card.slice(0, end).replace(/\s+\S*$/, "");
+  return `${(words.length > end / 2 ? words : card.slice(0, end)).replace(/[\s,;:\u3001\uff0c-]+$/, "")} \u2026`;
+}
+
+/** The texts under one heading of a chapter - paragraphs, list items and tips, without pictures, tables and code. */
+export function sectionTexts(markdown, position) {
+  const texts = [];
+  let heading = -1;
+  let code = false;
+  let open = false;
+  for (const line of markdown.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^```/.test(line)) { code = !code; open = false; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; open = false; continue; }
+    if (heading !== position) continue;
+    if (!line.trim() || /^(\||:::|= |---+$|!\[|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line)) { open = false; continue; }
+    const item = /^\s*(?:[-*]|\d+\.) (.*)$/.exec(line);
+    const text = (item ? item[1] : line.replace(/^> ?/, "")).trim();
+    if (open && !item) texts[texts.length - 1] += ` ${text}`;
+    else texts.push(text);
+    open = true;
+  }
+  return texts;
+}
+
+/** The data rows of Markdown tables under one heading of a chapter, each as its trimmed cells. */
+export function sectionTableRows(markdown, position) {
+  const rows = [];
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  let heading = -1;
+  let code = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading !== position) continue;
+    if (/^\|/.test(line) && /^\|?[\s:|-]+\|?$/.test(lines[index + 1] ?? "")) {
+      index += 2;
+      while (index < lines.length && /^\|/.test(lines[index])) {
+        rows.push(lines[index].trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim()));
+        index += 1;
+      }
+      index -= 1;
+    }
+  }
+  return rows;
+}
+
+/** The `:::` tool cards under one heading of a chapter, each with its head, optional `= ` lead line, and body steps. */
+export function sectionCards(markdown, position) {
+  const cards = [];
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  let heading = -1;
+  let code = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading !== position) continue;
+    if (/^:::/.test(line) && !/^:::\s*$/.test(line)) {
+      const head = line;
+      let lead = "";
+      const steps = [];
+      index += 1;
+      while (index < lines.length && !/^:::\s*$/.test(lines[index])) {
+        const bodyLine = lines[index];
+        if (bodyLine.trim()) {
+          if (/^ {2,}\S/.test(bodyLine)) {
+            if (steps.length) steps[steps.length - 1] += ` ${bodyLine.trim()}`;
+            else if (lead) lead += ` ${bodyLine.trim()}`;
+          } else {
+            const text = bodyLine.trim();
+            const result = /^=>\s*(.*)$/.exec(text);
+            const tip = /^>\s?(.*)$/.exec(text);
+            const summary = !result && !lead && !steps.length ? /^=\s+(.*)$/.exec(text) : null;
+            if (summary) lead = summary[1];
+            else steps.push(result ? result[1] : tip ? tip[1] : text.replace(/^[-*]\s+/, ""));
+          }
+        }
+        index += 1;
+      }
+      cards.push({ head, lead, steps });
+    }
+  }
+  return cards;
+}
+
+/** The standalone `= ` lead lines under one heading of a chapter, outside code blocks and `:::` cards. */
+export function sectionLeads(markdown, position) {
+  const leads = [];
+  let heading = -1;
+  let code = false;
+  let card = false;
+  for (const line of markdown.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^:::/.test(line)) { card = !/^:::\s*$/.test(line); continue; }
+    if (card) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading !== position) continue;
+    const lead = /^=\s+(.*)$/.exec(line);
+    if (lead) leads.push(lead[1].trim());
+  }
+  return leads;
+}
+
+/**
+ * The help cards of the editor in one language (Discussion #3140): for each tool of TOOL_CARDS the words the guide has
+ * about it, the address of their section and the tool's picture (toolPictureName). The text is
+ * found by what a translation keeps: the place of its heading and the name of the button, `{{ui:key}}`.
+ */
+export function toolCards({ cards, chapters, english, messages, language, imageSrc, imageSize, shapeIcon }) {
+  const result = {};
+  const tableCache = new Map();
+  const tableRowsFor = (body, position) => {
+    const cacheKey = `${body.length}:${position}`;
+    let rows = tableCache.get(cacheKey);
+    if (!rows) {
+      rows = sectionTableRows(body, position);
+      tableCache.set(cacheKey, rows);
+    }
+    return rows;
+  };
+  for (const [id, source] of Object.entries(cards)) {
+    const where = `${language}: the help card of "${id}"`;
+    const chapter = chapters.find((entry) => entry.number === source.chapter);
+    const original = english.find((entry) => entry.number === source.chapter);
+    if (!chapter || !original) throw new Error(`${where} finds no chapter ${source.chapter}`);
+    const own = chapter.body === original.body;
+    const position = own ? headingIds(original.body).indexOf(source.section) : englishHeadingPairs(chapter.body, original.body).findIndex((ids) => ids.includes(source.section));
+    if (position < 0) throw new Error(`${where} finds no section ${source.section}`);
+    const token = source.key ? `{{ui:${source.key}}}` : "";
+    let written;
+    if (source.from === "table") {
+      const rows = tableRowsFor(chapter.body, position);
+      const row = rows.find((cells) => cells.slice(0, -1).some((cell) => cell.includes(token)));
+      const cellIndex = row ? row.slice(0, -1).findIndex((cell) => cell.includes(token)) : -1;
+      written = cellIndex >= 0 ? row[cellIndex + 1] : undefined;
+    } else if (source.from === "card") {
+      const sectionCardList = sectionCards(chapter.body, position);
+      const card = sectionCardList.find((entry) => entry.head.includes(token));
+      written = card ? (card.lead || card.steps[0]) : undefined;
+    } else if (source.from === "lead") {
+      const leads = sectionLeads(chapter.body, position);
+      written = source.key
+        ? (leads.find((lead) => lead.includes(token)) ?? (leads.length === 1 ? leads[0] : undefined))
+        : leads[0];
+    } else {
+      const texts = sectionTexts(chapter.body, position);
+      written = source.key ? texts.find((text) => text.includes(token)) : texts[0];
+    }
+    if (!written) throw new Error(`${where} finds no text about it in ${source.section}`);
+    const text = plainText(renderInline(written, { language, messages, references: undefined }));
+    const picture = toolPictureName(id);
+    const size = imageSize(picture);
+    const fallbackIcon = !size && id.startsWith("shape-") ? shapeIcon?.(id.slice("shape-".length)) : null;
+    const heading = headingIds(chapter.body)[position];
+    result[id] = {
+      t: toolCardText(text, { name: messages[source.key], fromName: source.fromKey, after: messages[source.after], most: source.sentences, long: source.long }),
+      u: `/${GUIDE_LANGUAGES[language].dir}/${chapter.slug}.html#${heading || source.section}`,
+      ...(size ? { p: imageSrc(picture), w: size.width, h: size.height } : fallbackIcon ? { p: fallbackIcon.src, w: fallbackIcon.width, h: fallbackIcon.height } : {}),
+    };
+  }
+  return result;
+}
+
+/** The file name of a tool's picture: small letters and hyphens only, as every picture of the guide has. */
+export function toolPictureName(id) {
+  return `tool-${id.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
 
 /**
@@ -1223,14 +1637,31 @@ export async function buildGuide({ log = console.log } = {}) {
   const englishImageSizes = new Map(
     await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
   );
+  const shapeIconCache = new Map();
+  for (const section of SHAPE_LIBRARY_SECTIONS) {
+    for (const id of section.shapes) {
+      const rel = shapeLibraryIcon(id);
+      const full = join(publicDirectory, rel);
+      if (existsSync(full)) {
+        const size = pngSize(await readFile(full));
+        if (size) shapeIconCache.set(id, { src: `/${rel.replace(/^\/+/, "")}`, width: size.width, height: size.height });
+      }
+    }
+  }
+
+  // Every language sits in a folder under guide/ (English in guide/ itself), so the whole tree goes at once,
+  // before any of it is written. The folders the languages had in the top folder until 1.216 go too: a checkout
+  // that was built before would otherwise still export them.
+  const oldAddresses = JSON.parse(await readFile(join(root, "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8"));
+  await Promise.all(["guide", ...Object.keys(oldAddresses.folders)].map((folder) => rm(join(publicDirectory, folder), { recursive: true, force: true })));
 
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
     const messages = await loadMessages(language);
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
+    const shapeSheetHtml = renderShapeSheet({ messages });
     const footer = renderFooter({ language, messages, environment, version });
     const outputRoot = join(publicDirectory, strings.dir);
-    await rm(outputRoot, { recursive: true, force: true });
     await mkdir(join(outputRoot, "img"), { recursive: true });
 
     // The pictures are shared: a language copies only the ones it has of its own,
@@ -1277,6 +1708,7 @@ export async function buildGuide({ log = console.log } = {}) {
         messages,
         values,
         shortcutsHtml,
+        shapeSheetHtml,
         toolIcons,
         icons: guideIcons,
         imageSize: (name) => imageSizes.get(name) ?? null,
@@ -1319,7 +1751,7 @@ export async function buildGuide({ log = console.log } = {}) {
       const page = pageShell({
         language, title: `${chapter.title} - ${strings.site}`, description: chapter.summary, path, alternates, chapters,
         current: chapter.slug, body,
-        footer: rendered.html.includes('class="print-sheet"') ? `${footer}
+        footer: rendered.html.includes("print-sheet-button") ? `${footer}
     <script>${PRINT_SHEET_SCRIPT}</script>` : footer,
         languageLinks: languageLinksFor(chapter.number), englishPath,
       });
@@ -1350,6 +1782,13 @@ export async function buildGuide({ log = console.log } = {}) {
     });
     writes.push(writeFile(join(outputRoot, "index.html"), indexPage));
     writes.push(writeFile(join(outputRoot, "search-index.json"), JSON.stringify(searchIndex)));
+    const helpCards = toolCards({
+      cards: TOOL_CARDS, chapters, english: effective.en, messages, language,
+      imageSrc: (name) => `/${ownPictures.has(name) ? strings.dir : GUIDE_LANGUAGES.en.dir}/img/${name}.webp`,
+      imageSize: (name) => imageSizes.get(name) ?? null,
+      shapeIcon: (shapeId) => shapeIconCache.get(shapeId) ?? null,
+    });
+    writes.push(writeFile(join(outputRoot, "tool-cards.json"), JSON.stringify(helpCards)));
     await Promise.all(writes);
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }
@@ -1370,6 +1809,6 @@ export async function buildGuide({ log = console.log } = {}) {
   return result;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await buildGuide();
 }

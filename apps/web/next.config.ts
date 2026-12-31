@@ -30,6 +30,17 @@ try {
 // can carry it and a browser cache cannot hand out last release's copy.
 const appVersion: string = JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")).version;
 
+// The guide moved under /guide/ (1.217): bookmarks and links to the old folders, and to the page names German,
+// Dutch and Slovenian had, are sent on. A static export has no redirects; a web server in front does that there.
+const guideOld: { folders: Record<string, string>; pages: Record<string, Record<string, string>> } = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8"),
+);
+const guideRedirects = Object.entries(guideOld.folders).flatMap(([from, to]) => [
+  ...Object.entries(guideOld.pages[from] ?? {}).map(([page, english]) => ({ source: `/${from}/${page}.html`, destination: `/${to}/${english}.html`, permanent: true })),
+  { source: `/${from}`, destination: `/${to}/index.html`, permanent: true },
+  { source: `/${from}/:path+`, destination: `/${to}/:path+`, permanent: true },
+]);
+
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd()),
   devIndicators: false,
@@ -54,7 +65,20 @@ const nextConfig: NextConfig = {
   // without a `turbopack` entry. The empty entry accepts Turbopack's defaults
   // there; Next.js 15 ignores it for webpack builds (#217).
   turbopack: {},
-  webpack: (config, { dev }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
+    // What the browser of a production build gets of the languages: the start page's sentences first, the others with
+    // the editor (scripts/start-page-sentences.mjs). The server, which writes the page, reads them whole.
+    const splitsSentences = !dev && !isServer;
+    config.plugins.push(new webpack.DefinePlugin({ "process.env.LAYERLING_SENTENCES_SPLIT": JSON.stringify(String(splitsSentences)) }));
+    if (splitsSentences) {
+      const part = (name: string, resourceQuery: unknown) => ({
+        test: /[\\/]lib[\\/]messages\.[a-z-]+\.ts$/,
+        resourceQuery,
+        enforce: "pre",
+        use: [{ loader: path.resolve(process.cwd(), "scripts", "split-sentences-loader.mjs"), options: { part: name } }],
+      });
+      config.module.rules.push(part("rest", /part=rest/), part("start", { not: [/part=rest/] }));
+    }
     // The webpack cache on disk grew to gigabytes over many builds; entries nobody used for three
     // days can go (the default is two months). Production builds write it uncompressed by default
     // (Next leaves that to its own hosting), which was about three times the size.
@@ -71,6 +95,9 @@ const nextConfig: NextConfig = {
       }
     : {
         ...(isStandalone ? { output: "standalone" as const } : {}),
+        async redirects() {
+          return guideRedirects;
+        },
         async headers() {
           return [
             {

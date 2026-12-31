@@ -4,6 +4,7 @@ import { useCallback, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { WorkplaneShape } from "@/types/layerling";
 import { hasActiveClipping, pointCutAway, projectShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { flushDepthRanks, shapeBulk } from "@/lib/flushOrder";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import type { PaintLassoView } from "@/lib/paintMesh";
 import { facetOfCurvedSurface } from "@/lib/protractor";
@@ -12,6 +13,7 @@ import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { isSyntheticCameraDragRelease } from "@/lib/rightClick";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
+import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { wallsInBand, wallTargetsFromHits, type MoveWallSnap, type SideWalls, type SnapBox, type WallHit } from "@/lib/objectSnap";
 
 /**
@@ -53,11 +55,94 @@ export function pointerRayFor(state: PickRayState, clientX: number, clientY: num
   return state.raycaster.ray;
 }
 
+/** Number of unselected depth-bias steps (matches UNSELECTED_DEPTH_BIAS_LEVELS in viewportShapeObjects.ts). */
+const FLUSH_DEPTH_BIAS_LEVELS = 4;
+
+function drawnDepthBias(entry: THREE.Intersection): { biased: boolean; units: number } {
+  if (!(entry.object instanceof THREE.Mesh)) return { biased: false, units: 0 };
+  const raw = entry.object.material;
+  const material = Array.isArray(raw) ? (raw[entry.face?.materialIndex ?? 0] ?? raw[0]) : raw;
+  if (!material || !material.polygonOffset) return { biased: false, units: 0 };
+  return { biased: true, units: material.polygonOffsetUnits };
+}
+
 /**
  * The body under the pointer, as a click means it: only surfaces count, a body
  * cut away by the section view does not, and neither do image plates or
  * previews. A press that just misses still finds the body next to it.
  */
+/**
+ * The hits as a press means them: among surfaces met at one spot a hole first (#774), then a preferred body (#484)
+ * that is actually drawn at the selected step (not one yielded behind another selected body), then the smaller one,
+ * which is also the one drawn there (flushDepthRanks, Discussion #2406), then the drawn depth step so rebuilt records
+ * stay aligned with the shape list, and finally list order. The ray's own order between them is mere rounding and
+ * changed from pixel to pixel.
+ */
+function inPressOrder(
+  hits: readonly THREE.Intersection[],
+  shapes: readonly WorkplaneShape[],
+  preferIds: readonly string[] = [],
+) {
+  let shapeById: Map<string, { shape: WorkplaneShape; index: number }> | null = null;
+  let flushRanks: Map<string, number> | undefined;
+  const lookup = (id: string) => {
+    if (!shapeById) {
+      shapeById = new Map();
+      shapes.forEach((shape, index) => shapeById!.set(shape.id, { shape, index }));
+    }
+    return shapeById.get(id);
+  };
+  const result: THREE.Intersection[] = [];
+  for (let start = 0; start < hits.length;) {
+    let end = start + 1;
+    while (end < hits.length && hits[end].distance - hits[start].distance <= PICK_TIE_DISTANCE) end += 1;
+    const tied = hits.slice(start, end);
+    if (tied.length > 1) {
+      const biases = tied.map(drawnDepthBias);
+      // A selected body behind a smaller selected one is drawn with its own step (0 or more), not the selected one (-1).
+      // One drawn without any step (the flicker setting, a preview) is asked for in the ranks themselves.
+      const yields = (id: string, { biased, units }: { biased: boolean; units: number }) => {
+        if (preferIds.length < 2) return false;
+        if (biased) return units >= 0;
+        flushRanks ??= flushDepthRanks(shapes, new Set(preferIds), FLUSH_DEPTH_BIAS_LEVELS);
+        return (flushRanks.get(id) ?? 0) >= FLUSH_DEPTH_BIAS_LEVELS;
+      };
+      const ranks = new Map(tied.map((entry, idx) => {
+        const id = entry.object.userData.shapeId as string;
+        const found = lookup(id);
+        const shape = found?.shape;
+        const preferred = preferIds.includes(id) && !yields(id, biases[idx]);
+        return [
+          entry,
+          [
+            shape?.hole ? 0 : 1,
+            preferred ? 0 : 1,
+            shape ? shapeBulk(shape) : Infinity,
+            biases[idx].units,
+            found ? found.index : -1,
+          ],
+        ];
+      }));
+      tied.sort((a, b) => ranks.get(a)!.reduce((found, value, index) => found || Math.sign(value - ranks.get(b)![index]) || 0, 0));
+    }
+    result.push(...tied);
+    start = end;
+  }
+  return result;
+}
+
+/**
+ * `inPressOrder` for the bodies the viewport has on screen. Without a body asked for, the selected ones are
+ * preferred, as they are drawn in front: the tools (lay flat, mate, pivot, ruler) then mean what one sees.
+ */
+function recordPressOrder(state: ThreeState, hits: readonly THREE.Intersection[], preferIds: readonly string[] = []) {
+  const records = [...(state.shapeRecords?.values() ?? [])];
+  // While an edge treatment draws the view there are no records, only the list it draws from.
+  const shapes = records.length > 0 ? records.map((record) => record.shape) : state.officialShapes ?? [];
+  const preferred = preferIds.length > 0 ? preferIds : records.filter((record) => record.selected).map((record) => record.shape.id);
+  return inPressOrder(hits, shapes, preferred);
+}
+
 /** Whether a ray hit picks a body: its surface, in front of the section plane, and not a locked reference image or a preview. */
 function pickableShapeHit(state: ThreeState, shapes: readonly WorkplaneShape[]) {
   return (entry: THREE.Intersection) => {
@@ -92,11 +177,49 @@ export function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
 export function shapesUnderPointer(state: ThreeState, shapes: readonly WorkplaneShape[], clientX: number, clientY: number) {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const ids: string[] = [];
-  for (const entry of intersectShapeLayer(state).filter(pickableShapeHit(state, shapes))) {
+  const hits = intersectShapeLayer(state).filter(pickableShapeHit(state, shapes));
+  for (const entry of inPressOrder(hits, shapes)) {
     const id = entry.object.userData.shapeId as string;
     if (!ids.includes(id)) ids.push(id);
   }
   return ids;
+}
+
+/** What a press means: the surface under it, or `beside` it the nearest one within the pointer's reach. */
+function pressedSurface(
+  state: ThreeState,
+  shapes: readonly WorkplaneShape[],
+  clientX: number,
+  clientY: number,
+  pointerType: string,
+  preferIds: readonly string[],
+): { hit: THREE.Intersection; beside: boolean } | null {
+  const tolerance = pointerType === "touch" ? PICK_TOLERANCE_PIXELS_TOUCH : PICK_TOLERANCE_PIXELS;
+  const rect = aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+
+  const pickable = pickableShapeHit(state, shapes);
+  const pickableHits = intersectShapeLayer(state).filter(pickable);
+  if (pickableHits.length > 0) {
+    // A copy lies exactly on its original, a hole the height of its plate is flush with it (#484, #774, #2406).
+    return { hit: inPressOrder(pickableHits, shapes, preferIds)[0], beside: false };
+  }
+
+  // A press that just misses still means the body next to it: a thin wall or
+  // a small part is hard to hit exactly. So the same test runs once more on
+  // a small ring around the pointer - but no further. The middle of a bore
+  // or the gap between two parts of a group is empty space and stays so.
+  let nearest: THREE.Intersection | null = null;
+  for (let step = 0; step < PICK_TOLERANCE_RAYS; step += 1) {
+    const angle = (step / PICK_TOLERANCE_RAYS) * Math.PI * 2;
+    state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
+    state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
+    setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
+    const nearHits = intersectShapeLayer(state).filter(pickable);
+    const near = nearHits.length > 0 ? inPressOrder(nearHits, shapes, preferIds)[0] : undefined;
+    if (near && (!nearest || near.distance < nearest.distance)) nearest = near;
+  }
+
+  return nearest && { hit: nearest, beside: true };
 }
 
 export function pickShapeAt(
@@ -108,47 +231,42 @@ export function pickShapeAt(
   /** The selected bodies: where several lie at the same spot, the press means the one already selected (#484). */
   preferIds: readonly string[] = [],
 ) {
-  const tolerance = pointerType === "touch" ? PICK_TOLERANCE_PIXELS_TOUCH : PICK_TOLERANCE_PIXELS;
-  const rect = aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  return (pressedSurface(state, shapes, clientX, clientY, pointerType, preferIds)?.hit.object.userData.shapeId as string | undefined) ?? null;
+}
 
-  const pickable = pickableShapeHit(state, shapes);
-  const pickableHits = intersectShapeLayer(state).filter(pickable);
-  const hit = pickableHits[0];
-  if (hit) {
-    // A copy lies exactly on its original, so the ray meets both at the same distance and the one
-    // that comes first in the list wins - the original, though the copy is the body that is selected.
-    // Pressing on it then selected the original and moved that, and the copy chain was gone (#484).
-    const tiedHits = pickableHits.filter((entry) => entry.distance - hit.distance <= PICK_TIE_DISTANCE);
-    // A loose hole flush with a body's face (a hole the height of the plate it cuts, as a DXF brings them, #774)
-    // meets the ray where the body does: the press means the hole, which is all one sees there, even with the
-    // body selected - or the hole could not be picked to move or size it.
-    const holes = tiedHits.filter((entry) => shapes.find((candidate) => candidate.id === entry.object.userData.shapeId)?.hole);
-    const candidates = holes.length > 0 ? holes : tiedHits;
-    const tied = preferIds.length > 0
-      ? candidates.find((entry) => preferIds.includes(entry.object.userData.shapeId as string))
-      : undefined;
-    return (tied ?? candidates[0]).object.userData.shapeId as string;
-  }
+/**
+ * Where a press on this body took hold of it: the spot under the pointer or, for a press just beside the body that
+ * still means it (pickShapeAt), the point on the pointer's own ray as deep as the ring hit. Null where the pointer
+ * is on another body.
+ */
+export function pressedSpotOf(
+  state: ThreeState,
+  shapes: readonly WorkplaneShape[],
+  clientX: number,
+  clientY: number,
+  pointerType: string,
+  shapeId: string,
+): THREE.Vector3 | null {
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  const hit = firstShapeHit(state);
+  if (hit?.object.userData.shapeId === shapeId) return hit.point;
+  const pressed = pressedSurface(state, shapes, clientX, clientY, pointerType, [shapeId]);
+  if (!pressed?.beside || pressed.hit.object.userData.shapeId !== shapeId) return null;
+  const ray = pointerRayFor(state, clientX, clientY);
+  const view = state.camera.getWorldDirection(new THREE.Vector3());
+  const facing = view.dot(ray.direction);
+  if (!(facing > 1e-6)) return pressed.hit.point;
+  return ray.at(view.dot(pressed.hit.point.clone().sub(ray.origin)) / facing, new THREE.Vector3());
+}
 
-  // A press that just misses still means the body next to it: a thin wall or
-  // a small part is hard to hit exactly. So the same test runs once more on
-  // a small ring around the pointer - but no further. The middle of a bore
-  // or the gap between two parts of a group is empty space and stays so.
-  let nearestId: string | null = null;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-  for (let step = 0; step < PICK_TOLERANCE_RAYS; step += 1) {
-    const angle = (step / PICK_TOLERANCE_RAYS) * Math.PI * 2;
-    state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
-    state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
-    setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
-    const near = intersectShapeLayer(state).find(pickable);
-    if (near && near.distance < nearestDistance) {
-      nearestId = near.object.userData.shapeId as string;
-      nearestDistance = near.distance;
-    }
-  }
-
-  return nearestId;
+/** Lifts `workplane` along its normal to pass through `point`. */
+export function liftedDragWorkplane(workplane: PlacementWorkplane, point: THREE.Vector3): PlacementWorkplane {
+  const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
+  const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
+  const lift = normal.dot(point.clone().sub(origin));
+  if (!(Math.abs(lift) > 1e-6)) return workplane;
+  origin.addScaledVector(normal, lift);
+  return { ...workplane, origin: { x: origin.x, y: origin.y, z: origin.z } };
 }
 
 /**
@@ -156,20 +274,23 @@ export function pickShapeAt(
  * away: only meshes count, not edge lines. `needsFace` asks for a hit that
  * knows its triangle; `skip` passes through these bodies. `throughSeeThrough`
  * looks past transparent bodies and holes to a solid one behind them, and
- * takes the first see-through one only when nothing solid is there.
+ * takes the first see-through one only when nothing solid is there. `throughImages` passes through every reference
+ * image, not only a locked one.
  */
-export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean; skip?: ReadonlySet<string>; throughSeeThrough?: boolean } = {}) {
+export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean; skip?: ReadonlySet<string>; throughSeeThrough?: boolean; throughImages?: boolean; prefer?: string | readonly string[] } = {}) {
   const hits = intersectShapeLayer(state).filter((entry) => {
     if (cutAway(state, entry.point)) return false;
     if (!(entry.object instanceof THREE.Mesh)) return false;
     const shapeId = entry.object.userData.shapeId;
     if (typeof shapeId !== "string" || options.skip?.has(shapeId)) return false;
-    const shape = state.shapeRecords?.get(shapeId)?.shape;
-    if (shape && ((shape.imagePlate && shape.locked) || shape.previewOnly)) return false;
+    // While an edge treatment draws the view there are no records, only the list it draws from.
+    const shape = state.shapeRecords?.get(shapeId)?.shape ?? state.officialShapes?.find((candidate) => candidate.id === shapeId);
+    if (shape && ((shape.imagePlate && (shape.locked || options.throughImages)) || shape.previewOnly)) return false;
     return !options.needsFace || Boolean(entry.face);
   });
-  if (!options.throughSeeThrough) return hits[0];
-  return hits.find((entry) => !seeThrough(entry.object as THREE.Mesh)) ?? hits[0];
+  const ordered = recordPressOrder(state, hits, options.prefer === undefined ? [] : typeof options.prefer === "string" ? [options.prefer] : options.prefer);
+  if (!options.throughSeeThrough) return ordered[0];
+  return ordered.find((entry) => !seeThrough(entry.object as THREE.Mesh)) ?? ordered[0];
 }
 
 /** A body drawn see-through: a transparent solid or a hole. */
@@ -276,9 +397,9 @@ export function moveSnapWalls(state: ThreeState, wallSnap: MoveWallSnap, box: Sn
 }
 
 /** The first body the ray meets, whatever it is, without the near-miss ring. */
-export function pickShapeIdAt(state: ThreeState, clientX: number, clientY: number): string | null {
+export function pickShapeIdAt(state: ThreeState, clientX: number, clientY: number, prefer?: string): string | null {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = firstShapeHit(state);
+  const hit = firstShapeHit(state, { prefer });
   return hit ? (hit.object.userData.shapeId as string) : null;
 }
 
@@ -455,15 +576,45 @@ export function paintLassoInView(state: PickRayState, points: ReadonlyArray<[num
 }
 
 /**
- * Where a click lands on the body being painted (paint.ts): the point and the face's outward normal there,
- * when that body is the first one the ray meets; a body in front of it, or the plate, gives null.
+ * Where a click lands on the body being painted, or on one of them (paint.ts): the point and the face's outward normal
+ * there, when that body is the first one the ray meets; a body in front of it, or the plate, gives null.
+ * A reference image in front is no body: one paints after it, as the lasso does (Discussion #3096).
  */
-export function pickPaintFace(state: ThreeState, shapeId: string, clientX: number, clientY: number): LayFlatPick | null {
+export function pickPaintFace(state: ThreeState, shapeIds: string | readonly string[], clientX: number, clientY: number): LayFlatPick | null {
+  const ids = typeof shapeIds === "string" ? [shapeIds] : shapeIds;
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = firstShapeHit(state, { needsFace: true });
-  if (!hit || !hit.face || hit.object.userData.shapeId !== shapeId) return null;
+  const hit = firstShapeHit(state, { needsFace: true, throughImages: true, prefer: ids });
+  if (!hit || !hit.face || !ids.includes(hit.object.userData.shapeId)) return null;
   // The hit already found, not a second ray through the same pixel (round 40).
   return layFlatPickFromHit(state, hit);
+}
+
+/**
+ * The colour a body shows under the pointer, as "#rrggbb", or null beside every body: its own, that of its paint there or
+ * of the part of a group, a bin's letters too. For the paint tool's colour picker; any body in view will do, and holes and
+ * reference images are looked past.
+ */
+export function pickShownColor(state: ThreeState, clientX: number, clientY: number): string | null {
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  const holes = new Set<string>();
+  state.shapeRecords?.forEach((record, id) => {
+    if (record.shape.hole) holes.add(id);
+  });
+  const hit = firstShapeHit(state, { needsFace: true, throughImages: true, skip: holes });
+  if (!hit || hit.faceIndex === undefined || hit.faceIndex === null) return null;
+  const { geometry, material: drawn } = hit.object as THREE.Mesh<THREE.BufferGeometry>;
+  const corner = hit.faceIndex * 3;
+  // By the groups themselves: a ray through a bounds tree does not always tell the material.
+  const group = geometry.groups.find(({ start, count }) => corner >= start && corner < start + count);
+  const material = (Array.isArray(drawn) ? drawn[group?.materialIndex ?? 0] : drawn) as THREE.MeshStandardMaterial | undefined;
+  if (!material?.color) return null;
+  const color = new THREE.Color().copy(material.color);
+  const parts = material.vertexColors ? geometry.getAttribute("color") : undefined;
+  if (parts) {
+    const index = geometry.getIndex();
+    color.multiply(new THREE.Color().fromBufferAttribute(parts as THREE.BufferAttribute, index ? index.getX(corner) : corner));
+  }
+  return `#${color.getHexString()}`;
 }
 
 export function pickLayFlatFace(state: ThreeState, clientX: number, clientY: number): LayFlatPick | null {

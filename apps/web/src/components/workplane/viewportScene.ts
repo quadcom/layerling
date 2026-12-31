@@ -11,9 +11,11 @@ import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import { planeCrossingSegments } from "@/lib/splitCutLine";
 import { askWheelMode, pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
-import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, applyCameraReach, cameraMaxDistanceOf, reportSoundMovesOnly, sceneReachSpan, stopCameraTurn, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
+import { nozzleStrips, type NozzleStrip } from "@/lib/nozzleAreas";
+import { t } from "@/lib/i18n";
 import { thinPlateFromBelow } from "./renderFrame";
 import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
 import { DEFAULT_WORKPLANE_WORKSPACE, effectiveViewSettings, viewPixelRatio, orbitControlsZoomSpeed, orbitControlsPanSpeed } from "@/lib/workplaneSettings";
@@ -25,6 +27,7 @@ import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, pointCut
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, shownShapes, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
 import { resizePickHighlights } from "@/components/workplane/historyPickHighlight";
+import { releaseDisposeListeners, trackDisposeListeners } from "@/components/workplane/rendererListeners";
 
 export const WORKPLANE_WIDTH = 200;
 export const WORKPLANE_DEPTH = 140;
@@ -230,6 +233,7 @@ export function viewPixelRatioFor(state: ThreeState, devicePixelRatio: number) {
 export function createThreeScene(host: HTMLDivElement): ThreeState {
   installSafariBufferUploads();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
+  trackDisposeListeners(renderer);
   renderer.localClippingEnabled = true;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(host.clientWidth, host.clientHeight);
@@ -249,6 +253,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   camera.layers.enable(RENDER_LAYER_PREVIEWS);
   const controls = new OrbitControls(camera, renderer.domElement);
   installDragZoom(controls);
+  reportSoundMovesOnly(controls);
   controls.enableDamping = true;
   controls.dampingFactor = CAMERA_DAMPING_PER_60HZ_FRAME;
   controls.rotateSpeed = 0.58;
@@ -541,6 +546,18 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   return state;
 }
 
+/**
+ * A background instead of the editor's, for the presentation (Discussion #3092); "" gives the editor's back. Kept in
+ * the view, so drawing the workplane anew (a theme, a setting) leaves it.
+ */
+export function setOwnBackground(state: ThreeState | null, color: string) {
+  if (!state || (state.ownBackground ?? "") === color) return;
+  state.ownBackground = color;
+  const shown = color || state.editorBackground;
+  if (shown) state.scene.background = new THREE.Color(shown);
+  state.needsRender = true;
+}
+
 export function rebuildWorkplane(
   state: ThreeState | null,
   workspace: WorkspaceSettings,
@@ -559,7 +576,8 @@ export function rebuildWorkplane(
 
   const palette = workplaneThemePalette(theme, workspace.background, workspace.gridColor, state.palette, workspace.surfaceColor);
   disposeChildren(state.workplaneLayer);
-  state.scene.background = new THREE.Color(palette.sceneBackground);
+  state.editorBackground = palette.sceneBackground;
+  state.scene.background = new THREE.Color(state.ownBackground || palette.sceneBackground);
   // Fast mode turns shadows, edge lines and camera inertia off together, and draws fewer pixels.
   const view = effectiveViewSettings(workspace);
   lastWorkspaceByState.set(state, workspace);
@@ -614,6 +632,7 @@ export function rebuildWorkplane(
   state.needsRender = true;
   state.controls.zoomSpeed = orbitControlsZoomSpeed(workspace.zoomSpeed);
   state.controls.panSpeed = orbitControlsPanSpeed(workspace.panSpeed);
+  state.plateWorkspace = workspace;
   applyCameraReach(state, sceneReachSpan(workspace, shownShapes(state), state.focusReach));
   state.mouseScheme = workspace.mouseScheme;
   Object.assign(state.controls.mouseButtons, cameraButtonsFor(workspace.mouseScheme));
@@ -660,6 +679,11 @@ export function rebuildWorkplane(
 
     const lineColor = muted ? theme === "dark" ? "#76828a" : "#99a3aa" : workspace.gridColor;
     const majorLineColor = muted ? "" : workspace.gridMajorColor;
+    // What only one of two nozzles reaches, on every real plate; it goes with the plate's names (#3280).
+    if (!muted && !showMarker && !outlineOnly && workspace.showPlateLabels !== false) {
+      const ink = workplaneGridPalette(theme, lineColor, state.palette, majorLineColor).major.color;
+      for (const strip of nozzleStrips(workspace)) group.add(createNozzleStrip(strip, workspace.depth, ink, palette.surface.color, workspace.surfaceOpacityBelow));
+    }
     if (outlineOnly) {
       group.add(createGridLines(
         workspace.width,
@@ -688,7 +712,8 @@ export function rebuildWorkplane(
         // In the arrows' colours where the arrows stand (Discussion #1714).
         !muted && !extraPlate && workspace.showAxes,
       ));
-      const labelPalette = workplaneGridPalette(theme, lineColor, state.palette).major;
+      // The names follow the darker lines, their own colour included: a pale grid colour left them unreadable (#3269).
+      const labelPalette = workplaneGridPalette(theme, lineColor, state.palette, majorLineColor).major;
       // The design's name in the near left corner, so a screenshot of the scene
       // says what it shows - unless it was switched off as a distraction (#192).
       const cornerLabel = extraPlate ? { title: extraPlate.label, subtitle: "" } : firstPlateCornerLabel(workspace, projectName, plateLabel);
@@ -977,6 +1002,57 @@ export const WORKPLANE_LABEL_TEXTURE_WIDTH = 1024;
  * on: X to the right, Y towards the front (as the Y field counts), Z up. They are flat-coloured,
  * never take a click, and the letters stay readable from every side.
  */
+/** The shaded strip one nozzle alone reaches, with its words running along it as the slicer writes them. */
+export function createNozzleStrip(strip: NozzleStrip, depth: number, color: string, outline: string, opacityBelow: number) {
+  const group = new THREE.Group();
+  group.name = `NozzleStrip-${strip.side}`;
+  group.position.x = strip.x;
+  const flat = (width: number, length: number, material: THREE.MeshBasicMaterial, order: number) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, length), material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.renderOrder = order;
+    group.add(mesh);
+    return mesh;
+  };
+  const shade = flat(strip.width, depth, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 8 }), -9);
+  // Seen from below the shade thins with the plate it lies on.
+  thinPlateFromBelow(shade, opacityBelow);
+
+  const text = t(strip.side === "left" ? "workplane.leftNozzleOnly" : "workplane.rightNozzleOnly");
+  // A narrow strip has its words no smaller than can be read; they reach a little over its inner edge then.
+  const height = Math.max(8, Math.min(14, strip.width * 0.6));
+  const length = Math.min(depth * 0.6, height * 14);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = Math.max(1, Math.round((1024 * height) / length));
+  const context = canvas.getContext("2d");
+  if (!context) return group;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineJoin = "round";
+  let size = Math.round(canvas.height * 0.72);
+  context.font = `700 ${size}px ${WORKPLANE_LABEL_FONT_STACK}`;
+  const measured = context.measureText(text).width;
+  if (measured > canvas.width * 0.97) {
+    size = Math.floor((size * canvas.width * 0.97) / measured);
+    context.font = `700 ${size}px ${WORKPLANE_LABEL_FONT_STACK}`;
+  }
+  context.strokeStyle = outline;
+  context.lineWidth = size * 0.22;
+  context.strokeText(text, canvas.width / 2, canvas.height / 2);
+  context.fillStyle = color;
+  context.fillText(text, canvas.width / 2, canvas.height / 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  const label = flat(length, height, new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }), 2);
+  // Read from the front on the left side, from the back on the right, as the slicer has it.
+  label.rotation.z = strip.side === "left" ? Math.PI / 2 : -Math.PI / 2;
+  label.position.y = 0.05;
+  if (strip.width < height) label.position.x = ((strip.side === "left" ? 1 : -1) * (height - strip.width)) / 2;
+  return group;
+}
+
 export function createAxisArrows(width: number, depth: number) {
   const layout = axisArrowLayout(width, depth);
   const group = new THREE.Group();
@@ -1931,6 +2007,7 @@ export function disposeViewportScene(scene: THREE.Object3D, renderer: Pick<THREE
   });
   unwatchCachedGeometries(scene);
   renderer.dispose();
+  releaseDisposeListeners(renderer);
   renderer.forceContextLoss();
 }
 

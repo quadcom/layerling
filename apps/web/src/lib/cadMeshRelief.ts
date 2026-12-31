@@ -26,7 +26,14 @@ const OUTLINE_TOLERANCE = 0.2;
 
 export function hasOverFineCadMesh(shape: WorkplaneShape) {
   const linear = shape.cadMeshDeflection?.linear;
-  return Boolean(shape.cadBrep && shape.importedMesh && typeof linear === "number" && linear < OVER_FINE_LINEAR_DEFLECTION);
+  return Boolean(
+    shape.cadBrep
+    && shape.importedMesh
+    && typeof linear === "number"
+    && linear < OVER_FINE_LINEAR_DEFLECTION
+    // Face-indexed paint strokes store triangle runs tied to the mesh's triangle count; remeshing would silently drop them.
+    && !shape.paint?.some((stroke) => stroke.mode === "faces"),
+  );
 }
 
 /**
@@ -43,8 +50,8 @@ export function relievedCadDeflection(shape: WorkplaneShape): CadModifierDeflect
     angular = Math.min(angular, deflection.angular);
   };
   shape.edgeTreatmentHistory?.forEach((entry) => {
-    const { kind, amount, endAmount } = entry.feature;
-    if (kind === "fillet" || kind === "chamfer" || kind === "chamfillet") fold(cadModifierBaseDeflection("standard", Math.min(amount, endAmount ?? amount)));
+    const { kind, amount, endAmount, sideAmount } = entry.feature;
+    if (kind === "fillet" || kind === "chamfer" || kind === "chamfillet") fold(cadModifierBaseDeflection("standard", Math.min(amount, endAmount ?? amount, sideAmount ?? amount)));
     fold(entry.before.cadMeshDeflection);
   });
   if (shape.sketchProfile) fold(shape.sketchRevolve ? sketchRevolveCadDeflection(shape.sketchProfile, shape.sketchRevolve.smoothness) : sketchCadDeflection(shape.sketchProfile));

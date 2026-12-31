@@ -7,19 +7,26 @@ on:
     branches: [main]
   pull_request:
 
-# A newer push to the same branch or pull request makes the older run worthless: it stops, the newer one tests.
+# A newer push to the same pull request makes the older run worthless: it stops, the newer one tests. On main a run goes
+# to its end, and behind it waits one run with the newest state (GitHub replaces an older waiting one, which then reads
+# "cancelled"). Several sessions push to main; until 25.12.2026 each push stopped the run before it, 73 of 334 in four
+# days, and a commit could wait 26 minutes for a result.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The checks run side by side instead of one after the other (16 to 20 minutes in one job, 06.11.2026): the unit tests
 # in three parts, the end-to-end tests in six, the build and the static export each in a job of their own. Vitest
 # splits by a hash of the file name, not by time, so the parts are uneven; with three and six the longest holds about
 # half of the unit time and a quarter of the end-to-end time. The typecheck goes with the lightest unit part.
+#
+# A job takes 4 to 6 minutes. Now and then one hangs at GitHub, already while checking out the code (25.12.2026, 18
+# minutes); without a limit it could hold the run for 6 hours. After 15 minutes it stops and can be started again alone.
 jobs:
   unit:
     name: Unit tests (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +55,7 @@ jobs:
   e2e:
     name: End-to-end tests (${{ matrix.shard }}/9)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -72,6 +80,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -98,6 +107,7 @@ jobs:
   export:
     name: Static export
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout

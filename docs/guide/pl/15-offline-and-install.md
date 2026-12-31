@@ -7,7 +7,7 @@ summary: Uruchamiaj layerling jak zwykły program, także bez sieci, i dowiedz s
 
 layerling można zainstalować jak zwykły program. Dostaje wtedy ikonę i własne okno, bez paska adresu. Po pierwszej wizycie uruchamia się nawet **bez internetu**. Twoje projekty zostają na Twoim komputerze. Instalacja się opłaca: aplikacja uruchamia się szybciej, bo nie musi być za każdym razem wczytywana od nowa, działa bez internetu i odciąża serwer. Nic nie tracisz, bo layerling nadal informuje, gdy wychodzi nowa wersja. To chroni też Twoje projekty: Safari na Macu, iPhonie i iPadzie usuwa zapisane dane strony, której nie odwiedzono przez siedem dni, ale nie dane zainstalowanej aplikacji.
 
-Za pierwszym razem layerling zapisuje w tle swoją kopię do pracy offline (ok. 100 MB). Gdy jest gotowa, karta w prawym dolnym rogu pokazuje {{ui:offlineReady.title}}. Poczekaj na nią, zanim po raz pierwszy rozłączysz internet.
+Za pierwszym razem layerling zapisuje w tle swoją kopię do pracy offline (ok. 100 MB). Gdy jest gotowa, karta w prawym dolnym rogu pokazuje {{ui:offlineReady.title}}. Poczekaj na nią, zanim po raz pierwszy rozłączysz internet. Spośród języków interfejsu kopia offline zawiera angielski i te, których tu używasz; wybierz inny język raz, gdy masz połączenie, a będzie działał także offline.
 
 Jeśli Twoja przeglądarka to potrafi, na stronie startowej pojawia się wskazówka z przyciskiem {{ui:installHint.install}}. W przeciwnym razie:
 
@@ -22,7 +22,7 @@ Na komputerze zainstalowany layerling w Chrome albo Edge rejestruje się też ja
 
 ## Aktualizacje
 
-Gdy jest nowsza wersja, layerling pokazuje to na stronie startowej. Przez {{ui:dashboard.updateBannerLink}} przeczytasz, co się zmieniło. Numer wersji jest w prawym dolnym rogu. Po przeładowaniu strony masz nową wersję.
+Gdy jest nowsza wersja, layerling pokazuje to na stronie startowej. Przez {{ui:dashboard.updateBannerLink}} przeczytasz, co się zmieniło. Numer wersji jest w prawym dolnym rogu. Na layerling.com po przeładowaniu strony masz nową wersję. Kopia działająca na Twoim komputerze pokazuje zamiast tego {{ui:dashboard.updateBannerLocalLink}}: zamknij okno „layerling server” i uruchom layerling ponownie przez „Start layerling”, a sama pobierze aktualizację.
 
 Na layerling.com i na innych serwerach WWW otwarta strona sama zauważa aktualizację. Co jakiś czas pyta serwer o jego wersję, gdy wracasz do karty, a od razu, gdy zniknie potrzebny jej plik programu. Gdy w międzyczasie zainstalowano coś nowego, informuje o tym karta w prawym dolnym rogu, z listą nowości. {{ui:newVersion.reload}} najpierw zapisuje otwarty projekt w przeglądarce, a potem wczytuje stronę ponownie. Projekt wraca taki, jakim go zostawiłeś. {{ui:newVersion.later}} wstrzymuje kartę na 15 minut. Odśwież wkrótce: strona, która zostaje na starej wersji, może wczytać części nowej, które do niej nie pasują. Ta sama karta pojawia się, gdy to już się stało: procesy CAD, które wczytują się dopiero przy pierwszej potrzebie, mówią, z której kompilacji pochodzą, a jeśli nie jest to kompilacja strony (po aktualizacji albo przy zapisanej kopii starszej wersji), karta prosi o odświeżenie, zanim obie się nie zrozumieją.
 

@@ -98,7 +98,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_move_object` | moves an object to another place in the object list |
 | `layerling_shape_settings` | gives the settings of one or more kinds of shape, with units and limits; the AI looks them up before it sets them |
 | `layerling_create_shape` | creates a shape: box, cylinder, text (also curved), thread, gear, sketch body and all the others |
-| `layerling_import_file` | imports a file as the import window does, a coloured OBJ or 3MF as one body per colour, a 3MF with several objects as one body per object |
+| `layerling_import_file` | imports a file as the import window does, a coloured OBJ or 3MF as one body per colour, a 3MF with several objects as one body per object, a body closed only with all its colours together as one painted body |
 | `layerling_add_font` | adds a font of one's own for text from a TrueType, OpenType or WOFF file; it stays in the browser, a design keeps only A to Z, a to z and the other letters it uses |
 | `layerling_list_fonts` | lists the built-in fonts and the fonts of one's own, with id and name |
 | `layerling_import_mesh` | brings a triangle mesh into the design |
@@ -112,7 +112,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_magnet_pocket` | cuts a pocket for a round magnet (2 × 1 to 12 × 3 mm or your own size) with a narrower glue well below it in a flat face or the outside wall of a cylinder or tube, after the same check, and the same pocket facing it in the part that meets the face there; each stays a hole grouped with its part |
 | `layerling_sweep_sketch` | pulls a rectangular or round cross-section along a path of points as one exact body; a closed path makes a ring |
 | `layerling_push_face` | pushes a flat face out or cuts a pocket into it, or several faces of one body at once (`targetFaces`), with an inset from the edge and a corner radius; the new part is a sketch body grouped with the body, or a free body of its own with `separate` |
-| `layerling_paint` | paints parts of a body in colours of their own for printing in several colours (Paint): fill a face up to its sharp edges, a round patch, a brush stroke along a path, a level band at a height, a lasso drawn in a flat view, or fill small stray gaps; erase, clear; saved with the body and written to a 3MF as painted faces |
+| `layerling_paint` | paints parts of a body in colours of their own for printing in several colours (Paint): fill a face up to its sharp edges, a round patch, a brush stroke along a path, a level band at a height, a lasso drawn in a flat view, or fill small stray gaps; erase, clear; saved with the body and written to a 3MF as painted faces; replace one colour by another everywhere |
 | `layerling_support_rib` | stands a thin support rib under the lower face of a part printed tilted on one edge, with bridges one layer high (Support rib) |
 | `layerling_stencil_bridges` | holds the parts of a plate with text cut through that would fall out, with bridges grouped with the plate, as wide and high as set (Stencil bridges) |
 | `layerling_mate_faces` | brings a face of one object against a face of another, face to face or flush, puts two round faces on one axis, or moves a point (or up to three point pairs) onto target points |
@@ -125,21 +125,26 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_boolean_cut` | cuts solids with holes |
 | `layerling_intersect_objects` | keeps only what the objects have in common (Intersection) |
 | `layerling_hull_objects` | wraps the objects in one convex body, as if shrink-wrapped (Hull) |
+| `layerling_blend_objects` | lets the objects flow smoothly into each other, with a rounded fill between them (Blend) |
 | `layerling_make_adapter` | makes an adapter between two bodies: a new body from the end of the one to the end of the other, solid or with a passage (Adapter) |
 | `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall with a cutting edge and a rim round the mirrored outline (Cookie cutter) |
 | `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides or fold up and down (Flexi joints) |
+| `layerling_jigsaw_puzzle` | cuts a flat body of any outline into the pieces of a jigsaw puzzle, with its paint and raised parts, a tray and numbers on the back if wanted (Jigsaw puzzle) |
 | `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |
 | `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in (also in four parts, poured through the seam, with a wick hole), a silicone pour box, a silicone skin mold with its shell, a core mold for a vessel, two cases to pour a mold's halves in, a plaster slip cast mold in pieces with printed cases to pour them in, an open mold, or a stamp and die for sheet; it answers with what to mix (Mold & die) |
+| `layerling_bar_between_points` | makes a bar between two points, a cylinder with a diameter and a length by which it runs on past each point (Bar along a measurement) |
 | `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
-| `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
+| `layerling_loft_sketches` | joins 2 to 12 sketch bodies into a loft, straight from each outline to the next or smooth through all (Loft sketches) |
 | `layerling_separate_parts` | separates a shape into its loose parts, a sketch body into one body per outline |
 | `layerling_split_objects` | cuts solids or holes in two with a plane |
 | `layerling_list_edges` | lists the real CAD edges of an object |
 | `layerling_apply_edge_treatment` | chamfers or fillets chosen edges |
 | `layerling_change_edge_treatment` | gives a chamfer or fillet the body already has another size; the newer ones are laid again |
+| `layerling_add_moulding` | lays a cornice, skirting board or frame along chosen edges, as a body of its own |
 | `layerling_hollow_object` | hollows a body with an even wall |
-| `layerling_cut_out` | cuts one solid out of another so they fit: the part stays, a copy grown by the clearance is subtracted from the other body; with `keepBoth` the part is a cutting shape and the body is cut in two pieces in place |
-| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another; the punch stays and need not touch it |
+| `layerling_cut_out` | cuts one or more solids out of another so they fit: the parts stay (`partId` or `partIds`), copies grown by the clearance are subtracted from the other body; with `keepBoth` (for one part) the part is a cutting shape and the body is cut in two pieces in place; `removeLoose` also removes loose pieces left inside a hollow cutter |
+| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another or to `depth` mm; the punch stays and need not touch it; for straight-through cuts `removeLoose` removes loose cores left inside a hollow outline |
+| `layerling_break_bricks` | breaks a wall with loose bricks where another body covers it, down to a ruin |
 | `layerling_offset_object` | builds the clearance of a press fit: grows or shrinks a solid, or adds the grown copy as a hole, or moves only the sides |
 | `layerling_list_faces` | lists the faces of an exact body |
 | `layerling_delete_faces` | deletes faces and closes the gap |
@@ -152,16 +157,24 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_create_tool_insert` | makes a tray with pockets fitted to tools, like {{ui:shape.toolInsert}} in the shape library - from a photo of the tools on a sheet of paper (A4, Letter and other sizes, or the sheet's corners given) or from an SVG drawing, with the room round the tools, pocket depth, floor, grip recesses, and as a block for a box or drawer or as a Gridfinity bin |
 | `layerling_create_sbc_board` | places an SBC board true to size, like {{ui:shape.sbcBoard}} in the shape library - 27 boards including Raspberry Pi, Pico, Arduino, ESP32 and BIGTREETECH Pi, with their holes and connectors, the clearance round the edge connectors, the position and as a hole to cut a case |
 | `layerling_create_fan` | places a fan true to size, like {{ui:shape.fan}} in the shape library - 16 radial blowers and axial fans (such as the 5015 blower or 30 x 10 axial fan); its inlet, outlet and screw holes can reach out to cut through a wall |
+| `layerling_create_stepper_motor` | places a stepper motor true to size, like {{ui:shape.stepperMotor}} in the shape library - NEMA 17 with a body 20, 34, 40, 48 or 60 mm long; its pilot, screw holes and connector can reach out to cut through a wall |
+| `layerling_create_linear_rail` | places a linear rail true to size, like {{ui:shape.linearRail}} in the shape library - MGN9 or MGN12, 50 to 1500 mm long; as a hole it cuts its seat and its screw holes |
+| `layerling_create_linear_carriage` | places the carriage of such a rail - MGN9C, MGN9H, MGN12C or MGN12H; with `rail` it sits on that rail and slides along it |
 | `layerling_create_folding_handle` | places a folding carry handle, like {{ui:shape.foldingHandle}} in the shape library: printed in place with its lugs and pins, on a face or recessed in a tray of its own |
+| `layerling_create_french_cleat` | places a French cleat, like {{ui:shape.frenchCleat}} in the shape library: a rail for the wall, one for the object, or both, with a slope and countersunk screw holes |
 | `layerling_create_energy_chain` | places an energy chain, like {{ui:shape.energyChain}} in the shape library: its links in a spiral printed in one piece, 10 × 15 or 15 × 20, with end pieces and doors if wanted |
-| `layerling_reference_image` | adds a reference image from a picture, as {{ui:import.referenceImage}} does, or moves, turns, calibrates (two points of the picture and their real distance), fades or locks one - a guide that is never exported or printed; `trace` turns its dark or light part into a sketch body standing on it |
+| `layerling_reference_image` | adds a reference image from a picture, as {{ui:import.referenceImage}} does, or moves, turns, calibrates (two points of the picture and their real distance), fades or locks one - a guide that is never exported or printed; `trace` turns its dark or light part into a sketch body standing on it; `paint` paints it onto the bodies it lies over |
 | `layerling_measure_section` | measures on a cutting plane between two points that snap to the outline - wall thickness, gaps, fits |
 | `layerling_show_overhangs` | switches the overhang hatching on or off, sets the angle and reports for each body the area that would need supports |
 | `layerling_estimate_print` | estimates volume, weight and filament for the selection or the whole design: for a solid body, and as a rough guess with walls and infill like the export window |
-| `layerling_check_clearance` | checks before printing which parts overlap, touch or come closer than a minimum gap (Check clearance), the separate parts of one object too |
+| `layerling_check_clearance` | checks before printing which parts overlap, touch or come closer than a minimum gap (Check clearance), the separate parts of one object too, and how much room a closed lid has at the side |
+| `layerling_fit_piece` | cuts the place where two parts go into each other out of both, as two small pieces to print first (Make fit piece) |
 | `layerling_printer_play` | reads, sets or clears the printer's play ({{ui:workspace.printerPlay}} in the settings) and places the fit test that measures it |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | checks before printing what would go wrong: walls too thin for the nozzle, floating parts, small contact with the plate, overhangs and open meshes (Print check) |
 | `layerling_check_layers` | cuts the print into layers and lists what would go wrong layer by layer: overhangs, places without support, bridges, thin walls, small islands, a part in the plate (Print analysis) |
+| `layerling_final_check` | the last step before the AI calls a design finished: runs the three checks (clearance, print, layers) on every visible object, compares the sizes you asked for, and lists what is wrong, what you have to decide and what was not checked |
 | `layerling_split_bolt` | splits a screw or threaded rod lengthwise through its axis and lays both halves on their cut faces for printing, optionally with centring pins |
 | `layerling_add_reference_points` | marks reference points - on the centre, corners or edge middles of objects, or at exact positions - that shapes snap to |
 | `layerling_list_reference_points` | lists the reference points with their ids and positions |
@@ -175,19 +188,19 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_update_note` | changes a note or answers it; an answer closes the request |
 | `layerling_remove_notes` | deletes notes by id |
 | `layerling_inspect_errors` | shows the last message and the last error, plus the messages and errors of the session |
-| `layerling_wrap_around_cylinder` | wraps a body lying flat, an SVG or text for example, around a cylinder, outward or inward as an engraving |
+| `layerling_wrap_around_cylinder` | wraps a body lying flat, an SVG or text for example, around a cylinder, outward or inward as an engraving; with `ids` several bodies together around one axis |
 | `layerling_take_rotation_as_zero` | takes the current position of a turned mesh as zero: the body stays where it is, its angles are 0; a plain group is grouped again where it stands, its parts keep their measures; with `point` and `normal` of a flat face, aligns the frame to that face instead without moving the body (also at 0°) |
 | `layerling_texture_surface` | lays a surface texture onto a body: grooves, knurling, honeycomb or bumps, for grip or for looks, and changes or removes it later |
 | `layerling_simplify_mesh` | reduces the triangle count of an imported mesh, to a share in percent or to a number of triangles |
 | `layerling_make_exact` | turns an imported mesh into an exact CAD body: planes, cylinders, cones, spheres and tori become real faces, so edges round cleanly and STEP carries them |
 | `layerling_save_custom_shape` | keeps bodies as a custom shape, on the server or in the browser, to insert them into other designs |
-| `layerling_new_design_from_selection` | creates a new design holding only the selected bodies (or `ids`), leaving the open design unchanged |
+| `layerling_new_design_from_selection` | creates a new design holding only the selected bodies (or `ids`), keeping the current view; optional `remove: true` removes the copied bodies from the open design in one undo step after saving |
 | `layerling_list_custom_shapes` | lists the custom shapes on the server and in the browser |
 | `layerling_insert_custom_shape` | inserts a custom shape into the open design, at a spot x/z if you like |
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |
 | `layerling_show_workplane` | hides and shows the plate with its grid, for a picture of the underside for example (only the view) |
 | `layerling_focus_mode` | switches focus mode on and off: hides the title row and the footer for more room (only the editor's frame) |
-| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off |
+| `layerling_view_mode` | switches the preview (bars and panels away, workplane kept) or the presentation (the model alone, full screen) on and off; saves one turn as a video or an animated GIF; gives the presentation a background of its own; shows a text beside the model; pulls the parts apart in an exploded view |
 | `layerling_detail_level` | reads or sets the detail level of the editor or the sketch: how many aids are drawn round the model (only the view) |
 | `layerling_set_section_view` | cuts the view open along a plane to look inside (only the view, nothing is cut apart) |
 | `layerling_measurements` | shows or hides the measurements of the tape measure and lists them with their lengths, hides or shows the sizes around the selection like [[Q]], and types a length for one of them, which moves the body at its end like a click on its number |

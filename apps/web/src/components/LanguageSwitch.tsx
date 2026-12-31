@@ -26,14 +26,27 @@ export function LanguageSwitch() {
   const [chosen, setChosen] = useState<readonly string[] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLButtonElement>(null);
+  const chooseRef = useRef<HTMLButtonElement>(null);
+  const focusFooterRef = useRef<"done" | "choose" | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const shown = choice ?? language;
 
   useEffect(() => {
     if (isOpen) setChosen(visibleLanguages());
-    else setPicking(false);
+    else {
+      focusFooterRef.current = null;
+      setPicking(false);
+    }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !focusFooterRef.current) return;
+    const target = focusFooterRef.current;
+    focusFooterRef.current = null;
+    if (target === "done") doneRef.current?.focus({ preventScroll: true });
+    else chooseRef.current?.focus({ preventScroll: true });
+  }, [isOpen, picking]);
 
   const toggleLanguage = (option: string) => {
     const now: readonly string[] = chosen ? [...chosen, language] : LANGUAGES;
@@ -69,7 +82,12 @@ export function LanguageSwitch() {
   }, [isOpen]);
 
   return (
-    <div className="theme-switch language-switch" ref={containerRef} onKeyDown={(event) => { if (isOpen) moveMenuFocus(menuRef.current, event); }}>
+    <div className="theme-switch language-switch" ref={containerRef} onKeyDown={(event) => {
+      // An arrow that walks the list stays here, or the editor moved the selected body with it.
+      if (!isOpen || !moveMenuFocus(menuRef.current, event)) return;
+      event.stopPropagation();
+      event.nativeEvent.stopPropagation();
+    }}>
       <button
         ref={buttonRef}
         type="button"
@@ -106,6 +124,7 @@ export function LanguageSwitch() {
                   }
                   setChoice(option);
                   setIsOpen(false);
+                  buttonRef.current?.focus({ preventScroll: true });
                   void setLanguage(option).finally(() => setChoice((current) => (current === option ? null : current)));
                 }}
               >
@@ -122,12 +141,12 @@ export function LanguageSwitch() {
                     <span className="theme-item-label">{t("common.languageShowAll")}</span>
                   </button>
                 ) : null}
-                <button type="button" role="menuitem" className="theme-dropdown-item active" ref={doneRef} onClick={() => setPicking(false)}>
+                <button type="button" role="menuitem" className="theme-dropdown-item active" ref={doneRef} onClick={() => { focusFooterRef.current = "choose"; setPicking(false); }}>
                   <span className="theme-item-label">{t("common.languageDone")}</span>
                 </button>
               </>
             ) : (
-              <button type="button" role="menuitem" className="theme-dropdown-item" onClick={() => setPicking(true)}>
+              <button type="button" role="menuitem" className="theme-dropdown-item" ref={chooseRef} onClick={() => { focusFooterRef.current = "done"; setPicking(true); }}>
                 <ListChecks size={13} aria-hidden="true" />
                 <span className="theme-item-label">{t("common.languageChoose")}</span>
               </button>

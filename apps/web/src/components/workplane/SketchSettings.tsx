@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import type { AppThemePreference } from "@/lib/appTheme";
 import { readStartView, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { setDetail } from "@/lib/detailLevel";
+import { editorStageActive } from "@/lib/editorKeyTargets";
+import { escapeWasHandled } from "@/lib/escapeHandled";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import {
   EDITOR_VIEW_PREFERENCE_EVENT,
   MOVE_DIMENSIONS_ENABLED_STORAGE_KEY,
@@ -76,13 +79,16 @@ export function SketchSettings({ workspace, snap, themePreference, onThemePrefer
   }, []);
 
   // The sketch and the editor listen for keys on the window; while this is open, they must not draw or delete. On the
-  // document, so that it holds wherever the focus is, and after the window's own fields have had the key.
+  // document, so that it holds wherever the focus is, and after the window's own fields have had the key. Left open, it
+  // holds nothing on the start page in front of the editor.
   useEffect(() => {
     if (!open) return;
     const holdKeys = (event: KeyboardEvent) => {
+      if (!editorStageActive()) return;
+      if (isSaveShortcut(event)) return;
       event.stopPropagation();
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
       event.preventDefault();

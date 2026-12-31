@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">面向 3D 打印的简易 3D CAD</h3>
         <p align="right">
-          放一个形状、挖一个孔、倒个圆角，打印出来。在浏览器里完成，无需账号，也不需要 CAD 基础。
+          看得见的 CAD：无需任何基础，直接用实体搭建，结果依然精确。在浏览器里完成，无需账号。
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#layerling-mcp-skill"><img alt="可由 AI 驱动" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><strong>简体中文</strong> · <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <strong>简体中文</strong> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="浏览器中的 layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="用 layerling 制作的六样东西：Gridfinity 盒子、带盖的 Raspberry Pi 外壳、齿轮与螺丝和弹簧、积木与人偶、砖房、两个花瓶">
 </p>
 
-<p align="center"><em>浏览器中的 layerling</em></p>
+<p align="center"><em>这些全都是在 layerling 中制作的</em></p>
 
-<p align="center"><a href="https://layerling.com/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
+<p align="center"><a href="https://layerling.com/guide/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
 
 ## 适合谁用
 
-你有一台 3D 打印机。你想要的是一个能装上去的零件，而不是一份 CAD 职业。layerling 的用法和 Tinkercad 一样：把形状放到平台上，变成孔，分组，导出。而且在 Tinkercad 止步的地方它还能继续：圆角、螺纹、草图、抽壳、分割，以及一直到 STEP 文件的精确 CAD 几何体。
+你有一台 3D 打印机。你想要的是一个能装上去的零件，而不是一份 CAD 职业。即使你从没用过 CAD 软件，layerling 也很容易学会。你不必从平面图纸和一串约束开始：把实体放到平台上，拼在一起，挖出孔，看着零件在眼前成形。
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="四步从方块到盒子：方块、圆角、抽壳并分格、带文字的盖子">
+</p>
+
+你很少需要从零开始：螺纹、盖子、外壳零件、Gridfinity 盒子、积木等许多东西都已备好，只需设成你的尺寸。其他的一切，有草图、圆角和抽壳。几何体始终保持精确，并可导出为 STEP。它不是完整的 CAD 套件：没有参数化时间线，也没有装配体。正因如此，它才简单。
 
 免费，无需账号，无需安装：打开 **https://layerling.com/** 就能开始建模。你的设计留在自己的浏览器里——如果你自己运行副本，则留在你自己的服务器上。
 
+你也可以**自己运行它**：把它安装成应用（之后没有网络也能启动），或者在 Windows、NAS 或家用服务器上托管自己的副本——见[快速上手](#快速上手)。
+
 ## 它能做什么
 
-- **按你熟悉的方式搭建** – 把形状拖到平台上，变成孔，分组、对齐、吸附到其他零件，按住 Alt 拖动复制。需要时输入精确的尺寸和位置，可以在任意面上设置工作平面，也能把形状放到斜面上。对象很多时，可以用文件夹整理对象列表。
-- **处理边缘** – 对任意边倒角或圆角，也可以做凹圆角，之后还能修改或移除。几何体始终保持精确。
-- **绘制与造型** – 带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、转接件、布尔交集。
-- **严丝合缝的零件** – 螺纹（公制、UNC/UNF、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣式、锁扣式或带密封圈的盖子，原位打印铰链和拖链，齿轮（包括蜗杆和喉形蜗轮传动），GT2、V 型槽和绳轮（可选止推环或滚珠轴承座），以及打印前的间隙检查。
-- **现成的助手** – 一百多种形状和工具：Gridfinity 盒子和底板，Raspberry Pi 板和接口开孔，风扇、弹簧、花瓶，孔阵列和表面纹理，模具，饼干模具，柔性人偶，名牌。
+- **现成可用** – 一百多种形状和工具，都可以按你的尺寸来做：
+  - **收纳**：Gridfinity 盒子和底板，用于长孔洞洞板的挂钩、盒子和杯子，openGrid，法式挂条，根据照片制作的工具内衬。
+  - **外壳与电子**：Raspberry Pi 等各种开发板，USB、HDMI 和网络接口开孔，风扇，步进电机，螺丝柱，卡扣，盖子，孔阵列。
+  - **机械**：螺纹、螺钉和螺母，齿轮，带轮，轴承，弹簧，铰链，拖链，工字梁和带槽型材。
+  - **玩具与手工**：与你已有积木相配的积木和人偶，弹珠轨道，柔性人偶，饼干模具和浇铸模具。
+  - **模型制作**：门、窗、屋顶、楼梯和砖墙。
+  - **装饰与标牌**：花瓶、灯罩、相框、宝石、表面纹理、名牌、二维码、盲文。
+- **从简单的形状开始** – 把形状拖到平台上，变成孔，分组、对齐、吸附到其他零件，按住 Alt 拖动复制。需要时输入精确的尺寸和位置，可以在任意面上设置工作平面，也能把形状放到斜面上。对象很多时，可以用文件夹整理对象列表。
+- **处理边缘** – 对任意边倒角或圆角，也可以做凹圆角、两面不同尺寸的圆角，或沿边添加装饰线条，之后还能修改或移除。几何体始终保持精确。
+- **绘制与造型** – 带有精确长度和角度的草图，可拉伸、旋转、扫掠或放样成实体；照片可以描成线条。把实体抽壳成均匀的壁厚，在平面处分割或拉长，还有偏移、冲孔、凸包、融合、转接件、布尔交集。
+- **严丝合缝的零件** – 螺纹（公制、UNC/UNF/UNEF/8-UN、G 和 NPT）、螺钉、螺母和螺纹孔，用于热熔嵌件和磁铁的孔，卡扣式、锁扣式或带密封圈的盖子，原位打印铰链和拖链，齿轮（包括蜗杆和喉形蜗轮传动），GT2/HTD/T5/AT5、V 型槽和绳轮（可选止推环或滚珠轴承座），以及打印前的间隙检查。
 - **把打印做好** – 230 多种打印机的打印板，一个设计可用多块打印板，悬垂会被标出，打印检查能发现薄壁和悬空零件，支撑肋，以及用于多色打印的上色。
-- **导入与导出** – 导入 STL、OBJ、3MF、STEP、SVG 和 DXF，并把下载的网格转成精确实体。导出带颜色的 STL、3MF 和 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 图纸。
-- **按你的方式工作** – 27 种语言，毫米或英寸，鼠标按键与切片软件一致，3D 鼠标，平板和手写笔，命令搜索（Ctrl+K），自定义按键和功能区，以及适合课堂的简易模式。
+- **导入与导出** – 导入 STL、OBJ、3MF、STEP、SVG 和 DXF，并把下载的网格转成精确实体。导出带颜色的 STL、3MF 和 OBJ，以及 STEP、SVG、DXF 和 1:1 的 PDF 图纸。还可以把模型旋转一圈保存为视频或 GIF 动图，方便展示。
+- **按你的方式工作** – 28 种语言，毫米或英寸，鼠标按键与切片软件一致，3D 鼠标，平板和手写笔，命令搜索（Ctrl+K），自定义按键和功能区，以及适合课堂的简易模式。
 
-**[layerling 的全部功能](https://layerling.com/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
+**[layerling 的全部功能](https://layerling.com/guide/zh-cn/features.html)** – 完整的列表和每一个选项，都在用户指南里。
 
 > **AI 可以和你一起建模。** layerling 自带 MCP 服务器。Claude、Codex、Antigravity 之类的 AI 客户端能看到打开的
 > 编辑器并在其中操作，你看着它完成：添加形状、修改尺寸、倒圆角、读回场景。它在你自己运行的副本上使用；
@@ -59,8 +73,6 @@
 ### 从 Tinkercad 过来？
 
 你会认出所有东西：平台、实体与孔、分组与取消分组、捆绑（Ctrl+B）、按住 Alt 拖动复制、像 Cruise 那样把形状放到面上——在设置里点一下，工作区看起来也和 Tinkercad 一样。layerling 新增的功能列在上面。
-
-它不是完整的 CAD 套件：没有参数化时间线，也没有装配体。不过你可以**自己运行它**：把它安装成应用（之后没有网络也能启动），或者在 Windows、NAS 或家用服务器上托管自己的副本——见[快速上手](#快速上手)。
 
 ### 视频
 
@@ -73,8 +85,8 @@
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology（英语）。一个关于 layerling 的播放列表，目前包含“I'm 100% In on Layerling - The Next Big Free CAD”和“Layerling Features That Blow Tinkercad Out Of The Water”。
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing（英语）。一位 Tinkercad 用户试用 layerling，并对两者进行比较。
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat（英语）。一个关于 layerling 的播放列表，目前包含“The EASIEST Way to Design Hinges in Layerling”和“The EASIEST Way to 3D Model Threads!”。
-- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（德语）。一个德语播放列表，适合入门和练习：基础操作与抽壳，以及分步讲解的项目，例如带盖、铰链和卡扣的盒子、带螺旋盖的瓶子、钥匙扣、国际象棋棋子和饼干模具。
-- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（葡萄牙语）。一个葡萄牙语入门播放列表，目前有五个视频：3D 建模的第一步、在浏览器中认识 layerling、制作花瓶、空心壁、盖子和倒角，以及组合与孔阵列。
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE（德语）。一个德语播放列表，适合入门和练习：基础操作与抽壳，以及分步讲解的项目，例如带盖、铰链和卡扣的盒子、带旋盖的瓶子、钥匙扣、国际象棋棋子和饼干模具。
+- [Começando no Layerling](https://www.youtube.com/playlist?list=PLb1yAFnn3_K0) – Oficina 3D Maker（葡萄牙语）。一个葡萄牙语入门播放列表，目前有五个视频：3D 建模的第一步、在浏览器中认识 layerling、制作花瓶、空心壁、盖子和倒角，以及分组与孔阵列。
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker（西班牙语）。一个西班牙语播放列表，从初次接触 layerling 到完整项目：它与 Tinkercad 有何不同、逐项对比，以及如何在两者之间迁移项目。
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900（西班牙语）。一个 layerling 项目播放列表，目前包括把 layerling 介绍为比 Tinkercad 更完整的免费工具、桌面配件（三个模型）、手机壳，以及螺杆、螺母和螺钉。
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc（荷兰语）。一个关于 layerling 的播放列表，目前包含面向 Tinkercad 用户的初探（“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”）和草图教程：描摹照片、旋转和沿路径扫掠（“Schetsen Uitgelegd”）。
@@ -121,8 +133,8 @@ irm https://raw.githubusercontent.com/henmedia/layerling/main/scripts/windows-qu
 更想手动操作？打开 PowerShell 并运行：
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 然后自己打开 `http://127.0.0.1:3000/`。无论哪种方式，在该窗口按 `Ctrl+C` 都能停止。
@@ -171,7 +183,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` 会显示容器实际运行的版本。如果你为服务器存储挂载了文件夹，请再加上同样的 `-v` 选项。
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` 会显示容器实际运行的版本。如果你为服务器存储挂载了文件夹，请再加上同样的 `-v` 选项。
 
 想自己构建镜像，可以使用仓库里的 [`Dockerfile`](docker/Dockerfile) 和 [`compose.yml`](docker/compose.yml)：
 
@@ -202,10 +214,10 @@ docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/
 
 该镜像在生产模式下运行 `node apps/web/server.js`，所以除非你打开它，MCP 桥接在那里是关闭的（见[让 AI 客户端访问 NAS 或服务器上的副本](#让-ai-客户端访问-nas-或服务器上的副本)）。要提供共享项目文件夹，请绑定一个可写目录，
 并在 `compose.yml` 中把 `LAYERLING_SHARED_PROJECTS_DIR` 设为它在容器内的挂载路径，例如 `./shared-projects:/shared-projects`
-搭配 `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"`（见[网络上的共享设计](#网络上的共享设计)）。容器以编号 999
-的用户运行，所以必须允许该用户写入这个文件夹：`sudo chown 999:999 ./shared-projects`，或者给服务加上
+搭配 `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"`（`docker/compose.yml` 中的相对路径相对于 `compose.yml` 解析，因此在仓库目录中 `./shared-projects` 指的是 `docker/shared-projects`；见[网络上的共享设计](#网络上的共享设计)）。容器以编号 999
+的用户运行，所以必须允许该用户写入这个文件夹：`sudo chown 999:999 docker/shared-projects`，或者给服务加上
 `user: "1000:1000"`（换成你自己的用户和组编号，`id -u` 和 `id -g` 可查看），让容器以你的身份运行。不加的话，
-文件夹会显示在起始页上，但什么都存不进去。修改后运行 `docker compose up -d`：`docker compose restart` 会保留旧设置。
+文件夹会显示在起始页上，但什么都存不进去。修改后运行 `docker compose -f docker/compose.yml up -d`：`docker compose -f docker/compose.yml restart` 会保留旧设置。
 `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` 会显示正在使用的值。
 
 如果要把所有设计都放在这个文件夹里、一个也不留在浏览器中，有一份完整的英文和德文指南，附带自己的 compose 文件和一个更新脚本：它会检查配置、备份文件夹，并回滚失败的更新：[docs/docker](docs/docker/README.md)，作者 Jürgen Keller。设置 `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"` 后，所有新建设计的操作都会进入服务器文件夹：磁贴、打开或导入文件、恢复备份（连同其文件夹）、复制以及从历史中取出的状态；起始页上的“新建文件夹”会建立服务器文件夹。
@@ -261,7 +273,7 @@ LAYERLING_EDITOR_PROFILE="$(cat docs/examples/editor-profile.json)" npm run dev
 
 - `version` 必须为 `1`。可选的 `base` 设为 `simple` 或 `full` 时，会为此页面选择该布局，优先于浏览器中的选择和 Node 服务器的默认值。省略它则保留普通的模式切换。
 - 设置 `enlargeInSimpleMode: false`，工具栏、形状菜单和控件的大小就与完整模式相同。浏览器中选择的工具栏大小仍然有效。
-- 在 `tools` 下，`visible: true` 或 `false` 会覆盖 3D 功能区中剪贴板、历史、组合、修改和排列各部分工具的布局，`import` 也一样。请使用工具的 ID（普通功能区按钮上的 `data-layerling-tool` 属性）。功能区设置仍然可以隐藏或重新排列当前配置文件中可用的工具。可见的工具仍然需要通常的选择。未知条目不起作用。
+- 在 `tools` 下，`visible: true` 或 `false` 会覆盖 3D 功能区中剪贴板、历史、组合、修改、排列和打印各部分工具的布局，`import` 也一样。请使用工具的 ID（普通功能区按钮上的 `data-layerling-tool` 属性）。功能区设置仍然可以隐藏或重新排列当前配置文件中可用的工具。可见的工具仍然需要通常的选择。未知条目不起作用。
 - 在 `tools.fillet.options` 下，`amount.default` 是以毫米为单位的半径。有效的已记住半径优先；两者都不适合实体时，使用工具自己的起始值。`onlyVisibleEdges` 接受 `visible`、布尔值 `default` 和 `locked`。锁定需要一个默认值，并优先于已记住的值。
 - 配置文件影响功能区及相关的对话框选项。右键菜单、键盘快捷键、形状和相机保持正常行为。访问项目请使用宿主的授权机制。
 
@@ -284,7 +296,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 起始页随后会用两个标签页显示设计：**服务器**对应共享文件夹，**浏览器**对应此浏览器的设计。打开“服务器”标签页时，**新建 3D 设计**会在当前所在的服务器文件夹中开始一个新设计，**新建文件夹**会创建子文件夹，标签页下方的路径会显示你当前的位置并可返回上层。把设计拖到文件夹或路径的某一级上——或者使用其菜单里的**移动到……**——就能移动设计。要把浏览器中的设计放到服务器上，可以把它的卡片拖到“服务器”标签页上，或者使用其菜单里的**放到服务器上**；文件夹也以同样方式连同其中全部内容一起移过去，并在服务器上保持为文件夹。移回的方法是在服务器设计的菜单里选择**放回此浏览器**，或把它的卡片拖到“浏览器”标签页上：设计随后只保存在此浏览器中，并从服务器文件夹移除，其他人也看不到了。
 
-起始页上的两个按钮省去了逐个移动设计的麻烦：**全部放到服务器**会一次把此浏览器的所有设计连同原来的文件夹移入服务器文件夹，而 **在服务器上新建设计** 勾选项会让每个新设计都从服务器文件夹开始，因此从第一次修改起就保存在那里。名称在服务器上已被占用的设计会留在浏览器里。
+起始页上的两个按钮省去了逐个移动设计的麻烦：**全部放到服务器**会一次把此浏览器的所有设计连同原来的文件夹移入服务器文件夹，而 **在服务器上新建设计** 勾选项会让每个新设计都从服务器文件夹开始，因此从第一次修改起就保存在那里。使用**全部放到服务器**时，名称在服务器上已被占用的设计会留在浏览器里；新设计则会得到一个尚未被占用的名称。
 
 顶部的搜索框会搜索整个服务器文件夹，而不只是你当前所在的文件夹。每个结果都会说明它在哪个文件夹里，
 而那个文件夹本身就是一个按钮：点一下就能过去，搜索会被清空。文件夹也能按名称找到。搜索期间，
@@ -310,6 +322,8 @@ layerling 会拒绝覆盖，并让你重新加载或以其他名称保存。这�
 
 在带身份验证的反向代理（如 Authelia、oauth2-proxy、Cloudflare Access 或 HTTP Basic Auth）后面，把 `LAYERLING_USER_HEADER` 设为代理传递的请求头（例如 `LAYERLING_USER_HEADER=X-Forwarded-Email`，或在 Apache 中用 `SetEnv LAYERLING_USER_HEADER Remote-User`），即可将每位用户的设计隔离到 `.users/<user>/` 中。只有在只能通过该代理访问 layerling、无人能直接向服务器发送任意请求头时，这样做才是安全的。
 
+普通的登录名（`a-z`、`0-9`、`_.-`，最多 80 个字符）和普通电子邮件地址（`<local>@<domain>`，保存为 `<local>_at_<domain>`）会保持原有文件夹名不变。包含其他字符（例如变音字母、非拉丁文字、`+` 或末尾句点）的名称、Windows 设备名以及超过 80 个字符的名称会使用 `<readable>~<checksum>`（若没有剩余 ASCII 字符则使用 `user~<checksum>`），避免不同名称落入同一文件夹；`LAYERLING_TEACHERS` 也会按完整登录名比对。更新后，原有旧短名称文件夹绝不会被自动移动或删除；此类用户首次登录时，服务器会创建新文件夹并在日志中输出一行提示，同时写明 `.users/<old>` 和 `.users/<new>`。请先确认旧文件夹属于哪位用户，再删除空的 `.users/<new>` 并将 `.users/<old>` 重命名为 `.users/<new>`（或将其中文件移入 `.users/<new>`）。
+
 #### 不用 Node：`store` 文件夹
 
 以静态导出方式提供（Web 服务器上的纯文件）的安装无法自行写入任何东西。针对这种情况，导出中附带了 `store.php`。
@@ -334,7 +348,7 @@ PHP 默认会限制上传大小（`upload_max_filesize` 和 `post_max_size`，�
 
 ### 学校与课堂
 
-面向课堂、工作坊和创客空间，上述选项可以组合成一套完整的自托管教学环境（另见用户指南中的[在学校和课堂中使用 layerling](https://layerling.com/zh-cn/offline-and-install.html#using-layerling-in-schools-and-classes)）：
+面向课堂、工作坊和创客空间，上述选项可以组合成一套完整的自托管教学环境（另见用户指南中的[在学校和课堂中使用 layerling](https://layerling.com/guide/zh-cn/offline-and-install.html#using-layerling-in-schools-and-classes)）：
 
 - **精简界面与 Tinkercad 风格视图：** 设置 `LAYERLING_SIMPLE_MODE=always`（或打开 `?mode=simple`）可获得按钮更大且无外部链接的精简工具栏，也可使用 `LAYERLING_EDITOR_PROFILE`（[编辑器配置文件](#编辑器配置文件)）按班级挑选功能区工具和默认值。在设置中，**经典外观** 提供与 Tinkercad 相同的网格、边线和顶部光照，**先选中再移动** 可防止误拖动。
 - **集中存储代替本地浏览器数据：** 挂载 `LAYERLING_SHARED_PROJECTS_DIR` 并设置 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)），让每个设计都作为 `.lyl` 文件保存在校园服务器或云服务器上，而不是留在机房单台电脑的浏览器里。
@@ -503,7 +517,7 @@ Grok Build 是 xAI 的命令行工具（`grok`），它也会读取项目里的 
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -579,6 +593,6 @@ layerling 是 SketchForge-3D 的修改版本，按 **GNU Affero 通用公共许�
 （`AGPL-3.0-only`）授权——与原项目相同。见 [LICENSE](LICENSE)。
 
 如果你修改了 layerling 并让其他人通过网络使用修改后的版本，许可证第 13 条要求你向他们提供相应的源代码。
-起始页正好为此提供了一个 **源代码** 链接：在构建时把 `NEXT_PUBLIC_SOURCE_CODE_URL` 设为你的构建所用源代码的公开 URL。
+起始页正好为此提供了一个 **GitHub** 链接：在构建时把 `NEXT_PUBLIC_SOURCE_CODE_URL` 设为你的构建所用源代码的公开 URL。
 
 二级英语盲文（UEB）转换使用 [liblouis](https://github.com/liblouis/liblouis) 3.40.0（未经修改地编译为 WebAssembly，位于 `apps/web/public/liblouis/`），采用 **GNU Lesser General Public License v2.1 or later**（`LGPL-2.1-or-later`；见 `apps/web/public/liblouis/COPYING.LESSER`）授权。

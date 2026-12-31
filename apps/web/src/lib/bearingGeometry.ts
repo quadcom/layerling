@@ -57,6 +57,8 @@ export const DEFAULT_BEARING_WIDTH = 7;
 export const DEFAULT_BEARING_CLEARANCE = 0.4;
 export const DEFAULT_BEARING_RIDGE_DEPTH = 1.2;
 export const DEFAULT_BEARING_SEGMENTS = 64;
+/** The most sides a new bearing's rings are drawn with; the largest one with the least play takes 316. */
+export const MAX_BEARING_SEGMENTS = 320;
 
 /** Minimum radial wall thickness kept on both the inner and outer rings, in mm. */
 export const MIN_BEARING_WALL = 0.8;
@@ -80,7 +82,7 @@ export const BEARING_PRESETS: readonly BearingPreset[] = [
 
 export type BearingInput = Partial<Pick<
   WorkplaneShape,
-  "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth" | "width" | "depth" | "height"
+  "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth" | "bearingV2" | "width" | "depth" | "height"
 >>;
 
 export type BearingMeasures = {
@@ -257,6 +259,33 @@ export function bearingSizedPatch(shape: WorkplaneShape, patch: Partial<Workplan
 }
 
 /**
+ * Scales `bearingOuterDiameter` and `bearingWidth` together when one of them changes with
+ * "Keep proportions" on (stopping where either reaches its own min/max limit so the ratio holds).
+ */
+export function bearingProportionPatch(
+  input: BearingInput,
+  patch: Partial<WorkplaneShape>,
+): Partial<WorkplaneShape> {
+  const changed = (["bearingOuterDiameter", "bearingWidth"] as const).filter(
+    (key) => typeof patch[key] === "number" && Number.isFinite(patch[key]),
+  );
+  if (changed.length !== 1) return patch;
+  const now = bearingMeasures(input);
+  const asked = changed[0] === "bearingOuterDiameter"
+    ? (patch.bearingOuterDiameter as number) / now.outerDiameter
+    : (patch.bearingWidth as number) / now.width;
+  if (!Number.isFinite(asked) || asked <= 0) return patch;
+  const minFactor = Math.min(1, Math.max(MIN_BEARING_OUTER_DIAMETER / now.outerDiameter, MIN_BEARING_WIDTH / now.width));
+  const maxFactor = Math.max(1, Math.min(MAX_BEARING_OUTER_DIAMETER / now.outerDiameter, MAX_BEARING_WIDTH / now.width));
+  const factor = clamp(asked, minFactor, maxFactor);
+  return {
+    ...patch,
+    bearingOuterDiameter: clamp(Math.round(now.outerDiameter * factor * 1e6) / 1e6, MIN_BEARING_OUTER_DIAMETER, MAX_BEARING_OUTER_DIAMETER),
+    bearingWidth: clamp(Math.round(now.width * factor * 1e6) / 1e6, MIN_BEARING_WIDTH, MAX_BEARING_WIDTH),
+  };
+}
+
+/**
  * 2D half-section profiles in the (r, y) plane for both rings, ordered counter-clockwise so that
  * revolving them around +Y yields outward-facing normals. Shared by both the display/boolean mesh
  * and the exact OCCT CAD revolution solid.
@@ -324,10 +353,25 @@ export function bearingExactVolumes(measures: BearingMeasures) {
 }
 
 /**
+ * How many sides the rings are drawn with. The outer ring's groove is a polygon whose sides reach in towards the inner
+ * ring by `r * (1 - cos(pi / sides))`: with 64 sides a wide bearing with little play lost most of it and, from about
+ * 190 mm at 0.1 mm, was welded. A new bearing (`bearingV2`) takes as many sides as keep that under 15 % of the play and
+ * under 0.015 mm; one saved before keeps its 64.
+ */
+export function bearingSegments(input: BearingInput = {}): number {
+  if (input.bearingV2 !== true) return DEFAULT_BEARING_SEGMENTS;
+  const { clearance, rOuterGroove } = bearingMeasures(input);
+  const loss = Math.min(0.015, clearance * 0.15);
+  const needed = Math.PI / Math.acos(1 - loss / rOuterGroove);
+  // A multiple of four, so the box stays the outer diameter both ways.
+  return clamp(4 * Math.ceil(needed / 4), DEFAULT_BEARING_SEGMENTS, MAX_BEARING_SEGMENTS);
+}
+
+/**
  * Build the watertight, two-part BufferGeometry of the bearing (inner ring + outer ring as separate
  * closed shells with no shared vertices) standing from y = 0 to y = width, centred on x and z.
  */
-export function createBearingGeometry(input: BearingInput = {}, segments = DEFAULT_BEARING_SEGMENTS): THREE.BufferGeometry {
+export function createBearingGeometry(input: BearingInput = {}, segments = bearingSegments(input)): THREE.BufferGeometry {
   const measures = bearingMeasures(input);
   const { inner, outer } = bearingRingProfiles(measures);
   const count = Math.max(16, Math.round(segments));

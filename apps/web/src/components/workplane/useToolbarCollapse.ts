@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { groupsToCollapse } from "@/lib/toolbarCollapse";
 import { subscribeToToolbarSize } from "@/lib/toolbarSize";
+import { editorStageActive } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 
 /** How long the pointer rests on a folded group before it opens, and how long it may be away before it closes, in ms. */
@@ -18,18 +19,37 @@ const SLACK = 6;
  */
 export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, enabled: boolean) {
   const signatureRef = useRef("");
+  const widthRef = useRef<number | null>(null);
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
 
   // After every render: fit again when anything that changes the widths changed - the window, the tools, the language.
+  // Width changes are driven by ResizeObserver below once measured, so ordinary editor updates (selection, typing,
+  // colour change, hiding) do not read clientWidth and force a synchronous full-document reflow on every commit.
   useLayoutEffect(() => {
     const content = contentRef.current;
     if (!content) return;
     const root = document.documentElement;
     // The folding chosen for each group (#1551) counts too: it changes in the settings while the bar stays as wide.
-    const folds = [...content.querySelectorAll<HTMLElement>(".toolbar-section[data-group]")].map((section) => `${section.dataset.group}:${section.dataset.collapse ?? ""}:${section.dataset.fold ?? ""}`).join(",");
-    const signature = [enabled, content.clientWidth, content.querySelectorAll("button").length, root.lang, root.dataset.toolbarSize ?? "", folds].join("|");
-    if (signature === signatureRef.current) return;
+    const sections = content.getElementsByClassName("toolbar-section");
+    let folds = "";
+    for (let i = 0; i < sections.length; i += 1) {
+      const section = sections[i] as HTMLElement;
+      const group = section.dataset.group;
+      if (group === undefined) continue;
+      if (folds) folds += ",";
+      folds += `${group}:${section.dataset.collapse ?? ""}:${section.dataset.fold ?? ""}`;
+    }
+    const buttonCount = content.getElementsByTagName("button").length;
+    const observeWidth = typeof ResizeObserver !== "undefined";
+    const nonLayoutSignature = `${enabled}|${buttonCount}|${root.lang}|${root.dataset.toolbarSize ?? ""}|${folds}`;
+    if (observeWidth && widthRef.current !== null && widthRef.current > 0 && nonLayoutSignature === signatureRef.current) {
+      return;
+    }
+    const currentWidth = content.clientWidth;
+    const signature = observeWidth ? nonLayoutSignature : `${nonLayoutSignature}|${currentWidth}`;
+    if (signature === signatureRef.current && widthRef.current === currentWidth) return;
+    widthRef.current = currentWidth;
     signatureRef.current = signature;
     fitToolbar(content, enabled);
   });
@@ -37,15 +57,20 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
   useEffect(() => {
     const content = contentRef.current;
     if (!content) return;
-    let width = content.clientWidth;
+    let width = widthRef.current ?? content.clientWidth;
+    widthRef.current = width;
     const refit = () => {
+      width = content.clientWidth;
+      widthRef.current = width;
       signatureRef.current = "";
       fitToolbar(content, enabledRef.current);
     };
     // Only a new width counts: folding changes the bar's height, and that must not start it over.
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
-      if (content.clientWidth === width) return;
-      width = content.clientWidth;
+      const nextWidth = content.clientWidth;
+      if (nextWidth === width) return;
+      width = nextWidth;
+      widthRef.current = nextWidth;
       refit();
     });
     observer?.observe(content);
@@ -131,7 +156,7 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
     // with no group open it goes on to the editor. On document, so it runs before the editor's listener on window.
     const onKey = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event) || !editorStageActive()) return;
       if (!content.querySelector(".toolbar-section[data-open]")) return;
       closeAll();
       markEscapeHandled(event);

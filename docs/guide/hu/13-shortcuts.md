@@ -39,11 +39,14 @@ A parancskereső bármelyik parancsát saját billentyűre teheted: egy eszközt
 Az a billentyű, amelyet a szerkesztő már használ, amelyet a böngésző magának tart (például [[Ctrl]]+[[W]]), vagy amely már a saját billentyűid egyike, nem fogadható el, és az ablak megmondja, mire szolgál. A listában egy billentyűre kattintva megváltoztathatod, a mellette lévő X-szel eltávolíthatod, a {{ui:customKeys.removeAll}} gombbal pedig elölről kezdheted.
 
 - A billentyű pontosan úgy indítja a parancsot, mint a parancskereső. Ha most nem indulhat el, többnyire azért, mert semmi sincs kijelölve, az állapotsor megmondja.
+- Tekerőgombos vezérlőpulthoz vagy makróbillentyűkhöz kis lépések is vannak parancsként: írd be, hogy „forgatás”, „mozgatás” vagy „nézet”. A kijelölést az X, Y vagy Z tengely körül 1°-kal vagy 45°-kal forgatják a jelenlegi helyzetéből, egy rácslépéssel mozgatják egy tengely mentén, vagy a nézetet forgatják és tolják el, miközben a kijelölés megmarad. Egy lenyomás egy lépés.
 - A saját billentyűid a parancskeresőben a parancsuk mellett és a kinyomtatott listán is megjelennek.
 - Ebben a böngészőben maradnak, mint a téma. Egy vázlateszköz billentyűje vázlat módban működik, a 3D-szerkesztőé azon kívül.
 - Amíg egy mezőbe gépelsz, a saját billentyűid is félreállnak, mint a többi.
 
 ## Interaktív súgó
+
+= Kattints bármelyik gombra, mezőre vagy fogantyúra a rövid magyarázatért és a kézikönyv megfelelő szakaszának megnyitásához ([[Shift]]+[[F1]]).
 
 Nem találod, hol olvashatsz egy gombról vagy mezőről? Hadd vigyen oda a program. Kattints a kérdőjelre a {{ui:editor.group.help}} területen, vagy nyomd meg a [[Shift]]+[[F1]] billentyűket. A mutató kérdőjellé változik, és ami alatta van, körvonalat kap.
 
@@ -52,6 +55,7 @@ Nem találod, hol olvashatsz egy gombról vagy mezőről? Hadd vigyen oda a prog
 - A {{ui:interactiveHelp.open}} új lapon nyitja meg az útmutatót annál a résznél. Ott a rész színes körvonalat kap a címétől a végéig, így látod, hol kezdődik és hol ér véget.
 - Ha az útmutató semmit sem mond az elemről, az ablak jelzi, és felajánlja a {{ui:interactiveHelp.search}} lehetőséget.
 - Az [[Esc]] vagy ismét a kérdőjel kilép a módból. Érintőképernyőn nincs rámutatás: egy elemre koppintva azonnal megnyílik az ablak.
+- A {{ui:whatsNew.footerLink}} ablak a mód közben is a szokásos módon használható: görgetheted, megnyithatod a hivatkozásait, és bezárhatod. Az [[Esc]] először ezt az ablakot zárja be, és csak utána lép ki a módból.
 
 Az ablak a címsoránál fogva mozgatható, mint a többi ablak. A program az elem neve alapján találja meg a részt – egy gomb felirata, egy mező neve alapján –, mert ez az útmutató minden gombot úgy ír, ahogy a programban hívják. Ugyanabban a keresőben keresi, mint az útmutató minden oldalának tetején lévő mező, az általad használt nyelven, és teljesen a böngésződben fut.
 

@@ -1,10 +1,11 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedShape } from "@/lib/editorBooleans";
 import { FOLDING_HANDLE_DEFAULTS, foldingHandlePlan, normalizeFoldingHandleSettings, type FoldingHandlePart, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
+import { hasToolName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { canonicalizeShape, mirrorSign, withHoleMode } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -52,10 +53,8 @@ export function foldingHandleOf(shape: WorkplaneShape | null | undefined): Foldi
   return shape?.foldingHandle ? normalizeFoldingHandleSettings(shape.foldingHandle) : null;
 }
 
-/** The name a folding handle gets, in the person's language. */
-export function foldingHandleName() {
-  return t("shape.foldingHandle");
-}
+/** The name a folding handle is stored under; shown in the person's language (shapeCatalog.ts, displayShapeName). */
+const FOLDING_HANDLE_NAME = "Folding handle";
 
 /**
  * A folding handle as a new shape, standing on the plate's middle (Discussion #1897): a group of its handle, lugs and
@@ -66,7 +65,7 @@ export function foldingHandleShape(input: FoldingHandleSettings): WorkplaneShape
   const settings = normalizeFoldingHandleSettings(input) ?? FOLDING_HANDLE_DEFAULTS;
   const group = groupedShape(foldingHandleParts(settings).map(({ shape }) => shape));
   if (!group) throw new Error(t("foldingHandle.failed"));
-  return canonicalizeShape({ ...group, id: createLocalId("folding-handle"), name: foldingHandleName(), color: FOLDING_HANDLE_COLOR, groupOperation: "group", foldingHandle: settings, elevation: 0 });
+  return canonicalizeShape({ ...group, id: createLocalId("folding-handle"), name: FOLDING_HANDLE_NAME, color: FOLDING_HANDLE_COLOR, groupOperation: "group", foldingHandle: settings, elevation: 0 });
 }
 
 /**
@@ -77,7 +76,7 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
   const built = foldingHandleShape(settings);
   const previous = foldingHandleOf(old);
   const next = normalizeFoldingHandleSettings(settings) ?? FOLDING_HANDLE_DEFAULTS;
-  const ownName = old.name !== foldingHandleName();
+  const ownName = !hasToolName(old, FOLDING_HANDLE_NAME, t("shape.foldingHandle"));
   let place = { x: old.x, z: old.z, elevation: old.elevation ?? 0 };
   if (previous) {
     // The axis's place in each group, from the group's middle: the bottom stays on what the handle stands on.
@@ -100,12 +99,12 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
     const middleHeight = (old.elevation ?? 0) + foldingHandlePlan(previous).top / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - foldingHandlePlan(next).top / 2 };
   }
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
     color: old.color,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,
@@ -119,5 +118,6 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
-import type { ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole } from "@/types/layerling";
+import type { MeasurementAccuracy, ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { numberLocale, t, translate, type Language } from "@/lib/i18n";
+import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsInchFractions } from "@/lib/measurementUnits";
 import { isThreadProfile } from "@/lib/threadProfiles";
+import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import { cornersWithin } from "@/lib/roundness";
-import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
 import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER } from "@/lib/threadDiameterLimits";
 
@@ -197,7 +199,7 @@ const INCH_ROWS: readonly InchSizeRow[] = [
   { label: "1\"", diameter: 1, coarse: 8, fine: 12, headDiameter: 1.5, headHeight: 1, socket: 0.75, acrossFlats: 1.5, nutHeight: 0.859, countersunkDiameter: 1.5 },
 ];
 
-function inchSpec(row: InchSizeRow, threadsPerInch: number, series: "UNC" | "UNF"): ThreadSizeSpec {
+function inchSpec(row: InchSizeRow, threadsPerInch: number, series: "UNC" | "UNF" | "UNEF"): ThreadSizeSpec {
   const inches = (value: number) => value * MILLIMETRES_PER_INCH;
   return {
     id: `${row.label}-${threadsPerInch} ${series}`,
@@ -216,6 +218,78 @@ function inchSpec(row: InchSizeRow, threadsPerInch: number, series: "UNC" | "UNF
 
 const INCH_COARSE_SIZES: readonly ThreadSizeSpec[] = INCH_ROWS.map((row) => inchSpec(row, row.coarse, "UNC"));
 const INCH_FINE_SIZES: readonly ThreadSizeSpec[] = INCH_ROWS.map((row) => inchSpec(row, row.fine, "UNF"));
+
+/** ASME B1.1-2003 Table 8: the graded extra-fine series, not the constant-pitch UN series.
+ *  B1.1 specifies the thread, not the fastener head; reuse the known inch head sizes
+ *  and the existing proportional defaults where there is no matching inch row.
+ */
+const INCH_EXTRA_FINE_ROWS: ReadonlyArray<{ label: string; diameter: number; threadsPerInch: number }> = [
+  { label: "#12", diameter: 0.216, threadsPerInch: 32 },
+  { label: "1/4\"", diameter: 0.25, threadsPerInch: 32 },
+  { label: "5/16\"", diameter: 0.3125, threadsPerInch: 32 },
+  { label: "3/8\"", diameter: 0.375, threadsPerInch: 32 },
+  { label: "7/16\"", diameter: 0.4375, threadsPerInch: 28 },
+  { label: "1/2\"", diameter: 0.5, threadsPerInch: 28 },
+  { label: "9/16\"", diameter: 0.5625, threadsPerInch: 24 },
+  { label: "5/8\"", diameter: 0.625, threadsPerInch: 24 },
+  { label: "11/16\"", diameter: 0.6875, threadsPerInch: 24 },
+  { label: "3/4\"", diameter: 0.75, threadsPerInch: 20 },
+  { label: "13/16\"", diameter: 0.8125, threadsPerInch: 20 },
+  { label: "7/8\"", diameter: 0.875, threadsPerInch: 20 },
+  { label: "15/16\"", diameter: 0.9375, threadsPerInch: 20 },
+  { label: "1\"", diameter: 1, threadsPerInch: 20 },
+  { label: "1 1/16\"", diameter: 1.0625, threadsPerInch: 18 },
+  { label: "1 1/8\"", diameter: 1.125, threadsPerInch: 18 },
+  { label: "1 3/16\"", diameter: 1.1875, threadsPerInch: 18 },
+  { label: "1 1/4\"", diameter: 1.25, threadsPerInch: 18 },
+  { label: "1 5/16\"", diameter: 1.3125, threadsPerInch: 18 },
+  { label: "1 3/8\"", diameter: 1.375, threadsPerInch: 18 },
+  { label: "1 7/16\"", diameter: 1.4375, threadsPerInch: 18 },
+  { label: "1 1/2\"", diameter: 1.5, threadsPerInch: 18 },
+  { label: "1 9/16\"", diameter: 1.5625, threadsPerInch: 18 },
+  { label: "1 5/8\"", diameter: 1.625, threadsPerInch: 18 },
+  { label: "1 11/16\"", diameter: 1.6875, threadsPerInch: 18 },
+];
+
+const INCH_EXTRA_FINE_SIZES: readonly ThreadSizeSpec[] = INCH_EXTRA_FINE_ROWS.map((row) => {
+  const known = INCH_ROWS.find((size) => size.diameter === row.diameter);
+  if (known) return inchSpec(known, row.threadsPerInch, "UNEF");
+  const diameter = row.diameter * MILLIMETRES_PER_INCH;
+  return {
+    id: `${row.label}-${row.threadsPerInch} UNEF`,
+    system: "inch",
+    diameter,
+    pitch: MILLIMETRES_PER_INCH / row.threadsPerInch,
+    profile: "v",
+    ...proportionalHeadSizes(diameter),
+  };
+});
+
+/** ASME B1.1 constant-pitch 8-thread series (8-UN): 8 threads per inch across all diameters
+ *  above 1" (1"-8 is already in UNC). Used on wood lathe spindles, chucks and large bolts;
+ *  B1.1 specifies the thread only, so head and nut sizes use proportionalHeadSizes.
+ */
+const INCH_EIGHT_ROWS: ReadonlyArray<{ label: string; diameter: number }> = [
+  { label: "1 1/8\"", diameter: 1.125 },
+  { label: "1 1/4\"", diameter: 1.25 },
+  { label: "1 3/8\"", diameter: 1.375 },
+  { label: "1 1/2\"", diameter: 1.5 },
+  { label: "1 3/4\"", diameter: 1.75 },
+  { label: "2\"", diameter: 2 },
+  { label: "2 1/4\"", diameter: 2.25 },
+];
+
+const INCH_EIGHT_SIZES: readonly ThreadSizeSpec[] = INCH_EIGHT_ROWS.map((row) => {
+  const diameter = row.diameter * MILLIMETRES_PER_INCH;
+  return {
+    id: `${row.label}-8 UN`,
+    system: "inch",
+    diameter,
+    pitch: MILLIMETRES_PER_INCH / 8,
+    profile: "v",
+    ...proportionalHeadSizes(diameter),
+  };
+});
 
 /**
  * Kopf- und Mutternmasse fuer einen Durchmesser, zu dem keine Norm sie
@@ -365,7 +439,7 @@ const BOTTLE_SIZES: readonly ThreadSizeSpec[] = [
 ];
 
 /** Die Reihen im Groessenmenue: metrisches Regelgewinde, Zoll grob und fein, Rohrgewinde G und NPT, Flaschenhaelse. */
-export type ThreadSeries = "metric" | "UNC" | "UNF" | "G" | "NPT" | "bottle";
+export type ThreadSeries = "metric" | "UNC" | "UNF" | "UNEF" | "8UN" | "G" | "NPT" | "bottle";
 
 /**
  * Was das Groessenmenue zu jeder Reihe zeigt: eine kurze Ueberschrift ueber
@@ -377,6 +451,8 @@ export const THREAD_SERIES_TEXT = {
   metric: { group: "thread.group.metric", hint: "thread.hint.metric" },
   UNC: { group: "thread.group.UNC", hint: "thread.hint.UNC" },
   UNF: { group: "thread.group.UNF", hint: "thread.hint.UNF" },
+  UNEF: { group: "thread.group.UNEF", hint: "thread.hint.UNEF" },
+  "8UN": { group: "thread.group.8UN", hint: "thread.hint.8UN" },
   G: { group: "thread.group.G", hint: "thread.hint.G" },
   NPT: { group: "thread.group.NPT", hint: "thread.hint.NPT" },
   bottle: { group: "thread.group.bottle", hint: "thread.hint.bottle" },
@@ -386,6 +462,8 @@ export const THREAD_SIZE_GROUPS: ReadonlyArray<{ series: ThreadSeries; sizes: re
   { series: "metric", sizes: METRIC_SIZES },
   { series: "UNC", sizes: INCH_COARSE_SIZES },
   { series: "UNF", sizes: INCH_FINE_SIZES },
+  { series: "UNEF", sizes: INCH_EXTRA_FINE_SIZES },
+  { series: "8UN", sizes: INCH_EIGHT_SIZES },
   { series: "G", sizes: PIPE_SIZES },
   { series: "NPT", sizes: NPT_SIZES },
   { series: "bottle", sizes: BOTTLE_SIZES },
@@ -410,6 +488,8 @@ function pipeSizeAt(diameter: number) {
  */
 export function threadUsesInchPitch(diameter: number) {
   return INCH_ROWS.some((row) => Math.abs(row.diameter * MILLIMETRES_PER_INCH - diameter) < SIZE_MATCH_TOLERANCE)
+    || INCH_EXTRA_FINE_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE)
+    || INCH_EIGHT_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE)
     || pipeSizeAt(diameter) !== null
     || NPT_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE);
 }
@@ -870,15 +950,80 @@ export function normalizeThreadQuality(value?: number, diameter?: number) {
 }
 
 /**
- * The columns a thread of this diameter takes when no Quality is set: as many as keep it within
+ * The columns a thread of this diameter takes for its roundness: as many as keep it within
  * ROUND_DEVIATION_TOLERANCE of the true circle, as a round shape's side count does (roundSideCount.ts), in steps of
- * six and never fewer than DEFAULT_THREAD_QUALITY. A fixed 48 columns gave a 156.5 mm thread flats of 10 mm, 0.17 mm
+ * twelve and never fewer than DEFAULT_THREAD_QUALITY. A fixed 48 columns gave a 156.5 mm thread flats of 10 mm, 0.17 mm
  * inside the circle, which printed as flat spots; the rod and the bore it screws into, both of one diameter, get the
  * same count. The diameter is the nominal one, without the play, so a nut and its screw match too.
  */
 export function automaticThreadQuality(diameter: number) {
-  const needed = Math.ceil(cornersWithin(normalizeThreadDiameter(diameter) / 2) / 6) * 6;
-  return clamp(needed, DEFAULT_THREAD_QUALITY, MAX_THREAD_QUALITY);
+  // A multiple of four too, so a corner stands on each axis and the thread is as wide as its diameter says.
+  const needed = Math.ceil(cornersWithin(normalizeThreadDiameter(diameter) / 2) / 12) * 12;
+  return clamp(needed, DEFAULT_THREAD_QUALITY, Math.floor(MAX_THREAD_QUALITY / 12) * 12);
+}
+
+/**
+ * From this diameter a thread needs more columns than the default 48: the flat sides of a nut's bore reach in towards the
+ * rod by `r * (1 - cos(pi / columns))`, and steep flanks lose a larger share of their normal play (0.2 mm diametral = 0.05 mm
+ * normal on 60 deg V, 0.027 mm on 30 deg trapezoid). Measured at play 0.2 across all five profiles:
+ * - V (60 deg) and Whitworth (55 deg) keep >= 0.017 mm below 60 mm and touch at 93-94 mm -> 60 mm.
+ * - Trapezoidal (30 deg) drops below 0.01 mm from Tr40x7 (and unchamfered P=6 overlaps from 40-58 mm) -> 40 mm.
+ * - Round (shallow cosine) keeps ~0.019 mm up to 70 mm and touches at 94 mm -> 70 mm.
+ * - Custom follows its flank angle: 30 mm at <= 20 deg, 40 mm below 45 deg (30 deg bottle/trapezoid), 60 mm from 45 deg.
+ * 96 columns leave every profile free up to 160 mm. The roundness below asks for at least as many from about 17 mm on.
+ */
+export const LARGE_THREAD_DIAMETER = 60;
+const LARGE_THREAD_QUALITY = 96;
+
+/** The diameter from which a new thread of this profile (and flank angle for `custom`) steps up to 96 columns. */
+export function largeThreadDiameter(profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
+  const kind = normalizeThreadProfile(profile);
+  if (kind === "trapezoidal") return 40;
+  if (kind === "round") return 70;
+  if (kind === "custom") {
+    const angle = normalizeThreadFlankAngle(flankAngle);
+    return angle <= 20 + 1e-9 ? 30 : angle < 45 - 1e-9 ? 40 : LARGE_THREAD_DIAMETER;
+  }
+  return LARGE_THREAD_DIAMETER;
+}
+
+/** The quality a thread takes from its nominal diameter and profile while none is chosen; a rod and its nut have the same one. */
+export function threadQualityForDiameter(diameter: number, profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
+  const least = diameter >= largeThreadDiameter(profile, flankAngle) - 1e-9 ? LARGE_THREAD_QUALITY : DEFAULT_THREAD_QUALITY;
+  return Math.max(least, automaticThreadQuality(diameter));
+}
+
+/** Whether a thread's quality follows its size: marked so, or saved without any number (as this fork did before the mark). */
+export function threadQualityFollowsSize(shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">) {
+  return shape.threadQualityAuto ?? shape.threadQuality === undefined;
+}
+
+/** The columns of a thread: by its diameter and profile while its quality follows them (`threadQualityAuto`), else as stored. */
+function threadShapeQuality(
+  shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">,
+  diameter: number,
+  profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
+  flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
+) {
+  return threadQualityFollowsSize(shape) ? threadQualityForDiameter(diameter, profile, flankAngle) : normalizeThreadQuality(shape.threadQuality);
+}
+
+/**
+ * The fields to store for a quality that was chosen, or left alone (`undefined`), on a thread of this diameter and profile.
+ * On a thread that follows them, or did before another quality was chosen, the automatic value goes back to following; one
+ * saved before (no `threadQualityAuto`) only ever has its number.
+ */
+export function threadQualityFields(
+  shape: Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto">,
+  chosen: number | undefined,
+  diameter: number,
+  profile: ThreadProfile = DEFAULT_THREAD_PROFILE,
+  flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE,
+): Pick<ThreadShapeFields, "threadQuality" | "threadQualityAuto"> {
+  const marked = shape.threadQualityAuto !== undefined || shape.threadQuality === undefined;
+  if (chosen === undefined) return { threadQuality: threadShapeQuality(shape, diameter, profile, flankAngle), ...(marked ? { threadQualityAuto: threadQualityFollowsSize(shape) } : {}) };
+  const quality = normalizeThreadQuality(chosen);
+  return { threadQuality: quality, ...(marked ? { threadQualityAuto: quality === threadQualityForDiameter(diameter, profile, flankAngle) } : {}) };
 }
 
 export type ThreadShapeFields = {
@@ -897,6 +1042,8 @@ export type ThreadShapeFields = {
   threadDepth?: number;
   threadFlankAngle?: number;
   threadQuality?: number;
+  /** New threads: true while the quality follows the diameter, false once one was chosen; missing on a thread saved before, which keeps its number. */
+  threadQualityAuto?: boolean;
   threadHeadHeight?: number;
   threadChamfer?: number;
   threadChamferBottom?: number;
@@ -975,7 +1122,8 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
   const drive = threadDriveSettings(shape, { ...head, headHeight });
   const grip = threadGripSettings(shape, { ...head, headDiameter: drive.headDiameter, clearance, chamfer, chamferLow });
   const collar = threadCollarSettings(shape, { ...head, headHeight, headDiameter: drive.headDiameter, clearance, chamfer, ...grip });
-  const quality = normalizeThreadQuality(shape.threadQuality, diameter);
+  const flankAngle = normalizeThreadFlankAngle(shape.threadFlankAngle);
+  const quality = threadShapeQuality(shape, head.diameter, profile, flankAngle);
   return {
     ...head,
     hand: normalizeThreadHand(shape.threadHand),
@@ -986,7 +1134,7 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     boltClearance: normalizeThreadBoltClearance(shape.threadBoltClearance),
     axialClearance: normalizeThreadAxialClearance(shape.threadAxialClearance, head.pitch),
     depth: normalizeThreadDepth(shape.threadDepth, head.pitch, head.diameter, shape.threadFlankAngle ?? DEFAULT_THREAD_FLANK_ANGLE),
-    flankAngle: normalizeThreadFlankAngle(shape.threadFlankAngle),
+    flankAngle,
     quality,
     headHeight,
     chamfer,
@@ -1291,9 +1439,9 @@ const ROBERTSON_SIZES: ReadonlyArray<{ upTo: number; square: number }> = [
 /**
  * The size a drive is given by: hex socket across flats, Torx outer
  * diameter, Phillips span of the cross, slot length, Robertson square across
- * flats. The defaults follow the hex socket of the size: T20 on M4 measures
- * 3.86 mm where its socket is 3 mm, PH2 on M4 about 4 mm; Robertson follows
- * its own sizes. A slot runs as far across the head as it may: asked for
+ * flats. The defaults follow the hex socket of the size, without room for a
+ * bit, as saved screws have them (a real one gets its room from
+ * THREAD_DRIVE_BITS); PH2 on M4 is about 4 mm; Robertson follows its own sizes. A slot runs as far across the head as it may: asked for
  * more than any head holds, it is cut back to the limit.
  */
 export function defaultThreadDriveSize(settings: DriveShape) {
@@ -1315,17 +1463,23 @@ export function threadDriveRadius(drive: ThreadDrive, size: number) {
   return 0;
 }
 
+type DrivenHead = DriveShape & { headDiameter: number; driveDepth: number };
+
+/** Radius of the head's free face, or across its flats on a hex head; a countersunk head's where the drive ends. */
+function driveFaceRadius(settings: DrivenHead) {
+  const face = settings.headDiameter / 2;
+  return settings.head === "countersunk"
+    ? face + (settings.diameter / 2 - face) * (settings.headHeight > 0 ? settings.driveDepth / settings.headHeight : 1)
+    : face;
+}
+
 /**
  * Der Antrieb muss im Kopf Platz haben, auch an seinem Boden: der Senkkopf
  * wird nach oben schmaler. Ein Rand von einem Zehntel bleibt stehen.
  */
-export function threadDriveSizeLimits(settings: DriveShape & { headDiameter: number; driveDepth: number }) {
+export function threadDriveSizeLimits(settings: DrivenHead) {
   if (settings.role !== "screw" || settings.drive === "none") return { min: 0, max: 0 };
-  // Radius of the head face, or across its flats on a hex head.
-  const face = settings.headDiameter / 2;
-  const room = settings.head === "countersunk"
-    ? face + (settings.diameter / 2 - face) * (settings.headHeight > 0 ? settings.driveDepth / settings.headHeight : 1)
-    : face;
+  const room = driveFaceRadius(settings);
   const reach = threadDriveRadius(settings.drive, 1);
   // A star knob's scallops and a wing head's bar reach less far than half the head's width nearly all the way round.
   const outline = settings.head === "knob" || settings.head === "wing" || settings.head === "hammer" ? threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline : undefined;
@@ -1349,10 +1503,119 @@ function driveRoomInOutline(drive: ThreadDriveOutline, outline: ThreadOutline) {
   return room;
 }
 
-export function normalizeThreadDriveSize(value: number | undefined, settings: DriveShape & { headDiameter: number; driveDepth: number }) {
+/**
+ * The wall a drive of this size leaves in the head, in mm, across the layers' plane where it is thinnest. A countersunk
+ * head is measured where the drive ends: it narrows towards the shank, which no drive reaches (threadDriveDepthLimits).
+ */
+export function threadDriveWall(settings: DrivenHead, size: number) {
+  const drive = settings.role === "screw" ? threadDriveOutline(settings.drive, size) : null;
+  if (!drive) return Number.POSITIVE_INFINITY;
+  const outline: ThreadOutline = threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline
+    ?? (settings.head === "hex" ? { kind: "hex", acrossFlats: settings.headDiameter } : { kind: "round", radius: driveFaceRadius(settings) });
+  return threadDriveOutlinePoints(drive).reduce((least, [x, z]) => Math.min(least, outlineDepth(outline, x, z)), Number.POSITIVE_INFINITY);
+}
+
+export function normalizeThreadDriveSize(value: number | undefined, settings: DrivenHead) {
   if (settings.role !== "screw" || settings.drive === "none") return 0;
   const limits = threadDriveSizeLimits(settings);
   return clamp(finite(value, defaultThreadDriveSize(settings)), limits.min, limits.max);
+}
+
+/** A bit or key to choose a drive's size by (#1052). `id` is what the list shows, the same in every language; `size` its nominal size in mm; `extra` room it needs beyond the others. */
+export type ThreadDriveBit = { id: string; size: number; extra?: number; millimetres?: boolean };
+
+/**
+ * Room for a real bit in a printed recess, across the whole drive, in mm. A
+ * fixed measure and not the printer's play: a steel bit is a bought part, not
+ * a printed pin (printerPlay.ts), and the size chosen must be found again on
+ * another computer.
+ */
+export const THREAD_DRIVE_BIT_ROOM = 0.2;
+
+const millimetreKeys = [1.3, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 14, 17, 19, 22, 24, 27, 32, 36];
+/** In 1/64 inch. */
+const inchKeys: ReadonlyArray<[string, number]> = [
+  ["1/16", 4], ["5/64", 5], ["3/32", 6], ["7/64", 7], ["1/8", 8], ["9/64", 9], ["5/32", 10], ["3/16", 12], ["7/32", 14], ["1/4", 16],
+  ["5/16", 20], ["3/8", 24], ["7/16", 28], ["1/2", 32], ["9/16", 36], ["5/8", 40], ["3/4", 48], ["7/8", 56], ["1", 64],
+];
+/**
+ * Outer diameter A by socket number, ISO 10664:2014 table 1. The star is drawn
+ * with one lobe radius per size (TORX_LOBE_PER_SIZE); the lobes of T50 and T80
+ * are fatter than that and would jam at their flanks, so these two get more.
+ */
+const TORX_SIZES: ReadonlyArray<[number, number, number?]> = [
+  [5, 1.5], [6, 1.75], [7, 2.1], [8, 2.4], [9, 2.6], [10, 2.8], [15, 3.35], [20, 3.95], [25, 4.5], [27, 5.1], [30, 5.6], [40, 6.75],
+  [45, 7.93], [50, 8.95, 0.1], [55, 11.35], [60, 13.45], [70, 15.7], [80, 17.75, 0.25], [90, 20.2], [100, 22.4],
+];
+/**
+ * The bits and keys of each drive. A slot takes any blade, and a Phillips
+ * number names the bit, not one span: ISO 7045 gives PH2 from 4.2 to 5.3 mm.
+ * Neither has a list.
+ */
+export const THREAD_DRIVE_BITS: Readonly<Record<ThreadDrive, readonly ThreadDriveBit[]>> = {
+  hex: [
+    ...millimetreKeys.map((size) => ({ id: `${size} mm`, size, millimetres: true })),
+    ...inchKeys.map(([label, parts]) => ({ id: `${label}"`, size: (parts * MILLIMETRES_PER_INCH) / 64 })),
+  ],
+  torx: TORX_SIZES.map(([number, size, extra]) => ({ id: `T${number}`, size, extra })),
+  robertson: ["#00", "#0", "#1", "#2", "#3", "#4"].map((id, index) => ({ id, size: ROBERTSON_SIZES[index].square })),
+  phillips: [],
+  slot: [],
+  none: [],
+};
+
+/** The drive size a bit or key asks for: its own size and room for it. */
+export function threadDriveSizeForBit(bit: ThreadDriveBit) {
+  return Math.round((bit.size + THREAD_DRIVE_BIT_ROOM + (bit.extra ?? 0)) * 1000) / 1000;
+}
+
+/**
+ * The least wall a Torx bit from the list leaves between the points of its star and the outside of the head, in mm. A
+ * 0.4 mm nozzle leaves a thinner one out, and the head splits when the screw is turned.
+ */
+export const TORX_BIT_WALL = 0.35;
+
+function bitLeavesWall(settings: DrivenHead, size: number) {
+  return settings.drive !== "torx" || threadDriveWall(settings, size) >= TORX_BIT_WALL - 1e-9;
+}
+
+/**
+ * The bits and keys whose recess this head has room for; a larger one would be cut back to a size no bit has. A Torx bit
+ * also leaves TORX_BIT_WALL.
+ */
+export function threadDriveBitsFor(settings: DrivenHead) {
+  const { max } = threadDriveSizeLimits(settings);
+  return THREAD_DRIVE_BITS[settings.drive].filter((bit) => threadDriveSizeForBit(bit) <= max && bitLeavesWall(settings, threadDriveSizeForBit(bit)));
+}
+
+/** The bit or key a drive was made for, or null for a size of its own. */
+export function threadDriveBitOf(drive: ThreadDrive, driveSize: number) {
+  return THREAD_DRIVE_BITS[drive].find((bit) => Math.abs(threadDriveSizeForBit(bit) - driveSize) < SIZE_MATCH_TOLERANCE) ?? null;
+}
+
+/**
+ * The drive size a changed screw takes: a Torx bit this head has no wall for gives way to the next smaller one it has,
+ * where it used to be cut back to a size no bit has. A size that is no bit's stays as asked for. So does a bit `before`
+ * the change already had, saved with less wall than the list now asks for, unless the change leaves it still less: a
+ * new pitch or colour is no reason to turn a screw from T10 into T8. Where no bit fits at all, the standard size.
+ */
+export function threadDriveSizeAfter(
+  before: ThreadSettings | null,
+  shape: Pick<ThreadShapeFields, "threadHeadDiameter" | "threadDrive" | "threadDriveSize" | "threadDriveDepth"> & GripFields,
+  head: HeadSizeShape,
+) {
+  const size = shape.threadDriveSize;
+  if (size === undefined) return undefined;
+  const { headDiameter, drive, driveDepth } = threadDriveSettings(shape, head);
+  if (drive !== "torx" || !threadDriveBitOf(drive, size)) return size;
+  const { wingWidth, knobLobes, knobNotch } = threadGripSettings(shape, { ...head, headDiameter });
+  const next: DrivenHead = { ...head, headDiameter, drive, driveDepth, wingWidth, knobLobes, knobNotch };
+  const bits = threadDriveBitsFor(next);
+  if (bits.some((bit) => Math.abs(threadDriveSizeForBit(bit) - size) < SIZE_MATCH_TOLERANCE)) return size;
+  const had = before?.drive === drive && Math.abs(before.driveSize - size) < 1e-6;
+  if (had && threadDriveWall(next, size) >= threadDriveWall(before, size) - 1e-9) return size;
+  const smaller = bits.filter((bit) => threadDriveSizeForBit(bit) < size).pop();
+  return smaller && threadDriveSizeForBit(smaller);
 }
 
 type DrivePoint = [number, number];
@@ -1825,6 +2088,127 @@ export function threadProfileShape(profile: ThreadProfile): Readonly<ThreadProfi
   return threadProfileSpec(profile);
 }
 
+/**
+ * Real radial depth of a thread's teeth from its active profile, in mm: custom/bottle/NPT profiles keep
+ * their normalized `depth`; standard profiles scale their profile's `depthPerPitch` by `pitch`.
+ */
+export function threadProfileDepth(settings: Pick<ThreadSettings, "profile" | "pitch" | "depth">): number {
+  if (settings.profile === "custom") return settings.depth;
+  return settings.pitch * threadProfileSpec(settings.profile).depthPerPitch;
+}
+
+/** Share of radial thread depth eaten by play from which the hint warns (covers play >= depth and M2 at preset 0.4). */
+export const THREAD_PLAY_WARN_SHARE = 0.85;
+
+/**
+ * Effective radial overlap left between mating threads, in mm, and whether radial play uses up the thread.
+ * Inform-only: never clamps or alters any value.
+ */
+export function threadPlayOverlap(depthMm: number, radialPlayMm: number): { depth: number; radialPlay: number; overlap: number; low: boolean } {
+  const depth = Math.max(0, depthMm);
+  const radialPlay = Math.max(0, radialPlayMm);
+  const overlap = Math.max(0, depth - radialPlay);
+  const low = depth > 0 && radialPlay > 0 && radialPlay >= depth * THREAD_PLAY_WARN_SHARE - 1e-9;
+  return { depth, radialPlay, overlap, low };
+}
+
+/** Effective radial overlap for a normalized thread shape's active play field (clearance for nut/bore, boltClearance for screw/rod). */
+export function threadSettingsPlayOverlap(
+  settings: Pick<ThreadSettings, "role" | "profile" | "pitch" | "depth" | "clearance" | "boltClearance"> & Partial<Pick<ThreadSettings, "diameter">>,
+) {
+  const radialPlay = (settings.role === "nut" || settings.role === "bore" ? settings.clearance : settings.boltClearance) / 2;
+  return threadPlayOverlap(threadProfileDepth(settings), radialPlay);
+}
+
+type ThreadPlayWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & {
+  inchFormat?: WorkplaneWorkspaceSettings["inchFormat"];
+};
+
+function formatThreadOverlap(valueMm: number, workspace: ThreadPlayWorkspace, language?: Language): string {
+  const accuracy = Math.max(workspace.accuracy, 2) as MeasurementAccuracy;
+  const ws = { ...workspace, accuracy };
+  if (!language) return formatLengthWithUnit(valueMm, ws);
+  const unit = lengthDisplayUnit(ws);
+  const shown = valueMm / unit.millimetersPerUnit;
+  if (unit.label === "in" && showsInchFractions(ws)) {
+    const fraction = formatFractionalInches(shown);
+    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return `${fraction} ${unit.label}`;
+  }
+  let decimals = Math.max(unit.label === "mm" ? 1 : 2, ws.accuracy);
+  if (Math.abs(shown) >= 0.5e-6) {
+    while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+  }
+  const rounded = Number(shown.toFixed(decimals));
+  return `${(Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(language), { maximumFractionDigits: 6 })} ${unit.label}`;
+}
+
+/** Translated hint when radial play uses up a thread's depth, stating effective overlap in the workspace's unit; undefined otherwise. */
+export function formatThreadPlayWarning(depthMm: number, radialPlayMm: number, workspace: ThreadPlayWorkspace, language?: Language): string | undefined {
+  const check = threadPlayOverlap(depthMm, radialPlayMm);
+  if (!check.low) return undefined;
+  const overlap = formatThreadOverlap(check.overlap, workspace, language);
+  return language ? translate(language, "thread.playUsesUpThread", { overlap }) : t("thread.playUsesUpThread", { overlap });
+}
+
+function isInternalThreadRole(role: ThreadRole): boolean {
+  return role === "nut" || role === "bore";
+}
+
+function threadsCanMate(a: ThreadSettings, b: ThreadSettings): boolean {
+  if (isInternalThreadRole(a.role) === isInternalThreadRole(b.role)) return false;
+  if (Math.abs(a.diameter - b.diameter) > 1e-4 || Math.abs(a.pitch - b.pitch) > 1e-4) return false;
+  if (a.profile !== b.profile || a.hand !== b.hand || a.taper !== b.taper || a.starts !== b.starts) return false;
+  if (a.profile === "custom" && Math.abs(a.depth - b.depth) > 1e-4) return false;
+  return true;
+}
+
+type ThreadCandidateShape = ThreadShapeFields & { id?: string; kind?: string };
+
+/**
+ * Translated hint for a thread shape when its active play (plus any mating opposite-role thread's play
+ * in `others`, when provided — a screw's bolt clearance and a nut's clearance add up) uses up its real
+ * profile depth; undefined otherwise.
+ */
+export function threadShapePlayWarning(
+  shape: ThreadCandidateShape,
+  workspace: ThreadPlayWorkspace,
+  others?: readonly ThreadCandidateShape[],
+  language?: Language,
+): string | undefined {
+  const settings = threadSettings(shape);
+  const depth = threadProfileDepth(settings);
+  const ownRadial = (isInternalThreadRole(settings.role) ? settings.clearance : settings.boltClearance) / 2;
+  let partnerRadial = 0;
+  if (others?.length && ownRadial > 0) {
+    for (const other of others) {
+      if (other === shape || (shape.id && other.id === shape.id)) continue;
+      if (other.kind && other.kind !== "thread") continue;
+      const otherSettings = threadSettings(other);
+      if (!threadsCanMate(settings, otherSettings)) continue;
+      const radial = (isInternalThreadRole(otherSettings.role) ? otherSettings.clearance : otherSettings.boltClearance) / 2;
+      if (radial > partnerRadial) partnerRadial = radial;
+    }
+  }
+  return formatThreadPlayWarning(depth, ownRadial + partnerRadial, workspace, language);
+}
+
+/**
+ * Translated hint for a selected pair of mating threads (one screw/rod and one nut/bore with matching
+ * thread geometry) when their combined radial play (`boltClearance / 2 + clearance / 2`) uses up the depth.
+ */
+export function threadPairPlayWarning(
+  shapes: readonly ThreadCandidateShape[],
+  workspace: ThreadPlayWorkspace,
+): string | undefined {
+  if (shapes.length !== 2 || shapes[0].kind !== "thread" || shapes[1].kind !== "thread") return undefined;
+  const a = threadSettings(shapes[0]);
+  const b = threadSettings(shapes[1]);
+  if (!threadsCanMate(a, b)) return undefined;
+  const radialA = (isInternalThreadRole(a.role) ? a.clearance : a.boltClearance) / 2;
+  const radialB = (isInternalThreadRole(b.role) ? b.clearance : b.boltClearance) / 2;
+  return formatThreadPlayWarning(threadProfileDepth(a), radialA + radialB, workspace);
+}
+
 /** Die Kennzahlen des Whitworth-Profils, in Steigungen. */
 export const WHITWORTH_PROFILE_CONSTANTS = {
   flankAngleDegrees: 55,
@@ -1859,7 +2243,7 @@ function hexRadius(angle: number, acrossFlats: number) {
   return apothem / Math.cos(wrapUnit(angle / sector) * sector - sector / 2);
 }
 
-type Builder = { positions: number[]; indices: number[] };
+export type Builder = { positions: number[]; indices: number[] };
 
 function pushVertex(builder: Builder, angle: number, radius: number, y: number) {
   const index = builder.positions.length / 3;
@@ -1884,12 +2268,12 @@ function quad(builder: Builder, a: number, b: number, c: number, d: number) {
   triangle(builder, a, c, d);
 }
 
-function ring(builder: Builder, angles: readonly number[], radiusAt: (angle: number, index: number) => number, y: number) {
+export function ring(builder: Builder, angles: readonly number[], radiusAt: (angle: number, index: number) => number, y: number) {
   return angles.map((angle, index) => pushVertex(builder, angle, radiusAt(angle, index), y));
 }
 
 /** Mantelflaeche zwischen zwei Ringen; `inward` dreht die Sichtseite nach innen. */
-function wall(builder: Builder, lower: readonly number[], upper: readonly number[], inward = false) {
+export function wall(builder: Builder, lower: readonly number[], upper: readonly number[], inward = false) {
   for (let index = 0; index < lower.length - 1; index += 1) {
     if (inward) quad(builder, lower[index], lower[index + 1], upper[index + 1], upper[index]);
     else quad(builder, lower[index], upper[index], upper[index + 1], lower[index + 1]);
@@ -1904,7 +2288,7 @@ function capFan(builder: Builder, edge: readonly number[], y: number, up: boolea
   }
 }
 
-function capRing(builder: Builder, inner: readonly number[], outer: readonly number[], up: boolean) {
+export function capRing(builder: Builder, inner: readonly number[], outer: readonly number[], up: boolean) {
   for (let index = 0; index < inner.length - 1; index += 1) {
     if (up) {
       triangle(builder, inner[index], outer[index + 1], outer[index]);
@@ -2035,7 +2419,7 @@ function tierWalls(builder: Builder, tiers: readonly ThreadOutlineTier[]): { bot
  * bei 360 Grad faellt wieder auf den Anfang. Was ueber die Enden hinausragt,
  * faellt auf den Randpunkt derselben Spalte zusammen; die Deckel bleiben eben.
  */
-function threadWall(
+export function threadWall(
   builder: Builder,
   angles: readonly number[],
   bottomY: number,
@@ -2266,8 +2650,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
       threadCollarHeight: settings.collarHeight * factor,
       threadCollarDiameter: settings.collarDiameter * factor,
     }, { ...head, headHeight, headDiameter: drive.headDiameter, clearance: settings.clearance, chamfer, ...grip });
-    // A Quality that follows the size follows the new diameter; one that was set stays.
-    const quality = normalizeThreadQuality(shape.threadQuality, diameter);
+    const quality = threadShapeQuality(shape, diameter, settings.profile, settings.flankAngle);
     return {
       ...settings,
       diameter,
@@ -2302,8 +2685,8 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     threadAxialClearance: scaled.axialClearance,
     threadDepth: scaled.depth,
     threadFlankAngle: scaled.flankAngle,
-    // Unset, it goes on following the size.
-    threadQuality: shape.threadQuality === undefined ? undefined : scaled.quality,
+    threadQuality: scaled.quality,
+    ...(shape.threadQualityAuto === undefined && shape.threadQuality !== undefined ? {} : { threadQualityAuto: threadQualityFollowsSize(shape) }),
     threadHeadHeight: scaled.headHeight,
     threadChamfer: scaled.chamfer,
     threadChamferBottom: scaled.chamferLow,
@@ -2321,6 +2704,89 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     ...(drift < 1e-6 || shape.threadCollarHeight === undefined
       ? { threadCollarHeight: shape.threadCollarHeight, threadCollarDiameter: shape.threadCollarDiameter }
       : { threadCollarHeight: scaled.collarHeight, threadCollarDiameter: shape.threadCollarDiameter === undefined ? undefined : scaled.collarDiameter }),
+  };
+}
+
+/**
+ * The thread fields for `shape` at a new nominal diameter while keeping pitch, thread depth, profile,
+ * clearances, hand, starts and chamfers as chosen (only clamped where the normalize functions demand it).
+ * Standard head, nut and collar measures follow the new diameter; custom ones stay within valid limits.
+ */
+export function threadWithDiameter(shape: ThreadShapeFields, diameter: number): ThreadFootprintPatch {
+  const before = threadSettings(shape);
+  const nextDiameter = normalizeThreadDiameter(diameter);
+  const pitch = normalizeThreadPitch(before.pitch, nextDiameter);
+  const headHeight = threadHeadHeightAfter(before, {
+    role: before.role,
+    head: before.head,
+    diameter: nextDiameter,
+    pitch,
+    headHeight: before.headHeight,
+  });
+  const resolved = threadSettings({
+    ...shape,
+    threadDiameter: nextDiameter,
+    threadPitch: pitch,
+    threadHeadHeight: headHeight,
+  });
+  const footprint = threadNaturalFootprint(resolved);
+  return {
+    width: footprint.width,
+    depth: footprint.depth,
+    threadRole: resolved.role,
+    threadHead: resolved.head,
+    threadHand: resolved.hand,
+    threadProfile: resolved.profile,
+    threadDiameter: resolved.diameter,
+    threadPitch: resolved.pitch,
+    ...(resolved.starts > 1 || shape.threadStarts !== undefined ? { threadStarts: resolved.starts } : {}),
+    threadClearance: resolved.clearance,
+    threadBoltClearance: resolved.boltClearance,
+    threadAxialClearance: resolved.axialClearance,
+    threadDepth: resolved.depth,
+    threadFlankAngle: resolved.flankAngle,
+    threadQuality: resolved.quality,
+    ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }),
+    threadHeadHeight: resolved.headHeight,
+    threadChamfer: resolved.chamfer,
+    threadChamferBottom: resolved.chamferLow,
+    threadHeadChamfer: resolved.headChamfer,
+    threadHeadDiameter: shape.threadHeadDiameter === undefined ? undefined : resolved.headDiameter,
+    threadDrive: shape.threadDrive === undefined ? undefined : resolved.drive,
+    threadDriveSize: shape.threadDriveSize === undefined ? undefined : resolved.driveSize,
+    threadDriveDepth: shape.threadDriveDepth === undefined ? undefined : resolved.driveDepth,
+    ...(shape.threadNutSize === undefined ? {} : { threadNutSize: resolved.nutSize }),
+    ...(shape.threadWingWidth === undefined ? {} : { threadWingWidth: resolved.wingWidth }),
+    ...(shape.threadKnobLobes === undefined ? {} : { threadKnobLobes: resolved.knobLobes }),
+    ...(shape.threadKnobNotch === undefined ? {} : { threadKnobNotch: resolved.knobNotch }),
+    threadCollarHeight: shape.threadCollarHeight === undefined ? undefined : resolved.collarHeight,
+    threadCollarDiameter: shape.threadCollarDiameter === undefined ? undefined : resolved.collarDiameter,
+  };
+}
+
+/**
+ * The thread's crest (major) and root (minor) radii and the axial span of its threaded shaft
+ * (from `shaftBottom` to `height`, in local Y), used to test whether a round companion body's wall
+ * sits on the thread.
+ */
+export function threadWallBounds(shape: ThreadShapeFields & { height: number }) {
+  const settings = threadSettings(shape);
+  const height = Math.max(0.05, finite(shape.height, 0.05));
+  const allowance = radialAllowance(settings);
+  const baseProfile = settings.profile === "custom" ? customThreadProfile(settings.pitch, settings.depth, settings.flankAngle) : threadProfileSpec(settings.profile);
+  const major = Math.max(0.05, settings.diameter / 2 + allowance);
+  const minor = Math.max(0.02, Math.min(major - 0.01, major - settings.pitch * baseProfile.depthPerPitch));
+  const headHeight = Math.min(height * 0.9, settings.headHeight);
+  const collarRoom = Math.min(settings.collarHeight, Math.max(0, height * 0.9 - headHeight));
+  const collarHeight = (settings.role === "screw" || settings.role === "nut") && collarRoom >= 0.05 ? collarRoom : 0;
+  const shaftBottom = settings.role === "screw" ? headHeight + collarHeight : 0;
+  return {
+    diameter: settings.diameter,
+    major,
+    minor,
+    taper: settings.taper,
+    shaftBottom,
+    height,
   };
 }
 

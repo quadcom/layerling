@@ -1,3 +1,5 @@
+import { sliceStartSafe } from "@/lib/exportNames";
+
 /**
  * The rules for a folder name inside the server store.
  *
@@ -11,9 +13,15 @@
 /** What a name may not contain, on any of the systems this can run on. */
 export const STORE_FOLDER_UNSAFE = "<>:\"|?*/\\";
 
+/**
+ * Bare Windows device names (also with trailing dots or spaces): refused on every
+ * system when making or renaming a folder so a store can move between them.
+ */
+const WINDOWS_DEVICE_FOLDER_NAME = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])[. ]*$/i;
+
 export const STORE_FOLDER_NAME_LIMIT = 80;
 
-export type StoreFolderProblem = "empty" | "start" | "chars" | "taken";
+export type StoreFolderProblem = "empty" | "start" | "chars" | "reserved" | "taken";
 
 export function storeFolderNameProblem(name: string, existing: readonly string[]): StoreFolderProblem | null {
   const trimmed = name.trim();
@@ -21,16 +29,31 @@ export function storeFolderNameProblem(name: string, existing: readonly string[]
   if (trimmed.startsWith(".")) return "start";
   if (trimmed.length > STORE_FOLDER_NAME_LIMIT) return "chars";
   if ([...trimmed].some((character) => STORE_FOLDER_UNSAFE.includes(character) || character.charCodeAt(0) < 32)) return "chars";
+  if (WINDOWS_DEVICE_FOLDER_NAME.test(trimmed)) return "reserved";
   if (existing.some((folder) => folder.toLowerCase() === trimmed.toLowerCase())) return "taken";
   return null;
 }
 
-/** A free name, so the dialog opens on something that can simply be confirmed. */
+/**
+ * The name a new folder gets on the server. Windows knows no name with dots or blanks at the end: one that Node makes
+ * all the same can neither be opened nor deleted in the Explorer. The names themselves stay allowed: a backup or a
+ * folder of this browser called "Parts." goes to the server as before. `folder_name_on_disk` in store.php is the same.
+ */
+export function storeFolderNameOnDisk(name: string, windows: boolean) {
+  return windows ? name.replace(/[. ]+$/, "") : name;
+}
+
+/**
+ * A free name, so the dialog opens on something that can simply be confirmed. A name near the length limit is
+ * shortened before its number: a number past the limit would be cut off again when the folders are read back.
+ */
 export function suggestStoreFolderName(base: string, existing: readonly string[]) {
   const taken = new Set(existing.map((folder) => folder.toLowerCase()));
   if (!taken.has(base.toLowerCase())) return base;
-  for (let index = 2; index < 100; index += 1) {
-    const candidate = `${base} ${index}`;
+  // One of these numbers is free: there are more of them than there are names taken.
+  for (let index = 2; index <= taken.size + 2; index += 1) {
+    const suffix = ` ${index}`;
+    const candidate = `${sliceStartSafe(base, STORE_FOLDER_NAME_LIMIT - suffix.length).trimEnd()}${suffix}`;
     if (!taken.has(candidate.toLowerCase())) return candidate;
   }
   return base;

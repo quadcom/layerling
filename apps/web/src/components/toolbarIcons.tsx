@@ -38,6 +38,14 @@ export function ToolbarHomeIcon(props: IconProps) {
   );
 }
 
+export function ToolbarNewDesignIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M24 11v26M11 24h26" />
+    </ToolbarVectorIcon>
+  );
+}
+
 export function ToolbarCopyIcon(props: IconProps) {
   return (
     <ToolbarVectorIcon {...props}>
@@ -448,6 +456,17 @@ export function ToolbarFilletIcon(props: IconProps) {
   );
 }
 
+/** A wall with a cornice under its top edge, seen from its end. */
+export function ToolbarMouldingIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M8 40V8h8v32Z" />
+      <path d="M16 8h24v5c-8 0-8 5-12 8s-5 5-5 11h-7Z" {...SOLID} />
+      <path d="M16 8h24v5c-8 0-8 5-12 8s-5 5-5 11h-7Z" />
+    </ToolbarVectorIcon>
+  );
+}
+
 /** A cut through an open box: walls of equal thickness around the cavity. */
 export function ToolbarHollowIcon(props: IconProps) {
   return (
@@ -489,6 +508,17 @@ export function ToolbarPunchIcon(props: IconProps) {
       <path d="M18 21v9M30 21v9" strokeDasharray="3 3" />
       <path d="M6 30h12v10H6ZM30 30h12v10H30Z" {...SOLID} />
       <path d="M6 30h12M30 30h12M42 30v10H6V30M18 40h12" />
+    </ToolbarVectorIcon>
+  );
+}
+
+/** A brick wall broken off in steps at its top right. */
+export function ToolbarRuinIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M6 8h12v8h8v8h8v8h8v8H6Z" {...SOLID} />
+      <path d="M6 8h12v8h8v8h8v8h8v8H6Z" />
+      <path d="M6 16h12M6 24h20M6 32h28M14 16v8M22 24v8M14 32v8M28 32v8" />
     </ToolbarVectorIcon>
   );
 }
@@ -566,6 +596,17 @@ export function ToolbarFlexiIcon(props: IconProps) {
       <rect x="30" y="25" width="14" height="10" rx="3.5" transform="rotate(24 37 30)" />
       <circle cx="17.5" cy="26" r="3" fill="currentColor" stroke="none" />
       <circle cx="30.5" cy="26" r="3" fill="currentColor" stroke="none" />
+    </ToolbarVectorIcon>
+  );
+}
+
+/** A jigsaw piece with a tab above and at its right, and a socket at its left and below. */
+export function ToolbarJigsawIcon(props: IconProps) {
+  const piece = "M9 16h8.6c1.4 0 1.7-1.3 1.1-2.4a5.3 5.3 0 1 1 9.4 0c-.6 1.1-.3 2.4 1.1 2.4H36v8.3c0 1.4 1.2 1.7 2.3 1.1a4.9 4.9 0 1 1 0 8.6c-1.1-.6-2.3-.3-2.3 1.1V43h-7.3c-1.3 0-1.6-1.2-1-2.3a4.7 4.7 0 1 0-8.2 0c.6 1.1.3 2.3-1 2.3H9v-7.6c0-1.3 1.2-1.6 2.3-1a4.7 4.7 0 1 0 0-8.2c-1.1.6-2.3.3-2.3-1Z";
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d={piece} {...SOLID} />
+      <path d={piece} />
     </ToolbarVectorIcon>
   );
 }

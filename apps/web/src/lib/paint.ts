@@ -68,9 +68,13 @@ export type PaintStroke = {
   angle?: number;
   /** circle: how wide the patch is, in mm; brush: how wide the line is where no pen pressure says otherwise. */
   diameter?: number;
-  /** brush: the points the line runs through on the surface, in order. */
+  /**
+   * brush: the points the line runs through on the surface, in order. lasso drawn over several bodies at once: a point on
+   * each of the body's surfaces that the others left in sight; the surfaces with none are not painted. Left out, no other
+   * body hid any.
+   */
   path?: PaintVec3[];
-  /** brush: the surface's outward normal at each point of `path`, of length 1. */
+  /** brush and lasso: the surface's outward normal at each point of `path`, of length 1. */
   normals?: PaintVec3[];
   /** brush, drawn with a pen: how wide the line is at each point of `path`, in mm. */
   diameters?: number[];
@@ -212,6 +216,15 @@ export function normalizePaintTool(settings: Partial<PaintToolSettings>): PaintT
   };
 }
 
+/** The angles the mouse wheel goes through: by one degree where a small one tells much, in larger steps up to 90. */
+const ANGLE_STOPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90];
+
+/** A fill's angle one notch of the wheel on: the next larger (`direction` 1) or smaller (-1) of those it goes through. */
+export function steppedFillAngle(angle: number, direction: 1 | -1) {
+  if (direction > 0) return ANGLE_STOPS.find((stop) => stop > angle + 1e-6) ?? PAINT_MAX_ANGLE;
+  return ANGLE_STOPS.findLast((stop) => stop < angle - 1e-6) ?? PAINT_MIN_ANGLE;
+}
+
 /** How wide a pen pressed this hard (0 to 1, as the browser reports it) paints with `diameter` set. */
 export function pressureDiameter(diameter: number, pressure: number) {
   const share = PAINT_MIN_PRESSURE_SHARE + (1 - PAINT_MIN_PRESSURE_SHARE) * clamp(finite(pressure) ? pressure : 1, 0, 1);
@@ -321,13 +334,48 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
   // A point on the plane in front of the eye is a fraction of a millimetre; across a flat view it is millimetres.
   const digits = stroke.perspective ? 6 : 4;
   stroke.outline = thinnedOutline(outline).map(([x, y]) => [round(x, digits), round(y, digits)]);
+  if (Array.isArray(raw.path) && raw.path.length && raw.path.length <= PAINT_MAX_PATH_POINTS && Array.isArray(raw.normals)) {
+    const normals = raw.normals;
+    const kept = raw.path.flatMap((entry, index) => {
+      const point = vec3(entry);
+      const normal = unit(normals[index]);
+      return point && normal ? [{ point: roundVec(point), normal: roundVec(normal, 6) }] : [];
+    });
+    if (kept.length) {
+      stroke.path = kept.map((entry) => entry.point);
+      stroke.normals = kept.map((entry) => entry.normal);
+    }
+  }
   return stroke;
 }
 
-/** The strokes of a saved design or an MCP call, those that can be strokes, at most PAINT_MAX_STROKES of them (the last ones). */
+/**
+ * The strokes of a saved design or an MCP call, those that can be strokes: at most PAINT_MAX_STROKES face strokes and
+ * at most PAINT_MAX_STROKES hand strokes (the last of each, matching PAINT_MAX_STORED_STROKES so withPaintSince keeping
+ * part colours beside 499 hand strokes does not drop the oldest).
+ */
 export function normalizePaintStrokes(value: unknown): PaintStroke[] {
   if (!Array.isArray(value)) return [];
-  return value.map(normalizePaintStroke).filter((stroke): stroke is PaintStroke => stroke !== null).slice(-PAINT_MAX_STROKES);
+  const valid = value.map(normalizePaintStroke).filter((stroke): stroke is PaintStroke => stroke !== null);
+  let faceCount = 0;
+  for (const stroke of valid) if (stroke.mode === "faces") faceCount += 1;
+  let faceDrop = Math.max(0, faceCount - PAINT_MAX_STROKES);
+  let handDrop = Math.max(0, valid.length - faceCount - PAINT_MAX_STROKES);
+  if (!faceDrop && !handDrop) return valid;
+  return valid.filter((stroke) => {
+    if (stroke.mode === "faces") {
+      if (faceDrop > 0) {
+        faceDrop -= 1;
+        return false;
+      }
+      return true;
+    }
+    if (handDrop > 0) {
+      handDrop -= 1;
+      return false;
+    }
+    return true;
+  });
 }
 
 /**
@@ -339,6 +387,11 @@ export function canPaintShape(shape: WorkplaneShape) {
   if (shape.hole || isNonSolidShape(shape) || shape.kind === "ruler") return false;
   if (!shape.groupedShapes?.length) return true;
   return Boolean(shape.importedMesh) && shape.groupOperation !== "bundle" && !groupShowsPartColors(shape);
+}
+
+/** The bodies of a selection that the paint tool takes, all at once (Discussion #3096): those it can paint, in view and not locked. */
+export function paintableBodies(shapes: readonly WorkplaneShape[]) {
+  return shapes.filter((shape) => !shape.hidden && !shape.locked && canPaintShape(shape));
 }
 
 /**

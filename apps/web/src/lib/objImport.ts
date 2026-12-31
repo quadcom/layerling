@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { placeColoredParts } from "@/lib/coloredImport";
+import { withSlicerPaint } from "@/lib/importedPaint";
 import { reportedMeshExtent } from "@/lib/importedMeshBase";
 import { createLocalId } from "@/lib/localIds";
+import { OBJ_COLOUR_COMMENT } from "@/lib/objExport";
+import { PAINTED_OBJECT_MAX_TRIANGLES, paintColouredBodies } from "@/lib/paintedColourBodies";
 import type { MeshPlacement } from "@/lib/stlImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -132,6 +135,7 @@ function importedObjShapeFromTriangles(
   rawPositions: number[],
   rawNormals: number[] | undefined,
   placement: MeshPlacement = {},
+  saved = false,
 ): WorkplaneShape {
   if (rawPositions.length < 9 || rawPositions.length % 9 !== 0) {
     throw new Error("OBJ has no readable mesh geometry");
@@ -148,6 +152,9 @@ function importedObjShapeFromTriangles(
     const x = rawPositions[index];
     const y = rawPositions[index + 1];
     const z = rawPositions[index + 2];
+    if (!saved && (!Number.isFinite(Math.fround(x)) || !Number.isFinite(Math.fround(y)) || !Number.isFinite(Math.fround(z)))) {
+      throw new Error("OBJ contains a non-finite vertex");
+    }
     minX = Math.min(minX, x);
     minY = Math.min(minY, y);
     minZ = Math.min(minZ, z);
@@ -169,6 +176,9 @@ function importedObjShapeFromTriangles(
     rawPositions[index] -= centerX;
     rawPositions[index + 1] -= minY;
     rawPositions[index + 2] -= centerZ;
+    if (!saved && (!Number.isFinite(Math.fround(rawPositions[index])) || !Number.isFinite(Math.fround(rawPositions[index + 1])) || !Number.isFinite(Math.fround(rawPositions[index + 2])))) {
+      throw new Error("OBJ contains a non-finite vertex");
+    }
   }
   const positions = rawPositions;
 
@@ -216,6 +226,12 @@ type ObjPart = {
   positions: number[];
   normals: number[];
   completeNormals: boolean;
+  /** The body of layerling's own file it is in, -1 in another file; and the key of that body's own colour. */
+  object: number;
+  ownKey?: string;
+  /** For a painted body: the paint of each face as a key of `paintColors`, "" where it has the body's colour. */
+  paints?: string[];
+  paintColors?: ReadonlyMap<string, { color?: string }>;
 };
 
 function colorChannel(value: number, scale: number) {
@@ -228,6 +244,14 @@ function hexColor(r: number, g: number, b: number) {
   return `#${colorChannel(r, scale)}${colorChannel(g, scale)}${colorChannel(b, scale)}`;
 }
 
+/**
+ * The name after `newmtl` or `usemtl`. A # belongs to it ("Material #1"): cut off there, all numbered materials became
+ * one. Only a # standing alone between spaces starts a comment.
+ */
+function materialName(text: string) {
+  return text.replace(/\s#(?:\s[^]*)?$/, "").trim().split(/\s+/).join(" ");
+}
+
 /** Die Grundfarben (Kd) einer .mtl, je Materialname. */
 export function parseMtlColors(source: string): Map<string, string> {
   const colors = new Map<string, string>();
@@ -237,7 +261,7 @@ export function parseMtlColors(source: string): Map<string, string> {
     if (!line) return;
     const [keyword, ...rest] = line.split(/\s+/);
     if (keyword === "newmtl") {
-      current = rest.join(" ");
+      current = materialName(sourceLine.trimStart().slice(keyword.length));
       return;
     }
     if (keyword === "Kd" && current !== null) {
@@ -352,6 +376,7 @@ function parseObjParts(
   ignoreVertexColors = false,
   ignoreMaterials = false,
   ignoreObjects = false,
+  saved = false,
 ) {
   const source = rawSource.includes("\\") ? joinObjContinuations(rawSource) : rawSource;
   const header = objHeader(source);
@@ -381,6 +406,9 @@ function parseObjParts(
   let material: string | undefined;
   let objectIndex = 0;
   let objectName: string | undefined;
+  // In layerling's own file: the colour the next faces have by its comment ("" for none), and the body's own, which it names first.
+  let namedColor: string | undefined;
+  let ownColor: string | undefined;
   let faceCount = 0;
 
   // Reusable token-span buffer for reading a line without allocating arrays.
@@ -403,8 +431,10 @@ function parseObjParts(
       if (splitByObject && parts.size + 1 > MAX_OBJ_OBJECT_PARTS) throw new ObjObjectOverflow();
       part = {
         key,
-        color: vertexColor ?? (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
+        color: vertexColor || (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
         material: vertexColor ? undefined : faceMaterial,
+        object: splitByObject ? objectIndex : -1,
+        ownKey: splitByObject && ownColor ? `obj:${objectIndex}:rgb:${ownColor}` : undefined,
         objectName: splitByObject ? objectName : undefined,
         positions: [],
         normals: [],
@@ -443,7 +473,16 @@ function parseObjParts(
   };
 
   // Line by line off the text itself, scanning token spans directly without slicing every line or splitting by regex.
-  const readLineRange = (from: number, lineEnd: number) => {
+  // `lineEnd` is where a comment starts, `nameEnd` the end of the whole line: a name may hold a #.
+  const readLineRange = (from: number, lineEnd: number, nameEnd: number) => {
+    if (from === lineEnd && layerlingObj && !ignoreVertexColors && source.startsWith(OBJ_COLOUR_COMMENT, from)) {
+      const digits = source.slice(from + OBJ_COLOUR_COMMENT.length, nameEnd).trim().toLowerCase();
+      if (/^([0-9a-f]{6})?$/.test(digits)) {
+        namedColor = digits && `#${digits}`;
+        ownColor ??= namedColor;
+      }
+      return;
+    }
     let at = from;
     while (at < lineEnd && isObjSpace(source, at)) at += 1;
     if (at >= lineEnd) return;
@@ -470,6 +509,9 @@ function parseObjParts(
       const y = Number(source.slice(tokenStarts[1], tokenEnds[1]));
       const z = Number(source.slice(tokenStarts[2], tokenEnds[2]));
       if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite vertex");
+      if (!saved && (!Number.isFinite(Math.fround(x)) || !Number.isFinite(Math.fround(y)) || !Number.isFinite(Math.fround(z)))) {
+        throw new Error("OBJ contains a non-finite vertex");
+      }
       vertices.push(x, y, z);
       if (count >= 6 && !ignoreVertexColors) {
         const r = Number(source.slice(tokenStarts[3], tokenEnds[3]));
@@ -530,7 +572,7 @@ function parseObjParts(
         let v2 = parsedVertexIndex, n2 = parsedNormalIndex;
         if (v0 === v1 || v1 === v2 || v2 === v0) return;
 
-        const target = getPart(hasVertexColors ? vertexColors[v0] : undefined, ignoreMaterials ? undefined : material);
+        const target = getPart(namedColor ?? (hasVertexColors ? vertexColors[v0] : undefined), ignoreMaterials ? undefined : material);
         if (orientTriangleFlat(v0, v1, v2, n0, n1, n2, vertices, normals)) {
           const tv = v1; v1 = v2; v2 = tv;
           const tn = n1; n1 = n2; n2 = tn;
@@ -588,7 +630,7 @@ function parseObjParts(
         if (refs.length > 3 * distinct.size) return;
       }
 
-      const target = getPart(hasVertexColors ? vertexColors[refs[0].vertexIndex] : undefined, ignoreMaterials ? undefined : material);
+      const target = getPart(namedColor ?? (hasVertexColors ? vertexColors[refs[0].vertexIndex] : undefined), ignoreMaterials ? undefined : material);
       const points = refs.map((ref) => {
         const base = ref.vertexIndex * 3;
         return new THREE.Vector3(vertices[base], vertices[base + 1], vertices[base + 2]);
@@ -624,17 +666,18 @@ function parseObjParts(
     }
 
     if (kwLen === 1 && c0 === 111) { // "o"
+      namedColor = ownColor = undefined;
       if (splitByObject) {
         objectIndex += 1;
-        const rest = source.slice(at, lineEnd).trim();
+        // Only layerling's own files come here, and they have no comment behind a name.
+        const rest = source.slice(at, nameEnd).trim();
         objectName = rest ? rest.split(/\s+/).join(" ") : undefined;
       }
       return;
     }
 
     if (kwLen === 6 && c0 === 117 && source.startsWith("usemtl", kwStart)) {
-      const rest = source.slice(at, lineEnd).trim();
-      material = rest ? rest.split(/\s+/).join(" ") : undefined;
+      material = materialName(source.slice(at, nameEnd)) || undefined;
       return;
     }
   };
@@ -646,11 +689,11 @@ function parseObjParts(
     if (nextCr >= 0 && nextCr < from) nextCr = source.indexOf("\r", from);
     if (nextHash >= 0 && nextHash < from) nextHash = source.indexOf("#", from);
     if (nextCr >= 0 && (nextNl < 0 || nextCr < nextNl)) {
-      readLineRange(from, nextHash >= 0 && nextHash < nextCr ? nextHash : nextCr);
+      readLineRange(from, nextHash >= 0 && nextHash < nextCr ? nextHash : nextCr, nextCr);
       from = nextCr + 1 === nextNl ? nextNl + 1 : nextCr + 1;
     } else {
       const to = nextNl < 0 ? source.length : nextNl;
-      readLineRange(from, nextHash >= 0 && nextHash < to ? nextHash : to);
+      readLineRange(from, nextHash >= 0 && nextHash < to ? nextHash : to, to);
       from = to + 1;
     }
   }
@@ -665,14 +708,14 @@ function parseObjParts(
  * Wie `parseObjParts`, aber mit den Grenzen fuer Eckpunktfarben und Materialien: was darueber geht, wird ohne diese
  * Farben noch einmal gelesen (ein Koerper, wenn beides wegfaellt).
  */
-function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false) {
+function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, saved = false) {
   let ignoreVertexColors = false;
   let ignoreMaterials = false;
   let ignoreObjects = false;
   for (;;) {
     try {
       return {
-        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects),
+        parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials, ignoreObjects, saved),
         droppedVertexColors: ignoreVertexColors || ignoreMaterials,
       };
     } catch (error) {
@@ -684,14 +727,93 @@ function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string
   }
 }
 
+/**
+ * The parts with every closed body of several colours put into one part, the colours of its faces with it as paint: the
+ * rules of a 3MF (paintColouredBodies). Looked for within a body of layerling's own file, in the whole of any other,
+ * whose `o` lines are not read. A part without such faces is the same as before.
+ */
+function withPaintedParts(parts: readonly ObjPart[], color: string | undefined) {
+  const objects = new Map<number, ObjPart[]>();
+  for (const part of parts) {
+    const own = objects.get(part.object);
+    if (own) own.push(part); else objects.set(part.object, [part]);
+  }
+  const result: ObjPart[] = [];
+  let joinedColors = false;
+  objects.forEach((own, object) => {
+    const count = own.reduce((sum, part) => sum + part.positions.length / 9, 0);
+    // Faces without a colour are not counted as one, as in a 3MF.
+    const colourCount = own.filter((part) => part.color !== undefined || part.material !== undefined).length;
+    if (own.length < 2 || colourCount > MAX_OBJ_VERTEX_COLOR_PARTS || count > PAINTED_OBJECT_MAX_TRIANGLES) {
+      result.push(...own);
+      return;
+    }
+    const positions = new Float64Array(count * 9);
+    const keys: string[] = [];
+    for (const part of own) {
+      const from = keys.length * 9;
+      for (let at = 0; at < part.positions.length; at += 1) positions[from + at] = part.positions[at];
+      for (let at = 0; at < part.positions.length; at += 9) keys.push(part.key);
+    }
+    const ownKey = own.find((part) => part.ownKey)?.ownKey;
+    const colors = new Map(own.map((part): [string, { color?: string; label?: string }] => [part.key, { color: part.color, label: part.material }]));
+    const triangles = {
+      positions, items: new Array<number>(count).fill(0), keys, paints: null as string[] | null, colors,
+      refined: new Set<number>(), partOf: new Map<string, string | null>(), ownKeys: new Map(ownKey ? [[0, ownKey]] : []),
+    };
+    if (!paintColouredBodies(triangles, { maxColours: own.length, oneBodyEach: object >= 0, color })) {
+      result.push(...own);
+      return;
+    }
+    joinedColors = true;
+    let painted: ObjPart | undefined;
+    let index = 0;
+    for (const part of own) {
+      let rest: ObjPart | undefined;
+      const normals = partNormals(part);
+      const faces = part.positions.length / 9;
+      for (let face = 0; face < faces; face += 1, index += 1) {
+        let target: ObjPart;
+        if (keys[index] === part.key) {
+          rest ??= { ...part, positions: [], normals: [] };
+          target = rest;
+        } else {
+          if (!painted) {
+            const base = colors.get(keys[index])!;
+            painted = {
+              ...part, key: keys[index], color: base.color, material: base.label, positions: [], normals: [],
+              completeNormals: true, paints: [], paintColors: colors,
+            };
+            result.push(painted);
+          }
+          target = painted;
+          // The body has normals of its own where every part it is made of has them.
+          if (painted.completeNormals && !normals) {
+            painted.completeNormals = false;
+            painted.normals = [];
+          }
+          painted.paints!.push(triangles.paints![index]);
+        }
+        for (let at = face * 9; at < face * 9 + 9; at += 1) {
+          target.positions.push(part.positions[at]);
+          if (normals && target.completeNormals) target.normals.push(normals[at]);
+        }
+      }
+      if (rest) result.push(rest.positions.length === part.positions.length ? part : rest);
+    }
+  });
+  return { parts: result, joinedColors };
+}
+
 /** Whether a part's triangles span more than one point, as `importedObjShapeFromTriangles` needs to read them. */
 function objPartHasExtent(positions: readonly number[]) {
   if (positions.length < 9 || positions.length % 9 !== 0) return false;
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (let index = 0; index < positions.length; index += 3) {
-    minX = Math.min(minX, positions[index]); maxX = Math.max(maxX, positions[index]);
-    minY = Math.min(minY, positions[index + 1]); maxY = Math.max(maxY, positions[index + 1]);
-    minZ = Math.min(minZ, positions[index + 2]); maxZ = Math.max(maxZ, positions[index + 2]);
+    const x = Math.fround(positions[index]), y = Math.fround(positions[index + 1]), z = Math.fround(positions[index + 2]);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
   }
   const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
   return Number.isFinite(size) && size > 0;
@@ -731,16 +853,16 @@ function isTinkercadObj(source: string) {
   return /^\uFEFF?# Object Export From Tinkercad\b/m.test(objHeader(source));
 }
 
-export function importedShapeFromObj(fileName: string, source: string, legacyAxes = false): WorkplaneShape {
-  return wholeShapeFromObjParts(fileName, parseObjPartsLimited(source, new Map(), legacyAxes).parts);
+export function importedShapeFromObj(fileName: string, source: string, legacyAxes = false, saved = false): WorkplaneShape {
+  return wholeShapeFromObjParts(fileName, parseObjPartsLimited(source, new Map(), legacyAxes, saved).parts, {}, saved);
 }
 
-function wholeShapeFromObjParts(fileName: string, parts: readonly ObjPart[], placement: MeshPlacement = {}): WorkplaneShape {
+function wholeShapeFromObjParts(fileName: string, parts: readonly ObjPart[], placement: MeshPlacement = {}, saved = false): WorkplaneShape {
   // One part, as most files are: its lists as they are, not a copy of each.
   const positions = parts.length === 1 ? parts[0].positions : parts.flatMap((part) => part.positions);
   const complete = parts.every((part) => partNormals(part));
   const normals = !complete ? undefined : parts.length === 1 ? parts[0].normals : parts.flatMap((part) => part.normals);
-  return importedObjShapeFromTriangles(fileName, positions, normals, placement);
+  return importedObjShapeFromTriangles(fileName, positions, normals, placement, saved);
 }
 
 export type ObjImportResult = {
@@ -749,6 +871,8 @@ export type ObjImportResult = {
   split: boolean;
   /** Materialien ohne bekannte Farbe - die .mtl fehlte vermutlich. */
   missingMaterialColors: boolean;
+  /** Whether a closed body of several colours came in as one painted body: the bodies are then not one per colour. */
+  joinedColors: boolean;
   /** Zu viele Eckpunktfarben (ein Farbverlauf): die Datei kam ohne sie als ein Koerper (#351). */
   droppedVertexColors: boolean;
 };
@@ -756,7 +880,7 @@ export type ObjImportResult = {
 /**
  * Eine OBJ mit Farben wird zu einem Koerper je Farbe, alle an ihrer Stelle
  * zueinander. Einfarbig bleibt es ein Koerper wie bisher, nur in seiner
- * Farbe (Discussion #79).
+ * Farbe (Discussion #79). A closed body in several colours comes in as one painted body (withPaintedParts).
  */
 export function importedShapesFromObj(fileName: string, source: string, mtlSources: readonly string[] = [], placement: MeshPlacement = {}): ObjImportResult {
   const materialColors = new Map<string, string>();
@@ -766,7 +890,7 @@ export function importedShapesFromObj(fileName: string, source: string, mtlSourc
   // A part with no size (a marker whose triangles all fell onto one point) would stop the whole file with
   // "geometry is empty": it is left out while a part with a size is left (Antigravity, round 35).
   const readable = allParts.length > 1 ? allParts.filter((part) => objPartHasExtent(part.positions)) : allParts;
-  const parts = readable.length ? readable : allParts;
+  const { parts, joinedColors } = withPaintedParts(readable.length ? readable : allParts, placement.color);
   const leftAlone = allParts.length > 1 && parts.length === 1;
 
   if (parts.length <= 1) {
@@ -777,7 +901,8 @@ export function importedShapesFromObj(fileName: string, source: string, mtlSourc
     // Eine eigene OBJ traegt ihr Netz selbst: die .lyl baut OBJ-Quellen in der
     // alten Achsen-Lesart nach (siehe `legacyAxes`).
     const own = isLayerlingObj(source) || isTinkercadObj(source) ? { ...whole, importedMesh: { ...whole.importedMesh!, sourceFormat: "json" as const } } : whole;
-    return { shapes: [color ? { ...own, color } : own], split: false, missingMaterialColors, droppedVertexColors };
+    const shape = color ? { ...own, color } : own;
+    return { shapes: [parts[0]?.paints ? withSlicerPaint(shape, parts[0].paints, parts[0].paintColors!) : shape], split: false, joinedColors, missingMaterialColors, droppedVertexColors };
   }
 
   // The parts are named after the file as one body would be; that body itself is not built.
@@ -811,6 +936,6 @@ export function importedShapesFromObj(fileName: string, source: string, mtlSourc
     }),
     (positions, normals) => importedObjShapeFromTriangles(fileName, positions, normals),
     placement,
-  );
-  return { shapes, split: true, missingMaterialColors, droppedVertexColors };
+  ).map((shape, index) => (parts[index].paints ? withSlicerPaint(shape, parts[index].paints!, parts[index].paintColors!) : shape));
+  return { shapes, split: true, joinedColors, missingMaterialColors, droppedVertexColors };
 }

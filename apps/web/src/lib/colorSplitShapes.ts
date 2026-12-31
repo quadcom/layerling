@@ -6,12 +6,14 @@ import { getManifoldRuntime, meshForShape, type Vec3 } from "@/lib/editorMeshCor
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape } from "@/lib/paint";
 import { paintBandSlabs, paintedWorldMesh } from "@/lib/paintMesh";
 import { createLocalId } from "@/lib/localIds";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -89,11 +91,11 @@ export type ColorSplitShapesResult =
  * them.
  */
 export async function splitShapesByColors(targets: readonly WorkplaneShape[], depth = 0): Promise<ColorSplitShapesResult> {
-  const runtime = await getManifoldRuntime();
   const source = colorSplitSource(targets);
   if ("refusal" in source) return { parts: null, error: colorSplitRefusalText(source.refusal) };
   const created: Array<{ delete?: () => void }> = [];
   try {
+    const runtime = await getManifoldRuntime();
     // A body painted with bands alone is cut flat along them; bodies that close by themselves each keep their shape;
     // open shells that close only together are cut as one mesh.
     const result = splitAlongBands(runtime, targets, depth, created)
@@ -111,17 +113,19 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
         positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
       }
       const number = numbers.get(piece.color) ?? parts.length + 1;
-      const shape = splitShapeFromWorldPositions(first, positions, createLocalId(`${first.id}-colour-${number}`), t("split.colorPieceName", { name: first.name, number }));
+      const shape = splitShapeFromWorldPositions(first, positions, createLocalId(`${first.id}-colour-${number}`), t("split.colorPieceName", { name: displayShapeName(first), number }));
       if (!shape) return { parts: null, error: t("split.error.store") };
       parts.push(canonicalizeShape({ ...shape, color: piece.color }));
     }
     return { parts, fine: result.fine };
   } catch (error) {
+    noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
     const message = error instanceof Error ? error.message : String(error ?? "");
     return { parts: null, error: message ? t("split.error.kernel", { message: localizedErrorDetail(message) }) : t("split.error.kernelUnknown") };
   } finally {
     // A handle that is both a result of one step and the input of the next is in the list once, and let go of once.
-    new Set(created).forEach((solid) => solid.delete?.());
+    new Set(created).forEach(freeManifold);
   }
 }
 

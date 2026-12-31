@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
-import { forEachImportedMeshWorldPoint, meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { madeToKeep, manifoldRevision, measuresStandIns } from "@/lib/manifoldHandle";
+import { forEachImportedMeshWorldPoint, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { bodyLocked } from "@/lib/shapeLock";
-import { canonicalizeShape, cleanNearZero, hasFixedSize, keepsRoundFootprint, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { selectionHoldsFollowingPart } from "@/lib/followingParts";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, shapeDepth, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -36,6 +39,17 @@ const WORLD_AXES: AlignAxes = {
   z: { x: 0, y: 0, z: 1 },
 };
 
+/** What meshAabb measures on the plate, a bundle with its holes; null for a text whose font is not there yet, which goes by its box. */
+function framingMesh(shape: WorkplaneShape) {
+  try {
+    return framingMeshForShape(shape);
+  } catch (error) {
+    // Nothing is aligned by the box of a body whose mesh the kernel broke on.
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
 /** The box of a part along a workplane's axes, as the alignment measures it there (#232). */
 export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
   // An import is read corner by corner in place, as meshAabb reads it on the plate, without its mesh of a
@@ -63,7 +77,7 @@ export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
     });
     if (walked && any) return { minX, maxX, minY, maxY, minZ, maxZ };
   }
-  const mesh = shape.cylinderWrap && shape.importedMesh ? null : meshForShape(shape);
+  const mesh = shape.cylinderWrap && shape.importedMesh ? null : framingMesh(shape);
   const own = mesh && mesh.vertices.length > 0 ? cuboidAlongAxes(mesh.vertices, axes) : null;
   if (own) return own;
   const box = shapeAabb(shape);
@@ -76,7 +90,8 @@ export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
  * The boxes already measured, per part and per set of axes. A twisted part is cut into thousands of
  * bands each time its mesh is built, and the align tool asks for every part's box once for each of its
  * nine dots: with two twisted boxes that took seconds before the tool came up (Discussion #1266). A part
- * in the editor's state is replaced, never changed, when it moves or changes, so its object is the key.
+ * in the editor's state is replaced, never changed, when it moves or changes, so its object is the key. A box of letters
+ * that stand in for a text, before the kernel is there or for the view alone, is not one to align by later.
  */
 const measuredBounds = new WeakMap<WorkplaneShape, Map<string, Cuboid>>();
 
@@ -134,6 +149,29 @@ function unionBounds(a: Cuboid, b: Cuboid): Cuboid {
   };
 }
 
+/** How far the mesh of a body may lie off its frame by the rounding of its corners, in mm. */
+const MESH_ROUNDING = 1e-5;
+
+/**
+ * The box of a body by its frame, where the box of its mesh is that frame but for rounding. The corners of the mesh have
+ * some seven digits, and the frame is what places the exact body: aligned by the mesh, a plate stood 0.000002 mm off the
+ * hollowed frame on it, and the group of both kept a seam round its walls (Issue #3147). An import without an exact body
+ * and a group are what their mesh is.
+ */
+function byExactFrame(shape: WorkplaneShape, box: Cuboid): Cuboid {
+  if (shape.importedMesh && !(shape.cadBrep && shape.cadBrepFrame)) return box;
+  if (shape.groupedShapes?.length || shape.rotationX || shape.rotationZ) return box;
+  const quarters = (shape.rotation ?? 0) / 90;
+  if (!Number.isInteger(quarters)) return box;
+  const across = quarters % 2 !== 0;
+  const halfX = (across ? shapeDepth(shape) : shapeWidth(shape)) / 2;
+  const halfZ = (across ? shapeWidth(shape) : shapeDepth(shape)) / 2;
+  const bottom = shape.elevation ?? 0;
+  const frame: Cuboid = { minX: shape.x - halfX, maxX: shape.x + halfX, minY: bottom, maxY: bottom + shape.height, minZ: shape.z - halfZ, maxZ: shape.z + halfZ };
+  const sides = Object.keys(frame) as Array<keyof Cuboid>;
+  return sides.every((side) => Math.abs(frame[side] - box[side]) <= MESH_ROUNDING) ? frame : box;
+}
+
 /** The box of a part as the alignment measures it, along a workplane's axes or the world's, measured once per part. */
 export function alignBounds(shape: WorkplaneShape, axes: AlignAxes | null = null): Cuboid {
   let byAxes = measuredBounds.get(shape);
@@ -141,13 +179,15 @@ export function alignBounds(shape: WorkplaneShape, axes: AlignAxes | null = null
     byAxes = new Map();
     measuredBounds.set(shape, byAxes);
   }
-  const key = axesKey(axes);
+  const key = `${axesKey(axes)} ${manifoldRevision()}${measuresStandIns() ? " view" : ""}`;
   const known = byAxes.get(key);
   if (known) return { ...known };
-  const measure = (part: WorkplaneShape) => (axes ? frameAabb(part, axes) : meshAabb(part));
+  const measure = (part: WorkplaneShape) => (axes ? frameAabb(part, axes) : byExactFrame(part, meshAabb(part)));
   const hiddenOfCut = hiddenPartsOfCutGroup(shape);
-  const own = measure(withHiddenGroupPartsShown(shape));
-  const bounds = hiddenOfCut ? unionBounds(own, measure(hiddenOfCut)) : own;
+  const bounds = madeToKeep(() => {
+    const own = measure(withHiddenGroupPartsShown(shape));
+    return hiddenOfCut ? unionBounds(own, measure(hiddenOfCut)) : own;
+  });
   byAxes.set(key, { ...bounds });
   return bounds;
 }
@@ -177,18 +217,21 @@ export function ownSizeAlong(shape: WorkplaneShape, direction: Vec): OwnSize | n
 
 /**
  * The part with one own size multiplied by `factor`. A round part (a cylinder, a star, a knurl, a gear
- * by module) has one diameter, so its other side grows with it, as it does with the handles.
+ * by module) has one diameter, so its other side grows with it, as it does with the handles; so do a screw hole, a sector
+ * and a curved arrow, and one of them saved as an oval becomes round at the size it is given.
  */
 export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: number): WorkplaneShape {
   // A GT2 pulley (Discussion #1319) takes a size as teeth and belt width, the nearest it allows.
   if (size === "height") return canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) }) });
   // A round part scales both ways at once: one way only, a tapered cylinder came out round with an oval taper.
-  const round = keepsRoundFootprint(shape);
-  const scaleX = size === "width" || round ? factor : 1;
-  const scaleZ = size === "depth" || round ? factor : 1;
+  const round = staysRoundWhenSized(shape);
+  const flat = Math.min(shapeWidth(shape), shapeDepth(shape)) <= 1e-9;
+  const diameter = round && !flat && isOvalFootprint(shape) && Math.abs(factor - 1) > 1e-9 ? (size === "width" ? shapeWidth(shape) : shapeDepth(shape)) * factor : null;
+  const scaleX = diameter !== null ? diameter / shapeWidth(shape) : size === "width" || round ? factor : 1;
+  const scaleZ = diameter !== null ? diameter / shapeDepth(shape) : size === "depth" || round ? factor : 1;
   const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
-  // Gridfinity, Skadis, building bricks and Braille snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
-  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille") return sized;
+  // Gridfinity, Skadis, building bricks, Braille, turning knobs, shelf connectors, pipe fittings, eggs, latches and hinges snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
+  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "egg" || shape.kind === "latch" || shape.kind === "hinge") return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;
@@ -229,7 +272,9 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, targ
   const wantedSize = wanted.max - wanted.min;
   let current = shape;
   let bounds = start;
-  for (let round = 0; round < 3; round += 1) {
+  // A curved arrow keeps its shaft's and head's millimetres while its circle grows, so it comes closer step by step.
+  const rounds = shape.kind === "arrow" ? 12 : 3;
+  for (let round = 0; round < rounds; round += 1) {
     const span = range(bounds, axis);
     const extent = span.max - span.min;
     if (extent <= 1e-9) return null;
@@ -246,16 +291,27 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, targ
   for (const along of ALIGN_AXES) {
     const now = range(bounds, along);
     const before = range(start, along);
+    const direction = frame[along];
     // Keep the fixed anchor of the stretch when a part clamps or snaps to discrete sizes (pulley teeth, grid units, min bounds):
     // max fixes min, min fixes max, center fixes the middle. When unclamped all three give the same shift.
+    // On an orthogonal world-vertical axis, a body standing on the plate stays on it when its height follows the stretch;
+    // one that is not on the plate (or whose height did not follow) keeps its middle.
+    const verticalUp = Math.abs(direction.x) <= 1e-6 && Math.abs(direction.z) <= 1e-6 && direction.y >= ALONG;
+    const verticalDown = Math.abs(direction.x) <= 1e-6 && Math.abs(direction.z) <= 1e-6 && direction.y <= -ALONG;
+    const heightFollowed = Math.abs((now.max - now.min) - (before.max - before.min)) > ALIGN_EPSILON;
+    const keepsPlate = along !== axis && heightFollowed && (
+      (verticalUp && Math.abs(before.min) <= ALIGN_EPSILON)
+      || (verticalDown && Math.abs(before.max) <= ALIGN_EPSILON)
+    );
     const delta = along === axis
       ? target === "max"
         ? wanted.min - now.min
         : target === "min"
           ? wanted.max - now.max
           : (wanted.min + wanted.max) / 2 - (now.min + now.max) / 2
-      : (before.min + before.max) / 2 - (now.min + now.max) / 2;
-    const direction = frame[along];
+      : keepsPlate
+        ? (verticalUp ? before.min - now.min : before.max - now.max)
+        : (before.min + before.max) / 2 - (now.min + now.max) / 2;
     shift.x += direction.x * delta;
     shift.y += direction.y * delta;
     shift.z += direction.z * delta;
@@ -308,9 +364,11 @@ export function sizedShapesForSelection(
   const direction = (axes ?? WORLD_AXES)[axis];
   let resized = 0;
   let skipped = 0;
+  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
 
   const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return shape;
+    // A U channel's lid takes its size from the channel: stretched here it would only be moved (#2977).
+    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingPart(byId, [shape.id], true)) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -332,7 +390,8 @@ export function sizedShapesForSelection(
 }
 
 /** Whether a dot in the size mode would change a part, and whether every part already has that size. */
-export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string | null, axis: AlignAxis, target: AlignTarget, axes: AlignAxes | null = null) {
+export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string | null, axis: AlignAxis, target: AlignTarget, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection) {
+  const byId = new Map(scene.map((shape) => [shape.id, shape]));
   const boundsById = new Map(selection.map((shape) => [shape.id, boundsOf(shape, axes)]));
   const reference = referenceFor(boundsById, anchorId);
   const direction = (axes ?? WORLD_AXES)[axis];
@@ -341,7 +400,7 @@ export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
   const wouldChange = selection.some((shape) => {
-    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return false;
+    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId || selectionHoldsFollowingPart(byId, [shape.id], true)) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;
     const wanted = wantedRange(bounds, reference, axis, target);

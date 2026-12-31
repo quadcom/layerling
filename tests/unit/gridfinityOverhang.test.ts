@@ -29,7 +29,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { mcpGridfinityOverhangPatch } from "@/lib/mcpShapeSettings";
 import { sceneShape } from "@/lib/shapeCatalog";
-import { shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
+import { shapeGeometrySignature, tapeShapeTopologyText } from "@/components/workplane/viewportShapeObjects";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -344,12 +344,12 @@ describe("gridfinity bin overhang: saved, passed on and reached through the MCP"
     // Drawn without its overhang or chamfer until Manifold is there, the bin is drawn again when it is: its keys hold that revision.
     for (const key of ["gridfinityOverhangChamfer", "gridfinityOverhangSolid", "gridfinityOverhangLipOnGrid"] as const) {
       const changed = { ...overhung, [key]: key === "gridfinityOverhangChamfer" ? 5 : true };
-      expect(shapeGeometrySignature(changed), key).toContain('"labelKernel":1');
-      expect(tapeShapeTopologyKey(changed), key).toContain('"labelKernel":1');
+      expect(shapeGeometrySignature(changed), key).toMatch(/"labelKernel":[1-9]/);
+      expect(tapeShapeTopologyText(changed), key).toMatch(/"labelKernel":[1-9]/);
     }
     for (const plain of [overhung, { ...overhung, gridfinityOverhangChamfer: 0, gridfinityOverhangSolid: false, gridfinityOverhangLipOnGrid: false }]) {
-      expect(shapeGeometrySignature(plain)).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
-      expect(tapeShapeTopologyKey(plain)).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
+      expect(shapeGeometrySignature(plain)).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
+      expect(tapeShapeTopologyText(plain)).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     }
     expect(cadModifierGridfinityForShape({ ...overhung, gridfinityOverhangChamfer: 3, gridfinityOverhangSolid: true })).toMatchObject({ gridfinityOverhangRight: 19.75, gridfinityOverhangChamfer: 3, gridfinityOverhangSolid: true });
   });

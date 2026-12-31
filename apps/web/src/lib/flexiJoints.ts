@@ -3,10 +3,13 @@ import { disposeManifold, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type FlexiLengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
@@ -331,17 +334,26 @@ function planJoints(
       if (inside.volume() >= 0.97 * probe.volume() && neck) {
         const candidate: FlexiJointPlan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
         // For the first joint, verify the actual cut keeps link 0 in one piece: if the socket's clearance circle slices
-        // past the start of link 0 and disconnects the neck from its side wings, try a smaller knuckle.
+        // past the start of link 0 and disconnects the neck from its side wings, try a smaller knuckle. Negative-volume
+        // shells are internal cavities inside link 0, not disconnected solid pieces.
         if (index === 0) {
           const sideA = jointSideA(runtime, candidate, options.clearance, low, high, far, created);
           const link0 = body.intersect(sideA);
           created.push(link0);
           const pieces = link0.decompose();
           created.push(...pieces);
-          if (pieces.length > 1) {
-            splitLink0 = true;
-            knuckle *= 0.85;
-            continue;
+          const bodies = pieces.filter((piece) => piece.volume() > 0);
+          if (bodies.length > 1) {
+            const beforeCut = body.trimByPlane([-1, 0, 0], -(candidate.u + candidate.knuckle));
+            created.push(beforeCut);
+            const baseParts = beforeCut.decompose();
+            created.push(...baseParts);
+            const baseBodies = baseParts.filter((piece) => piece.volume() > 0).length;
+            if (bodies.length > baseBodies) {
+              splitLink0 = true;
+              knuckle *= 0.85;
+              continue;
+            }
           }
         }
         plan = candidate;
@@ -655,9 +667,14 @@ export function automaticFlexiJoints(length: number, width: number, clearance = 
   return clamp(Math.floor(length / spacing) - 1, 1, 15);
 }
 
-/** How many folding hinges a body `length` long gets when none are asked for: bands about 11 mm wide, as on a flexi keychain. */
-export function automaticFoldJoints(length: number) {
-  return clamp(Math.round(length / 11) - 1, 1, 15);
+/** How many folding hinges a body `length` long gets when none are asked for: bands about 11 mm wide, as on a flexi keychain, and no closer than `height` allows. */
+export function automaticFoldJoints(length: number, height?: number, clearance = FLEXI_DEFAULTS.clearance, swing = DEFAULT_FLEXI_FOLD) {
+  const byBand = Math.round(length / 11) - 1;
+  if (height === undefined || !(height > 0)) return clamp(byBand, 1, 15);
+  const radians = (swing * Math.PI) / 180;
+  const radius = FOLD_RADIUS * height;
+  const spacing = 2 * radius + 2 * clearance + 0.5 + height * Math.tan(radians / 2);
+  return clamp(Math.min(byBand, Math.floor((length - 1e-6) / spacing) - 1), 1, 15);
 }
 
 /**
@@ -692,7 +709,7 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
         return { error: { code: "tooShort" } };
       }
       plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
-      if (!("code" in plans) || plans.code !== "tooClose" || options.joints !== undefined || count <= 1) break;
+      if (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort")) || options.joints !== undefined || count <= 1) break;
       count -= 1;
     }
     if ("code" in plans) return { error: plans };
@@ -716,6 +733,7 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     handedOver = true;
     return fold ? { links, plans: [], folds: plans as FlexiFoldPlan[] } : { links, plans: plans as FlexiJointPlan[], folds: [] };
   } catch (error) {
+    noteManifoldFault(error);
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
   } finally {
     Array.from(new Set(handedOver ? created : [...created, ...links])).forEach(disposeManifold);
@@ -743,6 +761,7 @@ export function flexiErrorMessage(error: FlexiError, workspace: FlexiLengthWorks
     case "empty":
       return t("flexi.error.empty", { link: error.joint });
     default:
+      if (error.message && isProgramLoadErrorMessage(error.message)) return localizedErrorDetail(error.message);
       return error.message ? t("flexi.error.kernel", { message: localizedErrorDetail(error.message) }) : t("flexi.error.kernelUnknown");
   }
 }
@@ -784,7 +803,7 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
     const links: WorkplaneShape[] = [];
     for (const [index, link] of result.links.entries()) {
       const mesh = link.getMesh();
-      const shape = splitShapeFromWorldPositions(source, positionsOf(mesh), createLocalId(`${source.id}-flexi-${index + 1}`), t("flexi.linkName", { name: source.name, number: index + 1 }));
+      const shape = splitShapeFromWorldPositions(source, positionsOf(mesh), createLocalId(`${source.id}-flexi-${index + 1}`), t("flexi.linkName", { name: displayShapeName(source), number: index + 1 }));
       if (!shape) return { links: null, error: flexiErrorMessage({ code: "empty", joint: index + 1 }) };
       links.push(canonicalizeShape({ ...shape, hidden: false }));
     }
@@ -793,6 +812,7 @@ export async function articulateShapes(targets: readonly WorkplaneShape[], given
     const axis = given.axis ?? (box.max[0] - box.min[0] >= box.max[2] - box.min[2] ? "x" : "z");
     return { links, joints: result.plans.length + result.folds.length, swing: Math.round(swing), axis, bend: given.bend ?? "side" };
   } catch (error) {
+    noteManifoldFault(error);
     return { links: null, error: flexiErrorMessage({ code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") }) };
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);

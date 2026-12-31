@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRICK_LIMITS, BRICK_TYPES, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_LIMITS, BRICK_TYPES, brickHasFixedHeight, brickIsFigure, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickFromSize, brickSizedPatch } from "@/lib/brickResize";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -72,19 +72,21 @@ describe("Audit gp25-08: brickFromSize axis priority and non-parametric guard", 
       expect(taller.width, `${brickType} width`).toBeCloseTo(nextOwn.width, 6);
       expect(taller.depth, `${brickType} depth`).toBeCloseTo(nextOwn.depth, 6);
       expect(taller.height, `${brickType} height`).toBeCloseTo(nextOwn.height, 6);
-      expect(nextS.brickPlates, `${brickType} plates grow toward 30 mm`).toBeGreaterThan(s.brickPlates);
+      // Stud holes and loose studs have a height of their own (Discussion #1865).
+      if (brickHasFixedHeight(brickType)) expect(taller.height, `${brickType} keeps its height`).toBeCloseTo(own.height, 6);
+      else expect(nextS.brickPlates, `${brickType} plates grow toward 30 mm`).toBeGreaterThan(s.brickPlates);
       expect(nextS.brickLength, `${brickType} length unchanged on height resize`).toBe(s.brickLength);
       expect(nextS.brickWidth, `${brickType} width unchanged on height resize`).toBe(s.brickWidth);
 
-      // Resizing width grows brickLength.
+      // Resizing width grows brickLength; a figure always stands on the same two studs (Discussion #3085).
       const wider = brickSizedPatch(base, { width: 40 });
       const widerS = brickSettings({ ...base, ...wider });
-      expect(widerS.brickLength, `${brickType} length -> 5 studs`).toBe(5);
+      expect(widerS.brickLength, `${brickType} length -> 5 studs`).toBe(brickIsFigure(brickType) ? 2 : 5);
 
       // Resizing depth changes brickWidth (or brickLength for round/cone/gear/wheel).
       const deeper = brickSizedPatch(base, { depth: 32 });
       const deeperS = brickSettings({ ...base, ...deeper });
-      expect(deeperS.brickWidth, `${brickType} depth -> 4 studs`).toBe(brickType === "hinge" ? 3 : 4);
+      expect(deeperS.brickWidth, `${brickType} depth -> 4 studs`).toBe(brickType === "hinge" ? 3 : brickIsFigure(brickType) ? 1 : 4);
 
       // Idempotence: feeding the resulting box back gives the exact same settings and box.
       const again = brickSizedPatch({ ...base, ...taller } as WorkplaneShape, { width: taller.width, depth: taller.depth, height: taller.height });

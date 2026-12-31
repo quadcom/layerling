@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout } from "@/lib/gratingPlatform";
 
 /**
@@ -92,7 +93,7 @@ function joined(runtime: ManifoldToplevel, pieces: Piece[]): Float32Array | null
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 
@@ -356,12 +357,18 @@ function joinedCrossSection(runtime: ManifoldToplevel, layout: GratingPlatformLa
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 
 const GRATING_JOINED_CACHE_SIZE = 24;
-const gratingJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+const GRATING_JOINED_CACHE_BYTES = 96 * 1024 * 1024;
+let gratingJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+export function clearGratingPlatformCache() {
+  gratingJoinedCache = new WeakMap();
+}
+registerSessionCacheCleanup(clearGratingPlatformCache);
 
 function gratingCacheKey(layout: GratingPlatformLayout) {
   return JSON.stringify(layout.settings);
@@ -409,7 +416,7 @@ export function gratingPlatformTriangles(shape: Sized): Float32Array {
         ? joinedCrossSection(runtime, layout) ?? joined(runtime, platformPieces(layout))
         : joined(runtime, platformPieces(layout));
       byKey.set(key, cached);
-      while (byKey.size > GRATING_JOINED_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+      trimByteLru(byKey, GRATING_JOINED_CACHE_SIZE, GRATING_JOINED_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
     }
     base = cached ?? loose(platformPieces(layout));
   } else {

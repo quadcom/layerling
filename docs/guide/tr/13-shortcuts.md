@@ -39,11 +39,14 @@ Komut aramasındaki herhangi bir komut kendi belirlediğiniz bir tuşa atanabili
 Düzenleyicinin zaten kullandığı, tarayıcının kendine ayırdığı (örneğin [[Ctrl]]+[[W]]) veya kendi atadığınız bir tuş reddedilir ve pencere bu tuşun ne işe yaradığını bildirir. Listedeki bir tuşu değiştirmek için üzerine tıklayın, kaldırmak için yanındaki X işaretine tıklayın veya baştan başlamak için {{ui:customKeys.removeAll}} öğesini kullanın.
 
 - Tuş, komutu tıpkı komut araması gibi çalıştırır. Çoğunlukla hiçbir şey seçili olmadığı için o anda çalıştırılamıyorsa, durum çubuğu bunu bildirir.
+- Döner düğmeli bir kumanda paneli veya makro tuşları için komut olarak küçük adımlar vardır: "döndür", "taşı" veya "görünümü" yazın. Seçimi bulunduğu konumdan X, Y veya Z çevresinde 1° ya da 45° döndürür, bir eksen boyunca bir ızgara adımı taşır veya seçim korunurken görünümü döndürüp kaydırır. Bir basış bir adımdır.
 - Kendi tuşlarınız komut aramasında ilgili komutların yanında ve yazdırılan listede görünür.
 - Tema gibi bunlar da bu tarayıcıda saklanır. Bir eskiz aracına atanan tuş eskiz modunda, 3B düzenleyiciye ait bir tuş ise eskiz modu dışında çalışır.
 - Bir alana yazı yazarken kendi tuşlarınız da diğer tüm tuşlar gibi devre dışı kalır.
 
 ## Etkileşimli Yardım
+
+= Kısa bir açıklama görmek ve kılavuzdaki ilgili bölümü açmak için herhangi bir düğmeye, alana veya tutamaca tıklayın ([[Shift]]+[[F1]]).
 
 Bir düğme veya alan hakkındaki açıklamayı nerede okuyacağınızı bulamıyor musunuz? Bırakın program sizi oraya götürsün. {{ui:editor.group.help}} alanındaki soru işaretine tıklayın veya [[Shift]]+[[F1]] tuşlarına basın. İmleç bir soru işaretine dönüşür ve altında kalan öğe dış hatla vurgulanır.
 
@@ -52,6 +55,7 @@ Bir düğme veya alan hakkındaki açıklamayı nerede okuyacağınızı bulamı
 - {{ui:interactiveHelp.open}}, kılavuzu yeni bir sekmede doğrudan o bölümde açar. Orada bölüm, başlığından sonuna kadar renkli bir çerçeveyle vurgulanır; böylece nerede başlayıp nerede bittiğini görürsünüz.
 - Kılavuzda öğe hakkında bir bilgi yoksa, pencere bunu belirtir ve {{ui:interactiveHelp.search}} seçeneğini sunar.
 - [[Esc]] tuşuna basmak veya soru işaretine tekrar tıklamak bu moddan çıkar. Dokunmatik ekranda üzerine gelme (hover) yoktur: bir öğeye dokunmak pencereyi doğrudan açar.
+- {{ui:whatsNew.footerLink}} penceresi bu mod açıkken de her zamanki gibi çalışır: kaydırabilir, bağlantılarını açabilir ve kapatabilirsiniz. [[Esc]] önce bu pencereyi kapatır, moddan ancak ondan sonra çıkar.
 
 Pencere, diğer pencereler gibi başlık çubuğundan sürüklenerek taşınabilir. Program, ilgili bölümü öğenin adına göre — bir düğmedeki etiket, bir alanın adı — bulur; çünkü bu kılavuz her düğmeyi programda geçtiği adıyla yazar. Bunu, her kılavuz sayfasının üstündeki kutuyla aynı arama üzerinden, kullandığınız dilde arar ve tamamen tarayıcınızda çalışır.
 

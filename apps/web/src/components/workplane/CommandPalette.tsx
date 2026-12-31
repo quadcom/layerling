@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { keyLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
@@ -32,6 +33,8 @@ export type PaletteCommand = {
   active?: boolean;
   /** Only listed once something is typed, like the bodies of a design - too many for the empty list. */
   searchOnly?: boolean;
+  /** Lets a tool found about as well stand first in the search (commandSearch.ts). */
+  yields?: boolean;
   /** Not remembered as recently used (its id changes from design to design). */
   transient?: boolean;
   run: () => void;
@@ -248,6 +251,6 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
         </div>
       </div>
     </div>,
-    document.body,
+    editorWindowHome(),
   );
 }

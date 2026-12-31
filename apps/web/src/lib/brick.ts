@@ -8,31 +8,31 @@
  * 3.2 mm high and a brick three plates (9.6 mm), studs 4.8 mm across and 1.8 mm high, a gap of 0.1 mm on every side so
  * neighbours do not rub, walls 1.2 mm and a top 1 mm thick, and underneath tubes 6.51 mm across between every four studs
  * (or thin pins in a row one stud wide) that grip the studs of the part below. The large scale doubles all of it (bricks
- * for small hands), the mini scale halves it. Only plain geometric parts are made: no lettering on the studs, no figures
- * and no names of a maker.
+ * for small hands), the mini scale halves it, and the free scale takes any distance between studs (brickPitch), for a
+ * giant brick to make something of (Discussion #3095). Only plain geometric parts are made: no lettering on the studs and
+ * no names of a maker. The one figure (brickFigurePlan, and brickMovingFigurePlan in parts to click
+ * together) is a design of its own, not a copy of a toy figure.
  *
  * The part stands as it prints: the studs up, its length (studs along) on x and its width (studs across) on z, the
  * bottom at y = 0. A sloped side falls towards the front (+z). The box follows the settings (brickNaturalSize); a box
- * dragged, scaled or typed takes the nearest whole studs and plates (brickResize.ts), so the part is not stretched.
+ * dragged, scaled or typed takes the nearest whole studs and plates (brickResize.ts), so the part is not stretched. At
+ * the free scale it keeps its studs and plates instead and becomes larger or smaller as a whole.
  *
  * This module only does the arithmetic; the body is built by brickGeometry.ts.
  */
 
-export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
-export type BrickStuds = "all" | "none" | "center";
-export type BrickScale = "normal" | "large" | "mini";
+import { normalizeBoreRotation } from "@/lib/shaftBore";
+import { BRICK_ALL_TYPES, BRICK_DEFAULTS, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickFixedScale, type BrickNumberKey, type BrickScale, type BrickSettings, type BrickStuds, type BrickType } from "@/lib/brickLimits";
+export { BRICK_ALL_TYPES, BRICK_STUDS, BRICK_SCALES, BRICK_SCALE_CHOICES, BRICK_DEFAULTS, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_WALL_LIMITS, type BrickType, type BrickStuds, type BrickFixedScale, type BrickScale, type BrickSettings, type BrickNumberKey } from "@/lib/brickLimits";
 
 /** Brick types offered for creating and switching shapes in the UI and MCP. */
-export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps"];
+export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps", "figure", "movingFigure", "studHoles", "undersideHole", "looseStuds"];
 
 /**
  * Legacy types taken out of the library and create lists (Discussion #1865), kept readable and buildable so designs
  * saved before 1.211.0 open, render, export and resize exactly as before.
  */
 export const BRICK_LEGACY_TYPES: readonly BrickType[] = ["axle", "pin", "beam", "crank"];
-
-/** All brick types accepted when reading saved designs (offered types plus legacy types). */
-export const BRICK_ALL_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps"];
 
 /**
  * The parts that turn and join, for the pin-hole bricks: a gear and a wheel (offered), plus the legacy cross axle, pin,
@@ -44,54 +44,55 @@ export function brickIsMotionPart(type: BrickType): type is BrickMotionType {
   return type === "axle" || type === "pin" || type === "gear" || type === "wheel" || type === "beam" || type === "crank";
 }
 
-/** The parts that never carry studs: those that turn and join, a fence (its rail is too thin), a gutter and steps. */
-export function brickHasNoStuds(type: BrickType): boolean {
-  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps";
-}
-
-/** The parts one stud wide whatever the width says: an axle, a pin, a beam and a crank. */
-export function brickIsOneWide(type: BrickType): boolean {
-  return type === "axle" || type === "pin" || type === "beam" || type === "crank";
-}
-
-/** The parts whose height is not set in plates: an axle (as high as wide), a pin (as long as its studs) and a beam. */
-export function brickHasFixedHeight(type: BrickType): boolean {
-  return type === "axle" || type === "pin" || type === "beam";
-}
-export const BRICK_STUDS: readonly BrickStuds[] = ["all", "none", "center"];
-export const BRICK_SCALES: readonly BrickScale[] = ["normal", "large", "mini"];
-
-/** A brick of two by four studs, three plates high, hollow underneath: the one everybody knows. */
-export const BRICK_DEFAULTS = {
-  brickType: "block" as BrickType,
-  brickLength: 4,
-  brickWidth: 2,
-  brickPlates: 3,
-  brickStuds: "all" as BrickStuds,
-  brickHollow: true,
-  brickScale: "normal" as BrickScale,
-  brickPlay: 0,
-  brickArm: 1,
-};
-
-export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true };
-export type BrickFields = Partial<BrickSettings>;
-export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
-
-/** The setting names, in the order the panel shows them. */
-export const BRICK_KEYS = Object.keys(BRICK_DEFAULTS) as (keyof BrickSettings)[];
-
 /**
- * What each number may be. 48 studs is the largest baseplate there is (384 mm); the height goes to twelve bricks. The play
- * makes studs thinner and the holes wider (positive) or the other way round (negative), to suit a printer.
+ * The adapters that make any shape of one's own fit on bricks (Discussion #1865): "studHoles" is a hole for each stud of
+ * the brick below, "undersideHole" the whole hollow under a plate or brick at once (the tubes and pins stay standing),
+ * and "looseStuds" are studs without a brick, to set on a flat top. They are no bricks of their own: the first two are
+ * holes to group with the shape, the third is joined to it.
  */
-export const BRICK_LIMITS: Record<BrickNumberKey, { min: number; max: number; whole: boolean }> = {
-  brickLength: { min: 1, max: 48, whole: true },
-  brickWidth: { min: 1, max: 48, whole: true },
-  brickPlates: { min: 1, max: 36, whole: true },
-  brickPlay: { min: -0.3, max: 0.5, whole: false },
-  brickArm: { min: 1, max: 47, whole: true },
-};
+export type BrickAdapterType = "studHoles" | "undersideHole" | "looseStuds";
+export function brickIsAdapter(type: BrickType): type is BrickAdapterType {
+  return type === "studHoles" || type === "undersideHole" || type === "looseStuds";
+}
+
+/** The adapters that are taken out of a shape, so they start as holes. */
+export function brickIsCutter(type: BrickType): boolean {
+  return type === "studHoles" || type === "undersideHole";
+}
+
+/** The little figure, in one piece or in parts whose head and arms move once they are clicked in (Discussion #3085). */
+export function brickIsFigure(type: BrickType): boolean {
+  return type === "figure" || type === "movingFigure";
+}
+
+/** The parts that only grip the studs below and have none of their own: their one fit is the underside's (Discussion #1865). */
+export function brickFitIsUnder(type: BrickType): boolean {
+  return brickIsCutter(type) || type === "figure";
+}
+
+/** The parts that can stand on pins, and so can have a fit of their own for them: every one with a hollow, not a figure or holes for studs. */
+export function brickTakesPins(type: BrickType): boolean {
+  return !brickIsMotionPart(type) && !brickIsFigure(type) && type !== "studHoles" && type !== "looseStuds";
+}
+
+/** The parts that never carry studs on top: those that turn and join, a fence (its rail is too thin), a gutter, steps, a figure and the adapters. */
+export function brickHasNoStuds(type: BrickType): boolean {
+  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps" || brickIsFigure(type) || brickIsAdapter(type);
+}
+
+/** The parts one stud wide whatever the width says: an axle, a pin, a beam, a crank and a figure. */
+export function brickIsOneWide(type: BrickType): boolean {
+  return type === "axle" || type === "pin" || type === "beam" || type === "crank" || brickIsFigure(type);
+}
+
+/** The parts whose height is not set in plates: an axle (as high as wide), a pin (as long as its studs), a beam, and holes for studs and loose studs. */
+export function brickHasFixedHeight(type: BrickType): boolean {
+  return type === "axle" || type === "pin" || type === "beam" || type === "studHoles" || type === "looseStuds";
+}
+export type BrickFields = Partial<BrickSettings>;
+
+/** What a change to a brick may set: every brick's settings, and those most do not have: the turn of a gear's cross hole, the own fits of the underside and its pins, a wall thickness and the free scale's distance between studs. */
+export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder", "brickPlayPins", "brickWall", "brickPitch"];
 
 /** The system's measures at the normal scale, in mm. */
 export const BRICK_PITCH = 8;
@@ -99,11 +100,14 @@ export const BRICK_PLATE_HEIGHT = 3.2;
 export const BRICK_GAP = 0.1;
 export const BRICK_STUD_DIAMETER = 4.8;
 export const BRICK_STUD_HEIGHT = 1.8;
+export const BRICK_WALL_TOUCH = (BRICK_PITCH - BRICK_STUD_DIAMETER) / 2 - BRICK_GAP;
 export const BRICK_WALL = 1.2;
 export const BRICK_TOP = 1;
 export const BRICK_TUBE_OUTER = 6.51;
 export const BRICK_TUBE_INNER = 4.8;
 export const BRICK_PIN_DIAMETER = 3;
+/** How deep a hole for a stud is: the stud and a little room over it, so the shape comes to rest on the brick below. */
+export const BRICK_STUD_HOLE_DEPTH = 2;
 /** A pin hole through a pin-hole brick: 4.8 mm and a little room, 5.8 mm above the bottom, a 6.2 mm seat 0.8 mm deep at each end. */
 export const BRICK_HOLE_DIAMETER = 4.9;
 export const BRICK_HOLE_HEIGHT = 5.8;
@@ -123,7 +127,7 @@ export const BRICK_KNUCKLE = 4.8;
 export const BRICK_KNUCKLE_HOLE = 1.9;
 export const BRICK_KNUCKLE_GAP = 0.4;
 
-const SCALE_FACTOR: Record<BrickScale, number> = { normal: 1, large: 2, mini: 0.5 };
+const SCALE_FACTOR: Record<BrickFixedScale, number> = { normal: 1, large: 2, mini: 0.5 };
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
@@ -136,6 +140,16 @@ export function normalizeBrickNumber(key: BrickNumberKey, value: unknown): numbe
   return whole ? Math.round(clamped) : Math.round(clamped * 100) / 100;
 }
 
+/** The underside's own fit, within the limits of the fit; undefined where none is set and the underside follows it. */
+export function normalizeBrickPlayUnder(value: unknown): number | undefined {
+  return finite(value) ? normalizeBrickNumber("brickPlay", value) : undefined;
+}
+
+/** The wall thickness at the normal scale within its limits, fine enough for a large brick's 0.05 mm; undefined where none is set. */
+export function normalizeBrickWall(value: unknown): number | undefined {
+  return finite(value) ? Math.round(Math.min(BRICK_WALL_LIMITS.max, Math.max(BRICK_WALL_LIMITS.min, value)) * 1e4) / 1e4 : undefined;
+}
+
 export function normalizeBrickType(value: unknown): BrickType {
   return BRICK_ALL_TYPES.includes(value as BrickType) ? (value as BrickType) : BRICK_DEFAULTS.brickType;
 }
@@ -145,7 +159,18 @@ export function normalizeBrickStuds(value: unknown): BrickStuds {
 }
 
 export function normalizeBrickScale(value: unknown): BrickScale {
-  return BRICK_SCALES.includes(value as BrickScale) ? (value as BrickScale) : BRICK_DEFAULTS.brickScale;
+  return BRICK_SCALE_CHOICES.includes(value as BrickScale) ? (value as BrickScale) : BRICK_DEFAULTS.brickScale;
+}
+
+/** The scale the fit test is made at for a brick: a free one is tried at the normal scale, as the fit belongs to the printer. */
+export function brickFitTestScale(scale: BrickScale): BrickFixedScale {
+  return scale === "free" ? "normal" : scale;
+}
+
+/** The free scale's distance between studs within its limits; fine enough that a side typed as 100 mm comes out as 100 mm. */
+export function normalizeBrickPitch(value: unknown): number {
+  if (!finite(value)) return BRICK_PITCH;
+  return Math.round(Math.min(BRICK_PITCH_LIMITS.max, Math.max(BRICK_PITCH_LIMITS.min, value)) * 1e4) / 1e4;
 }
 
 /**
@@ -159,6 +184,19 @@ export function normalizeBrickScale(value: unknown): BrickScale {
 export const BRICK_GEAR_MIN_SIZE = 2;
 export const BRICK_GEAR_MAX_SIZE = 6;
 export const BRICK_PIN_MAX_LENGTH = 4;
+/**
+ * A figure stands on two studs side by side and is 7 plates (a child) to 15 plates high: lower, its arms have no room
+ * between shoulder and hip, and higher it would not go through the library's door.
+ */
+export const BRICK_FIGURE_LENGTH = 2;
+export const BRICK_FIGURE_MIN_PLATES = 7;
+export const BRICK_FIGURE_MAX_PLATES = 15;
+
+/** What the height in plates may be for this type: the limits of every part, a figure's own narrower ones. */
+export function brickPlatesLimits(type: BrickType): { min: number; max: number } {
+  if (brickIsFigure(type)) return { min: BRICK_FIGURE_MIN_PLATES, max: BRICK_FIGURE_MAX_PLATES };
+  return { min: BRICK_LIMITS.brickPlates.min, max: BRICK_LIMITS.brickPlates.max };
+}
 
 export function brickSettings(fields: BrickFields): BrickSettings {
   const type = normalizeBrickType(fields.brickType);
@@ -170,7 +208,9 @@ export function brickSettings(fields: BrickFields): BrickSettings {
       ? Math.min(length, BRICK_PIN_MAX_LENGTH)
       : type === "crank"
         ? Math.max(2, length)
-        : length;
+        : brickIsFigure(type)
+          ? BRICK_FIGURE_LENGTH
+          : length;
   const ownWidth = normalizeBrickNumber("brickWidth", fields.brickWidth);
   // Steps need two rows at least, one to step from and one to step onto.
   const width = type === "round" || type === "cone" || type === "gear" || type === "wheel"
@@ -180,25 +220,45 @@ export function brickSettings(fields: BrickFields): BrickSettings {
       : type === "steps"
         ? Math.max(2, ownWidth)
         : ownWidth;
+  const plates = brickPlatesLimits(type);
+  const boreRotation = type === "gear" ? normalizeBoreRotation(fields.boreRotation) : 0;
+  const under = brickIsMotionPart(type) || type === "looseStuds" ? undefined : normalizeBrickPlayUnder(fields.brickPlayUnder);
+  // Pins and walls belong to the hollow: the same parts have both.
+  const pins = brickTakesPins(type) ? normalizeBrickPlayUnder(fields.brickPlayPins) : undefined;
+  // The usual wall is the same as none set, however it was asked for.
+  const givenWall = brickTakesPins(type) ? normalizeBrickWall(fields.brickWall) : undefined;
+  const wall = givenWall === BRICK_WALL ? undefined : givenWall;
+  const scale = normalizeBrickScale(fields.brickScale);
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
     brickType: type,
     brickLength: lengthOfType,
     brickWidth: width,
-    brickPlates: normalizeBrickNumber("brickPlates", fields.brickPlates),
+    brickPlates: Math.min(plates.max, Math.max(plates.min, normalizeBrickNumber("brickPlates", fields.brickPlates))),
     brickStuds: normalizeBrickStuds(fields.brickStuds),
     brickHollow: typeof fields.brickHollow === "boolean" ? fields.brickHollow : BRICK_DEFAULTS.brickHollow,
-    brickScale: normalizeBrickScale(fields.brickScale),
+    brickScale: scale,
     brickPlay: normalizeBrickNumber("brickPlay", fields.brickPlay),
     brickArm: arm,
     ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
+    ...(boreRotation !== 0 ? { boreRotation } : {}),
+    ...(under !== undefined ? { brickPlayUnder: under } : {}),
+    ...(pins !== undefined ? { brickPlayPins: pins } : {}),
+    ...(wall !== undefined ? { brickWall: wall } : {}),
+    ...(scale === "free" ? { brickPitch: normalizeBrickPitch(fields.brickPitch) } : {}),
   };
 }
 
-/** The measures in mm for this scale and play: the play is taken off studs, tubes and pins and added to the pin holes. */
-export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay">) {
-  const s = SCALE_FACTOR[settings.brickScale];
+/**
+ * The measures in mm for this scale and play: the play is taken off studs, tubes and pins and added to the pin holes and
+ * the holes for studs. Tubes, pins and holes for studs grip the brick below; they take the underside's own play where
+ * one is set, and the pins their own before that. `hollowWall` is the wall round the hollow, which can be set; `wall` is
+ * the usual one, for what else is a wall thick (a pin hole's sleeve, the sides of a gutter's channel).
+ */
+export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder" | "brickPlayPins" | "brickWall" | "brickPitch">) {
+  const s = settings.brickScale === "free" ? normalizeBrickPitch(settings.brickPitch) / BRICK_PITCH : SCALE_FACTOR[settings.brickScale];
   const play = settings.brickPlay;
+  const under = settings.brickPlayUnder ?? play;
   return {
     scale: s,
     pitch: BRICK_PITCH * s,
@@ -206,12 +266,15 @@ export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "bric
     gap: BRICK_GAP * s,
     stud: Math.max(0.2, BRICK_STUD_DIAMETER * s - play),
     studHeight: BRICK_STUD_HEIGHT * s,
+    studHoleDepth: BRICK_STUD_HOLE_DEPTH * s,
     wall: BRICK_WALL * s,
+    hollowWall: (settings.brickWall ?? BRICK_WALL) * s,
     top: BRICK_TOP * s,
-    tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - play),
+    tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - under),
     tubeInner: BRICK_TUBE_INNER * s,
-    pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - play),
+    pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - (settings.brickPlayPins ?? under)),
     hole: BRICK_HOLE_DIAMETER * s + play,
+    studHole: BRICK_HOLE_DIAMETER * s + under,
     holeHeight: BRICK_HOLE_HEIGHT * s,
     holeSeat: BRICK_HOLE_SEAT * s + play,
     holeSeatDepth: BRICK_HOLE_SEAT_DEPTH * s,
@@ -391,6 +454,19 @@ export function brickCrossOutline(span: number, arm: number): [number, number][]
 }
 
 /**
+ * The cross hole of a gear or wheel in the part's plan, turned as the setting says. The plan's second axis points to -z,
+ * so a turn from +x towards +z is a negative one here.
+ */
+export function brickCrossHoleOutline(settings: BrickSettings, m: BrickMeasures): [number, number][] {
+  const outline = brickCrossOutline(m.crossSpan, m.crossArm);
+  if (!settings.boreRotation) return outline;
+  const angle = (-settings.boreRotation * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return outline.map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]);
+}
+
+/**
  * A gear for the grid: module 1 (scaled), 8 teeth per stud of size, so its pitch circle is that many studs across and
  * two gears on pin holes a whole number of studs apart mesh. Involute teeth at 20°, a larger play giving more backlash.
  */
@@ -450,6 +526,37 @@ export function brickHollowGroups(settings: BrickSettings, m: BrickMeasures, cel
   const steps = brickStepHeights(settings, m);
   if (steps) return [{ cells, top: Math.min(...steps) - m.top }];
   return [{ cells, top }];
+}
+
+/**
+ * Whether the part has something underneath that grips the studs below, and so a use for a fit of its own there: tubes
+ * or pins in its hollow, the holes in a figure's sole, or an adapter that cuts the holes or the hollow for them. A
+ * single stud is held by the walls alone.
+ */
+export function brickHasGrip(settings: BrickSettings): boolean {
+  const type = settings.brickType;
+  if (type === "studHoles" || brickIsFigure(type)) return true;
+  if (brickIsMotionPart(type) || type === "looseStuds") return false;
+  if (type !== "undersideHole" && !settings.brickHollow) return false;
+  // An inverted slope one stud wide stands on an edge and stays solid.
+  if (type === "invertedSlope" && settings.brickWidth === 1) return false;
+  const groups = brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings));
+  return groups.some(({ cells, top }) => top > 1e-6 && (brickTubeSpots(settings, cells).length > 0 || brickPinSpots(cells).length > 0));
+}
+
+/**
+ * Whether the part has walls round a hollow, and so a use for a wall thickness of its own. A round part of a single stud
+ * has a socket as wide as the stud instead.
+ */
+export function brickHasHollowWalls(settings: BrickSettings): boolean {
+  const type = settings.brickType;
+  if (!brickTakesPins(type)) return false;
+  if (type === "undersideHole") return true;
+  if (!settings.brickHollow) return false;
+  if ((type === "round" || type === "cone") && settings.brickLength === 1) return false;
+  // An inverted slope one stud wide stands on an edge and stays solid.
+  if (type === "invertedSlope" && settings.brickWidth === 1) return false;
+  return brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings)).some(({ top }) => top > 1e-6);
 }
 
 /**
@@ -519,6 +626,157 @@ export function brickHingePlan(settings: BrickSettings, m: BrickMeasures): { rad
   return { radius, hole: m.knuckleHole, axisZ: front + radius, shift: radius, knuckles, front };
 }
 
+/**
+ * One turned piece of a figure: an outline of radius and height, turned about an upright axis at x. It runs from the
+ * axis at the bottom to the axis at the top. A point with `arc` is reached on a circle about the axis at that height,
+ * any other in a straight line.
+ */
+export type BrickFigureTurn = { x: number; points: { r: number; z: number; arc?: number }[] };
+
+/**
+ * A little figure of a design of its own (Discussion #3085), in one piece: a round-ended sole with a hole for each of the
+ * two studs below, two legs, a soft-shouldered body, two arms that end at the hips and a ball for a head, whose nose
+ * shows the front (+z). It keeps within the two studs it stands on, so figures stand side by side. The height goes into
+ * the legs and the body; the head, the sole and every thickness stay. It prints standing without supports: the arms
+ * taper into the legs and the neck meets the head where they lean out by 45°.
+ */
+export function brickFigurePlan(settings: BrickSettings, m: BrickMeasures) {
+  if (settings.brickType !== "figure") return null;
+  const s = m.scale;
+  const height = brickBodyHeight(settings);
+  const footX = m.pitch / 2;
+  const sole = { reach: footX, radius: m.pitch / 2 - m.gap, height: m.plate, hole: m.studHole / 2, holeDepth: m.studHoleDepth };
+  const head = 3.6 * s;
+  const headZ = height - head;
+  // The neck is as wide as the ball where the ball leans out by 45°.
+  const neck = head * Math.SQRT1_2;
+  const shoulder = height - 2 * head + 0.3 * s;
+  const hip = sole.height + 0.42 * (shoulder - sole.height);
+  const leg = 2.7 * s;
+  const boot = 3.5 * s;
+  const trunk = 3.2 * s;
+  const arm = 1.7 * s;
+  const armX = 6.1 * s;
+  const armTop = shoulder - 2.2 * s;
+  const armEnd = hip + 2 * s;
+  const tip = 0.3 * s;
+  const legTurn = (x: number): BrickFigureTurn => ({
+    x,
+    points: [
+      { r: 0, z: sole.height - 0.5 * s }, { r: boot, z: sole.height - 0.5 * s }, { r: boot, z: sole.height },
+      { r: leg, z: sole.height + boot - leg }, { r: leg, z: hip }, { r: 0, z: hip + leg, arc: hip },
+    ],
+  });
+  const armTurn = (x: number): BrickFigureTurn => ({
+    x,
+    points: [{ r: 0, z: armEnd - arm + tip }, { r: tip, z: armEnd - arm + tip }, { r: arm, z: armEnd }, { r: arm, z: armTop }, { r: 0, z: armTop + arm, arc: armTop }],
+  });
+  return {
+    height,
+    sole,
+    turns: [
+      legTurn(-footX), legTurn(footX), armTurn(-armX), armTurn(armX),
+      // The neck and the head.
+      { x: 0, points: [{ r: 0, z: shoulder - s }, { r: neck, z: shoulder - s }, { r: neck, z: headZ - neck }, { r: 0, z: height, arc: headZ }] },
+    ] as BrickFigureTurn[],
+    /** The body: this wide from its middle to each side's axis, `radius` thick around it, its shoulders rounded. */
+    trunk: { reach: 2 * s, radius: trunk, z0: hip, z1: shoulder },
+    /** The nose, a ball `y` in front of the head's middle. */
+    nose: { y: 3.05 * s, z: headZ - 0.2 * s, radius: 0.8 * s },
+  };
+}
+
+/**
+ * The figure with a head that turns and arms that swing (Discussion #3085): the body, the head and two arms, laid side by
+ * side along x as they print, none of them with supports. The head and each arm click onto a split peg once: the peg's
+ * two halves give way, and its bead, wider than the hole's throat, holds them. In the wider end of the hole the bead just
+ * touches, so a head or an arm turns and stays where it is put; the play loosens or tightens that as it does the stud
+ * holes. The body carries the head's peg; each arm lies on its outer side with its own peg up, and the body has the hole.
+ *
+ * Every measure is in the kernel's frame (z up). Turned pieces of a hole start at z = 0 where the peg goes in.
+ */
+export function brickMovingFigurePlan(settings: BrickSettings, m: BrickMeasures) {
+  if (settings.brickType !== "movingFigure") return null;
+  const s = m.scale;
+  // The same sole, legs, shoulders and nose as the figure in one piece, as high as it once it is put together.
+  const figure = brickFigurePlan({ ...settings, brickType: "figure" }, m)!;
+  const { sole, height } = figure;
+  const { z0: hip, z1: shoulder, radius: trunkRadius } = figure.trunk;
+  // Room between two parts that move against each other.
+  const room = 0.15 * s;
+
+  // The peg: a shaft, the bead at its end with slopes of 45° to it, and a tip that finds the hole.
+  const shaft = 1.6 * s;
+  const bead = 1.8 * s;
+  const pegLength = 4.2 * s;
+  const peg: BrickFigureTurn = {
+    x: 0,
+    points: [{ r: 0, z: -0.3 * s }, { r: shaft, z: -0.3 * s }, { r: shaft, z: 2.8 * s }, { r: bead, z: 3 * s }, { r: bead, z: 3.3 * s }, { r: 1.1 * s, z: pegLength }, { r: 0, z: pegLength }],
+  };
+  const slot = s;
+  // The hole: a throat the bead has to pass, and behind it as wide as the bead.
+  const throat = 1.7 * s + settings.brickPlay / 2;
+  const seat = bead + settings.brickPlay / 2;
+  const holeDepth = pegLength + room;
+  const hole: BrickFigureTurn = {
+    x: 0,
+    points: [{ r: 0, z: -s }, { r: throat + 0.25 * s, z: -s }, { r: throat + 0.25 * s, z: 0 }, { r: throat, z: 0.25 * s }, { r: throat, z: 2.5 * s }, { r: seat, z: 2.5 * s + seat - throat }, { r: seat, z: holeDepth }, { r: 0, z: holeDepth }],
+  };
+
+  // The head: the same ball, cut flat a little lower, so it stands on a ring wide enough to print on.
+  const ball = 3.6 * s;
+  const cut = 2 * s;
+  const collar = height - ball - cut - room;
+  const head = {
+    turn: { x: 0, points: [{ r: 0, z: 0 }, { r: Math.sqrt(ball * ball - cut * cut), z: 0 }, { r: 0, z: cut + ball, arc: cut }] } as BrickFigureTurn,
+    nose: { ...figure.nose, z: figure.nose.z - (height - ball) + cut },
+  };
+
+  // The body is flat at its sides from the boots up, so the arms swing past the legs.
+  const side = 4.9 * s;
+  const pivot = shoulder - 3.1 * s;
+  const bootTop = sole.height + 0.8 * s;
+  const body = {
+    // The first two turned pieces are the legs.
+    turns: [...figure.turns.slice(0, 2), { x: 0, points: [{ r: 0, z: shoulder - 1.4 * s }, { r: 2.6 * s, z: shoulder - 1.4 * s }, { r: 2.6 * s, z: collar }, { r: 0, z: collar }] }] as BrickFigureTurn[],
+    trunk: { reach: 3.4 * s, radius: trunkRadius, z0: hip, z1: shoulder },
+    side,
+    sideFrom: bootTop,
+    collar,
+    pivot,
+  };
+
+  // An arm: round at the shoulder (at +y) and at the hand, its outer edge bevelled, thin enough to stay over the two studs.
+  const arm = { shoulder: 2.2 * s, hand: 1.7 * s, thickness: 2.6 * s, bevel: 0.5 * s, length: pivot - hip - s };
+  const armDepth = arm.length + arm.shoulder + arm.hand;
+
+  const gap = 3 * s;
+  const bodyWidth = 2 * (sole.reach + sole.radius);
+  const width = bodyWidth + 2 * ball + 4 * arm.shoulder + 3 * gap;
+  const bodyX = (bodyWidth - width) / 2;
+  const headX = bodyX + bodyWidth / 2 + gap + ball;
+  const firstArm = headX + ball + gap + arm.shoulder;
+  return {
+    sole, peg, slot, pegLength, hole, holeDepth, room, body, head, arm,
+    /** Where each part stands: the middle of the body, the head and the two arms along x, and the arms' pegs along y. */
+    at: { body: bodyX, head: headX, arms: [firstArm, firstArm + 2 * arm.shoulder + gap], armY: armDepth / 2 - arm.shoulder },
+    box: { width, depth: Math.max(2 * sole.radius, armDepth), height: collar + pegLength },
+  };
+}
+
+/** The outline of an arm in its plan, moved in by `inset`: the ends of its two straight sides, and the outermost point of each round end. */
+export function brickFigureArmOutline(arm: { shoulder: number; hand: number; length: number }, inset: number) {
+  // The straight sides touch both rounds: they lean towards the hand by the angle whose sine is the difference of the radii by the length.
+  const sin = (arm.shoulder - arm.hand) / arm.length;
+  const cos = Math.sqrt(1 - sin * sin);
+  const shoulder = arm.shoulder - inset;
+  const hand = arm.hand - inset;
+  return {
+    shoulder: { x: shoulder * cos, y: -shoulder * sin, top: shoulder },
+    hand: { x: hand * cos, y: -hand * sin - arm.length, bottom: -arm.length - hand },
+  };
+}
+
 /** How deep the flat top row of a slope or ridge is (one stud, or none when the part is too narrow for one), in studs. */
 export function brickFlatRows(settings: BrickSettings): number {
   if (settings.brickType === "slope" || settings.brickType === "invertedSlope") return settings.brickWidth >= 2 ? 1 : 0;
@@ -540,7 +798,21 @@ export function brickBodyHeight(settings: BrickSettings) {
   if (settings.brickType === "pin") return settings.brickLength * m.pitch - 2 * m.gap;
   // A beam is as high as it is wide, so a pin two studs long holds two beams.
   if (settings.brickType === "beam") return m.pitch - 2 * m.gap;
+  if (settings.brickType === "studHoles") return m.studHoleDepth;
+  if (settings.brickType === "looseStuds") return m.studHeight;
+  // The hollow under a part this many plates high ends under its top.
+  if (settings.brickType === "undersideHole") return settings.brickPlates * m.plate - m.top;
   return settings.brickPlates * m.plate;
+}
+
+/** Where the holes or the studs of an adapter stand, in the part's plan, and how wide each is. Null for any other part. */
+export function brickAdapterSpots(settings: BrickSettings, m: BrickMeasures): { diameter: number; centres: { x: number; z: number }[] } | null {
+  if (settings.brickType !== "studHoles" && settings.brickType !== "looseStuds") return null;
+  return {
+    // A hole for a stud is as wide as a pin hole: the stud and a little room, more with a larger play.
+    diameter: settings.brickType === "studHoles" ? m.studHole : m.stud,
+    centres: brickCells(settings).map(([i, j]) => ({ x: brickGridX(settings, m, i + 0.5), z: brickGridZ(settings, m, j + 0.5) })),
+  };
 }
 
 /**
@@ -641,12 +913,20 @@ export function brickNaturalSize(fields: BrickFields) {
     const studs = brickHasStuds(s) ? m.studHeight : 0;
     return { width: s.brickLength * m.pitch - 2 * m.gap, depth: s.brickWidth * m.pitch - 2 * m.gap + 2 * plan.radius, height: Math.max(brickBodyHeight(s) + studs, 2 * plan.radius) };
   }
+  const moving = brickMovingFigurePlan(s, m);
+  if (moving) return moving.box;
   // A crank's handle stands a stud high on its arm.
   if (s.brickType === "crank") return { width: s.brickLength * m.pitch - 2 * m.gap, depth: m.pitch - 2 * m.gap, height: brickBodyHeight(s) + m.handle };
   if (s.brickType === "gear") {
     // The teeth's tips, not the tip circle: they reach it only in their middle.
     const outline = brickGearOutline(s, m);
     return { width: 2 * Math.max(...outline.map(([x]) => Math.abs(x))), depth: 2 * Math.max(...outline.map(([, y]) => Math.abs(y))), height: brickBodyHeight(s) };
+  }
+  const spots = brickAdapterSpots(s, m);
+  if (spots) return { width: (s.brickLength - 1) * m.pitch + spots.diameter, depth: (s.brickWidth - 1) * m.pitch + spots.diameter, height: brickBodyHeight(s) };
+  if (s.brickType === "undersideHole") {
+    const rim = 2 * (m.gap + m.hollowWall);
+    return { width: s.brickLength * m.pitch - rim, depth: s.brickWidth * m.pitch - rim, height: brickBodyHeight(s) };
   }
   return {
     width: s.brickLength * m.pitch - 2 * m.gap,
@@ -657,9 +937,10 @@ export function brickNaturalSize(fields: BrickFields) {
 
 /**
  * What the panel says about a part: an arch needs three studs along, a pin-hole brick shows its holes only from three
- * plates up, the mini scale has walls thinner than most nozzles print well, and a part larger than a common printer.
+ * plates up, the mini scale has walls thinner than most nozzles print well (at the free scale: below two lines of a 0.4 mm nozzle),
+ * and a part larger than a common printer.
  */
-export type BrickWarning = "archTooShort" | "pinHoleTooLow" | "openingTooSmall" | "axleHoleTooSmall" | "miniThin" | "large";
+export type BrickWarning = "archTooShort" | "pinHoleTooLow" | "openingTooSmall" | "axleHoleTooSmall" | "miniThin" | "freeThin" | "large";
 
 export function brickWarnings(fields: BrickFields): BrickWarning[] {
   const s = brickSettings(fields);
@@ -670,7 +951,12 @@ export function brickWarnings(fields: BrickFields): BrickWarning[] {
   if (s.brickType === "fence" && !brickFencePlan(s, brickMeasures(s))) warnings.push("openingTooSmall");
   if (s.brickType === "gutter" && !brickGutterGroove(s, brickMeasures(s))) warnings.push("openingTooSmall");
   if (s.brickType === "axleHole" && !brickAxleHoleSpots(s).length) warnings.push("axleHoleTooSmall");
-  if (s.brickScale === "mini") warnings.push("miniThin");
+  // Holes for studs and loose studs have no walls of their own.
+  if (s.brickType !== "studHoles" && s.brickType !== "looseStuds") {
+    // The mini scale's text names its usual 0.6 mm; a wall set by hand is named as it is.
+    if (s.brickScale === "mini" && s.brickWall === undefined) warnings.push("miniThin");
+    else if ((s.brickScale === "mini" || s.brickScale === "free") && brickMeasures(s).hollowWall < 0.8 - 1e-6) warnings.push("freeThin");
+  }
   const size = brickNaturalSize(s);
   if (Math.max(size.width, size.depth) > 250) warnings.push("large");
   return warnings;
@@ -704,6 +990,9 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   { id: "brick-windowWide", preset: { brickType: "window", brickLength: 6, brickWidth: 1, brickPlates: 6 }, color: "#e8e4da" },
   { id: "brick-door", preset: { brickType: "door", brickLength: 4, brickWidth: 1, brickPlates: 18 }, color: "#8f4f3f" },
   { id: "brick-fence", preset: { brickType: "fence", brickLength: 4, brickWidth: 1, brickPlates: 3 }, color: "#7a5a3a" },
+  // A little figure to stand on the bricks.
+  { id: "brick-figure", preset: { brickType: "figure", brickLength: 2, brickWidth: 1, brickPlates: 10 }, color: "#e6b422" },
+  { id: "brick-movingFigure", preset: { brickType: "movingFigure", brickLength: 2, brickWidth: 1, brickPlates: 10 }, color: "#e6b422" },
   { id: "brick-gutter", preset: { brickType: "gutter", brickLength: 4, brickWidth: 1, brickPlates: 2 }, color: "#7a7f85" },
   { id: "brick-steps", preset: { brickType: "steps", brickLength: 2, brickWidth: 3, brickPlates: 9 }, color: "#c9b48a" },
   // Gears and wheels, for an axle of one's own, and a plate with axle holes.
@@ -715,12 +1004,18 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   // Hinges: two of the same plate, one turned round, on a piece of filament.
   { id: "brick-hinge", preset: { brickType: "hinge", brickLength: 2, brickWidth: 1, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-hingeWide", preset: { brickType: "hinge", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
+  // For shapes of one's own on bricks: holes for the studs below, the whole hollow under a plate, studs for a flat top.
+  { id: "brick-studHoles", preset: { brickType: "studHoles", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
+  { id: "brick-undersideHole", preset: { brickType: "undersideHole", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
+  { id: "brick-looseStuds", preset: { brickType: "looseStuds", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#c9302c" },
 ];
 
 /** The settings a part from this library entry starts with; what the caller asks for (MCP) goes over the entry's own. */
 export function brickEntrySettings(assetId: string, fields: BrickFields = {}): BrickSettings {
   const preset = BRICK_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.preset ?? {};
-  const own = Object.fromEntries(Object.entries(fields).filter(([key, value]) => (BRICK_KEYS as string[]).includes(key) && value !== undefined));
+  const own = Object.fromEntries(Object.entries(fields).filter(([key, value]) => (BRICK_CHANGE_KEYS as readonly string[]).includes(key) && value !== undefined));
+  // A distance between studs asked for on its own means the free scale.
+  if (own.brickPitch !== undefined && own.brickScale === undefined) own.brickScale = "free";
   return brickSettings({ ...preset, ...own });
 }
 

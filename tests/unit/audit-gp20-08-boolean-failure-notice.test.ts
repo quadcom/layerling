@@ -20,8 +20,9 @@ describe("boolean grouping/array failure handling (audit gp20-08)", () => {
     expect(groupStart).toBeGreaterThan(-1);
     const groupBody = source.slice(groupStart, groupEnd);
     expect(groupBody).toContain("try {");
-    expect(groupBody).toContain("localizedThrownError(error)");
-    expect(groupBody).toContain("setNotice(localizedError(result.failureNotice))");
+    expect(groupBody).toContain("withLooseHoleHint(localizedThrownError(error), ");
+    expect(groupBody).toContain("const message = withLooseHoleHint(localizedError(result.failureNotice), ");
+    expect(groupBody).toContain("setNotice(message, ");
 
     const arrayStart = source.indexOf("const applyArrayTool = useCallback(async () => {");
     const arrayEnd = source.indexOf("const setArrayFitGap = useCallback", arrayStart);

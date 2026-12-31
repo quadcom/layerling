@@ -2,12 +2,13 @@ name: Docker image (my-mod)
 
 # The fork's own image: every push to my-mod builds docker/Dockerfile and publishes it as
 # ghcr.io/<owner>/layerling:my-mod and :my-mod-<short sha>, for the owner's server to run.
+# my-mod-next, the version being tried beside it, gets :my-mod-next the same way.
 # amd64 only, the server's platform. Upstream's docker.yml stays as it is (it runs only for
 # a release), so upstream changes merge in cleanly. "Run workflow" builds it again by hand.
 
 on:
   push:
-    branches: [my-mod]
+    branches: [my-mod, my-mod-next]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +16,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: docker-my-mod
+  group: docker-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -26,7 +27,7 @@ jobs:
     name: Build and publish my-mod
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout my-mod
+      - name: Checkout
         uses: actions/checkout@v7
 
       - name: Short commit
@@ -51,11 +52,11 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ${{ env.IMAGE }}:my-mod
-            ${{ env.IMAGE }}:my-mod-${{ steps.commit.outputs.short }}
+            ${{ env.IMAGE }}:${{ github.ref_name }}
+            ${{ env.IMAGE }}:${{ github.ref_name }}-${{ steps.commit.outputs.short }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.title=layerling (my-mod)
+            org.opencontainers.image.title=layerling (${{ github.ref_name }})
             org.opencontainers.image.description=Easy 3D CAD for 3D printing, in your browser - with SpaceMouse support through 3DxWare
             org.opencontainers.image.licenses=AGPL-3.0-only
             org.opencontainers.image.revision=${{ github.sha }}

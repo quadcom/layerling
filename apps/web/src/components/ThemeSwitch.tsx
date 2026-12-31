@@ -59,11 +59,17 @@ export function ThemeSwitch() {
   }, [isOpen]);
 
   return (
-    <div className="theme-switch" ref={containerRef} onKeyDown={(event) => { if (isOpen) moveMenuFocus(menuRef.current, event); }}>
+    <div className="theme-switch" ref={containerRef} onKeyDown={(event) => {
+      // An arrow that walks the list stays here, or the editor moved the selected body with it.
+      if (!isOpen || !moveMenuFocus(menuRef.current, event)) return;
+      event.stopPropagation();
+      event.nativeEvent.stopPropagation();
+    }}>
       <button
         ref={buttonRef}
         type="button"
         className={`theme-switch-button${isOpen ? " active" : ""}`}
+        data-tool-card="top-theme"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={t("common.theme")}
         aria-expanded={isOpen}
@@ -83,11 +89,13 @@ export function ThemeSwitch() {
               <button
                 key={option.value}
                 type="button"
-                role="menuitem"
+                role="menuitemradio"
+                aria-checked={isSelected}
                 className={`theme-dropdown-item${isSelected ? " active" : ""}`}
                 onClick={() => {
                   setAppTheme(option.value);
                   setIsOpen(false);
+                  buttonRef.current?.focus({ preventScroll: true });
                 }}
               >
                 <span className="theme-item-label">{t(THEME_LABEL_KEYS[option.value])}</span>

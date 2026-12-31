@@ -7,7 +7,7 @@ summary: Start layerling som et vanlig program, også uten nett, og hvordan du k
 
 layerling kan installeres som et vanlig program. Da får det sitt eget ikon og et eget vindu, uten adressefelt. Etter det første besøket starter det også **uten internett**. Designene dine blir værende på datamaskinen din. Det lønner seg å installere: appen starter raskere fordi den ikke må lastes inn på nytt hver gang, den fungerer uten internett, og den sparer serveren. Du mister ingenting, for layerling sier fortsatt fra når en ny versjon er ute. Dette beskytter også designene dine: Safari på Mac, iPhone og iPad sletter lagrede data fra et nettsted som ikke er besøkt på sju dager, men ikke fra en installert app.
 
-Første gang lagrer layerling en kopi for bruk uten nett (omtrent 100 MB) i bakgrunnen. Så snart det er ferdig, viser et kort nederst til høyre meldingen {{ui:offlineReady.title}}. Vent på den før du kobler fra nettet for første gang.
+Første gang lagrer layerling en kopi for bruk uten nett (omtrent 100 MB) i bakgrunnen. Så snart det er ferdig, viser et kort nederst til høyre meldingen {{ui:offlineReady.title}}. Vent på den før du kobler fra nettet for første gang. Av språkene i grensesnittet inneholder frakoblet-kopien engelsk og dem du bruker her; velg et annet én gang mens du er tilkoblet, så virker det også uten nett.
 
 På startsiden dukker det opp et tips med knappen {{ui:installHint.install}} hvis nettleseren din støtter det. Ellers:
 
@@ -22,7 +22,7 @@ Når layerling er installert i Chrome eller Edge på en datamaskin, registreres 
 
 ## Oppdateringer
 
-Når det finnes en nyere versjon, viser layerling det på startsiden. Via {{ui:dashboard.updateBannerLink}} kan du lese hva som er endret. Versjonsnummeret står nederst til høyre. Etter at du har lastet inn siden på nytt, har du den nye versjonen.
+Når det finnes en nyere versjon, viser layerling det på startsiden. Via {{ui:dashboard.updateBannerLink}} kan du lese hva som er endret. Versjonsnummeret står nederst til høyre. På layerling.com har du den nye versjonen etter at du har lastet inn siden på nytt. En kopi som kjører på din egen datamaskin, viser i stedet {{ui:dashboard.updateBannerLocalLink}}: lukk vinduet «layerling server» og start layerling på nytt med «Start layerling», så henter den oppdateringen av seg selv.
 
 På layerling.com og på andre webservere oppdager en åpen side en oppdatering av seg selv. Den spør serveren om versjonen med jevne mellomrom, når du kommer tilbake til fanen, og med en gang hvis en programfil den trenger har forsvunnet. Når noe nytt er installert i mellomtiden, gir et kort nederst til høyre beskjed om det og lister opp hva som er nytt. Knappen {{ui:newVersion.reload}} lagrer først designet du har åpent i nettleseren, og laster deretter inn siden på nytt; designet kommer tilbake akkurat slik du forlot det. Knappen {{ui:newVersion.later}} holder kortet tilbake i 15 minutter. Last inn på nytt snart: en side som blir stående på den gamle versjonen, kan laste inn deler av den nye som ikke passer sammen. Det samme kortet dukker opp når det allerede har skjedd: CAD-bakgrunnsprosessene, som først lastes inn når du trenger dem, oppgir hvilken byggversjon de kommer fra, og hvis den ikke stemmer med sidens egen – etter en oppdatering, eller med en lagret kopi av en eldre versjon – ber kortet om en ny innlasting før de to misforstår hverandre.
 

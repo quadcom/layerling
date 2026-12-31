@@ -1,6 +1,10 @@
+import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
+import { LAYER_CHECK_LIMITS } from "@/lib/layerCheck";
+import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
+import { normalizeHexColor } from "@/lib/coloredImport";
 import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
-import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { BlendDetail, GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 export type {
   LayerlingMcpSketchCircleInput,
   LayerlingMcpSketchPointInput,
@@ -29,6 +33,8 @@ export type LayerlingMcpShapeSummary = {
   /** Lock shape (#1277): moves, turns and groups, but keeps its size, settings, name and body. */
   shapeLocked?: boolean;
   hidden: boolean;
+  /** A reference image: a guide, never printed or exported. */
+  referenceImage?: true;
   /** The folder of the object list the object lies in. */
   folder?: string;
   position: {
@@ -67,10 +73,19 @@ export type LayerlingMcpShapeSummary = {
   groupResize?: GroupResizeMode;
   /** A hull: whether the holes and hollows of its parts stay open (Discussion #1440). */
   keepHoles?: boolean;
+  /** A loft through three sketches or more: whether its walls run smoothly through them (Discussion #3164). */
+  smooth?: boolean;
+  /** A blend: over how many mm its parts flow into each other, and how finely (Discussion #2166). */
+  blendRadius?: number;
+  blendDetail?: BlendDetail;
   importedTriangles: number;
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;
   sketchSegmentCount: number;
+  /** How a sketch body was built (extrude, revolve or sweep); omitted on non-sketch shapes. */
+  sketchOperation?: WorkplaneShape["sketchOperation"];
+  /** Fineness of an exact revolved sketch body, when finer than standard. */
+  revolveSmoothness?: NonNullable<WorkplaneShape["sketchRevolve"]>["smoothness"];
   /** A sketch body's fill (#197): its stroke or null, whether holes are left out, its inset. */
   sketchStroke?: NonNullable<WorkplaneShape["sketchProfile"]>["stroke"] | null;
   silhouette?: boolean;
@@ -91,9 +106,15 @@ export type LayerlingMcpShapeSummary = {
   textEdge?: WorkplaneShape["textEdge"] | null;
   textKeyring?: WorkplaneShape["textKeyring"];
   textKeyring2?: WorkplaneShape["textKeyring2"];
+  /** The cable channel on a name tag's underside (Discussion #2887). */
+  textCable?: WorkplaneShape["textCable"];
+  /** A layer of a name tag or icon tag laid in flush (#215). */
+  textFlush?: WorkplaneShape["textFlush"];
   /** The text on a name tag's or an icon tag's back, on its bottom layer; `textBackFill` marks the part that fills it. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** Set on a body wrapped around a cylinder (#106). */
+  cylinderWrap?: WorkplaneShape["cylinderWrap"];
   transparent?: boolean;
   /** The material look in the 3D view (Discussion #1529), when the object has one. */
   finish?: WorkplaneShape["finish"];
@@ -107,8 +128,12 @@ export type LayerlingMcpShapeSummary = {
   qrCode?: WorkplaneShape["qrCode"];
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
+  stepperMotor?: WorkplaneShape["stepperMotor"];
+  linearRail?: WorkplaneShape["linearRail"];
+  linearCarriage?: WorkplaneShape["linearCarriage"];
   energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
+  frenchCleat?: WorkplaneShape["frenchCleat"];
   /** A tool insert (Discussion #2427): the settings it was made with, and how many pockets it has. */
   toolInsert?: { settings: NonNullable<WorkplaneShape["toolInsert"]>["settings"]; pockets: number };
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
@@ -122,8 +147,12 @@ export type LayerlingMcpShapeSummary = {
   cornerFillets?: number[];
   /** A name tag's logo: where it stands, its size, and whether it is drawn with the letters or alone. */
   textLogo?: { place: string; size: number; draw: string };
-  children?: LayerlingMcpShapeSummary[];
+  /** A group's parts. Of a group with many, the last `childrenInBrief` only say what names them. */
+  children?: (LayerlingMcpShapeSummary | LayerlingMcpPartInBrief)[];
+  childrenInBrief?: number;
 };
+
+export type LayerlingMcpPartInBrief = Pick<LayerlingMcpShapeSummary, "id" | "name" | "kind" | "hole"> & { groupedCount?: number };
 
 export type LayerlingMcpSceneSummary = {
   projectId: string | null;
@@ -192,12 +221,15 @@ export type LayerlingMcpCommandName =
   | "ungroup_objects"
   | "intersect_objects"
   | "hull_objects"
+  | "blend_objects"
   | "cookie_cutter"
   | "make_adapter"
   | "flexi_joints"
+  | "jigsaw_puzzle"
   | "make_lid"
   | "make_mold"
   | "make_cable_channel"
+  | "bar_between_points"
   | "loft_sketches"
   | "boolean_cut"
   | "separate_parts"
@@ -215,17 +247,22 @@ export type LayerlingMcpCommandName =
   | "list_edges"
   | "apply_edge_treatment"
   | "change_edge_treatment"
+  | "add_moulding"
   | "list_faces"
   | "delete_faces"
   | "hollow_object"
   | "offset_object"
   | "cut_out"
   | "punch"
+  | "break_bricks"
   | "array_objects"
   | "inspect_errors"
   | "estimate_print"
   | "check_clearance"
+  | "fit_piece"
   | "printer_play"
+  | "brick_fit_test"
+  | "pipe_test_rings"
   | "check_print"
   | "check_layers"
   | "split_bolt"
@@ -249,8 +286,12 @@ export type LayerlingMcpCommandName =
   | "create_tool_insert"
   | "create_sbc_board"
   | "create_fan"
+  | "create_stepper_motor"
+  | "create_linear_rail"
+  | "create_linear_carriage"
   | "create_energy_chain"
   | "create_folding_handle"
+  | "create_french_cleat"
   | "reference_image"
   | "set_section_view"
   | "set_history_view"
@@ -363,20 +404,39 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   return ids;
 }
 
-/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge or the curve off. */
-const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath"]);
+/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fits underneath and wall thickness off. */
+const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickWall"]);
+
+/** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
+const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "texture_surface"]);
+
+/** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
+const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);
 
 /**
- * The parameters of create_shape and update_object without those sent as null: some assistants send null for every field
- * they do not use, and a width of null counted as given, so the body kept its old size beside its new teeth.
+ * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew
+ * the body white and a file written had the default blue (audit gp34-77). An empty text stays what it is to each command.
+ */
+function mcpColor(value: string) {
+  const color = colorWithoutName(value);
+  if (!color.trim() || /^#[0-9a-f]{6}$/i.test(color)) return color;
+  const hex = normalizeHexColor(color);
+  if (!hex) throw new Error(`color must be a colour as #rrggbb or its English name, not "${color.slice(0, 40)}"`);
+  return hex;
+}
+
+/**
+ * The parameters of these actions without those sent as null: some assistants send null for every field they do not
+ * use, and a width of null counted as given, so the body kept its old size beside its new teeth, and a spacingX of null
+ * put every copy of a row on the same spot.
  * A colour given by its name ("red") becomes its "#rrggbb" in every action.
  */
 export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
-  const color = typeof given.color === "string" ? colorWithoutName(given.color) : given.color;
+  const color = typeof given.color === "string" ? mcpColor(given.color) : given.color;
   const params = color === given.color ? given : { ...given, color };
-  if (action !== "create_shape" && action !== "update_object") return params;
+  if (!MCP_NULL_LEFT_OUT.has(action)) return params;
   const entries = Object.entries(params);
-  const kept = entries.filter(([key, value]) => value !== null || MCP_NULL_FIELDS.has(key));
+  const kept = entries.filter(([key, value]) => value !== null || (action === "texture_surface" ? MCP_NULL_TEXTURE_FIELDS : MCP_NULL_FIELDS).has(key));
   return kept.length === entries.length ? params : Object.fromEntries(kept);
 }
 
@@ -437,6 +497,14 @@ export function mcpValidateCheckLayersParams(params: Record<string, unknown>) {
   mcpCheckPositiveNumbers(params, ["layerHeight", "nozzle", "bridgeSpan"]);
   mcpCheckPositiveNumbers(params, ["minWall"], { allowZero: true });
   mcpCheckFiniteNumbers(params, ["overhangHint", "overhangProblem"]);
+  for (const key of ["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"] as const) {
+    const value = params[key];
+    if (typeof value !== "number") continue;
+    const [min, max] = LAYER_CHECK_LIMITS[key];
+    if (value < min || value > max) {
+      throw new Error(`${key} must be from ${min} to ${max}`);
+    }
+  }
 }
 
 /**
@@ -447,11 +515,12 @@ const MCP_LID_SPLITS = ["none", "each", "custom", "doors"] as const;
 export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
   mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
   mcpCheckEnum(params.split, MCP_LID_SPLITS, "split", { caseInsensitive: true });
+  mcpCheckEnum(params.magnetShape, MAGNET_POCKET_SHAPES, "magnetShape", { caseInsensitive: true });
   mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall", "gasketWidth", "gasketDepth", "gasketRise"], { allowNumericString: true });
   mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
   mcpCheckFiniteNumbers(
     params,
-    ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "clickBumpHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"],
+    ["magnetDiameter", "magnetHeight", "magnetGap", "hingePin", "hingeGap", "hingePinPlay", "hingeKnuckles", "hingeDotReach", "clickBumpHeight", "slideStopHeight", "notches", "threadPitch", "threadTurns", "threadOffset", "bayonetLugs", "bayonetDepth", "bayonetAxialGap", "bayonetDetent", "bayonetTurn", "flipTopOpening", "topEdgeSize", "gripNotches", "gripWidth", "gripDepth", "slideFrame", "latches", "latchSides", "latchWidth", "latchGrip", "turnLength", "hookLength", "drawClamp", "snapUndercut", "boltDiameter", "boltPlay", "boltTravel", "sliderWidth", "sliderPlay", "labelTurn", "labelSize", "labelSpacing"],
     { allowNumericString: true },
   );
 }
@@ -485,8 +554,10 @@ export function mcpEdgeTreatmentUnchanged(
     amount: number;
     chamferAngle?: number;
     endAmount?: number;
+    sideAmount?: number;
     concave?: boolean;
     outward?: boolean;
+    outwardAngle?: true;
   },
   params: Record<string, unknown>,
   minAmount = 0.001,
@@ -501,18 +572,28 @@ export function mcpEdgeTreatmentUnchanged(
   const nextAmount = Math.max(minAmount, Math.abs(rawAmount));
   if (Math.abs(nextAmount - feature.amount) > 1e-6 || nextOutward !== Boolean(feature.outward)) return false;
   if (feature.kind !== "fillet") {
+    if (params.sideAmount !== undefined && params.sideAmount !== null && params.sideAmount !== 0) return false;
+    const currentAngle = effectiveEdgeChamferAngle(feature);
     const rawAngle = params.chamferAngle === undefined || params.chamferAngle === null
-      ? (feature.chamferAngle ?? 45)
+      ? currentAngle
       : params.chamferAngle;
     if (typeof rawAngle !== "number" || !Number.isFinite(rawAngle)) return false;
     const clampedAngle = Math.max(feature.kind === "chamfillet" ? 15 : 5, Math.min(feature.kind === "chamfillet" ? 75 : 85, rawAngle));
-    if (Math.abs(clampedAngle - (feature.chamferAngle ?? 45)) > 1e-6) return false;
+    if (Math.abs(clampedAngle - currentAngle) > 1e-6) return false;
   } else {
     const clearsEnd = params.endAmount === null || params.endAmount === 0;
     const rawEnd = clearsEnd ? undefined : (params.endAmount ?? feature.endAmount);
     if (rawEnd !== undefined && (typeof rawEnd !== "number" || !Number.isFinite(rawEnd))) return false;
     const nextEnd = !feature.concave && !nextOutward && rawEnd !== undefined ? Math.max(minAmount, rawEnd) : undefined;
     if (nextEnd === undefined ? feature.endAmount !== undefined : feature.endAmount === undefined || Math.abs(nextEnd - feature.endAmount) > 1e-6) {
+      return false;
+    }
+    const clearsSide = params.sideAmount === null || params.sideAmount === 0;
+    if (!clearsSide && params.sideAmount !== undefined && (feature.concave || nextOutward)) return false;
+    const rawSide = clearsSide ? undefined : (params.sideAmount ?? feature.sideAmount);
+    if (rawSide !== undefined && (typeof rawSide !== "number" || !Number.isFinite(rawSide) || rawSide <= 0)) return false;
+    const nextSide = !feature.concave && !nextOutward && rawSide !== undefined ? Math.max(minAmount, rawSide) : undefined;
+    if (nextSide === undefined ? feature.sideAmount !== undefined : feature.sideAmount === undefined || Math.abs(nextSide - feature.sideAmount) > 1e-6) {
       return false;
     }
   }

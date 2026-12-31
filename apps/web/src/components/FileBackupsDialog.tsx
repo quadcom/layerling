@@ -7,7 +7,7 @@ import { isSaveShortcut } from "@/lib/keyPressed";
 import { Download, FolderOpen, History, Trash2, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { formatFileSize } from "@/lib/formatFileSize";
-import { t } from "@/lib/i18n";
+import { numberLocale, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { localizedError } from "@/lib/userErrors";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -90,7 +90,11 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
     cardRef.current?.focus();
   }, [cardRef]);
 
-  const when = (at: number) => new Date(at).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
+  const when = (at: number) => {
+    if (!Number.isFinite(at)) return "";
+    const date = new Date(at);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(numberLocale(language), { dateStyle: "medium", timeStyle: "short" });
+  };
 
   const withBytes = async (backup: FileBackupMeta, work: (bytes: Uint8Array) => Promise<unknown> | unknown) => {
     setBusy(backup.id);
@@ -197,7 +201,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
                       </span>
                     </span>
                     <span className="file-backup-actions">
-                      <button type="button" className="file-backup-open" disabled={busy !== null} title={t("backups.openHint")} onClick={() => void open(backup)}>
+                      <button type="button" className="file-backup-open" disabled={busy !== null} aria-label={t("backups.open")} title={t("backups.openHint")} onClick={() => void open(backup)}>
                         <FolderOpen size={16} aria-hidden="true" />
                         <span>{t("backups.open")}</span>
                       </button>

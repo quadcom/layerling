@@ -8,6 +8,7 @@ import {
   type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
 import { createLocalId, localIdBase } from "@/lib/localIds";
+import { withNameOf } from "@/lib/shapeCatalog";
 import { bodyLocked } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -39,6 +40,35 @@ export function uChannelLidOf(channel: WorkplaneShape, shapes: readonly Workplan
   return shapes.find((shape) => shape.bentTubeLid?.of === channel.id) ?? null;
 }
 
+/**
+ * Whether a selection holds a lid that its channel sets back to its own measure whatever is pulled: size handles there
+ * would only confuse. Not a lid pulled with its channel (selected and shown, or in the same group), nor one that is a
+ * body of its own (its edges worked on, or its channel gone, grouped or no tube any more). A lid in a group counts: it
+ * snaps back as soon as the group is opened.
+ */
+export function selectionHoldsFollowingLid(
+  shapesById: ReadonlyMap<string, WorkplaneShape>,
+  selectedIds: readonly string[],
+  /** For handles a hidden body takes no part; a tool that changes sizes by id (aligning, scaling) reaches hidden ones too. */
+  withHidden = false,
+) {
+  const pulled = new Set<string>();
+  const lids: WorkplaneShape[] = [];
+  const walk = (shape: WorkplaneShape) => {
+    pulled.add(shape.id);
+    if (tubeOf(shape)?.bentTubeLid) lids.push(shape);
+    shape.groupedShapes?.forEach(walk);
+  };
+  for (const id of selectedIds) {
+    const shape = shapesById.get(id);
+    if (shape && (withHidden || !shape.hidden)) walk(shape);
+  }
+  return lids.some((lid) => {
+    const channelId = lid.bentTubeLid?.of;
+    return Boolean(channelId && isUChannel(shapesById.get(channelId)) && !pulled.has(channelId));
+  });
+}
+
 /** The bent-tube fields of the lid of a channel: the channel's, with the path rolled over for printing. */
 export function uChannelLidFields(channel: WorkplaneShape, play: number): BentTubeShapeFields {
   const fields = normalizedBentTubeFields(channel);
@@ -46,6 +76,9 @@ export function uChannelLidFields(channel: WorkplaneShape, play: number): BentTu
   const roll = first.roll + 180;
   return {
     ...fields,
+    // The dovetail ends sit in the channel's floor: the lid passes over the joint as over the rest.
+    channelDovetail: undefined,
+    channelDovetailGap: undefined,
     bentTubeSegments: [{ ...first, roll: roll > 180 ? roll - 360 : roll }, ...rest],
     bentTubeLid: { of: channel.id, play },
   };
@@ -80,7 +113,7 @@ export function newUChannelLid(channel: WorkplaneShape, play: number): Workplane
   // In front of the channel as it is turned: straight along z, the lid of a turned channel would lie across it.
   const turn = ((channel.rotation ?? 0) * Math.PI) / 180;
   const away = channel.depth / 2 + 5 + size.depth / 2;
-  return {
+  return withNameOf(channel, {
     ...fields,
     ...size,
     id: createLocalId("u-channel-lid"),
@@ -95,7 +128,7 @@ export function newUChannelLid(channel: WorkplaneShape, play: number): Workplane
     ...(channel.finish !== undefined ? { finish: channel.finish } : {}),
     ...(channel.transparent !== undefined ? { transparent: channel.transparent } : {}),
     ...(channel.listFolder !== undefined ? { listFolder: channel.listFolder } : {}),
-  };
+  });
 }
 
 /** How far a shape's box reaches below its middle as it is turned: a tilted lid stays on the plate by it. */
@@ -224,7 +257,17 @@ export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], ask
   }, next);
 }
 
+/** The shapes taken away by `withoutShapesAndTheirLids`, in their order: those picked and the lids that go with their channels. */
+export function withTheirLids(shapes: readonly WorkplaneShape[], picked: ReadonlySet<string>): WorkplaneShape[] {
+  return shapes.filter((shape) => picked.has(shape.id) || goesWithChannel(shape, picked));
+}
+
+/** A lid belongs to its channel, unless it is locked. */
+function goesWithChannel(shape: WorkplaneShape, removed: ReadonlySet<string>) {
+  return Boolean(shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of) && !bodyLocked(shape));
+}
+
 /** The shapes without those removed, and without the lids of the channels removed: a lid belongs to its channel, unless it is locked. */
 export function withoutShapesAndTheirLids(shapes: WorkplaneShape[], removed: ReadonlySet<string>): WorkplaneShape[] {
-  return shapes.filter((shape) => !removed.has(shape.id) && !(shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of) && !bodyLocked(shape)));
+  return shapes.filter((shape) => !removed.has(shape.id) && !goesWithChannel(shape, removed));
 }

@@ -1,4 +1,4 @@
-import type { PortProfile } from "@/types/layerling";
+import type { PortProfile, RatchetDirection } from "@/types/layerling";
 
 /*
  * The limits a shape's settings are held to, for the shapes whose own module builds geometry. The shape defaults of
@@ -52,7 +52,7 @@ export const MIN_PULLEY_THRUST_RING_HEIGHT = 0.2;
 export const MAX_PULLEY_THRUST_RING_HEIGHT = 5;
 export const MIN_PULLEY_THRUST_RING_DIAMETER = 2;
 export const MAX_PULLEY_THRUST_RING_DIAMETER = 300;
-export const PULLEY_GROOVES = ["gt2", "v", "round"] as const;
+export const PULLEY_GROOVES = ["gt2", "htd3", "htd5", "htd8", "t5", "at5", "v", "round"] as const;
 export const PULLEY_BEARINGS = ["none", "623", "625", "688", "608", "6001"] as const;
 
 // Hirth coupling (hirthGeometry.ts)
@@ -72,6 +72,13 @@ export const MAX_GEAR_TEETH = 500;
 /** Ratchet wheel (Discussion #2707): tooth depth as a share of tooth pitch. */
 export const MIN_RATCHET_TOOTH_DEPTH = 0.15;
 export const MAX_RATCHET_TOOTH_DEPTH = 1;
+/**
+ * The free direction a word names, or undefined for any other word. The interface says "Counterclockwise" since 1.214.0
+ * (Discussion #3055), so that is taken as well; what is saved stays "anticlockwise".
+ */
+export function ratchetDirectionOf(value: unknown): RatchetDirection | undefined {
+  return value === "counterclockwise" || value === "anticlockwise" ? "anticlockwise" : value === "clockwise" ? "clockwise" : undefined;
+}
 
 // Gridfinity (gridfinityGeometry.ts)
 /** The smallest capital the letters are fitted to, in mm: a shelf with less room for its text leaves the text out. */
@@ -87,11 +94,37 @@ export const MAX_GRIDFINITY_LABEL_WEDGE_ANGLE = 60;
 /** The height of a wedge's pull over its foot, in mm: two 0.2 mm layers at least, and a small ridge for a nail at most. */
 export const MIN_GRIDFINITY_LABEL_WEDGE_PULL = 0.4;
 export const MAX_GRIDFINITY_LABEL_WEDGE_PULL = 2;
+/**
+ * A wall label's own length and width (Discussion #2509), in mm: from the smallest label a swappable label's slot is cut
+ * for, the same values as gridfinityGeometry's LABEL_SWAP_MIN_LENGTH and LABEL_SWAP_MIN_WIDTH, as long as a bin the
+ * largest bed takes (MAX_GRIDFINITY_BED_REACH), and as wide as 60 mm, which the tallest bin and tray take on a pocket and
+ * on a wedge at every angle.
+ */
+export const MIN_GRIDFINITY_LABEL_OUTSIDE_LENGTH = 10;
+export const MAX_GRIDFINITY_LABEL_OUTSIDE_LENGTH = 504;
+export const MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH = 4;
+export const MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH = 60;
 
 /** A wedge's pull as stored, to 0.1 mm: 0 for none, also for anything but a number above 0, then 0.4 to 2 mm. */
 export function normalizeGridfinityLabelWedgePull(value: unknown) {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;
   return Math.min(MAX_GRIDFINITY_LABEL_WEDGE_PULL, Math.max(MIN_GRIDFINITY_LABEL_WEDGE_PULL, Math.round(value * 10) / 10));
+}
+
+/** A wall label's own length as stored (labelOutsideSize). */
+export function normalizeGridfinityLabelOutsideLength(value: unknown) {
+  return labelOutsideSize(value, MIN_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MAX_GRIDFINITY_LABEL_OUTSIDE_LENGTH);
+}
+
+/** A wall label's own width as stored (labelOutsideSize). */
+export function normalizeGridfinityLabelOutsideWidth(value: unknown) {
+  return labelOutsideSize(value, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH);
+}
+
+/** A wall label's own length or width as the settings, a file and the MCP store it: to 0.01 mm within its limits, none for anything but a number. */
+function labelOutsideSize(value: unknown, min: number, max: number) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  return Math.min(max, Math.max(min, Math.round(value * 100) / 100));
 }
 
 // Skadis (skadisGeometry.ts)
@@ -157,6 +190,13 @@ export function normalizeSkadisHookMarks(value: unknown): string | undefined | n
   if (rows.length === 0) return undefined;
   if (rows.length > MAX_SKADIS_HOOK_MARK_ROWS || rows.some((row) => row.length > MAX_SKADIS_HOOK_MARK_COLUMNS)) return null;
   return rows.join("/");
+}
+/**
+ * How many hooks a Nordic Hook, Box or Cup has side by side (skadisHookCount), a whole number held to the columns kept
+ * for hand-placed ones; 0, also for anything that is no number, is one at every slot.
+ */
+export function normalizeSkadisHookCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_SKADIS_HOOK_MARK_COLUMNS, Math.max(0, Math.round(value))) : 0;
 }
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;

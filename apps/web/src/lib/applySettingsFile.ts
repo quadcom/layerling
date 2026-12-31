@@ -1,8 +1,10 @@
 "use client";
 
+import { writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { storeViewHabits } from "@/lib/viewHabits";
 import { setAppTheme } from "@/lib/appTheme";
 import { writeStartCornerRulerPlace, writeStartWithCornerRuler } from "@/lib/cornerRulerStore";
+import { setCornerRulerColor } from "@/lib/cornerRulerColor";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
 import { writeStartView } from "@/lib/designView";
 import {
@@ -23,6 +25,7 @@ import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib
 import { setShapeColors } from "@/lib/shapeColors";
 import { writeStoredSurfaceTextureDefault } from "@/lib/surfaceTextureDefaultStorage";
 import { setConfirmTabClose } from "@/lib/confirmTabClose";
+import { setPresentationBackground } from "@/lib/presentationBackground";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
 import { writeViewBars } from "@/lib/viewBars";
@@ -65,11 +68,14 @@ export function applySettingsFile(file: SettingsFile) {
   if (typeof file.browser.startInPerspective === "boolean") {
     writeEditorViewPreference(START_IN_PERSPECTIVE_STORAGE_KEY, file.browser.startInPerspective);
   }
+  if (file.browser.presentationBackground !== undefined) setPresentationBackground(file.browser.presentationBackground);
   if (file.browser.startView !== undefined) writeStartView(file.browser.startView);
   if (typeof file.browser.startWithCornerRuler === "boolean") writeStartWithCornerRuler(file.browser.startWithCornerRuler);
+  if (typeof file.browser.browserBackLeaves === "boolean") writeBrowserBackLeaves(file.browser.browserBackLeaves);
   if (file.browser.startCornerRulerPlace === "origin" || file.browser.startCornerRulerPlace === "plateCorner") {
     writeStartCornerRulerPlace(file.browser.startCornerRulerPlace);
   }
+  if (file.browser.cornerRulerColor !== undefined) setCornerRulerColor(file.browser.cornerRulerColor);
   if (file.browser.fileBackupSettings) writeFileBackupSettings(file.browser.fileBackupSettings);
   if (file.browser.surfaceTextureDefault !== undefined) writeStoredSurfaceTextureDefault(file.browser.surfaceTextureDefault);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This

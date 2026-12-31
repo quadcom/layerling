@@ -3,7 +3,7 @@ title: Yapay zeka ile modelleme (MCP)
 summary: Antigravity, Claude veya Codex gibi bir yapay zeka asistanının açık düzenleyicinizdeki görünümde nasıl şekiller oluşturduğu, değiştirdiği, gruplandırdığı ve resimlerini çektiği.
 ---
 
-layerling bir MCP sunucusu ile birlikte gelir. MCP, bir yapay zeka asistanının başka programlardaki araçları kullanabilmesini sağlayan bir standarttır. Bu sayede Antigravity, Claude veya Codex gibi bir yapay zeka istemcisi açık bir düzenleyici sekmesini görür ve içinde çalışır: şekiller oluşturur, boyutları değiştirir, gruplandırır, keser, kenarları yuvarlar, sahneyi okur ve görünümün resimlerini çeker. Siz parçayı tarif edersiniz, yapay zeka modeli oluşturur; siz de izler ve istediğiniz an müdahale edebilirsiniz.
+layerling bir MCP sunucusu ile birlikte gelir. MCP, bir yapay zeka asistanının başka programlardaki araçları kullanabilmesini sağlayan bir standarttır. Bu sayede Antigravity, Claude veya Codex gibi bir yapay zeka istemcisi açık bir düzenleyici sekmesini görür ve içinde çalışır: şekiller oluşturur, boyutları değiştirir, gruplandırır, keser, kenarları yuvarlatır, sahneyi okur ve görünümün resimlerini çeker. Siz parçayı tarif edersiniz, yapay zeka modeli oluşturur; siz de izler ve istediğiniz an müdahale edebilirsiniz.
 
 Yapay zeka istemcisi ile düzenleyici arasındaki köprü **yerel olarak bilgisayarınızda** çalışır. Ancak şunu unutmayın: Yapay zekanın okudukları, yani sahne ve görünüm resimleri, oradaki diğer tüm girdiler gibi yapay zeka istemcinizin sağlayıcısına gider.
 
@@ -97,8 +97,8 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_delete_objects` | nesneleri siler |
 | `layerling_move_object` | bir nesneyi nesne listesinde başka bir yere taşır |
 | `layerling_shape_settings` | bir veya daha fazla şekil türünün ayarlarını birimleri ve sınırlarıyla birlikte verir; yapay zekâ, ayarlamadan önce bunlara bakar |
-| `layerling_create_shape` | bir şekil oluşturur: kutu, silindir, metin (kavisli dahil), vida dişi, dişli, taslak gövdesi ve diğer tüm şekiller |
-| `layerling_import_file` | içe aktarma penceresinin yaptığı gibi bir dosyayı içe aktarır; renkli bir OBJ veya 3MF dosyasını renk başına bir gövde, birden fazla nesne içeren bir 3MF dosyasını ise nesne başına bir gövde olarak alır |
+| `layerling_create_shape` | bir şekil oluşturur: kutu, silindir, metin (kavisli dahil), vida dişi, dişli, eskiz gövdesi ve diğer tüm şekiller |
+| `layerling_import_file` | içe aktarma penceresinin yaptığı gibi bir dosyayı içe aktarır; renkli bir OBJ veya 3MF dosyasını renk başına bir gövde, birden fazla nesne içeren bir 3MF dosyasını ise nesne başına bir gövde olarak alır; ancak bütün renkleriyle birlikte kapalı olan bir gövdeyi tek boyalı gövde olarak alır |
 | `layerling_add_font` | bir TrueType, OpenType veya WOFF dosyasından metinler için kendi yazı tipinizi ekler; tarayıcıda kalır, tasarım yalnızca A'dan Z'ye, a'dan z'ye ve kullandığı diğer harfleri saklar |
 | `layerling_list_fonts` | yerleşik yazı tiplerini ve kendi eklediğiniz yazı tiplerini kimlik ve adlarıyla listeler |
 | `layerling_import_mesh` | tasarıma bir üçgen ağ getirir |
@@ -111,9 +111,9 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_thread_insert` | deliğin yanındaki duvar kalınlığının ve arkasındaki derinliğin yeterli olduğunu kontrol ettikten sonra, düz bir yüzeyde veya bir silindirin ya da borunun dış duvarında ısıyla yerleştirilen dişli burç (M2'den M8'e, 1/4-20 veya kendi ölçünüz) için delik açar; delik gövdeyle gruplanmış bir delik olarak kalır |
 | `layerling_magnet_pocket` | aynı kontrolün ardından düz bir yüzeyde veya bir silindirin ya da borunun dış duvarında yuvarlak bir mıknatıs için (2 × 1 ila 12 × 3 mm veya kendi ölçünüz) altında daha dar bir yapıştırıcı haznesi olan bir yuva açar ve o yüzeyle buluşan parçada da karşısına aynı yuvayı oluşturur; her biri kendi parçasıyla gruplanmış bir delik olarak kalır |
 | `layerling_sweep_sketch` | bir nokta yolu boyunca dikdörtgen veya yuvarlak bir kesiti tek bir hassas gövde olarak süpürür; kapalı bir yol halka oluşturur |
-| `layerling_push_face` | düz bir yüzeyi dışarı iter veya içine bir yuva oyar ya da tek bir gövdenin birden fazla yüzeyini aynı anda (`targetFaces`) kenardan iç pay ve köşe yarıçapıyla işler; yeni parça gövdeyle gruplanmış bir taslak gövdesi veya `separate` ile kendi başına serbest bir gövde olur |
-| `layerling_paint` | çok renkli baskı için bir gövdenin kısımlarını kendi renkleriyle boyar (Boyama): bir yüzeyi keskin kenarlarına kadar doldurur, yuvarlak bir yama, bir yol boyunca fırça darbesi, belirli bir yükseklikte yatay şerit, düz bir görünümde çizilen bir kement uygular veya küçük dağınık boşlukları doldurur; siler, temizler; gövdeyle birlikte kaydedilir ve 3MF dosyasına boyanmış yüzeyler olarak yazılır |
-| `layerling_support_rib` | bir kenarı üzerine eğik basılan bir parçanın alt yüzeyinin altına, bir katman yüksekliğinde köprülerle ince bir destek kaburgası yerleştirir (Destek kaburgası) |
+| `layerling_push_face` | düz bir yüzeyi dışarı iter veya içine bir yuva oyar ya da tek bir gövdenin birden fazla yüzeyini aynı anda (`targetFaces`) kenardan iç pay ve köşe yarıçapıyla işler; yeni parça gövdeyle gruplanmış bir eskiz gövdesi veya `separate` ile kendi başına serbest bir gövde olur |
+| `layerling_paint` | çok renkli baskı için bir gövdenin kısımlarını kendi renkleriyle boyar (Boyama): bir yüzeyi keskin kenarlarına kadar doldurur, yuvarlak bir yama, bir yol boyunca fırça darbesi, belirli bir yükseklikte yatay şerit, düz bir görünümde çizilen bir kement uygular veya küçük dağınık boşlukları doldurur; siler, temizler; gövdeyle birlikte kaydedilir ve 3MF dosyasına boyanmış yüzeyler olarak yazılır; bir rengi her yerde başka bir renkle değiştirir |
+| `layerling_support_rib` | bir kenarı üzerine eğik basılan bir parçanın alt yüzeyinin altına, bir katman yüksekliğinde köprülerle ince bir destek nervürü yerleştirir (Destek nervürü) |
 | `layerling_stencil_bridges` | içinden metin kesilmiş bir plakanın düşecek kısımlarını, plakayla gruplanmış ve ayarlanan genişlik ve yükseklikte köprülerle tutar (Şablon köprüleri) |
 | `layerling_mate_faces` | bir nesnenin yüzeyini başka bir nesnenin yüzeyine yüz yüze veya aynı hizada getirir, iki yuvarlak yüzeyi tek bir eksene oturtur ya da bir noktayı (veya en fazla üç nokta çiftini) hedef noktalara taşır |
 | `layerling_open_group` | parçalarının tek tek değiştirilebilmesi için bir grubu, ayrıca açık bir grubun içindeki bir grubu açar |
@@ -125,43 +125,56 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_boolean_cut` | katıları deliklerle keser |
 | `layerling_intersect_objects` | yalnızca nesnelerin ortak olan kısımlarını korur (Kesişim) |
 | `layerling_hull_objects` | nesneleri sanki vakumlu ambalajla sarılmış gibi tek bir dışbükey gövde içinde sarar (Dış zarf) |
+| `layerling_blend_objects` | nesnelerin yuvarlatılmış bir dolguyla yumuşakça birbirine geçmesini sağlar (Kaynaştır) |
 | `layerling_make_adapter` | iki gövde arasında adaptör oluşturur: birinin ucundan diğerinin ucuna yeni bir gövde, dolu ya da geçişli (Adaptör) |
 | `layerling_cookie_cutter` | nesnelerden bir kurabiye kalıbı yapar: kesici kenarlı bir duvar ve aynalanmış dış hat etrafında bir kenarlık (Kurabiye kalıbı) |
 | `layerling_flexi_joints` | düz bir gövdeyi yanlara doğru sallanan veya yukarı aşağı katlanan, yerinde basılan eklemlere sahip parçalara böler (Esnek eklemler) |
+| `layerling_jigsaw_puzzle` | dış hattı nasıl olursa olsun düz bir gövdeyi, boyaları ve kabartma kısımlarıyla birlikte yapboz parçalarına böler; istenirse tepsi ve arka yüzde numaralar ekler (Yapboz) |
 | `layerling_make_lid` | üstü açık bir gövde için seçtiğiniz geçme payı ve isterseniz mıknatıslarla içe oturan, üste geçen veya düz bir kapak yapar (Kapak) |
 | `layerling_make_mold` | bir ana modelden kalıp veya zımba yapar: içine döküm yapmak için iki parçalı kalıp (ayrıca dört parçalı, birleşim yerinden dökülen, fitil delikli), silikon döküm kutusu, kabuğuyla birlikte silikon cilt kalıbı, bir kap için maça kalıbı, bir kalıbın yarılarını dökmek için iki kalıp kasası, dökmek için basılmış kasalarıyla parçalı alçı döküm çamuru kalıbı, açık kalıp veya sac için damga ve matris; neyin karıştırılacağıyla yanıt verir (Kalıp ve zımba) |
+| `layerling_bar_between_points` | iki nokta arasında bir çubuk oluşturur: çapı ve her noktanın ötesine uzandığı uzunluk verilen bir silindir (Ölçüm boyunca çubuk) |
 | `layerling_make_cable_channel` | bir gövdenin içinden girişten çıkışa doğru yumuşak kıvrımlarla yolunu kendisi bularak kablo için yuvarlak bir kanal geçirir (Kablo kanalı) |
-| `layerling_loft_sketches` | iki taslak gövdesini bir dış hattan diğerine loft ile birleştirir (Taslakları loft et) |
-| `layerling_separate_parts` | bir şekli ayrı parçalarına, bir taslak gövdesini ise dış hat başına bir gövdeye ayırır |
+| `layerling_loft_sketches` | 2 ila 12 eskiz gövdesini bir geçişte birleştirir, hattan hatta düz ya da hepsinden pürüzsüz (Eskizleri loft et) |
+| `layerling_separate_parts` | bir şekli ayrı parçalarına, bir eskiz gövdesini ise dış hat başına bir gövdeye ayırır |
 | `layerling_split_objects` | katıları veya delikleri bir düzlemle ikiye böler |
 | `layerling_list_edges` | bir nesnenin gerçek CAD kenarlarını listeler |
 | `layerling_apply_edge_treatment` | seçilen kenarlara pah kırar veya yuvarlatma uygular |
 | `layerling_change_edge_treatment` | gövdede zaten var olan bir pah veya yuvarlatmaya başka bir ölçü verir; daha yenileri yeniden uygulanır |
+| `layerling_add_moulding` | seçilen kenarlar boyunca ayrı bir gövde olarak korniş, süpürgelik veya çerçeve döşer |
 | `layerling_hollow_object` | bir gövdenin içini eşit duvar kalınlığıyla boşaltır |
-| `layerling_cut_out` | birbirine uyması için bir katıyı diğerinden kesip çıkarır: parça yerinde kalır, boşluk payı kadar büyütülmüş bir kopyası diğer gövdeden çıkarılır; `keepBoth` ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir |
-| `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden düz bir şekilde delip geçirir; zımba yerinde kalır ve ona değmesi gerekmez |
+| `layerling_cut_out` | birbirine uyması için bir veya daha fazla katıyı diğerinden kesip çıkarır: parçalar yerinde kalır (`partId` veya `partIds`), boşluk payı kadar büyütülmüş kopyaları diğer gövdeden çıkarılır; `keepBoth` (tek parça için) ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir; `removeLoose` içi boş kesicinin içinde kalan serbest parçaları da kaldırır |
+| `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden boydan boya veya `depth` mm derinliğinde keser; zımba yerinde kalır ve ona değmesi gerekmez; boydan boya delmelerde `removeLoose` içi boş dış çizgideki serbest çekirdekleri kaldırır |
+| `layerling_break_bricks` | ayrı tuğlalı bir duvarı başka bir gövdenin örttüğü yerden yıkıp harabeye çevirir |
 | `layerling_offset_object` | sıkı geçmenin boşluk payını oluşturur: bir katıyı büyütür veya küçültür ya da büyütülmüş kopyayı delik olarak ekler veya yalnızca yan yüzeyleri kaydırır |
 | `layerling_list_faces` | hassas bir gövdenin yüzeylerini listeler |
 | `layerling_delete_faces` | yüzeyleri siler ve oluşan boşluğu kapatır |
 | `layerling_array_objects` | sıra, ızgara veya daire düzeninde çoğaltır |
 | `layerling_bundle_objects` | nesneleri Ctrl+B gibi paketler: birlikte hareket ederler, renklerini ve türlerini korurlar ve dışa aktarmada ayrı ayrı çıkarlar |
-| `layerling_layer_text` | çok renkli baskı için bir metni katman yığınına (harfler, daha geniş kenarlıklar, deliksiz bir plaka) dönüştürür veya anahtarlık deliği, katman başına köşeler ve yuvarlatılmış ya da pahlı harf kenarıyla bir yığını yeniden oluşturur; bir ad listesiyle her ad için bir etiket yapar; `flush` tüm renklerin tek bir düz yüzeyde bitmesi için katmanları en alttakinin içine gömer (true, false veya 0.2 ile 5 mm arası bir derinlik) |
+| `layerling_layer_text` | çok renkli baskı için bir metni katman yığınına (harfler, daha geniş kenarlıklar, deliksiz bir plaka) dönüştürür veya anahtarlık deliği, katman başına köşeler ve yuvarlatılmış ya da pahlı harf kenarıyla bir yığını yeniden oluşturur; bir ad listesiyle her ad için bir etiket yapar; `flush` tüm renklerin tek bir düz yüzeyde bitmesi için katmanları en alttakinin içine gömer (true, false veya 0,2 ile 5 mm arası bir derinlik) |
 | `layerling_text_block` | bir metin bloğu oluşturur: bir metin, her biri kendi başına bir metin olarak bir üsttekinin altında yer alan, sola, ortaya veya sağa hizalanmış, aynı boyutta veya daha küçük birden fazla satırın ilk satırı olur |
-| `layerling_layer_icon` | çok renkli baskı için bir SVG simgesini (dosyanın metni veya yükseltilmiş bir taslak gövdesi) katmanlı bir simge etiketine - simge, daha geniş kenarlıklar, deliksiz bir plaka - dönüştürür veya yeni bir genişlik ya da katmanlarla yeniden oluşturur; bir sayı verildiğinde tablayı kopyalarla doldurur; `flush` tüm renklerin tek bir düz yüzeyde bitmesi için katmanları en alttakinin içine gömer (true, false veya 0.2 ile 5 mm arası bir derinlik) |
+| `layerling_layer_icon` | çok renkli baskı için bir SVG simgesini (dosyanın metni veya yükseltilmiş bir eskiz gövdesi) katmanlı bir simge etiketine - simge, daha geniş kenarlıklar, deliksiz bir plaka - dönüştürür veya yeni bir genişlik ya da katmanlarla yeniden oluşturur; bir sayı verildiğinde tablayı kopyalarla doldurur; `flush` tüm renklerin tek bir düz yüzeyde bitmesi için katmanları en alttakinin içine gömer (true, false veya 0,2 ile 5 mm arası bir derinlik) |
 | `layerling_create_qr_code` | şekil kitaplığındaki {{ui:shape.qrCode}} gibi bir metinden veya web adresinden QR kodu oluşturur - tek başına kod, bir plaka üzerinde kabartma veya oyma olarak; hata düzeltme, genişlik, yükseklik, sessiz bölge ve istenirse delik olarak ayarlanabilir; bir modül 0,8 mm'nin altına düştüğünde uyarır |
 | `layerling_create_tool_insert` | şekil kitaplığındaki {{ui:shape.toolInsert}} gibi, aletlere uyan yuvaları olan bir tepsi yapar - aletlerin bir kâğıt üzerindeki fotoğrafından (A4, Letter ve başka boyutlar ya da verilen kâğıt köşeleri) veya bir SVG çiziminden; aletlerin çevresindeki boşluk, yuva derinliği, taban, parmak oyukları ile, bir kutu ya da çekmece için blok veya Gridfinity kutusu olarak |
 | `layerling_create_sbc_board` | şekil kitaplığındaki {{ui:shape.sbcBoard}} gibi gerçek boyutunda bir SBC kartı yerleştirir - Raspberry Pi, Pico, Arduino, ESP32 ve BIGTREETECH Pi dahil 27 kart; delikleri ve konnektörleri, kenar konnektörlerinin etrafındaki boşluk payı, konumu ve bir kasayı kesmek için delik olarak kullanımıyla birlikte |
 | `layerling_create_fan` | şekil kitaplığındaki {{ui:shape.fan}} gibi gerçek boyutunda bir fan yerleştirir - 16 radyal üfleyici ve eksenel fan (5015 salyangoz fan veya 30 x 10 eksenel fan gibi); girişi, çıkışı ve vida delikleri bir duvarı kesip geçecek şekilde dışarı uzanabilir |
+| `layerling_create_stepper_motor` | şekil kitaplığındaki {{ui:shape.stepperMotor}} gibi gerçek boyutunda bir step motor yerleştirir - 20, 34, 40, 48 veya 60 mm uzunluğunda gövdeli NEMA 17; merkezleme çıkıntısı, vida delikleri ve konektörü bir duvarı kesip geçecek şekilde dışarı uzanabilir |
+| `layerling_create_linear_rail` | gerçek boyutlu bir lineer ray yerleştirir, şekil kitaplığındaki {{ui:shape.linearRail}} gibi - MGN9 veya MGN12, 50 ile 1500 mm arası uzunlukta; delik olarak yuvasını ve vida deliklerini açar |
+| `layerling_create_linear_carriage` | böyle bir rayın arabasını yerleştirir - MGN9C, MGN9H, MGN12C veya MGN12H; `rail` ile o rayın üzerinde durur ve boyunca kayar |
 | `layerling_create_folding_handle` | şekil kitaplığındaki {{ui:shape.foldingHandle}} gibi katlanır bir taşıma kulpu yerleştirir: kulakçıkları ve pimleriyle yerinde basılır, bir yüzeyin üzerinde veya kendi tepsisine gömülü olarak |
+| `layerling_create_french_cleat` | şekil kitaplığındaki {{ui:shape.frenchCleat}} gibi bir French cleat yerleştirir: duvar için bir çıta, nesne için bir çıta ya da ikisi birden, eğimli kenar ve havşalı vida delikleriyle |
 | `layerling_create_energy_chain` | şekil kitaplığındaki {{ui:shape.energyChain}} gibi bir kablo zinciri yerleştirir: baklalar spiral halinde tek parça basılır, 10 × 15 ya da 15 × 20, istenirse uç parçalar ve kapaklarla |
-| `layerling_reference_image` | {{ui:import.referenceImage}} aracının yaptığı gibi bir resimden referans görseli ekler ya da bir görseli taşır, döndürür, kalibre eder (resmin iki noktası ve gerçek mesafeleri), soldurur veya kilitler - hiçbir zaman dışa aktarılmayan veya basılmayan bir kılavuzdur; `trace` koyu veya açık renkli kısmını üzerinde duran bir taslak gövdesine dönüştürür |
+| `layerling_reference_image` | {{ui:import.referenceImage}} aracının yaptığı gibi bir resimden referans görseli ekler ya da bir görseli taşır, döndürür, kalibre eder (resmin iki noktası ve gerçek mesafeleri), soldurur veya kilitler - hiçbir zaman dışa aktarılmayan veya basılmayan bir kılavuzdur; `trace` koyu veya açık renkli kısmını üzerinde duran bir eskiz gövdesine dönüştürür; `paint` ile görseli gövdelere boyar |
 | `layerling_measure_section` | kesme düzlemi üzerinde dış hatta yapışan iki nokta arasında ölçüm yapar - duvar kalınlığı, aralıklar, geçme payları |
 | `layerling_show_overhangs` | çıkıntı taramasını açar veya kapatır, açıyı ayarlar ve her gövde için destek gerektirecek alanı raporlar |
 | `layerling_estimate_print` | seçim veya tüm tasarım için hacim, ağırlık ve filament tahmini yapar: katı bir gövde için ve dışa aktarma penceresindeki gibi duvarlar ve dolguyla yaklaşık bir tahmin olarak |
-| `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder |
+| `layerling_check_clearance` | baskıdan önce hangi parçaların üst üste bindiğini, birbirine değdiğini veya minimum bir aralıktan daha fazla yaklaştığını kontrol eder (Boşluk kontrolü), tek bir nesnenin ayrı parçalarını da dahil eder, ayrıca kapalı bir kapağın yanında ne kadar yer olduğunu da ölçer |
+| `layerling_fit_piece` | iki parçadan birbirine girdikleri yeri, önce basılacak iki küçük parça olarak keser (Deneme parçası yap) |
 | `layerling_printer_play` | yazıcının boşluk payını (ayarlarda {{ui:workspace.printerPlay}}) okur, ayarlar veya temizler ve bunu ölçen geçme testini yerleştirir |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | baskıdan önce nelerin ters gideceğini kontrol eder: nozul için çok ince duvarlar, havada asılı parçalar, tablayla küçük temas alanı, çıkıntılar ve açık ağlar (Baskı kontrolü) |
 | `layerling_check_layers` | baskıyı katmanlara böler ve katman katman nelerin ters gideceğini listeler: çıkıntılar, desteksiz yerler, köprüler, ince duvarlar, küçük adacıklar, tablanın içine giren parça (Baskı analizi) |
+| `layerling_final_check` | yapay zekâ bir tasarıma bitti demeden önceki son adım: üç kontrolü (boşluk, baskı, katmanlar) görünen her nesnede çalıştırır, istenen ölçüleri karşılaştırır ve neyin yanlış olduğunu, neye karar verilmesi gerektiğini ve neyin kontrol edilmediğini listeler |
 | `layerling_split_bolt` | bir vidayı veya dişli çubuğu ekseni boyunca uzunlamasına ikiye böler ve baskı için her iki yarıyı kesim yüzeyleri üzerine yatırır, isteğe bağlı olarak merkezleme pimleriyle birlikte |
 | `layerling_add_reference_points` | nesnelerin merkezine, köşelerine, kenar ortalarına veya tam konumlara şekillerin yapışacağı referans noktaları işaretler |
 | `layerling_list_reference_points` | referans noktalarını kimlikleri ve konumlarıyla listeler |
@@ -175,20 +188,20 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_update_note` | bir notu değiştirir veya yanıtlar; yanıt verildiğinde istek kapanır |
 | `layerling_remove_notes` | notları kimliğe göre siler |
 | `layerling_inspect_errors` | son mesajı ve son hatayı, ayrıca oturumun mesajlarını ve hatalarını gösterir |
-| `layerling_wrap_around_cylinder` | örneğin bir SVG veya metin gibi düz yatan bir gövdeyi bir silindirin etrafına dışa doğru veya oyma olarak içe doğru sarar |
+| `layerling_wrap_around_cylinder` | örneğin bir SVG veya metin gibi düz yatan bir gövdeyi bir silindirin etrafına dışa doğru veya oyma olarak içe doğru sarar; `ids` ile birden fazla gövdeyi birlikte tek bir eksenin etrafına sarar |
 | `layerling_take_rotation_as_zero` | döndürülmüş bir ağın mevcut konumunu sıfır olarak kabul eder: gövde olduğu yerde kalır, açıları 0 olur; düz bir grup durduğu yerde yeniden gruplanır, parçaları ölçülerini korur; düz bir yüzeyin `point` ve `normal` değerleriyle bunun yerine gövdeyi hareket ettirmeden çerçeveyi o yüzeye hizalar (0° iken de) |
 | `layerling_texture_surface` | bir gövdenin üzerine kavrama veya görünüm için bir yüzey dokusu uygular: oluklar, tırtıklama, bal peteği veya kabartmalar ve bunları daha sonra değiştirir veya kaldırır |
 | `layerling_simplify_mesh` | içe aktarılan bir ağın üçgen sayısını yüzde oranına veya belirli bir üçgen sayısına düşürür |
 | `layerling_make_exact` | içe aktarılan bir ağı hassas bir CAD gövdesine dönüştürür: düzlemler, silindirler, koniler, küreler ve toruslar gerçek yüzeyler haline gelir, böylece kenarlar temizce yuvarlatılır ve STEP dosyası bunları taşır |
 | `layerling_save_custom_shape` | gövdeleri diğer tasarımlara eklemek üzere sunucuda veya tarayıcıda özel şekil olarak saklar |
-| `layerling_new_design_from_selection` | yalnızca seçili gövdelerle (veya `ids`) yeni bir tasarım oluşturur, açık tasarımı değiştirmez |
+| `layerling_new_design_from_selection` | yalnızca seçili gövdelerle (veya `ids`) geçerli görünümü koruyarak yeni bir tasarım oluşturur; isteğe bağlı `remove: true` kaydettikten sonra kopyalanan gövdeleri tek bir geri alma adımında açık tasarımdan kaldırır |
 | `layerling_list_custom_shapes` | sunucudaki ve tarayıcıdaki özel şekilleri listeler |
 | `layerling_insert_custom_shape` | açık tasarıma, isterseniz belirli bir x/z konumuna bir özel şekil ekler |
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |
 | `layerling_show_workplane` | örneğin alt tarafın görüntüsünü almak için ızgarasıyla birlikte tablayı gizler ve gösterir (yalnızca görünüm) |
 | `layerling_focus_mode` | odak modunu açar ve kapatır: daha fazla alan için başlık satırını ve alt bilgiyi gizler (yalnızca düzenleyicinin çerçevesi) |
-| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır |
-| `layerling_detail_level` | düzenleyicinin veya taslağın ayrıntı düzeyini okur veya ayarlar: modelin etrafında ne kadar yardımcı öğe çizileceğini belirler (yalnızca görünüm) |
+| `layerling_view_mode` | önizlemeyi (çubuklar ve paneller gizlenir, çalışma düzlemi kalır) veya sunumu (yalnızca model, tam ekran) açar ve kapatır; bir turu video veya hareketli GIF olarak kaydeder; sunuma kendi arka planını verir; modelin yanında bir metin gösterir; parçaları patlatılmış görünümde birbirinden ayırır |
+| `layerling_detail_level` | düzenleyicinin veya eskizin ayrıntı düzeyini okur veya ayarlar: modelin etrafında ne kadar yardımcı öğe çizileceğini belirler (yalnızca görünüm) |
 | `layerling_set_section_view` | içine bakmak için görünümü bir düzlem boyunca kesip açar (yalnızca görünüm, hiçbir şey kesilmez) |
 | `layerling_measurements` | şerit metrenin ölçümlerini gösterir veya gizler ve uzunluklarıyla listeler, [[Q]] gibi seçimin etrafındaki boyutları gizler veya gösterir ve bunlardan biri için bir uzunluk girer; bu da sonundaki gövdeyi sayısına tıklanmış gibi taşır |
 | `layerling_measure_angle` | açıölçer gibi bir açıyı ölçer: üç noktanın köşesinde, iki düz yüzey arasında veya bir çizginin eksenlere göre, ve bunu görünümde gösterir |
@@ -201,9 +214,9 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_set_history_view` | Geçmiş görünümü gibi projenin daha önceki bir durumuna bakar (gerçek tasarım dokunulmadan kalır; değişiklik yapan araçlar kapatılana kadar hata döndürür) |
 | `layerling_restore_from_history` | Geçmiş görünümündeki Tasarıma getir gibi nesneleri (grupların içindeki parçalar dahil) daha önceki bir durumdan tasarıma kopya olarak geri getirir - geri almanın geri aldığı tek bir adım |
 | `layerling_export_section_svg` | bir kesme düzlemi üzerindeki dış hatları dışa aktarmadaki aynı gövdelerden 1:1 ölçekli bir SVG olarak döndürür |
-| `layerling_sketch_from_section` | bir kesme düzlemi üzerindeki dış hatlardan kesimin üzerinde yatan bir taslak oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
-| `layerling_sketch_from_face` | bir nesnenin tek bir düz yanının dış hattından, delikler dahil, o yan üzerinde yatan bir taslak oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
-| `layerling_sketch_from_outline` | mevcut çalışma düzlemine doğrudan bakıldığında tüm nesnelerin dış hattından, çalışma düzlemi üzerinde yatan bir taslak oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
+| `layerling_sketch_from_section` | bir kesme düzlemi üzerindeki dış hatlardan kesimin üzerinde yatan bir eskiz oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
+| `layerling_sketch_from_face` | bir nesnenin tek bir düz yanının dış hattından, delikler dahil, o yan üzerinde yatan bir eskiz oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
+| `layerling_sketch_from_outline` | mevcut çalışma düzlemine doğrudan bakıldığında tüm nesnelerin dış hattından, çalışma düzlemi üzerinde yatan bir eskiz oluşturur: değiştirmek için düzenleyicide açılır veya hemen belirli bir yükseklikte bir gövdeye dönüştürülür |
 | `layerling_export_drawing` | "2B" dışa aktarmanın atölye teknik çizimini oluşturur: genel ölçüler ve yuvarlak deliklerin tablosuyla bir ISO sayfasında 1:1 ölçekli üç görünüm, SVG metni veya PDF olarak |
 | `layerling_export_mesh` | dışa aktarma penceresinin dosyasını aynı gövdelerden STL, 3MF, OBJ, STEP, SVG (üst görünüm, taban izi, görünür kenarlar veya çizgi olarak geçerli görünüm) veya lazer kesim için DXF olarak yazar; bu bilgisayardaki bir yola veya base64 olarak; mevcut bir dosya yalnızca `overwrite` ile değiştirilir |
 | `layerling_save_project` | tüm düzenlenebilir tasarımı MCP sunucusunun çalıştığı bilgisayardaki bir yola iletişim kutusu olmadan .lyl dosyası olarak kaydeder; mevcut bir dosya yalnızca `overwrite` ile değiştirilir, geçici bir dosya üzerinden yazılır ve düzenleyicideki Ctrl+S hedefi olduğu gibi kalır |

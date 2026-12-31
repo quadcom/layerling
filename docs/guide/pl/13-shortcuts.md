@@ -39,11 +39,14 @@ Każde polecenie z wyszukiwania poleceń możesz przypisać do własnego klawisz
 Klawisz, którego edytor już używa, klawisz zarezerwowany przez przeglądarkę (np. [[Ctrl]]+[[W]]) albo jeden z twoich własnych klawiszy zostaje odrzucony, a okno mówi, do czego służy. Kliknij klawisz na liście, aby go zmienić, X obok, aby go usunąć, albo {{ui:customKeys.removeAll}}, aby zacząć od nowa.
 
 - Klawisz uruchamia polecenie dokładnie tak jak wyszukiwanie poleceń. Jeśli teraz nie da się go uruchomić, najczęściej dlatego, że nic nie jest zaznaczone, mówi o tym pasek stanu.
+- Dla pulpitu z pokrętłami lub klawiszy makr są małe kroki jako polecenia: wpisz „obróć”, „przesuń” lub „widok”. Obracają zaznaczenie wokół X, Y lub Z o 1° albo 45° od jego obecnego położenia, przesuwają je o jeden krok siatki wzdłuż osi albo obracają i przesuwają widok, a zaznaczenie zostaje. Jedno naciśnięcie to jeden krok.
 - Twoje klawisze widać obok poleceń w wyszukiwaniu poleceń i na wydrukowanej liście.
 - Zostają w tej przeglądarce, tak jak motyw. Klawisz dla narzędzia szkicu działa w trybie szkicu, klawisz dla edytora 3D poza nim.
 - Gdy piszesz w polu, twoje klawisze nie przeszkadzają, tak jak wszystkie inne.
 
 ## Pomoc interaktywna
+
+= Kliknij dowolny przycisk, pole lub uchwyt, aby zobaczyć krótkie wyjaśnienie i otworzyć odpowiedni rozdział poradnika ([[Shift]]+[[F1]]).
 
 Nie wiesz, gdzie przeczytać o przycisku albo polu? Niech program sam Cię tam zaprowadzi. Kliknij znak zapytania w sekcji {{ui:editor.group.help}} albo naciśnij [[Shift]]+[[F1]]. Wskaźnik zmienia się w znak zapytania, a to, co leży pod nim, dostaje obramowanie.
 
@@ -52,6 +55,7 @@ Nie wiesz, gdzie przeczytać o przycisku albo polu? Niech program sam Cię tam z
 - {{ui:interactiveHelp.open}} otwiera instrukcję w tej części w nowej karcie. Ta część jest tam obramowana kolorem, od nagłówka do końca, więc widzisz, gdzie się zaczyna i kończy.
 - Jeśli instrukcja nic nie mówi o elemencie, okno o tym informuje i oferuje {{ui:interactiveHelp.search}}.
 - [[Esc]] albo ponowne kliknięcie znaku zapytania wychodzi z trybu. Na ekranie dotykowym nie ma najeżdżania: stuknięcie elementu od razu otwiera okno.
+- Okno {{ui:whatsNew.footerLink}} działa w tym trybie jak zwykle: możesz je przewijać, otwierać odnośniki i je zamknąć. [[Esc]] najpierw zamyka to okno, a dopiero potem wychodzi z trybu.
 
 Okno przesuwa się za pasek tytułu jak inne okna. Program znajduje część instrukcji po nazwie elementu, czyli napisie na przycisku albo nazwie pola, bo ta instrukcja zapisuje każdy przycisk tak, jak nazywa się w programie. Szuka w tym samym wyszukiwaniu co pole na górze każdej strony instrukcji, w języku, którego używasz, i działa w całości w Twojej przeglądarce.
 

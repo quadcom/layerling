@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { GridWelder } from "@/lib/gridWeld";
-import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
+import { drawingRotation, isClosedOrientedMesh, projectDrawingMeshes, type DrawingLine, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
 import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
+import { isolated, outlinedLinesForPdf, type DrawingTextOutliner, type TextOutline, withoutAccents } from "@/lib/drawingTextOutlines";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
 type Stroke = { kind: "line"; a: DrawingPoint; b: DrawingPoint; width: number; dash?: number[] };
@@ -25,12 +26,14 @@ export type DrawingSheet = {
 /**
  * The drawing on one sheet, all three views (the SVG), and `pages`, the sheets the PDF is printed
  * on: that same sheet, or pages of the printer's paper with the views split over them when the one sheet is bigger.
- * Where the PDF's fonts cannot write the sheet's words, the pages are in English (drawingLabelsForPdf).
+ * Lines the PDF's fonts cannot write are in `outlines`, by their text (drawingTextOutlines.ts); where nothing can
+ * outline them, the pages are in English (drawingLabelsForPdf).
  */
 export type GeneratedDrawing = DrawingSheet & {
   title: string; views: DrawingView[]; pages: DrawingSheet[];
   /** The dimensions picked by hand that are drawn, and how many were left out because they no longer fit the part. */
   dimensions: ResolvedDrawingDimension[]; droppedDimensions: number;
+  outlines?: ReadonlyMap<string, TextOutline>;
 };
 
 /** The words on the sheet. English is the default; the editor hands in the interface language's own. */
@@ -147,6 +150,10 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       vz[i] = (e[2]! * x + e[6]! * y + e[10]! * z + e[14]!) * w - center[2];
     }
     // The upright wall triangles first; a body without any (most bodies seen from most sides) is done here.
+    const x0 = count > 0 ? vx[0]! : 0;
+    const y0 = count > 0 ? vy[0]! : 0;
+    const z0 = count > 0 ? vz[0]! : 0;
+    let signedVolume6 = 0;
     const wallFaces: number[] = [];
     const wallNormals: THREE.Vector3[] = [];
     const wallMidpoints: THREE.Vector3[] = [];
@@ -156,6 +163,7 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       const ux = vx[ib]! - vx[ia]!, uy = vy[ib]! - vy[ia]!, uz = vz[ib]! - vz[ia]!;
       const wx = vx[ic]! - vx[ia]!, wy = vy[ic]! - vy[ia]!, wz = vz[ic]! - vz[ia]!;
       const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      signedVolume6 += (vx[ia]! - x0) * nx + (vy[ia]! - y0) * ny + (vz[ia]! - z0) * nz;
       const lengthSq = nx * nx + ny * ny + nz * nz;
       if (lengthSq < 1e-18) continue;
       const scale = 1 / (Math.sqrt(lengthSq) || 1);
@@ -173,6 +181,11 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       const id = welder.id(Math.round(vx[i]! * 100000), Math.round(vy[i]! * 100000), Math.round(vz[i]! * 100000));
       if (welder.added) firstOf.push(i);
       ids[i] = firstOf[id]!;
+    }
+    // A closed imported mesh wound inside out as a whole has negative signed volume: turn its wall normals outward
+    // so bores stay bores and round posts are not mistaken for bores. Open surfaces keep their original normals.
+    if (signedVolume6 < -1e-9 && isClosedOrientedMesh(mesh.faces, ids)) {
+      for (const normal of wallNormals) normal.negate();
     }
     const corner = new Map<number, THREE.Vector3>();
     const vertices = (id: number) => {
@@ -251,6 +264,139 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
 const number = (n: number) => String(Number(n.toFixed(5)));
 const dimension = (n: number) => (Math.abs(n) < 0.005 ? 0 : n).toFixed(2);
 
+/**
+ * Merges overlapping collinear segments and removes hidden portions covered by visible edges, so a drawing
+ * never plots a dashed hidden edge underneath a solid visible edge or draws a shared line twice.
+ */
+function deduplicateDrawingLines(source: readonly DrawingLine[]): DrawingLine[] {
+  const ANGLE_TOL = 1e-4;
+  const DIST_TOL = 1e-3;
+  const MERGE_TOL = 1e-4;
+  const MIN_LEN = 1e-4;
+  type Group = { ox: number; oy: number; ux: number; uy: number; visible: Array<[number, number]>; hidden: Array<[number, number]> };
+  const groups: Group[] = [];
+  const buckets = new Map<string, number[]>();
+  const angleStep = 1e-3;
+  const distStep = 1e-2;
+  const bucketKey = (aBin: number, dBin: number) => `${aBin},${dBin}`;
+
+  for (const edge of source) {
+    const dx = edge.b[0] - edge.a[0];
+    const dy = edge.b[1] - edge.a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < MIN_LEN) continue;
+    let ux = dx / len;
+    let uy = dy / len;
+    if (uy < -1e-9 || (Math.abs(uy) <= 1e-9 && ux < 0)) {
+      ux = -ux;
+      uy = -uy;
+    }
+    const rawAngle = Math.atan2(uy, ux);
+    const angle = rawAngle < 0 ? 0 : rawAngle; // in [0, pi]
+    const nx = -uy;
+    const ny = ux;
+    const offset = edge.a[0] * nx + edge.a[1] * ny;
+    const maxABin = Math.round(Math.PI / angleStep);
+    let aBin = Math.round(angle / angleStep);
+    let effOffset = offset;
+    if (aBin >= maxABin) {
+      aBin = 0;
+      effOffset = -offset;
+    }
+    const dBin = Math.round(effOffset / distStep);
+
+    let matched: Group | null = null;
+    const candidateBins: Array<[number, number]> = [];
+    for (let da = -1; da <= 1; da += 1) {
+      let ab = aBin + da;
+      let flipped = false;
+      if (ab < 0) { ab += maxABin; flipped = true; }
+      else if (ab >= maxABin) { ab -= maxABin; flipped = true; }
+      const dbCenter = flipped ? Math.round(-effOffset / distStep) : dBin;
+      for (let dd = -1; dd <= 1; dd += 1) candidateBins.push([ab, dbCenter + dd]);
+    }
+    for (const [ab, db] of candidateBins) {
+      const list = buckets.get(bucketKey(ab, db));
+      if (!list) continue;
+      for (const idx of list) {
+        const g = groups[idx]!;
+        if (Math.abs(g.ux * uy - g.uy * ux) > ANGLE_TOL) continue;
+        const gnx = -g.uy, gny = g.ux;
+        const da1 = Math.abs((edge.a[0] - g.ox) * gnx + (edge.a[1] - g.oy) * gny);
+        const db1 = Math.abs((edge.b[0] - g.ox) * gnx + (edge.b[1] - g.oy) * gny);
+        if (da1 <= DIST_TOL && db1 <= DIST_TOL) {
+          matched = g;
+          break;
+        }
+      }
+      if (matched) break;
+    }
+    if (!matched) {
+      matched = { ox: edge.a[0], oy: edge.a[1], ux, uy, visible: [], hidden: [] };
+      const idx = groups.length;
+      groups.push(matched);
+      const key = bucketKey(aBin, dBin);
+      const list = buckets.get(key);
+      if (list) list.push(idx);
+      else buckets.set(key, [idx]);
+    }
+    const ta = (edge.a[0] - matched.ox) * matched.ux + (edge.a[1] - matched.oy) * matched.uy;
+    const tb = (edge.b[0] - matched.ox) * matched.ux + (edge.b[1] - matched.oy) * matched.uy;
+    const interval: [number, number] = ta <= tb ? [ta, tb] : [tb, ta];
+    if (edge.hidden) matched.hidden.push(interval);
+    else matched.visible.push(interval);
+  }
+
+  const mergeIntervals = (intervals: Array<[number, number]>): Array<[number, number]> => {
+    if (intervals.length <= 1) return intervals;
+    intervals.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const out: Array<[number, number]> = [intervals[0]!];
+    for (let i = 1; i < intervals.length; i += 1) {
+      const cur = intervals[i]!;
+      const last = out[out.length - 1]!;
+      if (cur[0] <= last[1] + MERGE_TOL) last[1] = Math.max(last[1], cur[1]);
+      else out.push(cur);
+    }
+    return out;
+  };
+
+  const subtractIntervals = (base: readonly [number, number][], cut: readonly [number, number][]): Array<[number, number]> => {
+    if (!cut.length) return [...base];
+    const out: Array<[number, number]> = [];
+    for (const [start, end] of base) {
+      let cur = start;
+      for (const [cs, ce] of cut) {
+        if (ce <= cur + MERGE_TOL) continue;
+        if (cs >= end - MERGE_TOL) break;
+        if (cs > cur + MIN_LEN) out.push([cur, cs]);
+        cur = Math.max(cur, ce);
+        if (cur >= end - MIN_LEN) break;
+      }
+      if (end - cur > MIN_LEN) out.push([cur, end]);
+    }
+    return out;
+  };
+
+  const result: DrawingLine[] = [];
+  for (const g of groups) {
+    const visible = mergeIntervals(g.visible);
+    const hidden = subtractIntervals(mergeIntervals(g.hidden), visible);
+    const emit = (intervals: readonly [number, number][], isHidden: boolean) => {
+      for (const [t0, t1] of intervals) {
+        if (t1 - t0 < MIN_LEN) continue;
+        result.push({
+          a: [g.ox + g.ux * t0, g.oy + g.uy * t0],
+          b: [g.ox + g.ux * t1, g.oy + g.uy * t1],
+          hidden: isHidden,
+        });
+      }
+    };
+    emit(hidden, true);
+    emit(visible, false);
+  }
+  return result;
+}
+
 /** A sheet's size from ISO A4 up, landscape; an index past A0 means a sheet grown to fit. */
 const PAPERS: Array<[number, number]> = [[297, 210], [420, 297], [594, 420], [841, 594], [1189, 841]];
 /**
@@ -279,9 +425,16 @@ type SheetPlan = {
   tableInCell: boolean; tableWidth: number; tableHeight: number;
 };
 
+/**
+ * How a sheet's lines are measured, and put together from words of the interface and text typed by the user. `room` is
+ * what a line takes up where others are placed beside it.
+ */
+type SheetText = { width: (value: string) => number; room: (value: string) => number; line: (words: (own: (value: string) => string) => string) => string };
+const PLAIN_SHEET_TEXT: SheetText = { width: sheetTextWidth, room: sheetTextWidth, line: (words) => words((value) => value) };
+
 /** The bore table's column widths, from the widest entry of each column, and the table's width and height. */
-function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels) {
-  const width = (value: string) => textWidth(value) * TABLE_TEXT + 4;
+function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels, sheetText: SheetText) {
+  const width = (value: string) => sheetText.room(value) * TABLE_TEXT + 4;
   const columns = [
     Math.max(width(labels.id), ...rows.map((row) => width(row.id))),
     Math.max(width(labels.view), ...rows.map((row) => width(row.view))),
@@ -357,6 +510,8 @@ export function generateDrawing(
   today = new Date(),
   /** The paper the printer takes: every page of the PDF is this paper, or the drawing is the one bigger sheet. */
   printPaper: DrawingPrintPaper = "A4",
+  /** What draws the lines the PDF's fonts cannot write; without it (no canvas) they are written as well as those can. */
+  outliner: DrawingTextOutliner | null = null,
 ): GeneratedDrawing {
   const presets: { id: DrawingView["id"]; name: string; rotation: DrawingPoint3 }[] = [
     { id: "F", name: labels.front, rotation: [0, 0, 0] }, { id: "T", name: labels.top, rotation: [90, 0, 0] }, { id: "R", name: labels.right, rotation: [0, -90, 0] },
@@ -373,10 +528,10 @@ export function generateDrawing(
   }
   const printerPaper = PRINT_PAPERS[printPaper] ?? PRINT_PAPERS.A4;
   // The sheet and the PDF's pages of these views in these words; only this part depends on the words.
-  const layout = (sheetViews: DrawingView[], sheetLabels: DrawingLabels) => {
+  const layout = (sheetViews: DrawingView[], sheetLabels: DrawingLabels, sheetText = PLAIN_SHEET_TEXT) => {
     const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
       const rows = drawingBoreRows({ views: subset });
-      const plan = planSheet(subset, boreTableSize(rows, sheetLabels), onPaper);
+      const plan = planSheet(subset, boreTableSize(rows, sheetLabels, sheetText), onPaper);
       return plan ? { subset, rows, plan } : null;
     };
     const whole = sheetFor(sheetViews, null)!;
@@ -394,33 +549,59 @@ export function generateDrawing(
       }
     }
     const draw = (entry: NonNullable<typeof whole>, sheetNumber: number, sheetCount: number) =>
-      drawSheet(entry.subset, entry.rows, entry.plan, title, sheetLabels, info, today, sheetNumber, sheetCount);
+      drawSheet(entry.subset, entry.rows, entry.plan, title, sheetLabels, info, today, sheetNumber, sheetCount, sheetText);
     const single = draw(whole, 1, 1);
     return { single, pages: pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length)) };
   };
   const { single, pages } = layout(views, labels);
   // Words the PDF's fonts have no letters for (Russian, Arabic, Hebrew, Thai: Antigravity round 28) came out as
-  // "?????" all over the PDF; its pages are then laid out in English. The SVG keeps the interface language.
-  const pdfLabels = drawingLabelsForPdf(labels);
-  const pdfPages = pdfLabels === labels ? pages : layout(views.map((view) => ({ ...view, name: pdfLabels[VIEW_LABEL[view.id]] })), pdfLabels).pages;
-  return { ...single, title, views, pages: pdfPages, dimensions, droppedDimensions };
+  // "?????" all over the PDF. They are outlined in the device's fonts, and so is a title or name typed in such letters;
+  // without an outliner the pages are laid out in English. The SVG keeps the interface language either way.
+  const pdfLabels = drawingLabelsForPdf(labels, outliner);
+  const pdfViews = pdfLabels === labels ? views : views.map((view) => ({ ...view, name: pdfLabels[VIEW_LABEL[view.id]] }));
+  let pdfPages = pdfLabels === labels ? pages : layout(pdfViews, pdfLabels).pages;
+  const outlines = new Map<string, TextOutline>();
+  const needsOutline = (value: string) => outliner !== null && !pdfCanWrite(value, outliner.language);
+  if (outliner && pdfPages.some((page) => page.primitives.some((p) => p.kind === "text" && needsOutline(p.text)))) {
+    const width = (value: string) => {
+      const line = needsOutline(value) ? outliner.outline(value) : null;
+      if (!line) return sheetTextWidth(value);
+      outlines.set(value, line);
+      return line.width;
+    };
+    // Only an outlined line has the marks that keep a title or a date in its own order beside right-to-left words.
+    const line: SheetText["line"] = (words) => {
+      const plain = words((value) => value);
+      if (!needsOutline(plain)) return plain;
+      const wrapped = words(isolated);
+      return outliner.outline(wrapped) ? wrapped : plain;
+    };
+    // A line that only lacks accents keeps the room it always had, so the lines beside it stay where they were.
+    const room = (value: string) => (pdfCanWrite(value, outliner.language, true) ? sheetTextWidth(value) : width(value));
+    pdfPages = layout(pdfViews, pdfLabels, { width, room, line }).pages;
+    // Lines the layout did not have to measure.
+    for (const page of pdfPages) for (const p of page.primitives) if (p.kind === "text") width(p.text);
+  }
+  return { ...single, title, views, pages: pdfPages, dimensions, droppedDimensions, ...(outlines.size ? { outlines } : {}) };
 }
 
 const VIEW_LABEL = { F: "front", T: "top", R: "right" } as const;
 
 /**
  * The words for the PDF: these, when the PDF can write every letter of them - in Helvetica (WinAnsi, accents taken
- * off where it has no such letter) or in an East Asian font - otherwise the English ones.
+ * off where it has no such letter and nothing can outline it), in an East Asian font or as an outline in one of the device's fonts - otherwise
+ * the English ones.
  */
-export function drawingLabelsForPdf(labels: DrawingLabels): DrawingLabels {
+export function drawingLabelsForPdf(labels: DrawingLabels, outliner: DrawingTextOutliner | null = null): DrawingLabels {
   const words = Object.values(labels).flat().join("");
-  return [...words].every((c) => c === "?" || pdfText(c) !== "?" || eastAsianFont(c, undefined) !== null) ? labels : DRAWING_LABELS_EN;
+  return [...words].every((c) => c === "?" || pdfText(c) !== "?" || eastAsianFont(c, undefined) !== null || outliner?.has(c)) ? labels : DRAWING_LABELS_EN;
 }
 
 function drawSheet(
   views: readonly DrawingView[], boreRows: readonly DrawingBoreRow[], plan: SheetPlan, title: string, labels: DrawingLabels,
-  info: Partial<DrawingInfo>, today: Date, sheetNumber: number, sheetCount: number,
+  info: Partial<DrawingInfo>, today: Date, sheetNumber: number, sheetCount: number, sheetText: SheetText,
 ): DrawingSheet {
+  const textWidth = sheetText.width;
   const { width, height, paper, leftCell, rightCell, upperRow, lowerRow, upperAbove, lowerAbove, upperBelow, lowerBelow, tableInCell } = plan;
   // PDF's default user-space maximum is 200 inches per side.
   if (width > 5080 || height > 5080) throw new Error("The 1:1 drawing exceeds 5,080 mm. Select a smaller part.");
@@ -464,41 +645,92 @@ function drawSheet(
     const oy = view.id === "T" ? lowerY : upperY;
     const p = view.projection;
     const translate = ([x, y]: DrawingPoint): DrawingPoint => [ox + x, oy + y];
-    // Draw hidden edges first so visible edges remain crisp.
-    [...p.lines].sort((a, b) => Number(b.hidden) - Number(a.hidden)).forEach((edge) => line(translate(edge.a), translate(edge.b), edge.hidden ? 0.13 : 0.25, edge.hidden ? [2, 1] : undefined));
+    // Draw hidden edges first so visible edges remain crisp, without duplicate or overlapping collinear segments.
+    deduplicateDrawingLines(p.lines).forEach((edge) => line(translate(edge.a), translate(edge.b), edge.hidden ? 0.13 : 0.25, edge.hidden ? [2, 1] : undefined));
     const x0 = ox - p.width / 2, x1 = ox + p.width / 2, y0 = oy - p.height / 2, y1 = oy + p.height / 2;
     const dy = y1 + 10, dx = x1 + 10;
+    const viewTexts: Array<[number, number, number, number]> = [];
+    const trackText = (at: DrawingPoint, value: string, size = 3, anchor?: "middle") => {
+      const w = sheetText.room(value) * size;
+      const left = anchor === "middle" ? at[0] - w / 2 : at[0];
+      viewTexts.push([left, at[1] - size, left + w, at[1]]);
+    };
     line([x0, y1 + 1], [x0, dy + 2]); line([x1, y1 + 1], [x1, dy + 2]);
     line([x0, dy], [x1, dy]); arrow([x0, dy], [1, 0]); arrow([x1, dy], [-1, 0]);
-    text([(x0 + x1) / 2 - 6, dy - 1.5], dimension(p.width));
+    const widthText = dimension(p.width);
+    text([(x0 + x1) / 2, dy - 1.5], widthText, 3, "middle");
+    trackText([(x0 + x1) / 2, dy - 1.5], widthText, 3, "middle");
     line([x1 + 1, y0], [dx + 2, y0]); line([x1 + 1, y1], [dx + 2, y1]);
     line([dx, y0], [dx, y1]); arrow([dx, y0], [0, 1]); arrow([dx, y1], [0, -1]);
-    text([dx + 1.5, (y0 + y1) / 2], dimension(p.height));
+    const heightText = dimension(p.height);
+    text([dx + 1.5, (y0 + y1) / 2], heightText);
+    trackText([dx + 1.5, (y0 + y1) / 2], heightText, 3);
     // The dimensions picked by hand, then the caption below everything the view has under it.
     for (const dimension of view.dimensions ?? []) {
       for (const primitive of drawingDimensionPrimitives(p, dimension)) {
         if (primitive.kind === "line") primitives.push({ ...primitive, a: translate(primitive.a), b: translate(primitive.b) });
-        else primitives.push({ ...primitive, at: translate(primitive.at) });
+        else {
+          const at = translate(primitive.at);
+          primitives.push({ ...primitive, at });
+          trackText(at, primitive.text, primitive.size, primitive.anchor);
+        }
       }
     }
     const captionChars = Array.from(title);
     const captionTitle = captionChars.length > 36 ? `${captionChars.slice(0, 33).join("")}...` : title;
-    const caption = `${captionTitle} — ${view.name} · 1:1`;
+    const caption = sheetText.line((own) => `${own(captionTitle)} — ${view.name} · ${own("1:1")}`);
     const cellWidth = view.id === "R" ? leftWidth : rightWidth;
-    text([ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
+    const captionAt: DrawingPoint = [ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)];
+    const captionSize = Math.min(3, (cellWidth - 8) / textWidth(caption));
+    text(captionAt, caption, captionSize, "middle");
+    trackText(captionAt, caption, captionSize, "middle");
+    // Draw one center crosshair per distinct bore centre (using the largest diameter for concentric counterbores).
+    const crossCenters: Array<{ x: number; y: number; diameter: number }> = [];
+    for (const hole of view.holes) {
+      const [hx, hy] = translate(hole.center);
+      const existing = crossCenters.find((c) => Math.hypot(c.x - hx, c.y - hy) < 0.01);
+      if (existing) existing.diameter = Math.max(existing.diameter, hole.diameter);
+      else crossCenters.push({ x: hx, y: hy, diameter: hole.diameter });
+    }
+    for (const c of crossCenters) {
+      const extent = c.diameter / 2 + 2;
+      line([c.x - extent, c.y], [c.x + extent, c.y], 0.13, [3, 1, 0.4, 1]);
+      line([c.x, c.y - extent], [c.x, c.y + extent], 0.13, [3, 1, 0.4, 1]);
+    }
+    const labelSize = 2.5;
+    const labelPad = 0.5;
+    const candidateDirs: ReadonlyArray<readonly [number, number]> = [[1, -1], [-1, -1], [1, 1], [-1, 1], [1, 0], [-1, 0], [0, -1], [0, 1]];
+    const candidateExtra = [3, 6.5, 10.5, 15, 20];
     view.holes.forEach((hole, i) => {
       const [hx, hy] = translate(hole.center);
-      const extent = hole.diameter / 2 + 2;
-      line([hx - extent, hy], [hx + extent, hy], 0.13, [3, 1, 0.4, 1]);
-      line([hx, hy - extent], [hx, hy + extent], 0.13, [3, 1, 0.4, 1]);
-      // Keep labels in the table; leader IDs sit just outside the bore.
+      // Keep labels in the table; leader IDs sit just outside the bore, clear of other labels.
       const id = `${view.id}${i + 1}`;
-      const label: DrawingPoint = [hx + hole.diameter / 2 + 3, hy - hole.diameter / 2 - 3];
-      line([hx, hy], label, 0.13); text(label, id, 2.5);
+      const idWidth = textWidth(id) * labelSize;
+      const radius = hole.diameter / 2;
+      let chosenTip: DrawingPoint = [hx + radius + 3, hy - radius - 3];
+      let chosenAt: DrawingPoint = chosenTip;
+      let placed = false;
+      for (const extra of candidateExtra) {
+        for (const [sx, sy] of candidateDirs) {
+          const tip: DrawingPoint = [hx + sx * (radius + extra), hy + sy * (radius + extra)];
+          const at: DrawingPoint = sx < 0 ? [tip[0] - idWidth, tip[1]] : tip;
+          const bx0 = at[0] - labelPad, by0 = at[1] - labelSize - labelPad, bx1 = at[0] + idWidth + labelPad, by1 = at[1] + labelPad;
+          if (at[0] < LEFT + 0.5 || at[0] + idWidth > width - MARGIN - 0.5 || at[1] - labelSize < MARGIN + 0.5 || at[1] > titleTop - 0.5) continue;
+          if (viewTexts.some(([ox0, oy0, ox1, oy1]) => bx0 < ox1 && ox0 < bx1 && by0 < oy1 && oy0 < by1)) continue;
+          chosenTip = tip;
+          chosenAt = at;
+          placed = true;
+          break;
+        }
+        if (placed) break;
+      }
+      line([hx, hy], chosenTip, 0.13);
+      text(chosenAt, id, labelSize);
+      trackText(chosenAt, id, labelSize);
     });
   });
   if (boreRows.length) {
-    const { columns: widths } = boreTableSize(boreRows, labels);
+    const { columns: widths } = boreTableSize(boreRows, labels, sheetText);
     // In the cell beside the top view, centred in its row, or under the views; from the left frame.
     const tableX = LEFT;
     const tableTop = tableInCell ? lowerTop + (lowerRow - plan.tableHeight) / 2 : drawingBottom;
@@ -519,19 +751,19 @@ function drawSheet(
   line([blockX, titleTop + 25], [width - MARGIN, titleTop + 25]);
   line([blockX + blockWidth / 2, titleTop + 14], [blockX + blockWidth / 2, titleTop + 25]);
   for (let column = 1; column < 3; column++) line([blockX + blockWidth * column / 3, titleTop + 25], [blockX + blockWidth * column / 3, height - MARGIN]);
-  text([blockX + 3, titleTop + 4], `LAYERLING · ${paper ?? labels.customSheet} · ${labels.firstAngle}`, 2);
+  text([blockX + 3, titleTop + 4], sheetText.line((own) => `${paper ? own(`LAYERLING · ${paper}`) : `LAYERLING · ${labels.customSheet}`} · ${labels.firstAngle}`), 2);
   const displayChars = Array.from(title);
-  const displayTitle = displayChars.length > 64 ? `${displayChars.slice(0, 61).join("")}...` : title;
+  const displayTitle = sheetText.line((own) => own(displayChars.length > 64 ? `${displayChars.slice(0, 61).join("")}...` : title));
   text([blockX + 3, titleTop + 10], displayTitle, Math.min(4, (blockWidth - 6) / Math.max(1, textWidth(displayTitle))));
   // Number / revision and name / date as typed in the export window (forum, Lofo): a long entry shrinks to fit
   // its half of the block, as the title does, and an empty one keeps the dash the sheet always had.
   const filled = (value: string | undefined) => drawingInfoText(value) || "—";
   const cellText = (at: DrawingPoint, value: string) => text(at, value, Math.min(2.5, (blockWidth / 2 - 4) / Math.max(1, textWidth(value))));
   text([blockX + 2, titleTop + 17], labels.revision, 1.8);
-  cellText([blockX + 2, titleTop + 22], `${filled(info.number)} / ${filled(info.revision)}`);
+  cellText([blockX + 2, titleTop + 22], sheetText.line((own) => `${own(filled(info.number))} / ${own(filled(info.revision))}`));
   text([blockX + blockWidth / 2 + 2, titleTop + 17], labels.drawnBy, 1.8);
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  cellText([blockX + blockWidth / 2 + 2, titleTop + 22], `${filled(info.drawnBy)} / ${date}`);
+  cellText([blockX + blockWidth / 2 + 2, titleTop + 22], sheetText.line((own) => `${own(filled(info.drawnBy))} / ${own(date)}`));
   [ [labels.scale, "1:1"], [labels.units, "mm"], [labels.sheet, `${sheetNumber} / ${sheetCount}`] ].forEach(([label, value], i) => {
     const x = blockX + blockWidth * i / 3 + 2;
     text([x, titleTop + 28], label, 1.8); text([x, titleTop + 33], value, 2.5);
@@ -541,9 +773,6 @@ function drawSheet(
   labels.notesLines.forEach((note, i) => text([LEFT + 2, titleTop + 11 + i * 4], note, 1.8));
   return { width, height, primitives, paper };
 }
-
-// Helvetica advance widths, shared with the dimensions (drawingDimensions.ts).
-const textWidth = sheetTextWidth;
 
 function xml(value: string) {
   return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -565,15 +794,19 @@ export function drawingToSvg(drawing: GeneratedDrawing): string {
 
 // Standard PDF Helvetica uses WinAnsi, with ASCII-only escaped literals so xref
 // offsets are byte-exact. SVG keeps the full Unicode title.
+const WIN_ANSI_EXTRAS: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
+const inWinAnsi = (c: string) => {
+  const code = c.codePointAt(0)!;
+  return WIN_ANSI_EXTRAS[c] !== undefined || (code >= 32 && code <= 126) || (code >= 160 && code <= 255);
+};
 function pdfText(value: string) {
-  const extras: Record<string, number> = { "€": 128, "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148 };
   return [...value].map((c) => {
-    // Standard Helvetica lacks some Czech/Polish letters. Keep their base letter
-    // readable in PDF rather than writing '?'; SVG retains the original Unicode.
-    const printable = extras[c] !== undefined || c.codePointAt(0)! <= 255
-      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/ı/g, "i");
-    const code = extras[printable] ?? printable.codePointAt(0)!;
-    if (code > 255 || code < 32) return "?";
+    // Standard Helvetica lacks some Czech/Polish letters. Where they cannot be outlined, keep their base
+    // letter readable in PDF rather than writing '?'; SVG retains the original Unicode.
+    const printable = inWinAnsi(c) ? c : withoutAccents(c);
+    const extra = WIN_ANSI_EXTRAS[printable];
+    const code = extra ?? printable.codePointAt(0)!;
+    if (code > 255 || code < 32 || (extra === undefined && code >= 127 && code <= 159)) return "?";
     if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
     return /[()\\]/.test(printable) ? `\\${printable}` : printable;
   }).join("");
@@ -604,6 +837,37 @@ function eastAsianFont(c: string, language: string | undefined): EastAsianFont |
   if (KANA.test(c)) return "ja";
   if (!WIDE_SHEET_LETTER.test(c) && !HALF_WIDTH_KANA.test(c)) return null;
   return language === "zh-cn" || language === "zh-tw" || language === "ko" ? language : "ja";
+}
+
+/** The letters of each East Asian character set, two bytes each: a character outside its own set is missing from the font. */
+const EAST_ASIAN_SETS: Record<EastAsianFont, { encoding: string; trail: number }> = {
+  "ja": { encoding: "euc-jp", trail: 0xa1 }, "zh-cn": { encoding: "gbk", trail: 0xa1 }, "zh-tw": { encoding: "big5", trail: 0x40 }, "ko": { encoding: "euc-kr", trail: 0xa1 },
+};
+const eastAsianLetters = new Map<EastAsianFont, ReadonlySet<string>>();
+function eastAsianFontHas(font: EastAsianFont, c: string) {
+  // Kana and Hangul are complete in their fonts; the older sets list only the common Hangul syllables.
+  if (KANA.test(c) || HANGUL.test(c)) return true;
+  let letters = eastAsianLetters.get(font);
+  if (!letters) {
+    const { encoding, trail } = EAST_ASIAN_SETS[font];
+    const found = new Set<string>();
+    try {
+      const decoder = new TextDecoder(encoding);
+      for (let lead = 0xa1; lead <= 0xfe; lead++) for (let second = trail; second <= 0xfe; second++) found.add(decoder.decode(Uint8Array.of(lead, second)));
+    } catch {
+      // A platform without this encoding: the font is taken to have the letter.
+    }
+    eastAsianLetters.set(font, letters = found);
+  }
+  return letters.size === 0 || letters.has(c);
+}
+
+/** Whether the PDF's own fonts have every letter of a line, with its accents or, with `plain`, without those they lack. */
+function pdfCanWrite(value: string, language: string | undefined, plain = false) {
+  return [...value].every((c) => {
+    const font = eastAsianFont(c, language);
+    return font ? eastAsianFontHas(font, c) : c === "?" || ((plain || inWinAnsi(c)) && pdfText(c) !== "?");
+  });
 }
 
 /**
@@ -646,23 +910,34 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
   const sheets = drawing.pages.length ? drawing.pages : [drawing];
   // Only the East Asian fonts a sheet has letters of, so other PDFs stay as they were.
   const used = new Set<EastAsianFont>();
-  for (const sheet of sheets) for (const p of sheet.primitives) if (p.kind === "text") for (const c of p.text) { const font = eastAsianFont(c, language); if (font) used.add(font); }
+  for (const sheet of sheets) for (const p of sheet.primitives) if (p.kind === "text" && !drawing.outlines?.has(p.text)) for (const c of p.text) { const font = eastAsianFont(c, language); if (font) used.add(font); }
   const fontsUsed = EAST_ASIAN_ORDER.filter((font) => used.has(font));
   const fontKey = (font: EastAsianFont) => `F${2 + fontsUsed.indexOf(font)}`;
-  const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
-    ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
-    : `BT 1 0 0 1 ${n(p.at[0] - (p.anchor === "middle" ? textWidth(p.text) * p.size / 2 : 0))} ${n(sheet.height - p.at[1])} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`).join("\n") + "\n");
-  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font.
+  // Lines those fonts cannot write are drawn as outlines.
+  const outlined = [...new Set(sheets.flatMap((sheet) => sheet.primitives.flatMap((p) => (p.kind === "text" && drawing.outlines?.has(p.text) ? [p.text] : []))))];
+  const outlinedIndex = new Map(outlined.map((text, index) => [text, index]));
+  const lineWidth = (text: string) => drawing.outlines?.get(text)?.width ?? sheetTextWidth(text);
+  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font, then the outlined lines.
   const pageId = (index: number) => 5 + index * 2;
   const fontId = (index: number) => pageId(sheets.length) + index * 3;
-  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`)].join(" ");
+  const outlineKey = `F${2 + fontsUsed.length}`;
+  const shapes = outlined.length ? outlinedLinesForPdf(outlined.map((text) => drawing.outlines!.get(text)!), fontId(fontsUsed.length), outlineKey) : null;
+  const textLine = (p: Label, height: number) => {
+    const x = n(p.at[0] - (p.anchor === "middle" ? lineWidth(p.text) * p.size / 2 : 0)), y = n(height - p.at[1]);
+    const index = outlinedIndex.get(p.text);
+    return shapes && index !== undefined ? shapes.draw(index, x, y, p.size * pt) : `BT 1 0 0 1 ${x} ${y} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`;
+  };
+  const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
+    ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
+    : textLine(p, sheet.height)).join("\n") + "\n");
+  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`), ...(shapes?.fonts ? [shapes.fonts] : [])].join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     `<< /Title ${pdfInfoText(drawing.title)} /Creator (Layerling) >>`,
     ...sheets.flatMap((sheet, index) => [
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${pageId(index) + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >>${shapes ? ` /XObject << ${shapes.resources} >>` : ""} >> /Contents ${pageId(index) + 1} 0 R >>`,
       `<< /Length ${streams[index]!.length} >>\nstream\n${streams[index]}endstream`,
     ]),
     ...fontsUsed.flatMap((key, index) => {
@@ -673,6 +948,7 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
         `<< /Type /FontDescriptor /FontName /${font.name} ${font.descriptor} >>`,
       ];
     }),
+    ...(shapes?.objects ?? []),
   ];
   let output = "%PDF-1.4\n";
   const offsets = [0];
@@ -681,5 +957,6 @@ export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint
   output += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   output += offsets.slice(1).map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
   output += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-  return new TextEncoder().encode(output);
+  // One character per byte: everything is ASCII except the compressed outlines.
+  return Uint8Array.from(output, (c) => c.charCodeAt(0));
 }

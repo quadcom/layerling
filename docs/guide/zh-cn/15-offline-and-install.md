@@ -7,7 +7,7 @@ summary: 像普通程序一样启动 layerling，即使没有网络也可以，�
 
 layerling 可以像普通程序一样安装。安装后它会有自己的图标和窗口，没有地址栏。首次访问之后，即使**没有网络**也能启动。你的设计保存在自己的电脑上。值得安装：应用启动更快，因为不必每次都重新加载；它无需联网即可使用，还能减轻服务器负担。你不会有任何损失，layerling 仍会在有新版本时通知你。 这也能保护你的设计：Mac、iPhone 和 iPad 上的 Safari 会清除七天未访问的网站所存储的数据，但不会清除已安装应用的数据。
 
-第一次使用时，layerling 会在后台保存离线副本（约 100 MB）。保存完成后，右下角的卡片会显示 {{ui:offlineReady.title}}。第一次断开网络前请等它出现。
+第一次使用时，layerling 会在后台保存离线副本（约 100 MB）。保存完成后，右下角的卡片会显示 {{ui:offlineReady.title}}。第一次断开网络前请等它出现。界面语言中，离线副本包含英语和你在这里使用的语言；其他语言只要在联网时选择一次，之后离线也能使用。
 
 如果你的浏览器支持，起始页上会出现带 {{ui:installHint.install}} 的提示。否则：
 
@@ -22,7 +22,7 @@ layerling 可以像普通程序一样安装。安装后它会有自己的图标�
 
 ## 更新
 
-当有新版本时，layerling 会在起始页显示。通过 {{ui:dashboard.updateBannerLink}} 可以查看变更内容。版本号位于右下角。重新加载页面后便使用新版本。
+当有新版本时，layerling 会在起始页显示。通过 {{ui:dashboard.updateBannerLink}} 可以查看变更内容。版本号位于右下角。在 layerling.com 上，重新加载页面后便使用新版本。运行在你自己电脑上的副本则会改为显示 {{ui:dashboard.updateBannerLocalLink}}：关闭“layerling server”窗口，再通过“Start layerling”重新启动 layerling，它就会自动获取更新。
 
 在 layerling.com 和其他 Web 服务器上，已打开的页面会自行发现更新。它会不时向服务器询问版本，当你回到该标签页时也会询问；如果它需要的某个程序文件消失了，则立即询问。若期间安装了新内容，右下角的卡片会提示并列出新内容。{{ui:newVersion.reload}} 会先把当前打开的设计写入浏览器，然后重新加载页面；设计会按你离开时的样子恢复。{{ui:newVersion.later}} 会让卡片推迟 15 分钟。请尽快重新加载：停留在旧版本的页面可能加载新版本中不匹配的部分。这种情况已经发生时也会出现同一张卡片：CAD 工作进程只在首次需要时加载，它们会说明自己来自哪个构建；如果不是页面自身的构建——更新之后，或使用了旧版本的存储副本——卡片会要求重新加载，以免两者互相误解。
 
@@ -61,5 +61,5 @@ layerling 无需账户，也无需注册，班级可以直接在浏览器或已�
 
 ![编辑器中的快速指南。顶部列出他人的视频，每一节都带有问号。](shot:quick-guide)
 
-- 欢迎在[论坛](https://forum.drucktipps3d.de/forum/board/127-layerling/)和 [GitHub](https://github.com/henmedia/layerling/discussions) 上提出问题、愿望和错误报告。
+- 欢迎在[论坛](https://forum.drucktipps3d.de/forum/board/127-layerling/)和 [GitHub](https://github.com/henmedia/layerling/discussions) 上提出问题、愿望和问题报告。
 - 哪个版本有哪些变化，见发行说明，位于起始页和编辑器的底部。

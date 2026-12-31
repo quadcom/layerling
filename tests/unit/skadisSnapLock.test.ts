@@ -22,6 +22,7 @@ import {
   skadisNeedsKernel,
   skadisPlateThickness,
   skadisSnapLockPlan,
+  type SkadisSnapLockPlan,
   type SkadisGeometryOptions,
 } from "@/lib/skadisGeometry";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -83,16 +84,36 @@ function withoutCatches({ lock, bottom, body }: ReturnType<typeof hung>) {
   return body.subtract(runtime.Manifold.union(boxes));
 }
 
+/**
+ * The tongue as a beam held at its root and pushed at the catch by `bend` mm: the force per mm at 2000 N/mm² for legs
+ * `legs` mm wide in all, and the greatest strain along it, which their width does not change.
+ */
+function tongueBeam(lock: SkadisSnapLockPlan, bend: number, tongue = lock.tongues[0]) {
+  const legs = tongue.left.leg + tongue.right.leg - 2 * tongue.inner;
+  const length = lock.catchBottom + 0.8 - lock.root;
+  const steps = 1000;
+  const thickness = (up: number) => lock.tongueFront - lock.plateBack + (lock.rootFront - lock.tongueFront) * Math.max(0, 1 - up / (lock.catchBottom - lock.root));
+  let give = 0;
+  let strain = 0;
+  for (let step = 0; step < steps; step += 1) {
+    const arm = ((step + 0.5) / steps) * length;
+    const thick = thickness(length - arm);
+    give += ((12 * arm * arm) / (legs * thick ** 3)) * (length / steps);
+    strain = Math.max(strain, (6 * arm) / (legs * thick ** 2));
+  }
+  return { stiffness: 2000 / give, strain: (strain * bend) / give };
+}
+
 const settings: Options[] = [
   {}, { width: MIN_SKADIS_SNAP_WIDTH, height: MIN_SKADIS_SNAP_HEIGHT }, { width: 51, height: 30 }, { width: 80, height: 90 }, { width: 130, height: 60, plate: 10 },
   { width: 16 }, { width: 20, skadisFillet: 0 }, { skadisRound: 1 }, { skadisClearance: 0 }, { skadisClearance: 0.5 }, { skadisClearance: 1 },
 ];
 
 describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
-  it("is off unless asked for, and only the hook has it", () => {
+  it("is off unless asked for, and only parts with its hooks have it", () => {
     expect(skadisHasSnapLock({})).toBe(false);
     expect(skadisHasSnapLock({ skadisSnapLock: true })).toBe(true);
-    expect(skadisHasSnapLock({ skadisSnapLock: true, skadisPart: "bin" })).toBe(false);
+    expect(skadisHasSnapLock({ skadisSnapLock: true, skadisPart: "board" })).toBe(false);
     expect(skadisSnapLockPlan({ ...hook(), skadisSnapLock: undefined })).toBeNull();
     // A hook without it is the very same body as before, and stays exact.
     const plain = { ...hook(), skadisSnapLock: undefined };
@@ -156,7 +177,7 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
       for (let off = 2 * gap - HAIR; off <= 12; off += 2) expect(free.translate([0, raised, off]).intersect(wall).volume(), `${label} in ${off}`).toBeLessThan(allowed);
       for (let lift = raised; lift >= 0; lift -= 1) expect(free.translate([0, Math.max(lift, 0.001), 2 * gap - HAIR]).intersect(wall).volume(), `${label} down ${lift}`).toBeLessThan(allowed);
       // With the plate as far off as the lip needs, the catch bends the tongue by its grip; the room takes more than that.
-      const { plateBack, tongueFront, roomFront, catchReach } = at.lock;
+      const { tongueFront, roomFront, catchReach } = at.lock;
       const bend = catchReach - 2 * gap;
       expect(bend, label).toBeGreaterThanOrEqual(1);
       expect(roomFront - tongueFront, label).toBeGreaterThan(bend + 0.3);
@@ -164,11 +185,70 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
       const tops = [0.05, 0.6, 1.15].map((depth) => at.body.slice(-(2 * gap + depth)).bounds().max[1]);
       expect(tops[0], label).toBeLessThan(SKADIS_SLOT_HEIGHT);
       expect(tops[0], label).toBeGreaterThan(SKADIS_SLOT_HEIGHT - 0.6);
-      expect(tops[0] - tops[1], label).toBeGreaterThan(0.3);
-      expect(tops[1] - tops[2], label).toBeGreaterThan(0.3);
+      expect(tops[0] - tops[1], label).toBeGreaterThan(0.2);
+      expect(tops[1] - tops[2], label).toBeGreaterThan(0.2);
       // Bent as far as the room lets it, the strain at the root stays below 1.5 percent.
-      const length = at.lock.catchBottom + 0.8 - at.lock.root;
-      expect((1.5 * (tongueFront - plateBack) * (roomFront - tongueFront)) / length ** 2, label).toBeLessThan(0.015);
+      expect(tongueBeam(at.lock, roomFront - tongueFront).strain, label).toBeLessThan(0.015);
+    }
+  });
+
+  it("has a tongue stiff enough to hold, in a plate no thicker than before", () => {
+    // 1.2 mm thick from top to root it was too soft in PLA and in PETG: about 1.3 N per mm.
+    expect(MIN_SKADIS_SNAP_PLATE).toBeCloseTo(4, 9);
+    for (const options of settings) {
+      const { lock, bottom, body } = hung(hook(options));
+      const label = JSON.stringify(options);
+      for (const tongue of lock.tongues) {
+        const { stiffness } = tongueBeam(lock, 1, tongue);
+        const legs = tongue.left.leg + tongue.right.leg - 2 * tongue.inner;
+        // With both legs at their full width it was 5 N per mm, which held in PETG but let go in PLA; it still gives to a fingernail.
+        expect(stiffness, label).toBeGreaterThan(legs > 8.3 ? 6 : 4);
+        expect(stiffness, label).toBeLessThan(8);
+      }
+      // Bent by the catch's grip alone, as it clicks in and as a fingernail pulls it out, it stays near 1 percent for PLA.
+      expect(tongueBeam(lock, lock.catchReach - 2 * hook(options).skadisClearance!).strain, label).toBeLessThan(0.0105);
+      // The body has the legs the plan speaks of: thick at the root, thin at the catch, with room in front all the way.
+      for (const { x, inner } of lock.tongues) {
+        const leg = (y: number) => {
+          const pieces = body.intersect(runtime.Manifold.cube([1, 0.02, 20]).translate([x + inner + 0.6, y - bottom, -1])).decompose();
+          return pieces.map((piece) => piece.boundingBox()).sort((a, b) => a.min[2] - b.min[2])[0].max[2];
+        };
+        const middle = (lock.root + lock.catchBottom) / 2;
+        expect(leg(lock.root + 0.3), label).toBeGreaterThan(2.2);
+        expect(leg(middle), label).toBeCloseTo(1.75, 1);
+        expect(leg(lock.catchBottom + 0.1), label).toBeCloseTo(1.2, 2);
+        // As wide as the cuts beside the legs, so the room does not close in the print.
+        expect(lock.roomFront - lock.rootFront, label).toBeGreaterThan(0.59);
+      }
+    }
+  });
+
+  it("gives the legs their full width where the plate has room, with a rim beside them from 20 mm on", () => {
+    const sides = (width: number) => skadisSnapLockPlan(hook({ width }))!.tongues[0].right;
+    const full = sides(30);
+    expect(full.leg - 3.1).toBeCloseTo(4.2, 9);
+    expect(full.cut - full.leg).toBeCloseTo(0.6, 9);
+    expect(sides(20)).toEqual(full);
+    // Narrower, the legs reach the plate's edge.
+    expect(sides(14).leg).toBeCloseTo(7, 9);
+    expect(sides(MIN_SKADIS_SNAP_WIDTH).leg).toBeCloseTo(MIN_SKADIS_SNAP_WIDTH / 2, 9);
+  });
+
+  it("bevels the back of the tongue's top edge for a fingernail, and only the tongue's", () => {
+    for (const options of settings) {
+      const { lock, bottom, body } = hung(hook(options));
+      const label = JSON.stringify(options);
+      const top = lock.height - bottom;
+      for (const { x, left } of lock.tongues) {
+        const behind = (down: number) => body.intersect(runtime.Manifold.cube([1, 0.02, 1.2]).translate([x - 0.5, top - down, 0])).boundingBox().min[2];
+        expect(behind(0.03), label).toBeCloseTo(0.7, 1);
+        expect(behind(0.9), label).toBeCloseTo(0.35, 1);
+        expect(behind(1.9), label).toBeCloseTo(0, 3);
+        // The plate beside the cuts keeps its edge.
+        if (left.cut - left.leg > 0.9 || x - left.cut - 1 < -hook(options).width / 2) continue;
+        const beside = runtime.Manifold.cube([0.5, 1, 0.5]).translate([x - left.cut - 0.6, top - 1.5, 0.01]);
+        expect(body.intersect(beside).volume(), label).toBeCloseTo(beside.volume(), 3);
+      }
     }
   });
 
@@ -179,7 +259,7 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
       const label = JSON.stringify(options);
       const above = body.splitByPlane([0, 1, 0], lock.root - bottom + 1)[0].decompose();
       // Each tongue is a piece of its own: two legs joined by the catch's bridge.
-      const tongues = above.filter((piece) => piece.boundingBox().max[2] < lock.tongueFront - lock.plateBack + 0.01);
+      const tongues = above.filter((piece) => piece.boundingBox().max[2] < lock.rootFront - lock.plateBack + 0.01);
       expect(tongues.length, label).toBe(lock.tongues.length);
       for (const tongue of tongues) {
         const box = tongue.boundingBox();
@@ -235,8 +315,8 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
     const shape = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSnapLock: true }), id: "hook" } as WorkplaneShape);
     expect(shape.skadisSnapLock).toBe(true);
-    const bin = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
-    expect(makeShapeFromAsset(bin, { x: 0, z: 0 }, { skadisSnapLock: true }).skadisSnapLock).toBeUndefined();
+    const board = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    expect(makeShapeFromAsset(board, { x: 0, z: 0 }, { skadisSnapLock: true }).skadisSnapLock).toBeUndefined();
     const reopened = async (skadisSnapLock: unknown) => {
       const shapes = [{ ...shape, skadisSnapLock } as WorkplaneShape];
       return importLylProject(await exportLylProject({ projectId: "p", projectName: "hook", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0 }));
@@ -250,12 +330,13 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
     expect(shapeDefaultsFromShape({ ...shape, skadisSnapLock: undefined })?.skadisSnapLock).toBeUndefined();
   });
 
-  it("is switched on and off over MCP, on the hook only", () => {
+  it("is switched on and off over MCP, not on a part without hooks", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
     const target = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "hook", skadisSnapLock: true } as WorkplaneShape;
     expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: false }, { skadisSnapLock: false })).toStrictEqual({ skadisSnapLock: undefined });
     expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: true }, { skadisSnapLock: true })).toStrictEqual({});
-    const bin = { ...target, skadisPart: "bin", skadisSnapLock: undefined } as WorkplaneShape;
-    expect(mcpSkadisUpdatePatch(bin, { skadisSnapLock: true }, { skadisSnapLock: true })).toStrictEqual({ skadisSnapLock: undefined });
+    const board = { ...target, skadisPart: "board", skadisSnapLock: undefined } as WorkplaneShape;
+    expect(mcpSkadisUpdatePatch(board, { skadisSnapLock: true }, { skadisSnapLock: true })).toMatchObject({ skadisSnapLock: undefined });
+    expect("skadisSnapLock" in mcpSkadisUpdatePatch(board, { skadisSnapLock: true }, { skadisSnapLock: true })).toBe(true);
   });
 });

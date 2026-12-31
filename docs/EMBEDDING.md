@@ -4,6 +4,11 @@ A host program — such as a plugin tab in a slicer — can show the layerling e
 
 Open the editor with `?editor=1` (for example `https://layerling.com/?editor=1` or `http://127.0.0.1:3000/?editor=1`) so it starts on the workplane instead of the start page.
 
+### Query parameters
+
+- `&embed` (or `&embed=1`): suppresses the **Install layerling as an app** banner and the **layerling now also works offline** notice. Both are also suppressed automatically whenever layerling runs inside an `<iframe>`.
+- `&embed=school`: implies `&embed` and additionally hides only the **Facebook** link in the footer for school accounts; all other footer links stay visible.
+
 ## Security model
 
 - **Framed only.** When the editor mounts, it checks `window.parent !== window`. In a normal browser tab it attaches no `message` listener, sends no message, and shows no extra button.
@@ -63,6 +68,7 @@ Several origins are separated by commas. Each one is a full origin – scheme, h
 
 - `path`: the design's path relative to the signed-in user's server folder, with `/` between folder names, ending in `.lyl` – for example `"Rocket.lyl"` or `"Homework/Rocket.lyl"`. A teacher reaches a student's design through the students' folder, `".users/<student>/Rocket.lyl"`. A path rather than a bare file name, because two folders can hold designs of the same name.
 - Paths that are empty, longer than 1024 characters, start with `/`, contain a backslash, a control character, an empty segment, `.` or `..`, or do not end in `.lyl` are ignored.
+- While a design is still opening, one request waits: the last one received opens afterwards, earlier ones are dropped. A request for the design that is opening anyway does not open it a second time.
 
 ### Saved to the server (`layerling:saved`)
 

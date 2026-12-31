@@ -2,8 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
-import { SnapGridControl } from "@/components/workplane/ShapeInspector";
-import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
+import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { placeCustomShape } from "@/lib/customShapePackage";
 import { WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
@@ -118,7 +117,7 @@ describe("Audit gp24-03: shouldShowStudUnit / hasBrickShape edge cases", () => {
     document.body.appendChild(host);
     const root = createRoot(host);
     const labels = (selector: string) =>
-      [...document.querySelectorAll<HTMLButtonElement>(`${selector} .snap-units button`)].map((btn) => btn.textContent);
+      [...document.querySelectorAll<HTMLButtonElement>(`${selector} .snap-units button`)].map((btn) => btn.textContent || btn.getAttribute("aria-label"));
     try {
       const chamferedBrick = {
         ...brick,
@@ -130,8 +129,8 @@ describe("Audit gp24-03: shouldShowStudUnit / hasBrickShape edge cases", () => {
         createElement(SnapGridControl, { key: "row", units: "Metric (Default)", scale: "1:1 (millimeters)", showStuds: show, onUnitsChange: vi.fn(), snap: "Off", snapOpen: false, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn() }),
         createElement(SnapGridPointerMenu, { key: "menu", units: "Metric (Default)", scale: "1:1 (millimeters)", showStuds: show, onUnitsChange: vi.fn(), snap: "Off", x: 20, y: 20, onSnapChange: vi.fn(), onClose: vi.fn() }),
       ]));
-      expect(labels(".snap-row")).toEqual(["mm", "in", "stud"]);
-      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "stud"]);
+      expect(labels(".snap-row")).toEqual(["mm", "in", "Building bricks: measures in studs (1 stud = 8 mm)"]);
+      expect(labels(".snap-menu-at-pointer")).toEqual(["mm", "in", "Building bricks: measures in studs (1 stud = 8 mm)"]);
     } finally {
       act(() => root.unmount());
       host.remove();

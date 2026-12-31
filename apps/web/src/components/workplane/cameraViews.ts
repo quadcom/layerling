@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, orthoHalfHeight, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateControlsAndNotifyOrtho, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
+import { cameraBeforeLayerView } from "@/components/workplane/LayerViewOverlay";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { isDesignViewSuppressed } from "@/lib/designStorageCleanup";
 import { readDesignView, readSavedViews, SAVED_VIEW_KEYS, writeDesignView, writeSavedViews, type DesignView } from "@/lib/designView";
@@ -13,6 +14,7 @@ import { t } from "@/lib/i18n";
  */
 
 /** Where the camera looked, per design, while the view was taken down for a sketch (#150). */
+const MAX_REMEMBERED_CAMERA_VIEWS = 64;
 const rememberedCameraViews = new Map<string, DesignView>();
 
 /** The view is taken down while a sketch is open; it comes back looking where it looked (#150). */
@@ -21,7 +23,12 @@ export function rememberCameraView(projectId: string | null | undefined, state: 
     if (projectId) rememberedCameraViews.delete(projectId);
     return;
   }
-  rememberedCameraViews.set(projectId ?? "", cameraViewOf(state));
+  const key = projectId ?? "";
+  rememberedCameraViews.delete(key);
+  rememberedCameraViews.set(key, viewToKeep(state));
+  while (rememberedCameraViews.size > MAX_REMEMBERED_CAMERA_VIEWS) {
+    rememberedCameraViews.delete(rememberedCameraViews.keys().next().value!);
+  }
 }
 
 function cameraViewOf(state: CameraRig): DesignView {
@@ -34,7 +41,25 @@ function cameraViewOf(state: CameraRig): DesignView {
   };
 }
 
+/**
+ * The view a design is left in. The layer view brings the camera to its findings and puts it back when it closes: a
+ * design left while it is open keeps the view from before it, as it opens without the layer view.
+ */
+export function viewToKeep(state: ThreeState): DesignView {
+  const before = cameraBeforeLayerView(state);
+  if (!before) return cameraViewOf(state);
+  return {
+    orthographic: before.halfHeight !== null,
+    position: before.position.toArray(),
+    target: before.target.toArray(),
+    up: before.up.toArray(),
+    zoom: before.zoom,
+  };
+}
+
 function applyCameraView(state: CameraRig, view: DesignView) {
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   state.cameraTurn = null;
   state.camera.up.fromArray(view.up);
   state.camera.position.fromArray(view.position);
@@ -52,7 +77,8 @@ function applyCameraView(state: CameraRig, view: DesignView) {
   state.camera.lookAt(state.controls.target);
   state.camera.updateProjectionMatrix();
   fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-  state.controls.update();
+  // A flat view that differs in its zoom alone is told of too, or the section and the second view stay behind.
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
 
@@ -139,7 +165,7 @@ export function useDesignViews(options: DesignViewOptions) {
         if (id) rememberedCameraViews.delete(id);
         return;
       }
-      writeDesignView(id, cameraViewOf(state));
+      writeDesignView(id, viewToKeep(state));
     };
     const saveSoon = () => {
       window.clearTimeout(timer);
@@ -166,7 +192,7 @@ export function useDesignViews(options: DesignViewOptions) {
     if (!readyRef.current) return;
     const state = optionsRef.current.threeRef.current;
     const id = optionsRef.current.projectIdRef.current;
-    if (state && !isDesignViewSuppressed(id)) writeDesignView(id, cameraViewOf(state));
+    if (state && !isDesignViewSuppressed(id)) writeDesignView(id, viewToKeep(state));
   }, [options.orthographicView]);
 
   /** Shift+7, 8, 9 or 0: the view as it is now - turn, pan, zoom and projection - goes into the slot. */

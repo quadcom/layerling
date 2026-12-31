@@ -105,20 +105,38 @@ describe("the 3D mouse report (#2257)", () => {
     expect(spaceMouseReportState().result!.summary.driverFramesReadFirst).toBe(1);
   });
 
-  it("writes the set-up, the summary and everything recorded into the file", () => {
-    startSpaceMouseReport(10);
+  it("writes the set-up as recorded, the summary and everything recorded into the file", async () => {
+    let way = "3dx";
+    startSpaceMouseReport(10, async () => ({ way }));
     noteSpaceMouseDriverCall("write", "view.target", [1.23456, 2, 3]);
+    way = "pad";
     stopSpaceMouseReport();
-    const file = JSON.parse(spaceMouseReportFile({ way: "3dx" }, spaceMouseReportState().result!));
+    await vi.waitFor(() => expect(spaceMouseReportState().result!.setup).not.toBeNull());
+    // Changed after the recording: the file still says how it was recorded.
+    way = "hid";
+    const file = JSON.parse(spaceMouseReportFile(spaceMouseReportState().result!));
     expect(file.report).toBe("layerling-3d-mouse");
-    expect(file.setup.way).toBe("3dx");
+    expect(file.setup.way).toBe("pad");
+    expect(file.setup.atStart.way).toBe("3dx");
     expect(file.calls[0].slice(1)).toEqual(["write", "view.target", [1.235, 2, 3]]);
     expect(file.summary.driverFrames).toBe(0);
   });
 
+  it("says that nothing was read or drawn when nothing was", () => {
+    const { model } = cameraHost();
+    startSpaceMouseReport(10);
+    model.write("motion", true);
+    model.write("view.affine", turnedAbout(2));
+    clock = 11000;
+    stopSpaceMouseReport();
+    const { summary, data } = spaceMouseReportState().result!;
+    expect(data.frames[0].readFirst).toBe(false);
+    expect(summary.framesPerSecond).toBe(0);
+  });
+
   it("measures turns as angles", () => {
     expect(turnBetween([0, 0, 0, 1], [0, Math.sin(Math.PI / 8), 0, Math.cos(Math.PI / 8)])).toBeCloseTo(45, 6);
-    expect(summarizeSpaceMouseRecording({ calls: [], callsDropped: 0, frames: [], samples: [] }, 0).turnDegPerSecond).toBe(0);
+    expect(summarizeSpaceMouseRecording({ calls: [], callsDropped: 0, frames: [], framesDropped: 0, samples: [] }, 0).turnDegPerSecond).toBe(0);
   });
 });
 
@@ -133,7 +151,7 @@ describe("in the 3D mouse settings", () => {
     setSpaceMouseDriverSettings({ enabled: false });
   });
 
-  it("offers Record with Through 3DxWare ticked, and Save once a recording is done", () => {
+  it("offers Record with Through 3DxWare ticked, and Save once a recording is done", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
     setSpaceMouseDriverSettings({ enabled: true });
     host = document.body.appendChild(document.createElement("div"));
@@ -147,7 +165,21 @@ describe("in the 3D mouse settings", () => {
     // While it records: Record only, and greyed out.
     expect(buttons()).toHaveLength(1);
     expect(buttons()[0].disabled).toBe(true);
-    act(() => stopSpaceMouseReport());
-    expect(buttons()).toHaveLength(2);
+    // The settings closed while it records: what is saved afterwards is still labelled as recorded.
+    act(() => root!.unmount());
+    await act(async () => stopSpaceMouseReport());
+    await act(async () => setSpaceMouseDriverSettings({ enabled: false }));
+    // Without WebHID and with 3DxWare unticked, the recording is still there to save.
+    root = createRoot(host);
+    act(() => root!.render(createElement(SpaceMouseSetting)));
+    expect(host.querySelectorAll(".workspace-space-mouse-report button")).toHaveLength(2);
+    act(() => root!.unmount());
+    await vi.waitFor(() => expect(spaceMouseReportState().result!.setup).not.toBeNull());
+    expect(spaceMouseReportState().result!.setup).toMatchObject({ way: "3dx", throughDriver: { ticked: true } });
+    await act(async () => setSpaceMouseDriverSettings({ enabled: true }));
+    root = createRoot(host);
+    act(() => root!.render(createElement(SpaceMouseSetting)));
+    const again = host.querySelector(".workspace-space-mouse-report")!;
+    expect(again.querySelectorAll("button")).toHaveLength(2);
   });
 });

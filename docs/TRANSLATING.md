@@ -1,6 +1,6 @@
 # Translating layerling
 
-layerling speaks all twenty-seven of its languages in full: Arabic, Brazilian and European Portuguese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Romanian, Russian, Simplified and Traditional Chinese, Slovenian, Spanish, Swedish, Thai and Turkish (`npm run i18n:status` shows the status of each). Further languages are welcome (see the
+layerling speaks all twenty-eight of its languages in full: Arabic, Brazilian and European Portuguese, Czech, Danish, Dutch, English, Finnish, French, German, Hebrew, Hungarian, Italian, Japanese, Korean, Malay, Norwegian, Polish, Romanian, Russian, Simplified and Traditional Chinese, Slovenian, Spanish, Swedish, Thai, Turkish and Ukrainian (`npm run i18n:status` shows the status of each). Further languages are welcome (see the
 [discussion](https://github.com/henmedia/layerling/discussions/141)); this page is how to add one. You do not have to
 finish it in one go: a language may start with a few hundred sentences and one chapter of the guide, and everything
 it does not have yet shows in English.
@@ -16,7 +16,9 @@ A language is three things:
 
 1. **Register it.** In `languages.ts` add the code to `LANGUAGES` - at its place in the menu order described above the list: English first, then the Latin-script languages by their own names, then the others - and an entry to `LANGUAGE_INFO`, plus the guide page strings in `guideLanguageTexts.ts`. Copy the English
    one and change it. Leave `complete: false` for now. Name chapters like the English files (`readme: "README.md"` is
-   right until the language has its own README).
+   right until the language has its own README). Every language layerling has now also has its own `README.<code>.md`:
+   add one, link it in the language line of all READMEs, point `readme` and `quickstartAnchor` at it, and add it to
+   `README_LANGUAGES` in `scripts/sync-videos.mjs`.
 2. **The sentences.** Copy `messages.en.ts` to `messages.<code>.ts`, change the export to `MESSAGES_<CODE>` and its
    type to `Partial<Record<MessageKey, string>>`, and translate. Delete the sentences you have not translated yet;
    do not leave English in them. Keep every `{placeholder}` exactly as it is, the program fills it in. You can work on
@@ -29,15 +31,13 @@ A language is three things:
    names as the English ones** (`03-shapes.md`), and translate the text. The number in front pairs a chapter with the
    English one. The chapters you leave out are built from the English ones, with a line saying so at the top.
    Buttons are written `{{ui:key}}`, never by hand: the guide takes their names from your sentences, so they always
-   match the interface. The pictures are shared: do not copy the English ones. A language may take a set of its own from its own interface with `scripts/guide-screenshots.mjs` (Arabic has, in `docs/guide/images/ar`); a picture it lacks is taken from English. The built pages of a guide (`apps/web/public/<guide folder>/`) are generated: add that folder to `.gitignore`, as the others are, so they are not committed.
+   match the interface. The pictures are shared: do not copy the English ones. A language may take a set of its own from its own interface with `scripts/guide-screenshots.mjs` (Arabic has, in `docs/guide/images/ar`); a picture it lacks is taken from English. Its pages are built into `apps/web/public/guide/<code>/` (set `guideDir: "guide/<code>"`), which is already ignored by Git. The page names are the English ones in every language.
 
    A translated heading gets an id of its own, which the question marks in the program do not know yet. With each
    chapter you translate, add the ids of its translated headings to `GUIDE_SECTIONS` in
    `apps/web/src/lib/guideLinks.ts`, not only once the guide is complete. Without them a question mark opens the right chapter but not the right heading.
 
-   Once every chapter is translated, a language may give them names of its own, as German, Dutch and Slovenian do
-   (`03-vormen.md`): add the names to `GUIDE_CHAPTERS`. The tests in `tests/unit/guide.test.ts` check both against
-   the chapters.
+   The tests in `tests/unit/guide.test.ts` check the headings against the chapters.
 5. **Check.**
 
    ```
@@ -57,7 +57,7 @@ A language is three things:
 
 ## What stays English
 
-The changelog, the AI (MCP) tool descriptions, the legal pages of a site and the support page. Error messages that
+The changelog, the AI (MCP) tool descriptions and the legal pages of a site. Error messages that
 come from the CAD kernel arrive in English, and a few that a rule recognises are translated.
 
 ## Keeping up

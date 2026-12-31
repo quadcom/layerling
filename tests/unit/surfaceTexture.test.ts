@@ -188,7 +188,8 @@ describe("texturing a body", () => {
       const want = s.depth * surfaceTextureValueAt(c[0], -c[2], c[1], c[0] / r, -c[2] / r, 0, s, layout);
       if (Math.abs(r - 20 - want) > 0.06) bent += 1;
     }
-    expect(checked).toBeGreaterThan(20_000);
+    // Fewer since nearly flat points are merged away (PR #2758): there were more than 20,000.
+    expect(checked).toBeGreaterThan(10_000);
     expect(bent).toBe(0);
   }, 60_000);
 
@@ -514,10 +515,12 @@ describe("texturing a body", () => {
   }, 30000);
 
   it("runs rope out at a cylinder's rim on rows cut at its steps, not over halved triangles", () => {
-    const result = applySurfaceTexture(tube(12, 0, 20, 96, 2), { pattern: "rope", projection: "cylinder" });
-    expect(surfaceMeshReport(result.indices, result.vertices.length / 3)).toEqual({ shells: 1, openEdges: 0, nonManifoldEdges: 0 });
-    // Fade 1 mm in four steps: rows of points all round, a quarter mm apart below the rim.
-    const side = usedPoints(result).filter((p) => Math.abs(p.r) > 6);
-    for (const step of [0.25, 0.5, 0.75]) expect(side.filter((p) => Math.abs(20 - p.y - step) < 1e-6).length).toBeGreaterThan(90);
+    // Fade 1 mm: rows of points all round below the rim, two under the slope it ends in, four eased down as up to 1.213.0.
+    for (const [asIn1213, steps] of [[false, [0.5]], [true, [0.25, 0.5, 0.75]]] as const) {
+      const result = applySurfaceTexture(tube(12, 0, 20, 96, 2), { pattern: "rope", projection: "cylinder", asIn1213 });
+      expect(surfaceMeshReport(result.indices, result.vertices.length / 3)).toEqual({ shells: 1, openEdges: 0, nonManifoldEdges: 0 });
+      const side = usedPoints(result).filter((p) => Math.abs(p.r) > 6);
+      for (const step of steps) expect(side.filter((p) => Math.abs(20 - p.y - step) < 1e-6).length).toBeGreaterThan(90);
+    }
   }, 30000);
 });

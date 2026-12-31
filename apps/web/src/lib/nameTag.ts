@@ -1,6 +1,6 @@
 import { curvedTextPatch, DEFAULT_TEXT_SIZE, displayTextOf, straightTextShapes, MAX_TEXT_SPACING, MIN_TEXT_SPACING, textBoxAroundLetters, textFitScale, textLayoutFont, textLetterBox, textLetterOffset, textSpacingOf, textTwoLinesOf } from "@/lib/textGeometry";
 import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
-import { customFontRevision, ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
+import { customFontRevision, ensureJapaneseGlyphs, textAsDrawn, textFont } from "@/lib/textFonts";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, type TextLayer, type textLayersOf } from "@/lib/textLayers";
 import { boxWithLogo, textLogoBox, textLogoOf, textLogoSplit, TEXT_LOGO_GAP } from "@/lib/textLogo";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -54,8 +54,8 @@ export function removeTextLayer(layers: readonly TextLayer[]): TextLayer[] {
 // at this font size, its outlines sampled with these curve segments, an empty text as a space.
 const LAYOUT_SIZE = 20;
 const curveSegmentsOf = (fontName: string) => (fontName === "Stencil" ? 1 : 8);
-const wordsOf = (shape: Pick<WorkplaneShape, "text">) => {
-  const words = (shape.text ?? "TEXT").trim() || " ";
+const wordsOf = (shape: Pick<WorkplaneShape, "text" | "font">) => {
+  const words = textAsDrawn(shape.text ?? "TEXT", shape.font ?? "Multilanguage").trim() || " ";
   ensureJapaneseGlyphs(words);
   return words;
 };
@@ -73,24 +73,22 @@ function layoutMeasures(shape: WorkplaneShape) {
   if (cached) return cached;
   // The spacing between the letters (#594) is part of the line, so it is part of its measure.
   const font = textLayoutFont(shape);
-  // A name on two lines (Discussion #2604) is measured as its two lines stand, one above the other.
+  // A name on two lines (Discussion #2604) is measured as its two lines stand, one above the other;
+  // vertical text (#981) is measured stacked as straightTextShapes draws it (shaped once, not twice).
   const twoLines = Boolean(textTwoLinesOf(shape));
-  const extent = (words: string) => {
-    const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
-    // Vertical text (#981) is measured stacked, as it is drawn.
-    (twoLines ? straightTextShapes(shape, LAYOUT_SIZE) : shape.textVertical ? straightTextShapes({ ...shape, text: words }, LAYOUT_SIZE) : font.generateShapes(words, LAYOUT_SIZE)).forEach((glyph) => {
-      const sampled = glyph.extractPoints(curveSegmentsOf(fontName));
-      [sampled.shape, ...sampled.holes].forEach((points) => points.forEach((point) => {
-        box.minX = Math.min(box.minX, point.x);
-        box.maxX = Math.max(box.maxX, point.x);
-        box.minY = Math.min(box.minY, point.y);
-        box.maxY = Math.max(box.maxY, point.y);
-      }));
-    });
-    return box;
-  };
-  // Arabic is measured as it is drawn: shaped and turned round (#294).
-  const line = extent(displayTextOf(shape));
+  const line = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+  const lineShapes = twoLines || shape.textVertical
+    ? straightTextShapes(shape, LAYOUT_SIZE)
+    : font.generateShapes(displayTextOf(shape), LAYOUT_SIZE);
+  lineShapes.forEach((glyph) => {
+    const sampled = glyph.extractPoints(curveSegmentsOf(fontName));
+    [sampled.shape, ...sampled.holes].forEach((points) => points.forEach((point) => {
+      line.minX = Math.min(line.minX, point.x);
+      line.maxX = Math.max(line.maxX, point.x);
+      line.minY = Math.min(line.minY, point.y);
+      line.maxY = Math.max(line.maxY, point.y);
+    }));
+  });
   // A capital is measured without spacing: it is one letter.
   const capital = ((words: string) => {
     const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
@@ -124,8 +122,12 @@ function layoutMeasures(shape: WorkplaneShape) {
  */
 export function textLetterSize(shape: WorkplaneShape): number {
   if (shape.textCurved) return Math.max(0.5, shape.textSize ?? DEFAULT_TEXT_SIZE);
-  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397).
-  if (isBlankText(shape) && shape.textSize) return Math.max(0.5, shape.textSize);
+  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397);
+  // without one, the letter box's depth is the closest measure instead of dividing by the 1-unit empty floor.
+  if (isBlankText(shape)) {
+    if (shape.textSize) return Math.max(0.5, shape.textSize);
+    return Math.min(MAX_LETTER_SIZE, Math.max(MIN_LETTER_SIZE, lettersPart(shape).depth));
+  }
   const measures = layoutMeasures(shape);
   // Beside a logo (Discussion #2604) the letters have their own part of the box.
   const letters = lettersPart(shape);
@@ -138,7 +140,7 @@ export function textLetterSize(shape: WorkplaneShape): number {
  * letters): the box is laid round the shapes of the letters, so a "p" reaches the bottom of its box and a "T" has
  * the baseline there.
  */
-function textBaselineZ(shape: WorkplaneShape): number {
+export function textBaselineZ(shape: WorkplaneShape): number {
   const measures = layoutMeasures(shape);
   const scale = textFitScale(shape, lettersPart(shape), measures).y;
   return textLetterOffset(shape).z + textLogoSplit(textLogoOf(shape), textLetterBox(shape)).lettersMiddle.z + measures.middle * scale;
@@ -239,7 +241,7 @@ function lettersPart(shape: WorkplaneShape) {
 }
 
 function isBlankText(shape: WorkplaneShape) {
-  return !(shape.text ?? "").trim();
+  return !/[^\s\p{Cf}]/u.test(shape.text ?? "");
 }
 
 /**

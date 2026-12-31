@@ -1,13 +1,14 @@
 import * as THREE from "three";
 import type { CrossSection } from "manifold-3d";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
-import { blowerSpiralPoint, DEFAULT_FAN, FAN_LABEL_KEYS, FANS, fanSolids, fanSolidsExtent, normalizeFanSettings, type FanSettings, type FanSolid, type FanSolidRole, type FanSpec } from "@/lib/fans";
+import { blowerSpiralPoint, DEFAULT_FAN, FAN_LABEL_KEYS, FAN_NAMES, FANS, fanSolids, fanSolidsExtent, normalizeFanSettings, type FanSettings, type FanSolid, type FanSolidRole, type FanSpec } from "@/lib/fans";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
+import { hasToolName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { canonicalizeShape, mirrorSign, withHoleMode } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -123,9 +124,9 @@ export function fanOf(shape: WorkplaneShape | null | undefined): FanSettings | n
   return shape?.fan ? normalizeFanSettings(shape.fan) : null;
 }
 
-/** The name a fan of this kind gets, in the person's language. */
+/** The name a fan of this kind is stored under: English, shown in the person's language (displayShapeName). */
 export function fanName(settings: FanSettings) {
-  return t(FAN_LABEL_KEYS[settings.fan]);
+  return FAN_NAMES[settings.fan];
 }
 
 /**
@@ -174,7 +175,7 @@ function fanAnchor(settings: FanSettings) {
 export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSettings): Promise<WorkplaneShape> {
   const built = await fanShape(settings);
   const previous = fanOf(old);
-  const ownName = previous ? old.name !== fanName(previous) : true;
+  const ownName = previous ? !hasToolName(old, fanName(previous), t(FAN_LABEL_KEYS[previous.fan])) : true;
   let place = { x: old.x, z: old.z, elevation: old.elevation ?? 0 };
   const next = normalizeFanSettings(settings);
   if (previous && next && previous.fan === next.fan) {
@@ -193,12 +194,12 @@ export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSett
     const middleHeight = (old.elevation ?? 0) + before.height / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - after.height / 2 };
   }
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
     ...(old.multicolor === false ? { color: old.color } : {}),
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,
@@ -212,5 +213,6 @@ export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSett
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

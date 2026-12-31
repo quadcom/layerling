@@ -10,15 +10,17 @@ import { TINKERCAD_IMPORTER_URL } from "@/components/WelcomeGuide";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
 import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
+import { DESIGN_SIDES_EVENT } from "@/lib/serverDesignParts";
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, tPlural, type MessageKey } from "@/lib/i18n";
-import { parseLengthInput } from "@/lib/measurementUnits";
+import { settingHintProps } from "@/lib/settingHelpCard";
+import { formatCurrentLengthWithUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
 import { ServerDesignPicker } from "./ServerDesignPicker";
-import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
+import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, formatPrintEstimateFilament, formatPrintEstimateGrams, formatPrintEstimateVolume, formatPrintEstimateWeight, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
 import { type EditorHistoryExportLimit } from "@/lib/editorHistory";
 import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, suggestedExportName } from "@/lib/exportNames";
 import { EXPORT_FORMATS, readExportFormat, writeExportFormat, type ExportFormat } from "@/lib/exportFormat";
@@ -26,6 +28,7 @@ import { DEFAULT_IMPORT_COLOR, readImportColor, readImportSvgSize, readKeepMeshP
 import { lylFileAccessSupported } from "@/lib/lylFileAccess";
 import { hostAcceptsFile, type EmbedHost } from "@/lib/embedHost";
 import { hasOwnShapeName } from "@/lib/shapeCatalog";
+import { isRepeatedClick } from "@/lib/repeatedClick";
 import type { ProjectAttachment, WorkplaneShape } from "@/types/layerling";
 import { type ExportSolidVolume, PRINT_MATERIAL_STORAGE_KEY, PRINT_INFILL_STORAGE_KEY, PRINT_WALLS_STORAGE_KEY, formatEstimateNumber } from "@/lib/editorBooleans";
 
@@ -89,6 +92,7 @@ export function TopActionPanel({
   onPickReferenceImage,
   workspaceHistoryLimit,
   attachments,
+  currentAttachments,
   attachmentsLocked,
   onAttachmentsChange,
   onAttachmentDownload,
@@ -166,6 +170,7 @@ export function TopActionPanel({
   workspaceHistoryLimit: LylHistoryLimit;
   /** The files kept with the design (#820), and what the panel may do with them. */
   attachments: readonly ProjectAttachment[];
+  currentAttachments: () => readonly ProjectAttachment[];
   attachmentsLocked: boolean;
   onAttachmentsChange: (next: ProjectAttachment[]) => void;
   onAttachmentDownload: (attachment: ProjectAttachment) => void;
@@ -213,7 +218,16 @@ export function TopActionPanel({
   // The title block's number and revision belong to the design, the name to this browser; each is kept as it is typed.
   const [drawingInfo, setDrawingInfo] = useState<DesignDrawingInfo>(() => readDesignDrawingInfo(drawingProjectId));
   const [drawnBy, setDrawnBy] = useState(readDrawnBy);
-  useEffect(() => setDrawingInfo(readDesignDrawingInfo(drawingProjectId)), [drawingProjectId]);
+  useEffect(() => {
+    const read = () => setDrawingInfo(readDesignDrawingInfo(drawingProjectId));
+    read();
+    // Those of the server file were put to them: typed over the older ones, they would be gone again.
+    const changed = (event: Event) => {
+      if ((event as CustomEvent).detail === drawingProjectId) read();
+    };
+    window.addEventListener(DESIGN_SIDES_EVENT, changed);
+    return () => window.removeEventListener(DESIGN_SIDES_EVENT, changed);
+  }, [drawingProjectId]);
   const changeDrawingInfo = (patch: Partial<DesignDrawingInfo>) => {
     const next = { ...drawingInfo, ...patch };
     setDrawingInfo(next);
@@ -228,7 +242,9 @@ export function TopActionPanel({
   const [bridgesOn, setBridgesOn] = useState(false);
   const [bridges, setBridges] = useState<StencilBridgeOptions>(DEFAULT_STENCIL_BRIDGES);
   // One body with a name of its own is exported under that name, unless it is all there is in the design; a design file keeps the design's name.
-  const ownObjectName = estimateShapes.length === 1 && hasOwnShapeName(estimateShapes[0]) ? estimateShapes[0].name!.trim() : null;
+  // The loose holes that cut a selection come along with it (selectionExportShapes) and do not make it two.
+  const namingShapes = selectionLeavesOut ? estimateShapes.filter((shape) => !shape.hole) : estimateShapes;
+  const ownObjectName = namingShapes.length === 1 && hasOwnShapeName(namingShapes[0]) ? namingShapes[0].name!.trim() : null;
   // One build plate chosen (#1860): the file starts out under the plate's name, not the design's.
   const chosenPlate = plateScope && typeof plateScope.value === "number" && exportFormat !== "lyl" && exportFormat !== "png" ? plateScope.value : null;
   const suggestedName = suggestedExportName(
@@ -368,7 +384,7 @@ export function TopActionPanel({
   };
   // Volume is the body's own; weight and filament count the walls and the infill, the solid numbers stand under them.
   const estimate = printVolume
-    ? printEstimateWithInfill(printVolume.volumeMm3, { sideMm2: printVolume.sideMm2, flatMm2: printVolume.flatMm2 }, printMaterial, printInfill, printWalls)
+    ? printEstimateWithInfill(printVolume.volumeMm3, { sideMm2: printVolume.sideMm2, flatMm2: printVolume.flatMm2 }, printMaterial, printInfill, printWalls, printVolume.parts)
     : null;
   const lylHistoryStop = (index: number) => ({ "--stop": index / (lylHistoryLimits.length - 1) }) as CSSProperties;
   useLanguage();
@@ -464,7 +480,9 @@ export function TopActionPanel({
       </header>
       {panel === "attachments" ? (
         <AttachmentsPanel
+          key={drawingProjectId ?? "none"}
           attachments={attachments}
+          currentAttachments={currentAttachments}
           locked={attachmentsLocked}
           onChange={onAttachmentsChange}
           onDownload={onAttachmentDownload}
@@ -551,7 +569,7 @@ export function TopActionPanel({
                 storeKeepSvgPage(event.currentTarget.checked);
               }}
             />
-            <span>{t("import.keepSvgPage")}</span>
+            <span {...settingHintProps(t("import.keepSvgPage"), t("import.keepSvgPageHint"))}>{t("import.keepSvgPage")}</span>
           </label>
           <label className="import-option" title={t("import.keepMeshPositionHint")}>
             <input
@@ -563,7 +581,7 @@ export function TopActionPanel({
                 storeKeepMeshPosition(event.currentTarget.checked);
               }}
             />
-            <span>{t("import.keepMeshPosition")}</span>
+            <span {...settingHintProps(t("import.keepMeshPosition"), t("import.keepMeshPositionHint"))}>{t("import.keepMeshPosition")}</span>
           </label>
           {/* For files without colours of their own (Discussion #2079). */}
           <div className="import-option import-color-option" title={t("import.colorHint")}>
@@ -577,7 +595,7 @@ export function TopActionPanel({
                   storeImportColor(event.currentTarget.value);
                 }}
               />
-              <span>{t("import.color")}</span>
+              <span {...settingHintProps(t("import.color"), t("import.colorHint"))}>{t("import.color")}</span>
             </label>
             {importColor !== DEFAULT_IMPORT_COLOR ? (
               <button
@@ -594,7 +612,7 @@ export function TopActionPanel({
             ) : null}
           </div>
           <label className="import-option import-width-option" title={t("import.svgWidthHint")}>
-            <span>{t("import.svgWidth")}</span>
+            <span {...settingHintProps(t("import.svgWidth"), t("import.svgWidthHint"))}>{t("import.svgWidth")}</span>
             <input
               type="text"
               inputMode="decimal"
@@ -620,7 +638,7 @@ export function TopActionPanel({
                   storeSvgSize(svgWidthText, event.currentTarget.checked, svgSizeKeep);
                 }}
               />
-              <span>{t("import.svgSizeAsHeight")}</span>
+              <span {...settingHintProps(t("import.svgSizeAsHeight"), t("import.svgSizeAsHeightHint"))}>{t("import.svgSizeAsHeight")}</span>
             </label>
             <label title={t("import.svgSizeKeepHint")}>
               <input
@@ -632,7 +650,7 @@ export function TopActionPanel({
                   storeSvgSize(svgWidthText, svgSizeIsHeight, event.currentTarget.checked);
                 }}
               />
-              <span>{t("import.svgSizeKeep")}</span>
+              <span {...settingHintProps(t("import.svgSizeKeep"), t("import.svgSizeKeepHint"))}>{t("import.svgSizeKeep")}</span>
             </label>
           </div>
         </div>
@@ -660,7 +678,7 @@ export function TopActionPanel({
                     onClose();
                     return;
                   }
-                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
+                  if (event.key === "Enter" && !event.repeat && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
                 }}
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
@@ -670,7 +688,7 @@ export function TopActionPanel({
           <section className="export-setting-section">
             <div className="export-section-heading">
               <div>
-                <strong>{t("export.format")}</strong>
+                <strong {...settingHintProps(t("export.format"), selectedExport.note)}>{t("export.format")}</strong>
               </div>
               <span className="export-scope-badge">{exportFormat === "lyl"
                   ? lylSelectedOnly ? t("export.lylSelectedBadge", { count: lylSelectedCount }) : t("export.fullProject")
@@ -698,7 +716,7 @@ export function TopActionPanel({
           {exportFormat === "drawing" ? (
             <section className="export-setting-section">
               <label>
-                <strong>{t("export.drawing.fileFormat")}</strong>{" "}
+                <strong {...settingHintProps(t("export.drawing.fileFormat"), t("export.drawing.fileFormatHint"))}>{t("export.drawing.fileFormat")}</strong>{" "}
                 <select aria-label={t("export.drawing.fileFormat")} value={drawingFormat} onChange={(event) => setDrawingFormat(event.target.value as "svg" | "pdf")}>
                   <option value="pdf">PDF</option>
                   <option value="svg">SVG</option>
@@ -707,7 +725,7 @@ export function TopActionPanel({
               {drawingFormat === "pdf" ? (
                 <>
                   <label>
-                    <strong>{t("export.drawing.paper")}</strong>{" "}
+                    <strong {...settingHintProps(t("export.drawing.paper"), t("export.drawing.paperHint"))}>{t("export.drawing.paper")}</strong>{" "}
                     <select aria-label={t("export.drawing.paper")} value={printPaper} data-testid="drawing-paper"
                       onChange={(event) => { const paper = drawingPrintPaper(event.target.value); setPrintPaper(paper); writeDrawingPrintPaper(paper); }}>
                       <option value="A4">A4</option>
@@ -721,17 +739,17 @@ export function TopActionPanel({
               ) : null}
               <div className="export-drawing-info" data-help-section="exporting">
                 <label>
-                  <span>{t("export.drawing.number")}</span>
+                  <span {...settingHintProps(t("export.drawing.number"), t("export.drawing.infoHint"))}>{t("export.drawing.number")}</span>
                   <input type="text" value={drawingInfo.number} maxLength={DRAWING_INFO_MAX_LENGTH} spellCheck={false} data-testid="drawing-number"
                     onChange={(event) => changeDrawingInfo({ number: event.currentTarget.value })} />
                 </label>
                 <label>
-                  <span>{t("export.drawing.revision")}</span>
+                  <span {...settingHintProps(t("export.drawing.revision"), t("export.drawing.infoHint"))}>{t("export.drawing.revision")}</span>
                   <input type="text" value={drawingInfo.revision} maxLength={DRAWING_INFO_MAX_LENGTH} spellCheck={false} data-testid="drawing-revision"
                     onChange={(event) => changeDrawingInfo({ revision: event.currentTarget.value })} />
                 </label>
                 <label>
-                  <span>{t("export.drawing.drawnBy")}</span>
+                  <span {...settingHintProps(t("export.drawing.drawnBy"), t("export.drawing.infoHint"))}>{t("export.drawing.drawnBy")}</span>
                   <input type="text" value={drawnBy} maxLength={DRAWING_INFO_MAX_LENGTH} spellCheck={false} autoComplete="name" data-testid="drawing-drawn-by"
                     onChange={(event) => { setDrawnBy(event.currentTarget.value); writeDrawnBy(event.currentTarget.value); }} />
                 </label>
@@ -762,7 +780,7 @@ export function TopActionPanel({
           {exportFormat === "svg" ? (
             <section className="export-setting-section">
               <label>
-                <strong>{t("export.svg.view")}</strong>{" "}
+                <strong {...settingHintProps(t("export.svg.view"), exportDetails.svg.note)}>{t("export.svg.view")}</strong>{" "}
                 <select aria-label={t("export.svg.view")} value={svgView} onChange={(event) => setSvgView(event.target.value as SvgExportView)}>
                   <option value="silhouette">{t("export.svg.viewSilhouette")}</option>
                   <option value="footprint">{t("export.svg.viewFootprint")}</option>
@@ -780,7 +798,7 @@ export function TopActionPanel({
           {exportFormat === "dxf" ? (
             <section className="export-setting-section">
               <label>
-                <strong>{t("export.svg.view")}</strong>{" "}
+                <strong {...settingHintProps(t("export.svg.view"), exportDetails.dxf.note)}>{t("export.svg.view")}</strong>{" "}
                 <select aria-label={t("export.svg.view")} value={dxfView} onChange={(event) => setDxfView(event.target.value as DxfExportView)}>
                   <option value="silhouette">{t("export.svg.viewSilhouette")}</option>
                   <option value="footprint">{t("export.svg.viewFootprint")}</option>
@@ -796,7 +814,7 @@ export function TopActionPanel({
             <section className="export-setting-section export-colors-section" data-help-section="exporting">
               <div className="export-section-heading">
                 <div>
-                  <strong>{t("export.colors.title")}</strong>
+                  <strong {...settingHintProps(t("export.colors.title"), exportColors.length > 1 ? (filamentSlotList.length > exportColors.length ? t("export.colors.hintNumbered", { count: exportColors.length }) : t("export.colors.hint", { count: exportColors.length })) : t("export.colors.filamentHint"))}>{t("export.colors.title")}</strong>
                   {/* With a number no colour takes, the colours are no longer filaments 1 to n (Antigravity, #2636). */}
                   {exportColors.length > 1 ? (
                     <span>{filamentSlotList.length > exportColors.length ? t("export.colors.hintNumbered", { count: exportColors.length }) : t("export.colors.hint", { count: exportColors.length })}</span>
@@ -844,7 +862,7 @@ export function TopActionPanel({
               ))}
               {onReplaceExportColor && exportColors.length > 1 ? (
                 <div className="export-color-combine" title={t("export.colors.combineHint")}>
-                  <span>{t("export.colors.combine")}</span>
+                  <span {...settingHintProps(t("export.colors.combine"), t("export.colors.combineHint"))}>{t("export.colors.combine")}</span>
                   <select aria-label={t("export.colors.combineFrom")} value={exportColors.includes(combineFrom) ? combineFrom : ""} onChange={(event) => setCombineFrom(event.target.value)}>
                     <option value="">{t("export.colors.pick")}</option>
                     {exportColors.map((color) => <option key={color} value={color}>{`${filamentNumbers.get(color) ?? ""}  ${color}`}</option>)}
@@ -874,7 +892,7 @@ export function TopActionPanel({
           {exportsBodies && plateScope ? (
             <section className="export-setting-section export-plate-scope">
               <label>
-                <strong>{t("export.plates")}</strong>{" "}
+                <strong {...settingHintProps(t("export.plates"), exportFormat === "3mf" ? `${t("export.platesHint")} ${t("export.platesArrange")}` : t("export.platesHint"))}>{t("export.plates")}</strong>{" "}
                 <select
                   aria-label={t("export.plates")}
                   value={String(plateScope.value === "each" && !(exportFormat === "stl" || exportFormat === "3mf" || exportFormat === "obj") ? "all" : plateScope.value)}
@@ -901,7 +919,7 @@ export function TopActionPanel({
                   data-testid="export-keep-overlaps"
                   onChange={(event) => keepOverlaps.onChange(event.currentTarget.checked)}
                 />
-                <span>{t("export.keepOverlaps")}</span>
+                <span {...settingHintProps(t("export.keepOverlaps"), t("export.keepOverlapsHint"))}>{t("export.keepOverlaps")}</span>
               </label>
               <p className="export-plate-scope-hint">{t("export.keepOverlapsHint")}</p>
             </section>
@@ -941,7 +959,7 @@ export function TopActionPanel({
             <section className="export-setting-section print-estimate-section" aria-live="polite">
               <div className="export-section-heading">
                 <div>
-                  <strong>{t("export.estimateTitle")}</strong>
+                  <strong {...settingHintProps(t("export.estimateTitle"), t("export.estimateHint"))}>{t("export.estimateTitle")}</strong>
                   <span>{t("export.estimateHint")}</span>
                 </div>
                 <select
@@ -958,7 +976,7 @@ export function TopActionPanel({
               </div>
               <div className="print-estimate-settings">
                 <label htmlFor="export-print-infill">
-                  <span>{t("export.estimateInfillLabel")}</span>
+                  <span {...settingHintProps(t("export.estimateInfillLabel"), t("export.estimateInfillLabelHint"))}>{t("export.estimateInfillLabel")}</span>
                   <select id="export-print-infill" className="print-estimate-material" value={printInfill} onChange={(event) => choosePrintInfill(event.currentTarget.value)}>
                     {INFILL_CHOICES.map((percent) => (
                       <option key={percent} value={percent}>{percent} %</option>
@@ -966,7 +984,7 @@ export function TopActionPanel({
                   </select>
                 </label>
                 <label htmlFor="export-print-walls" hidden={printInfill === 100}>
-                  <span>{t("export.estimateWallsLabel")}</span>
+                  <span {...settingHintProps(t("export.estimateWallsLabel"), t("export.estimateWallsLabelHint"))}>{t("export.estimateWallsLabel")}</span>
                   <select id="export-print-walls" className="print-estimate-material" value={printWalls} onChange={(event) => choosePrintWalls(event.currentTarget.value)}>
                     {WALL_CHOICES.map((count) => (
                       <option key={count} value={count}>{count}</option>
@@ -978,15 +996,15 @@ export function TopActionPanel({
                 <dl className="print-estimate-values">
                   <div>
                     <dt>{t("export.estimateVolume")}</dt>
-                    <dd>{formatEstimateNumber(estimate.solid.volumeCm3, estimate.solid.volumeCm3 < 10 ? 2 : 1)} cm³</dd>
+                    <dd>{formatPrintEstimateVolume(estimate.solid.volumeMm3, formatEstimateNumber)}</dd>
                   </div>
                   <div>
                     <dt>{t("export.estimateWeight")}</dt>
-                    <dd>{formatEstimateNumber(estimate.printed.grams, estimate.printed.grams < 10 ? 1 : 0)} g</dd>
+                    <dd>{formatPrintEstimateWeight(estimate.printed.grams, formatEstimateNumber)}</dd>
                   </div>
                   <div>
                     <dt>{t("export.estimateFilament")}</dt>
-                    <dd>{formatEstimateNumber(estimate.printed.filamentMeters, estimate.printed.filamentMeters < 10 ? 2 : 1)} m</dd>
+                    <dd>{formatPrintEstimateFilament(estimate.printed.filamentMeters, formatEstimateNumber)}</dd>
                   </div>
                 </dl>
               ) : printAsked ? (
@@ -1001,7 +1019,7 @@ export function TopActionPanel({
                     : t("export.estimateInfill", {
                       walls: estimate.walls,
                       infill: estimate.infillPercent,
-                      grams: formatEstimateNumber(estimate.solid.grams, estimate.solid.grams < 10 ? 1 : 0),
+                      grams: formatPrintEstimateGrams(estimate.solid.grams, formatEstimateNumber),
                     })}
                 </span>
               ) : null}
@@ -1015,11 +1033,11 @@ export function TopActionPanel({
             <section className="export-setting-section export-image-section">
               <label className="export-image-option" htmlFor="export-image-plate">
                 <input id="export-image-plate" type="checkbox" checked={imageOptions.plate} onChange={(event) => { const plate = event.currentTarget.checked; setImageOptions((current) => ({ ...current, plate })); }} />
-                <span>{t("export.png.plate")}</span>
+                <span {...settingHintProps(t("export.png.plate"), t("export.png.plateHint"))}>{t("export.png.plate")}</span>
               </label>
               <label className="export-image-option" htmlFor="export-image-transparent">
                 <input id="export-image-transparent" type="checkbox" checked={imageOptions.transparent} onChange={(event) => { const transparent = event.currentTarget.checked; setImageOptions((current) => ({ ...current, transparent })); }} />
-                <span>{t("export.png.transparent")}</span>
+                <span {...settingHintProps(t("export.png.transparent"), t("export.png.transparentHint"))}>{t("export.png.transparent")}</span>
               </label>
             </section>
           ) : null}
@@ -1028,7 +1046,7 @@ export function TopActionPanel({
             <section className="export-setting-section lyl-scope-section">
               <div className="export-section-heading">
                 <div>
-                  <strong>{t("export.lylScope")}</strong>
+                  <strong {...settingHintProps(t("export.lylScope"), lylSelectedCount > 0 ? t("export.lylScopeHint") : t("export.lylScopeNoSelection"))}>{t("export.lylScope")}</strong>
                   <span>{lylSelectedCount > 0 ? t("export.lylScopeHint") : t("export.lylScopeNoSelection")}</span>
                 </div>
               </div>
@@ -1058,7 +1076,7 @@ export function TopActionPanel({
             <section className="export-setting-section lyl-history-section">
               <div className="export-section-heading">
                 <div>
-                  <strong>{t("export.historyTitle")}</strong>
+                  <strong {...settingHintProps(t("export.historyTitle"), t("export.historyHint"))}>{t("export.historyTitle")}</strong>
                   <span>{t("export.historyHint")}</span>
                 </div>
               </div>
@@ -1101,7 +1119,7 @@ export function TopActionPanel({
             ) : null}
             <div>
               {linkedSlicerFormat && linkedFileName ? (
-                <button className="export-shared-button" type="button" onClick={() => onExport(linkedSlicerFormat, exportName, true)} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
+                <button className="export-shared-button" type="button" onClick={(event) => { if (!isRepeatedClick(event)) onExport(linkedSlicerFormat, exportName, true); }} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
                   <span>{t("export.stlSaveAs")}</span>
                 </button>
               ) : null}
@@ -1115,7 +1133,7 @@ export function TopActionPanel({
                 <button
                   className="export-shared-button"
                   type="button"
-                  onClick={() => onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly)}
+                  onClick={(event) => { if (!isRepeatedClick(event)) onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly); }}
                   disabled={lylExporting || stepExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
@@ -1127,7 +1145,7 @@ export function TopActionPanel({
                   className="export-shared-button"
                   type="button"
                   title={t("export.saveFileToServerHint")}
-                  onClick={() => runSelectedExport("server")}
+                  onClick={(event) => { if (!isRepeatedClick(event)) runSelectedExport("server"); }}
                   disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
@@ -1139,14 +1157,14 @@ export function TopActionPanel({
                   className="export-shared-button export-host-button"
                   type="button"
                   title={t("export.sendToHostHint", { name: sendTarget.name })}
-                  onClick={() => runSelectedExport("host")}
+                  onClick={(event) => { if (!isRepeatedClick(event)) runSelectedExport("host"); }}
                   disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <Send />
                   <span>{t("export.sendToHost", { name: sendTarget.name })}</span>
                 </button>
               ) : null}
-              <button className="export-primary-button" onClick={() => runSelectedExport()} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}>
+              <button className="export-primary-button" onClick={(event) => { if (!isRepeatedClick(event)) runSelectedExport(); }} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}>
                 <Download />
                 {exportFormat === "lyl" ? (lylExporting ? t("export.savingProject") : t("export.saveProject")) : null}
                 <span hidden={exportFormat === "lyl"}>
@@ -1174,19 +1192,19 @@ function StencilBridgeControls({ on, options, onToggle, onChange }: { on: boolea
     <>
       <label className="export-image-option" title={t("export.bridgesHint")}>
         <input type="checkbox" checked={on} onChange={(event) => onToggle(event.currentTarget.checked)} />
-        <span>{t("export.bridges")}</span>
+        <span {...settingHintProps(t("export.bridges"), t("export.bridgesHint"))}>{t("export.bridges")}</span>
       </label>
       {on ? (
         <>
           <span className="print-estimate-note">{t("export.bridgesHint")}</span>
           <label>
-            <strong>{t("export.bridgeWidth")}</strong>{" "}
+            <strong {...settingHintProps(t("export.bridgeWidth"), t("export.bridgeWidthHint"))}>{t("export.bridgeWidth")}</strong>{" "}
             <select aria-label={t("export.bridgeWidth")} value={String(options.width)} onChange={(event) => onChange(normalizedStencilBridges({ ...options, width: Number(event.target.value) }))}>
-              {BRIDGE_WIDTHS.map((width) => <option key={width} value={String(width)}>{`${width} mm`}</option>)}
+              {BRIDGE_WIDTHS.map((width) => <option key={width} value={String(width)}>{formatCurrentLengthWithUnit(width, 2)}</option>)}
             </select>
           </label>
           <label>
-            <strong>{t("export.bridgeCount")}</strong>{" "}
+            <strong {...settingHintProps(t("export.bridgeCount"), t("export.bridgeCountHint"))}>{t("export.bridgeCount")}</strong>{" "}
             <select aria-label={t("export.bridgeCount")} value={String(options.count)} onChange={(event) => onChange(normalizedStencilBridges({ ...options, count: Number(event.target.value) }))}>
               {Array.from({ length: MAX_BRIDGE_COUNT }, (_, index) => index + 1).map((count) => <option key={count} value={String(count)}>{count}</option>)}
             </select>

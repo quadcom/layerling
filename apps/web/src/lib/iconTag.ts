@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { NAME_TAG_GAP, NAME_TAG_LAYERS } from "@/lib/nameTag";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
-import { normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
+import { builtSketchStroke, normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
 import { iconKeyringFor, sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { normalizeTagBack } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, normalizeTextLayer, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
@@ -60,8 +60,8 @@ export const MAX_ICON_TAGS = 100;
 /** The space between the copies on the plate, in mm, as between the tags of a name list. */
 export const ICON_TAG_GAP = NAME_TAG_GAP;
 
-/** Where a stack stands: the middle of its icon, the bottom of its lowest layer, and its turn. */
-export type IconTagPlace = { x: number; z: number; elevation: number; rotation: number; rotationX: number; rotationZ: number };
+/** Where a stack stands: the middle of its icon, the bottom of its lowest layer, its turn and its mirror flags. */
+export type IconTagPlace = { x: number; z: number; elevation: number; rotation: number; rotationX: number; rotationZ: number; mirrorX?: boolean; mirrorY?: boolean; mirrorZ?: boolean };
 
 /**
  * An icon tag as its card shows it: the icon's outline (an area, without the layer's line or
@@ -107,10 +107,11 @@ export function isIconLayerBody(shape: WorkplaneShape | null | undefined): shape
  */
 export function iconSourceProfile(profile: SketchProfile): SketchProfile {
   const stroke = normalizeSketchStroke(profile.stroke);
+  const built = stroke ? builtSketchStroke({ ...profile, stroke }) : undefined;
   return {
     points: profile.points.map((point) => ({ ...point })),
     segments: profile.segments.map((segment) => ({ ...segment })),
-    ...(stroke && stroke.align !== "grow" ? { stroke } : {}),
+    ...(built && built.align !== "grow" ? { stroke: built } : {}),
   };
 }
 
@@ -186,7 +187,7 @@ export function iconLayersOf(all: WorkplaneShape[]): IconLayerStack | null {
   const bodies = shapes as Array<WorkplaneShape & { sketchProfile: SketchProfile }>;
   if (new Set(bodies.map((shape) => outlineKey(shape.sketchProfile))).size !== 1) return null;
   // Ordered along the tag's own up, which is not the world's on a side face (#696).
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(bodies[0]));
+  const up = new THREE.Vector3(0, bodies[0].mirrorY ? -1 : 1, 0).applyQuaternion(quaternionForShape(bodies[0]));
   const footOf = (shape: WorkplaneShape) => new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).addScaledVector(up, -shape.height / 2);
   // Laid in flush (#215) the layers above the bottom one start on one level: the narrower is the one above.
   const grownBy = (shape: WorkplaneShape & { sketchProfile: SketchProfile }) => {
@@ -248,6 +249,9 @@ export function iconLayersOf(all: WorkplaneShape[]): IconLayerStack | null {
       rotation: top.rotation ?? 0,
       rotationX: top.rotationX ?? 0,
       rotationZ: top.rotationZ ?? 0,
+      ...(top.mirrorX ? { mirrorX: true } : {}),
+      ...(top.mirrorY ? { mirrorY: true } : {}),
+      ...(top.mirrorZ ? { mirrorZ: true } : {}),
     },
     name: top.name.replace(/\s\d+$/, ""),
   };

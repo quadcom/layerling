@@ -4,7 +4,7 @@
  * axis - so the editor and the tests share one calculation.
  */
 import type { ManifoldToplevel } from "manifold-3d";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { seededRandom } from "@/lib/surfaceTextureCracks";
 import { DEFAULT_TEARDROP_TIP_ANGLE, teardropContourPoints, teardropHeightForTipAngle } from "@/lib/teardropGeometry";
 
@@ -51,8 +51,9 @@ export type HolePatternSettings = {
   rowSpacing?: number;
   arrangement: HoleArrangement;
   /**
-   * Grid and staggered on a flat face (Discussion #2803): how many holes a row holds and how many rows there are; unset,
-   * as many as fit. Staggered, every second row holds one hole less, so 10 and 5 give 10, 9, 10, 9, 10.
+   * Grid and staggered (Discussion #2803): how many holes a row holds and how many rows there are; unset, as many as
+   * fit. Staggered, every second row holds one hole less, so 10 and 5 give 10, 9, 10, 9, 10. Round a wall that goes all
+   * the way round (Discussion #2982) every row holds the same number, shared out evenly whatever `spacing` says.
    */
   perRow?: number;
   rowCount?: number;
@@ -122,6 +123,10 @@ export type HolePatternSettings = {
   randomCount?: number;
   /** Random only: the same seed, face and settings give the same holes. */
   randomSeed?: number;
+  /** Random only: how far each hole's size may lie from the one that is set, in percent of it either way; 0 or unset, all as set. */
+  randomSizeSpread?: number;
+  /** Random only: how far each hole may be turned about its own axis, in degrees either way; 0 or unset, all as set. */
+  randomTurnSpread?: number;
   /** Own shape (#1235): the id of the shape from the scene that is repeated. */
   customId?: string;
   /** Own shape: its width and depth, the room it takes on the face, and whether it is round seen from above. */
@@ -154,6 +159,9 @@ export const HOLE_PATTERN_MAX_PERIMETER_COUNT = 200;
 export const HOLE_PATTERN_MAX_PERIMETER_START = 2000;
 export const HOLE_PATTERN_DEFAULT_RANDOM_COUNT = 20;
 export const HOLE_PATTERN_MAX_SEED = 9999;
+/** The widest spread in size (percent) and in turn (degrees: any direction) of a random arrangement. */
+export const HOLE_PATTERN_MAX_SIZE_SPREAD = 80;
+export const HOLE_PATTERN_MAX_TURN_SPREAD = 180;
 /** A hole turned beyond a quarter turn either way looks like one turned the other way. */
 export const HOLE_PATTERN_MAX_HOLE_ANGLE = 90;
 /** The steepest slope through the wall: there a hole is twice as long on the face as it is wide. */
@@ -293,6 +301,12 @@ export function holePatternHasRowSpacing(form: HoleForm) {
   return form === "rectangle" || form === "slot";
 }
 
+/** The settings that put the rows `rowSpacing` apart, centre to centre: the other way round to `holePatternRowSpacing`. */
+export function holePatternRowSpacingPatch(settings: Pick<HolePatternSettings, "form" | "arrangement">, rowSpacing: number): Partial<HolePatternSettings> {
+  if (holePatternHasRowSpacing(settings.form)) return { rowSpacing };
+  return { spacing: settings.arrangement === "staggered" ? rowSpacing / STAGGER_ROW_RATIO : rowSpacing };
+}
+
 /** Centre to centre of the rows: the row spacing of a rectangle or slot, else what the spacing makes of it. */
 export function holePatternRowSpacing(settings: Pick<HolePatternSettings, "form" | "arrangement" | "spacing" | "rowSpacing">) {
   if (holePatternHasRowSpacing(settings.form) && settings.rowSpacing !== undefined) return Math.max(HOLE_PATTERN_MIN_SIZE, settings.rowSpacing);
@@ -300,12 +314,64 @@ export function holePatternRowSpacing(settings: Pick<HolePatternSettings, "form"
   return settings.arrangement === "staggered" ? spacing * STAGGER_ROW_RATIO : spacing;
 }
 
+/** Whether each hole can get a size of its own: at random, but not a screw hole with a head, which has to fit its screw. */
+export function holeSizeSpreads(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "arrangement" | "holeType">>) {
+  return settings.arrangement === "random" && !holeHasHead(settings);
+}
+
+/** Whether each hole can get a turn of its own: at random, for a form that looks different turned; a round one does not. */
+export function holeTurnSpreads(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "arrangement" | "customRound">>) {
+  return settings.arrangement === "random" && (holePatternHasAngle(settings.form) || (settings.form === "custom" && !settings.customRound));
+}
+
+/** A spread as the tool keeps it: from 0 (all alike) up to `most`. */
+function normalizeSpread(value: unknown, most: number) {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(most, Math.max(0, value)) : 0;
+}
+
+/** How far a hole's size may lie from the one that is set, as a share of it; 0 where the holes are all alike. */
+function holeSizeSpread(settings: Parameters<typeof holeSizeSpreads>[0] & Partial<Pick<HolePatternSettings, "randomSizeSpread">>) {
+  return holeSizeSpreads(settings) ? normalizeSpread(settings.randomSizeSpread, HOLE_PATTERN_MAX_SIZE_SPREAD) / 100 : 0;
+}
+
+/** How far a hole may be turned either way, in degrees; 0 where the holes are all alike. */
+function holeTurnSpread(settings: Parameters<typeof holeTurnSpreads>[0] & Partial<Pick<HolePatternSettings, "randomTurnSpread">>) {
+  return holeTurnSpreads(settings) ? normalizeSpread(settings.randomTurnSpread, HOLE_PATTERN_MAX_TURN_SPREAD) : 0;
+}
+
+/** The settings with the hole, or the own shape's room, `factor` times as large. */
+export function holeScaledBy<T extends Pick<HolePatternSettings, "size" | "height"> & Partial<Pick<HolePatternSettings, "customWidth" | "customDepth">>>(settings: T, factor: number): T {
+  if (factor === 1) return settings;
+  return {
+    ...settings,
+    size: settings.size * factor,
+    height: settings.height * factor,
+    ...(settings.customWidth !== undefined ? { customWidth: settings.customWidth * factor } : {}),
+    ...(settings.customDepth !== undefined ? { customDepth: settings.customDepth * factor } : {}),
+  };
+}
+
+/**
+ * How each hole of a random arrangement differs from the one that is set: `scale` times its size, and turned by `turn`
+ * degrees, as the hole direction counts; null while they are all alike. Drawn apart from the places, and both numbers
+ * for every hole, so one spread leaves what the other draws as it was.
+ */
+export function holeVariations(settings: HolePatternSettings, count: number): { scale: number; turn: number }[] | null {
+  const size = holeSizeSpread(settings);
+  const turn = holeTurnSpread(settings);
+  if (size === 0 && turn === 0) return null;
+  // Past the last seed, so the numbers are never those the places of any seed are drawn from.
+  const next = seededRandom(HOLE_PATTERN_MAX_SEED + normalizeHoleSeed(settings.randomSeed));
+  const either = () => next() * 2 - 1;
+  return Array.from({ length: count }, () => ({ scale: 1 + either() * size, turn: either() * turn }));
+}
+
 /** The most lattice points tried at once; a face with more is far beyond the hole limit anyway. */
 const MAX_CANDIDATES = 60000;
 const EPSILON = 1e-7;
 
 type FootprintSettings = Pick<HolePatternSettings, "form" | "size" | "height">
-  & Partial<Pick<HolePatternSettings, "holeAngle" | "holeTilt" | "holeType" | "headSize" | "customWidth" | "customDepth" | "customRound">>
+  & Partial<Pick<HolePatternSettings, "holeAngle" | "holeTilt" | "holeType" | "headSize" | "customWidth" | "customDepth" | "customRound" | "arrangement" | "randomSizeSpread" | "randomTurnSpread">>
   /**
    * Teardrop only, set while fitting and never kept: its point lies towards +v. On a flat face up is -v; on a round wall
    * whose axis points up it is +v.
@@ -404,10 +470,62 @@ function convexHull(points: readonly Point2[]): Point2[] {
  * shift of wall thickness times tan of the slope). A straight hole takes its outline.
  */
 export function holeFitPolygon(settings: FootprintSettings, wall = 0): Point2[] {
-  const footprint = holeFootprintPolygon(settings);
+  return throughWall(holeFootprintPolygon(settings), settings, wall);
+}
+
+/** An outline on the face with, for a hole sloping through the wall, the same one at the back and all between. */
+function throughWall(footprint: Point2[], settings: FootprintSettings, wall: number): Point2[] {
   const shift = holeExitShift(settings, wall);
   if (shift.v === 0) return footprint;
   return convexHull([...footprint, ...footprint.map((point) => ({ u: point.u + shift.u, v: point.v + shift.v }))]);
+}
+
+/** The finest step a turning hole's outline is laid in, and the corners of the circle that stands for one turned any way. */
+const TURN_SWEEP_STEP = 7.5;
+const TURN_CIRCLE_CORNERS = 48;
+
+/**
+ * The room kept for every hole when it is fitted: that of the largest one the spread in size allows, whichever way the
+ * spread in turn lets it lie. So no hole of a random arrangement comes too close to the edge or to another. Without a
+ * spread it is the hole's own room (`holeFitPolygon`).
+ */
+export function holeRoomPolygon(settings: FootprintSettings, wall = 0): Point2[] {
+  const largest = holeScaledBy(settings, 1 + holeSizeSpread(settings));
+  const spread = holeTurnSpread(settings);
+  if (spread === 0) return holeFitPolygon(largest, wall);
+  const outline = unturnedFootprintPolygon(largest, holeTiltRadians(settings) !== 0);
+  const squash = tiltSquash(settings);
+  // A square looks the same after a quarter turn and a hexagon after a sixth: turned half of that either way it lies any way.
+  const anyWay = spread >= (settings.form === "hexagon" ? 30 : settings.form === "square" ? 45 : 90);
+  const swept: Point2[] = [];
+  if (anyWay) {
+    const radius = outline.reduce((most, point) => Math.max(most, Math.hypot(point.u, point.v)), 0) / Math.cos(Math.PI / TURN_CIRCLE_CORNERS);
+    for (let i = 0; i < TURN_CIRCLE_CORNERS; i += 1) {
+      const angle = (i / TURN_CIRCLE_CORNERS) * Math.PI * 2;
+      swept.push({ u: Math.cos(angle) * radius, v: Math.sin(angle) * radius });
+    }
+  } else {
+    const steps = Math.ceil((spread * 2) / TURN_SWEEP_STEP);
+    const step = (spread * 2 * Math.PI) / 180 / steps;
+    // Between two steps a corner swings out past the straight line between them: that much larger, the outline holds it.
+    const out = 1 / Math.cos(step / 2);
+    for (let i = 0; i <= steps; i += 1) {
+      const turn = holeTurn(settings) + (i - steps / 2) * step;
+      const cos = Math.cos(turn) * out;
+      const sin = Math.sin(turn) * out;
+      for (const point of outline) swept.push({ u: point.u * cos - point.v * sin, v: point.u * sin + point.v * cos });
+    }
+  }
+  return throughWall(convexHull(swept.map((point) => ({ u: point.u, v: point.v / squash }))), settings, wall);
+}
+
+/**
+ * The longest way across the largest hole of a random arrangement on the face, whichever way it is turned. Turning a hole
+ * that goes straight in does not change it.
+ */
+function randomHoleReach(settings: FootprintSettings) {
+  if (holeTiltRadians(settings) !== 0) return outlineDiameter(holeRoomPolygon(settings));
+  return outlineDiameter(holeFootprintPolygon(holeScaledBy(settings, 1 + holeSizeSpread(settings))));
 }
 
 /** The outline of one hole with its width along `u` and its height along `v`. */
@@ -628,6 +746,8 @@ function loopSegments(loops: readonly Point2[][]): Segment[] {
   return segments;
 }
 
+export type HolePatternRing = { length: number; onCorners: boolean; skipped: number };
+
 export type HolePatternResult = {
   /** Hole centres in the face's frame. */
   centers: Point2[];
@@ -635,8 +755,11 @@ export type HolePatternResult = {
   tooMany: boolean;
   /** Rows and columns of the lattice that was used (rows that carry at least one hole). */
   rows: number;
-  /** Perimeter only: how long the line is the holes go round on, and whether they sit on its corners. */
-  ring?: { length: number; onCorners: boolean };
+  /**
+   * Perimeter only: how long the line is the holes go round on, whether they sit on its corners, and how many of them
+   * were left out because they would come too close to the face's inner edge (Discussion #3235).
+   */
+  ring?: HolePatternRing;
   /** Mounting holes only: the face is round, so the holes go evenly round a circle instead of into corners. */
   roundFace?: boolean;
   /** Mounting holes on a round face: the diameter of the circle through the holes' middles (the bolt circle). */
@@ -1112,7 +1235,7 @@ export function insetFaceLoops(runtime: ManifoldToplevel, loops: readonly Point2
     made.push(simple);
     return simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] }))).filter((loop) => loop.length >= 3);
   } finally {
-    made.forEach((section) => section.delete());
+    made.forEach((section) => freeManifold(section));
   }
 }
 
@@ -1312,7 +1435,7 @@ export function holePatternCenters(
   wall = 0,
 ): HolePatternResult {
   const empty: HolePatternResult = { centers: [], tooMany: false, rows: 0 };
-  const footprint = holeFitPolygon(settings, wall);
+  const footprint = holeRoomPolygon(settings, wall);
   const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, settings.spacing);
   const margin = Math.max(0, settings.margin);
   const staggered = settings.arrangement === "staggered";
@@ -1378,8 +1501,20 @@ export function holePatternCenters(
     }
     const ring = perimeterRing(runtime, loops, settings, wall);
     if (ring.tooMany) return { ...empty, tooMany: true };
-    const centers = ring.centers.filter(fits);
-    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners } };
+    // The margin counts from the outer edge alone, so the ring moves in with it. The inner edges - openings, or where a
+    // duct rises from its flange - only have to stay whole (Discussion #3235).
+    const outer = outerLoop(loops);
+    // At a margin of 0 the holes touch the outer edge; a micron smaller, a point on that edge counts as inside, also
+    // with the kernel's rounding of the line they go round on.
+    const slim = (length: number) => Math.sign(length) * Math.max(0, Math.abs(length) - 1e-3);
+    const touching = footprint.map((corner) => ({ u: slim(corner.u), v: slim(corner.v) }));
+    const keepsMargin = holeFitter((point) => insideRegion([outer], point), loopSegments([outer]), touching, margin);
+    const inner = loops.filter((loop) => loop !== outer);
+    const clearsInner = holeFitter((point) => !inner.some((loop) => insideRegion([loop], point)), loopSegments(inner), footprint, HOLE_PATTERN_MIN_WALL);
+    // Counted apart: what the inner edge or another ring hole on a narrow neck leaves out is counted in `skipped`.
+    const atMargin = ring.centers.filter(keepsMargin);
+    const centers = separateRingHoles(atMargin.filter(clearsInner), settings);
+    return { ...withCenterHole(centers), tooMany: false, rows: centers.length ? 1 : 0, ring: { length: ring.length, onCorners: ring.onCorners, skipped: atMargin.length - centers.length } };
   }
 
   const perRow = normalizeHoleCount(settings.perRow);
@@ -1461,6 +1596,8 @@ export type RoundWallResult = HolePatternResult & {
   /** Round a closed wall: how many holes go round in a row, and the step between them that closes the ring. */
   columns?: number;
   spacing?: number;
+  /** With a number of holes round a closed wall: how far apart the rows stand, which can be more than was set. */
+  rowSpacing?: number;
 };
 
 /** How many slices of the way round a wall's facets are filed into, to find the facets under a point quickly. */
@@ -1471,6 +1608,8 @@ const ROUND_WALL_BINS = 720;
  * round, every row holds a whole number of holes evenly round it, never closer than the spacing asks, so the ring
  * closes with no gap; the margin then holds only to the rims and to openings. A part of a wall (a rounded edge, a half
  * cylinder) is filled like a flat face. A hole's room is measured round the wall as the straight hole meets it.
+ * A number of holes per row (Discussion #2982) is shared out evenly round a closed wall, whatever the spacing says, which
+ * then sets the rows only; where so many would run into each other, as many as keep a wall between them.
  * A random arrangement measures its distances round the wall, across the place where it closes too. Along the edge is
  * a flat face's arrangement: on a wall it is laid out as a grid.
  */
@@ -1484,9 +1623,13 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
   const staggered = settings.arrangement === "staggered";
   const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, settings.spacing);
   const pitchV = holePatternRowSpacing({ ...settings, arrangement: staggered ? "staggered" : "grid" });
+  // By number (Discussions #2803, #2982): holes per row and rows; along the edge is laid out as a grid here, not counted.
+  const byNumber = staggered || settings.arrangement === "grid";
+  const perRow = byNumber ? normalizeHoleCount(settings.perRow) : 0;
+  const rowCount = byNumber ? normalizeHoleCount(settings.rowCount) : 0;
   // A straight hole meets the wall further round than its half width: at the angle whose sine is that width over the radius.
-  const flat = holeFootprintPolygon(settings);
-  if (flat.some((corner) => Math.abs(corner.u) >= radius * 0.98)) return empty;
+  const flat = holeRoomPolygon(settings);
+  if (flat.some((corner) => Math.abs(corner.u) >= radius * 0.98)) return perRow || rowCount ? { ...empty, countShort: true } : empty;
   const footprint = flat.map((corner) => ({ u: radius * Math.asin(corner.u / radius), v: corner.v }));
 
   const circumference = wall.circumference;
@@ -1555,40 +1698,60 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
   }
 
   if (!wall.closed) {
-    const lattice = bestLattice({ minU, maxU, minV, maxV }, spacing, pitchV, staggered, fits);
+    const bounds = { minU, maxU, minV, maxV };
+    // The rows go round the wall, however high it is.
+    const counted = perRow > 0 || rowCount > 0 ? countedLattice(bounds, spacing, pitchV, staggered, perRow, rowCount, fits) : undefined;
+    const lattice = counted === undefined ? bestLattice(bounds, spacing, pitchV, staggered, fits) : counted;
     if (!lattice) return { ...empty, tooMany: true };
     if (lattice.centers.length > limit) return { ...empty, tooMany: true };
-    return { centers: lattice.centers, tooMany: false, rows: lattice.rows };
+    return { centers: lattice.centers, tooMany: false, rows: lattice.rows, ...(counted?.short ? { countShort: true } : {}) };
   }
 
-  // All the way round: a whole number of holes per row, the step evened out upward so neighbours keep the spacing.
-  const columns = Math.max(1, Math.floor(circumference / spacing + 1e-9));
+  // All the way round: a whole number of holes per row, the step evened out upward so neighbours keep the spacing. A
+  // number that was asked for is kept as long as the holes leave a wall between them, measured on the face.
+  const room = perRow ? convexHull(footprint) : footprint;
+  const columns = perRow
+    ? Math.min(perRow, Math.max(1, Math.floor(circumference / leastClearDistance(room, HOLE_PATTERN_MIN_WALL, footprintReach(room, HOLE_PATTERN_MIN_WALL).u, (distance) => ({ u: distance, v: 0 })) + 1e-9)))
+    : Math.max(1, Math.floor(circumference / spacing + 1e-9));
   const pitchU = circumference / columns;
-  const halfSpanV = Math.ceil((maxV - minV) / 2 / pitchV) + 1;
-  if (columns * (halfSpanV * 2 + 1) > MAX_CANDIDATES) return { ...empty, tooMany: true, columns, spacing: pitchU };
+  // The rows were set apart for holes one spacing from each other; at another step they may have to stand further apart.
+  const rowPitch = perRow ? Math.max(pitchV, turnedMinRowSpacing(room, HOLE_PATTERN_MIN_WALL, pitchU, staggered)) : pitchV;
+  const halfSpanV = Math.ceil((maxV - minV) / 2 / rowPitch) + 1;
+  if (columns * (rowCount || halfSpanV * 2 + 1) > MAX_CANDIDATES) return { ...empty, tooMany: true, columns, spacing: pitchU };
   const centerV = (minV + maxV) / 2;
+  // With the rows given they stand about the middle; else a row or the gap between two lies there.
+  const blocks = rowCount
+    ? [Array.from({ length: rowCount }, (_, row) => ({ row, v: centerV + (row - (rowCount - 1) / 2) * rowPitch }))]
+    : [0, rowPitch / 2].map((offset) => Array.from({ length: halfSpanV * 2 + 1 }, (_, i) => ({ row: i - halfSpanV, v: centerV + offset + (i - halfSpanV) * rowPitch })));
   let best: Point2[] = [];
   let bestRows = 0;
-  for (const offset of [{ u: 0, v: 0 }, { u: 0, v: pitchV / 2 }, { u: pitchU / 2, v: 0 }, { u: pitchU / 2, v: pitchV / 2 }]) {
-    const found: Point2[] = [];
-    const rowsUsed = new Set<number>();
-    for (let row = -halfSpanV; row <= halfSpanV; row += 1) {
-      const shift = staggered && Math.abs(row) % 2 === 1 ? pitchU / 2 : 0;
-      for (let column = 0; column < columns; column += 1) {
-        const c = { u: wrap(offset.u + shift + column * pitchU), v: centerV + offset.v + row * pitchV };
-        if (fits(c)) {
-          found.push(c);
-          rowsUsed.add(row);
+  let bestPartial = false;
+  for (const offsetU of [0, pitchU / 2]) {
+    for (const lines of blocks) {
+      const found: Point2[] = [];
+      let used = 0;
+      let partial = false;
+      for (const line of lines) {
+        const shift = staggered && Math.abs(line.row) % 2 === 1 ? pitchU / 2 : 0;
+        const before = found.length;
+        for (let column = 0; column < columns; column += 1) {
+          const c = { u: wrap(offsetU + shift + column * pitchU), v: line.v };
+          if (fits(c)) found.push(c);
         }
+        const made = found.length - before;
+        if (made > 0) used += 1;
+        if (made > 0 && made < columns) partial = true;
       }
-    }
-    if (found.length > best.length) {
-      best = found;
-      bestRows = rowsUsed.size;
+      if (found.length > best.length) {
+        best = found;
+        bestRows = used;
+        bestPartial = partial;
+      }
     }
   }
   if (best.length > limit) return { ...empty, tooMany: true, columns, spacing: pitchU };
-  return { centers: best, tooMany: false, rows: bestRows, columns, spacing: pitchU };
+  const short = (perRow > 0 && (columns < perRow || bestPartial || best.length === 0)) || (rowCount > 0 && bestRows < rowCount);
+  return { centers: best, tooMany: false, rows: bestRows, columns, spacing: pitchU, ...(perRow ? { rowSpacing: rowPitch } : {}), ...(short ? { countShort: true } : {}) };
 }
 
 function loopArea(loop: readonly Point2[]) {
@@ -1599,6 +1762,11 @@ function loopArea(loop: readonly Point2[]) {
 
 /** A closed line measured along its length: its corners, and how far each one lies along it from the first. */
 type MeasuredPath = { points: Point2[]; along: number[]; length: number };
+
+/** The outline round the whole face: the loop with the largest area. The others are its openings. */
+function outerLoop(loops: readonly Point2[][]) {
+  return loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+}
 
 function measuredPath(points: Point2[]): MeasuredPath {
   const along = [0];
@@ -1662,15 +1830,16 @@ function perimeterRing(
   wall: number,
 ): { centers: Point2[]; tooMany: boolean; length: number; onCorners: boolean } {
   const none = { centers: [], tooMany: false, length: 0, onCorners: false };
-  const outer = loops.reduce((best, loop) => (Math.abs(loopArea(loop)) > Math.abs(loopArea(best)) ? loop : best));
+  const outer = outerLoop(loops);
   const size = holeFootprintSize(settings);
   // A hole sloping through the wall is longer on the face and comes out shifted; the ring keeps clear of both ends.
   const squash = tiltSquash(settings);
   const shift = Math.abs(holeExitShift(settings, wall).v);
-  // A turned square or rectangle reaches further out at its corners than half its unturned side; keeping the ring clear
-  // of the turned footprint prevents every diamond hole from being rejected against the face's margin.
+  // A turned square or rectangle reaches further out at its corners than half its unturned side, and a sloped hole uses
+  // a circumscribed footprint polygon: keeping the ring clear of the full footprint prevents holes from being rejected
+  // against the face's outer margin.
   let reach = Math.max(size.width, size.height / squash) / 2;
-  if (holeTurn(settings) !== 0) {
+  if (holeTurn(settings) !== 0 || squash < 1) {
     for (const point of holeFootprintPolygon(settings)) {
       reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
     }
@@ -1682,13 +1851,15 @@ function perimeterRing(
     const region = new runtime.CrossSection([outer.map((point): [number, number] => [point.u, point.v])], "EvenOdd");
     made.push(region);
     // Round keeps a notch in the edge a smooth bend for the ring; the face's own corners stay corners.
-    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, 48) : region;
+    // Finer arcs on larger insets keep chord sag below `touching`'s 1e-3 mm slack so holes on inward corners stay.
+    const arcSegments = inset > 5e-4 ? Math.max(48, Math.ceil(Math.PI / (2 * Math.asin(Math.sqrt(5e-4 / (2 * inset)))))) : 48;
+    const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, arcSegments) : region;
     if (shrunk !== region) made.push(shrunk);
     const simple = shrunk.simplify(1e-6);
     made.push(simple);
     polygons = simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] })));
   } finally {
-    made.forEach((section) => section.delete());
+    made.forEach((section) => freeManifold(section));
   }
   if (!polygons.length) return none;
   let line = polygons.reduce((best, polygon) => (Math.abs(loopArea(polygon)) > Math.abs(loopArea(best)) ? polygon : best));
@@ -1741,6 +1912,70 @@ function perimeterRing(
     for (let k = 0; k < total; k += 1) centers.push(pointAlong(path, start + (path.length * k) / total));
   }
   return { centers, tooMany: false, length: path.length, onCorners };
+}
+
+/**
+ * Drops ring holes that would overlap or leave less than `HOLE_PATTERN_MIN_WALL` between them (e.g. across a narrow
+ * neck). Holes without a conflict always stay so the ring stays even where the face is wide; among conflicting holes
+ * the one with the fewest remaining conflicts is kept first (earliest along the ring on a tie) so as many as possible
+ * stay deterministically.
+ */
+function separateRingHoles(centers: Point2[], settings: HolePatternSettings): Point2[] {
+  const count = centers.length;
+  if (count <= 1) return centers;
+  const polygon = holeCrossSection(settings);
+  const squash = tiltSquash(settings);
+  const gap = HOLE_PATTERN_MIN_WALL - EPSILON;
+  const reach = footprintReach(polygon, HOLE_PATTERN_MIN_WALL);
+  const conflicts: number[][] = Array.from({ length: count }, () => []);
+  let hasConflict = false;
+  for (let i = 0; i < count; i += 1) {
+    const a = centers[i];
+    for (let j = i + 1; j < count; j += 1) {
+      const b = centers[j];
+      const dU = b.u - a.u;
+      if (Math.abs(dU) >= reach.u) continue;
+      const dV = (b.v - a.v) * squash;
+      if (Math.abs(dV) >= reach.v) continue;
+      if (footprintsCloserThan(polygon, dU, dV, gap)) {
+        conflicts[i].push(j);
+        conflicts[j].push(i);
+        hasConflict = true;
+      }
+    }
+  }
+  if (!hasConflict) return centers;
+  // 0 = undecided, 1 = kept, -1 = dropped.
+  const state = new Int8Array(count);
+  const degree = conflicts.map((list) => list.length);
+  let remaining = 0;
+  for (let i = 0; i < count; i += 1) {
+    if (degree[i] === 0) state[i] = 1;
+    else remaining += 1;
+  }
+  while (remaining > 0) {
+    let pick = -1;
+    let lowest = Infinity;
+    for (let i = 0; i < count; i += 1) {
+      if (state[i] === 0 && degree[i] < lowest) {
+        lowest = degree[i];
+        pick = i;
+        if (lowest === 0) break;
+      }
+    }
+    if (pick < 0) break;
+    state[pick] = 1;
+    remaining -= 1;
+    for (const neighbor of conflicts[pick]) {
+      if (state[neighbor] !== 0) continue;
+      state[neighbor] = -1;
+      remaining -= 1;
+      for (const other of conflicts[neighbor]) {
+        if (state[other] === 0) degree[other] -= 1;
+      }
+    }
+  }
+  return centers.filter((_, index) => state[index] === 1);
 }
 
 /** A rectangle as an outline, for tests and for faces known to be plain rectangles. */
@@ -2007,7 +2242,7 @@ function turnedPatternClear(polygon: readonly Point2[], gap: number, spacing: nu
  * pattern along the row and along the diagonal. Hexagons that interlock in a
  * staggered pattern can stand closer than their corner-to-corner size. A rectangle or
  * slot spaces its rows on its own (#975), so only its neighbour in the row counts. In a
- * random arrangement a neighbour can lie any way, so the longest way across the hole counts.
+ * random arrangement a neighbour can lie any way, so the longest way across the largest hole counts.
  */
 export function holePatternMinSpacing(
   settings: FootprintSettings & Pick<HolePatternSettings, "arrangement">,
@@ -2019,7 +2254,7 @@ export function holePatternMinSpacing(
   const squash = tiltSquash(settings);
   const gap = Math.max(HOLE_PATTERN_MIN_WALL, wall);
   // On the face a wall along the slope shows 1 / cos of it longer.
-  if (settings.arrangement === "random") return Math.max(HOLE_PATTERN_MIN_SIZE, outlineDiameter(holeFootprintPolygon(settings)) + gap / squash);
+  if (settings.arrangement === "random") return Math.max(HOLE_PATTERN_MIN_SIZE, randomHoleReach(settings) + gap / squash);
   const high = (holeFootprintSize(settings).width + holeFootprintSize(settings).height) * 2 + gap;
   if (holePatternHasRowSpacing(settings.form)) {
     return Math.max(HOLE_PATTERN_MIN_SIZE, leastClearDistance(polygon, gap, high, (distance) => ({ u: distance, v: 0 })));
@@ -2083,7 +2318,7 @@ export function holePatternWall(settings: FootprintSettings & Pick<HolePatternSe
   const polygon = holeCrossSection(settings);
   const squash = tiltSquash(settings);
   // Two holes one spacing apart in a random arrangement, lying the way that leaves the least between them.
-  if (settings.arrangement === "random") return Math.max(0, (settings.spacing - outlineDiameter(holeFootprintPolygon(settings))) * squash);
+  if (settings.arrangement === "random") return Math.max(0, (settings.spacing - randomHoleReach(settings)) * squash);
   if (holeTurn(settings) !== 0 && settings.arrangement !== "perimeter") {
     const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, settings.spacing);
     const row = holePatternRowSpacing(settings) * squash;
@@ -2110,8 +2345,12 @@ export function holePatternWall(settings: FootprintSettings & Pick<HolePatternSe
   return Number.isFinite(wall) ? wall : 0;
 }
 
-/** Keeps every number of the settings inside what the tool offers. */
-export function normalizeHolePattern(input: Partial<HolePatternSettings>): HolePatternSettings {
+/**
+ * Keeps every number of the settings inside what the tool offers. `closedWall`: they are for a wall that goes all the way
+ * round. With a number of holes round it (Discussion #2982) the spacing, out of sight then, says nothing about how close
+ * the rows of a rectangle or slot can stand: `roundWallCenters` keeps them clear at the step the number comes to.
+ */
+export function normalizeHolePattern(input: Partial<HolePatternSettings>, closedWall = false): HolePatternSettings {
   const base = DEFAULT_HOLE_PATTERN;
   const forms: HoleForm[] = ["round", "square", "rectangle", "hexagon", "teardrop", "slot", "custom"];
   const number = (value: unknown, fallback: number, min: number, max: number) =>
@@ -2135,12 +2374,15 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
   const holeAngle = normalizeHoleAngle(input.holeAngle);
   const holeTilt = normalizeHoleTilt(input.holeTilt);
   // Holes that overlap would only merge into one wide cut.
-  const minSpacing = holePatternMinSpacing({ form, size, height, holeAngle, holeTilt, arrangement, holeType, ...head, ...custom });
+  const randomSizeSpread = normalizeSpread(input.randomSizeSpread, HOLE_PATTERN_MAX_SIZE_SPREAD);
+  const randomTurnSpread = normalizeSpread(input.randomTurnSpread, HOLE_PATTERN_MAX_TURN_SPREAD);
+  const minSpacing = holePatternMinSpacing({ form, size, height, holeAngle, holeTilt, arrangement, holeType, randomSizeSpread, randomTurnSpread, ...head, ...custom });
   const spacing = Math.max(minSpacing, number(input.spacing, base.spacing, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING));
   // A rectangle or slot without a row spacing of its own (saved before #975) keeps the rows where its spacing put them.
+  const countedRound = closedWall && (arrangement === "grid" || arrangement === "staggered") && normalizeHoleCount(input.perRow) > 0;
   const rowSpacing = holePatternHasRowSpacing(form)
     ? Math.max(
-        holePatternMinRowSpacing({ form, size, height, holeAngle, holeTilt, arrangement, spacing }),
+        countedRound ? HOLE_PATTERN_MIN_SIZE : holePatternMinRowSpacing({ form, size, height, holeAngle, holeTilt, arrangement, spacing }),
         number(input.rowSpacing, holePatternRowSpacing({ form, arrangement, spacing }), HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING),
       )
     : undefined;
@@ -2171,6 +2413,9 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
     perimeterStart: number(input.perimeterStart, 0, 0, HOLE_PATTERN_MAX_PERIMETER_START),
     randomCount: normalizeRandomCount(input.randomCount),
     randomSeed: normalizeHoleSeed(input.randomSeed),
+    // Kept while another arrangement or form is chosen, so going back finds them as they were.
+    ...(randomSizeSpread > 0 ? { randomSizeSpread } : {}),
+    ...(randomTurnSpread > 0 ? { randomTurnSpread } : {}),
     ...(input.cornerToCenter === true ? { cornerToCenter: true } : {}),
     ...(input.headOnFarSide === true ? { headOnFarSide: true } : {}),
     // Kept as given (3 to 40): a round face takes it as it is, a rectangle the even number at or below it.

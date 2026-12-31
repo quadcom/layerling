@@ -69,7 +69,7 @@ describe("searching the shape library (#1170)", () => {
 
   it("shows what really matches for a word with several meanings: pipe is the cylinder, the tube and the pipe clamp", () => {
     setLanguage("en", false);
-    expect(found("pipe")).toEqual(["cylinder", "tube", "pipeClamp"]);
+    expect(found("pipe")).toEqual(["cylinder", "tube", "pipeFitting", "pipeClamp"]);
   });
 
   it("finds by the name in the current language, by German words and by the English name in any language", async () => {
@@ -80,8 +80,8 @@ describe("searching the shape library (#1170)", () => {
     expect(found("ressort")).toEqual(["spring"]);
     // The building bricks' gears are found by their English name too.
     expect(found("gear")).toEqual(["gear", "wormGearSet", "brick-gear", "brick-gearMedium", "brick-gearLarge"]);
-    // The building bricks' gutter by its English name as well; beams and the crank are gone (Discussion #1865).
-    expect(found("beam")).toEqual([]);
+    // The building bricks' gutter by its English name as well; its beams and the crank are gone (Discussion #1865), "beam" is the profile bar (Discussion #3039).
+    expect(found("beam")).toEqual(["profileBar"]);
     expect(found("crank")).toEqual([]);
     expect(found("gutter")).toEqual(["brick-gutter"]);
     expect([...found("Gewinde")].sort()).toEqual(["thread", "threadInsert"]); // the thread insert is found by "Gewinde" too, through its keywords
@@ -116,7 +116,7 @@ describe("searching the shape library (#1170)", () => {
   it("finds a shape by its own words, not by the name of its section, and nothing for a word no shape has", async () => {
     await setLanguage("de", false);
     // The German section "Gefäße, Rohre & Übergänge" holds the vase too; "rohr" finds the tubes, the cylinder and the pipe clamp (Rohrschelle) only.
-    expect(found("rohr")).toEqual(["cylinder", "tube", "bentTube", "pipeClamp"]);
+    expect(found("rohr")).toEqual(["cylinder", "tube", "bentTube", "pipeFitting", "pipeClamp"]);
     await setLanguage("en", false);
     expect(search("xyzzy")).toEqual([]);
     expect(search("   ")).toHaveLength(sections.length);

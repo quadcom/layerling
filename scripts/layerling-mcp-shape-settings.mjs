@@ -11,7 +11,7 @@
 export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "extrudeTopTiltX", "extrudeTopTiltZ", "extrudeBottomTiltX", "extrudeBottomTiltZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth"];
 
 export const settingKinds = {
-  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
+  sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "trapezohedron", "roundRoof", "curvedCone", "head", "egg", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "sector", "hinge"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
   washer: ["tube"],
   bevel: ["tube", "text"],
@@ -20,6 +20,17 @@ export const settingKinds = {
   baseRadius: ["cone"],
   curvedConeTop: ["curvedCone"],
   curvedConeBend: ["curvedCone"],
+  trapezohedronTopFlat: ["trapezohedron"],
+  trapezohedronBottomFlat: ["trapezohedron"],
+  shapedTop: ["shapedCylinder"],
+  shapedBottom: ["shapedCylinder"],
+  shapedBottomMode: ["shapedCylinder"],
+  shapedTopRim: ["shapedCylinder"],
+  shapedBottomRim: ["shapedCylinder"],
+  shapedWall: ["shapedCylinder"],
+  shapedSide: ["shapedCylinder"],
+  shapedWidest: ["shapedCylinder"],
+  shapedFullness: ["shapedCylinder"],
   arrowStyle: ["arrow"],
   arrowShaft: ["arrow"],
   arrowHead: ["arrow"],
@@ -34,6 +45,28 @@ export const settingKinds = {
   headNeck: ["head"],
   headTop: ["head"],
   headNeckStraight: ["head"],
+  eggParts: ["egg"],
+  eggWidth: ["egg"],
+  eggHeight: ["egg"],
+  eggWidest: ["egg"],
+  eggBase: ["egg"],
+  eggHole: ["egg"],
+  eggWall: ["egg"],
+  eggPointedCeiling: ["egg"],
+  eggGap: ["egg"],
+  eggNeck: ["egg"],
+  eggPitch: ["egg"],
+  eggBead: ["egg"],
+  eggOpenWall: ["egg"],
+  eggOpenWallCell: ["egg"],
+  eggOpenWallWeb: ["egg"],
+  eggOpenWallSeed: ["egg"],
+  eggOpenWallSupportFree: ["egg"],
+  eggTeeth: ["egg"],
+  eggToothHeight: ["egg"],
+  eggCrackAt: ["egg"],
+  eggCrackWidth: ["egg"],
+  eggCrackDepth: ["egg"],
   screwBossFastener: ["screwBoss"],
   screwBossSize: ["screwBoss"],
   screwBossHole: ["screwBoss"],
@@ -67,12 +100,13 @@ export const settingKinds = {
   gearBacklash: ["gear"],
   toothSize: ["gear", "hirth"],
   toothWidth: ["gear"],
-  centerHoleSize: ["gear", "hirth", "pulley"],
-  boreForm: ["gear", "hirth", "pulley"],
-  boreFlat: ["gear", "hirth", "pulley"],
-  boreTeeth: ["gear", "hirth", "pulley"],
-  boreClearance: ["gear", "hirth", "pulley"],
-  boreRotation: ["gear", "hirth", "pulley"],
+  centerHoleSize: ["gear", "hirth", "pulley", "turningKnob"],
+  boreForm: ["gear", "hirth", "pulley", "turningKnob"],
+  boreFlat: ["gear", "hirth", "pulley", "turningKnob"],
+  boreKeyWidth: ["gear", "hirth", "pulley", "turningKnob"],
+  boreTeeth: ["gear", "hirth", "pulley", "turningKnob"],
+  boreClearance: ["gear", "hirth", "pulley", "turningKnob"],
+  boreRotation: ["gear", "hirth", "pulley", "turningKnob", "brick"],
   pulleyBeltWidth: ["pulley"],
   pulleyFlange: ["pulley"],
   pulleyFlangeRise: ["pulley"],
@@ -166,6 +200,11 @@ export const settingKinds = {
   knurlChamfer: ["knurl"],
   hingeKnuckles: ["hinge"],
   tubeBoreHole: ["tube", "bentTube", "skadis"],
+  bellEnd: ["tube", "bentTube"],
+  bellDepth: ["tube", "bentTube"],
+  bellClearance: ["tube", "bentTube"],
+  channelDovetail: ["bentTube"],
+  channelDovetailGap: ["bentTube"],
   tClipSeatWall: ["skadis"],
   hingeKnuckleWidth: ["hinge"],
   hingeStyle: ["hinge"],
@@ -230,6 +269,14 @@ export const settingKinds = {
   gridfinityLabelWedgePullFront: ["gridfinity"],
   gridfinityLabelWedgePullLeft: ["gridfinity"],
   gridfinityLabelWedgePullRight: ["gridfinity"],
+  gridfinityLabelOutsideLengthBack: ["gridfinity"],
+  gridfinityLabelOutsideLengthFront: ["gridfinity"],
+  gridfinityLabelOutsideLengthLeft: ["gridfinity"],
+  gridfinityLabelOutsideLengthRight: ["gridfinity"],
+  gridfinityLabelOutsideWidthBack: ["gridfinity"],
+  gridfinityLabelOutsideWidthFront: ["gridfinity"],
+  gridfinityLabelOutsideWidthLeft: ["gridfinity"],
+  gridfinityLabelOutsideWidthRight: ["gridfinity"],
   gridfinityLabelBackText: ["gridfinity"],
   gridfinityLabelFrontText: ["gridfinity"],
   gridfinityLabelLeftText: ["gridfinity"],
@@ -313,6 +360,88 @@ export const settingKinds = {
   loftThrough: ["loft"],
   coveRadius: ["cove"],
   coveLand: ["cove"],
+  profileBarType: ["profileBar"],
+  profileBarWeb: ["profileBar"],
+  profileBarFlange: ["profileBar"],
+  profileBarRadius: ["profileBar"],
+  profileBarSlot: ["profileBar"],
+  profileBarBore: ["profileBar"],
+  profileBarDouble: ["profileBar"],
+  profileBarClearance: ["profileBar"],
+  corrugatedType: ["corrugatedSheet"],
+  corrugatedThickness: ["corrugatedSheet"],
+  corrugatedPitch: ["corrugatedSheet"],
+  gemCut: ["gemstone"],
+  gemTable: ["gemstone"],
+  gemCrown: ["gemstone"],
+  gemGirdle: ["gemstone"],
+  gemFlatBack: ["gemstone"],
+  turningKnobGrip: ["turningKnob"],
+  turningKnobDiameter: ["turningKnob"],
+  turningKnobLobes: ["turningKnob"],
+  turningKnobNotchDepth: ["turningKnob"],
+  turningKnobTipRadius: ["turningKnob"],
+  turningKnobLength: ["turningKnob"],
+  turningKnobHubDiameter: ["turningKnob"],
+  turningKnobArmWidth: ["turningKnob"],
+  turningKnobArmTipWidth: ["turningKnob"],
+  turningKnobFlutes: ["turningKnob"],
+  turningKnobFluteDepth: ["turningKnob"],
+  turningKnobCollarHeight: ["turningKnob"],
+  turningKnobCollarDiameter: ["turningKnob"],
+  turningKnobChamfer: ["turningKnob"],
+  turningKnobCenter: ["turningKnob"],
+  turningKnobHexSize: ["turningKnob"],
+  turningKnobHexAcrossFlats: ["turningKnob"],
+  turningKnobHexHoleDiameter: ["turningKnob"],
+  turningKnobPocketDepth: ["turningKnob"],
+  turningKnobPocketSide: ["turningKnob"],
+  turningKnobPocketRoom: ["turningKnob"],
+  turningKnobInsertSize: ["turningKnob"],
+  turningKnobInsertDiameter: ["turningKnob"],
+  turningKnobInsertLength: ["turningKnob"],
+  turningKnobHoleDepth: ["turningKnob"],
+  shelfConnectorType: ["shelfConnector"],
+  shelfConnectorBoardThickness: ["shelfConnector"],
+  shelfConnectorPerArm: ["shelfConnector"],
+  shelfConnectorBoardRight: ["shelfConnector"],
+  shelfConnectorBoardLeft: ["shelfConnector"],
+  shelfConnectorBoardFront: ["shelfConnector"],
+  shelfConnectorBoardBack: ["shelfConnector"],
+  shelfConnectorBoardBottom: ["shelfConnector"],
+  shelfConnectorBoardSide: ["shelfConnector"],
+  shelfConnectorAlign: ["shelfConnector"],
+  shelfConnectorClearance: ["shelfConnector"],
+  shelfConnectorArmLength: ["shelfConnector"],
+  shelfConnectorGripDepth: ["shelfConnector"],
+  shelfConnectorWall: ["shelfConnector"],
+  shelfConnectorBase: ["shelfConnector"],
+  shelfConnectorBrace: ["shelfConnector"],
+  shelfConnectorBraceSize: ["shelfConnector"],
+  shelfConnectorBaseScrews: ["shelfConnector"],
+  shelfConnectorSideScrews: ["shelfConnector"],
+  shelfConnectorScrewHole: ["shelfConnector"],
+  shelfConnectorScrewHead: ["shelfConnector"],
+  shelfConnectorCountersinkInside: ["shelfConnector"],
+  shelfConnectorStandOnCorner: ["shelfConnector"],
+  pipeFittingType: ["pipeFitting"],
+  pipeFittingCurvedBranch: ["pipeFitting"],
+  pipeFittingAngle: ["pipeFitting"],
+  pipeFittingBendRadius: ["pipeFitting"],
+  pipeFittingMiddleLength: ["pipeFitting"],
+  pipeFittingWall: ["pipeFitting"],
+  pipeFittingClearance: ["pipeFitting"],
+  pipeFittingEndAConnection: ["pipeFitting"],
+  pipeFittingEndADiameter: ["pipeFitting"],
+  pipeFittingEndALength: ["pipeFitting"],
+  pipeFittingEndACentre: ["pipeFitting"],
+  pipeFittingEndBConnection: ["pipeFitting"],
+  pipeFittingEndBDiameter: ["pipeFitting"],
+  pipeFittingEndBLength: ["pipeFitting"],
+  pipeFittingEndBCentre: ["pipeFitting"],
+  pipeFittingEndCConnection: ["pipeFitting"],
+  pipeFittingEndCDiameter: ["pipeFitting"],
+  pipeFittingEndCLength: ["pipeFitting"],
   archPartModel: ["archPart"],
   archPartWidth: ["archPart"],
   archPartHeight: ["archPart"],
@@ -343,6 +472,7 @@ export const settingKinds = {
   boxFrameX: ["box", "cube", "roundedBox"],
   boxFrameY: ["box", "cube", "roundedBox"],
   boxFrameZ: ["box", "cube", "roundedBox"],
+  boxFrameEven: ["box", "cube", "roundedBox"],
   boxFrameInnerOwn: ["box", "cube", "roundedBox"],
   boxFrameInnerRadius: ["box", "cube", "roundedBox"],
   boxFrameInnerEach: ["box", "cube", "roundedBox"],
@@ -377,6 +507,7 @@ export const settingKinds = {
   skadisNotchRight: ["skadis"],
   skadisHookEveryRow: ["skadis"],
   skadisHookMarks: ["skadis"],
+  skadisHookCount: ["skadis"],
   skadisNotchWidth: ["skadis"],
   skadisNotchDepth: ["skadis"],
   skadisSlotChamfer: ["skadis"],
@@ -430,6 +561,13 @@ export const settingKinds = {
   ladderHoopThickness: ["cagedLadder"],
   ladderCageBars: ["cagedLadder"],
   ladderBarThickness: ["cagedLadder"],
+  houseRoofType: ["houseRoof"],
+  houseRoofPitch: ["houseRoof"],
+  houseRoofLowerPitch: ["houseRoof"],
+  houseRoofBreak: ["houseRoof"],
+  houseRoofHip: ["houseRoof"],
+  houseRoofOverhang: ["houseRoof"],
+  houseRoofEdge: ["houseRoof"],
   stairsRise: ["entryStairs"],
   stairsRisers: ["entryStairs"],
   stairsWidth: ["entryStairs"],
@@ -441,6 +579,54 @@ export const settingKinds = {
   stairsRailing: ["entryStairs"],
   stairsRailHeight: ["entryStairs"],
   stairsRailThickness: ["entryStairs"],
+  marbleTrackType: ["marbleTrack"],
+  marbleTrackFloor: ["marbleTrack"],
+  marbleTrackMarble: ["marbleTrack"],
+  marbleTrackPlay: ["marbleTrack"],
+  marbleTrackWall: ["marbleTrack"],
+  marbleTrackLength: ["marbleTrack"],
+  marbleTrackRadius: ["marbleTrack"],
+  marbleTrackAngle: ["marbleTrack"],
+  marbleTrackTurn: ["marbleTrack"],
+  marbleTrackSlope: ["marbleTrack"],
+  marbleTrackSolid: ["marbleTrack"],
+  marbleTrackPinHole: ["marbleTrack"],
+  towerPart: ["latticeTower"],
+  towerPlan: ["latticeTower"],
+  towerBracing: ["latticeTower"],
+  towerFace: ["latticeTower"],
+  towerLeg: ["latticeTower"],
+  towerBrace: ["latticeTower"],
+  towerHeight: ["latticeTower"],
+  towerBay: ["latticeTower"],
+  towerEnd: ["latticeTower"],
+  towerTaper: ["latticeTower"],
+  towerPlate: ["latticeTower"],
+  towerMargin: ["latticeTower"],
+  towerBolt: ["latticeTower"],
+  towerPipe: ["latticeTower"],
+  towerPipeWall: ["latticeTower"],
+  towerPipeLength: ["latticeTower"],
+  towerPin: ["latticeTower"],
+  towerPinLength: ["latticeTower"],
+  towerPlay: ["latticeTower"],
+  towerScale: ["latticeTower"],
+  towerMinRod: ["latticeTower"],
+  panelScaleType: ["panelScale"],
+  panelScaleDiameter: ["panelScale"],
+  panelScaleAngle: ["panelScale"],
+  panelScaleLength: ["panelScale"],
+  panelScaleFrom: ["panelScale"],
+  panelScaleTo: ["panelScale"],
+  panelScaleSteps: ["panelScale"],
+  panelScaleMinor: ["panelScale"],
+  panelScaleTickLength: ["panelScale"],
+  panelScaleTickWidth: ["panelScale"],
+  panelScaleTextSize: ["panelScale"],
+  panelScaleNumbers: ["panelScale"],
+  panelScaleArc: ["panelScale"],
+  panelScaleRotation: ["panelScale"],
+  panelScaleLabels: ["panelScale"],
   platformLength: ["gratingPlatform"],
   platformWidth: ["gratingPlatform"],
   platformThickness: ["gratingPlatform"],
@@ -473,7 +659,11 @@ export const settingKinds = {
   brickStuds: ["brick"],
   brickHollow: ["brick"],
   brickScale: ["brick"],
+  brickPitch: ["brick"],
   brickPlay: ["brick"],
+  brickPlayUnder: ["brick"],
+  brickPlayPins: ["brick"],
+  brickWall: ["brick"],
   brickArm: ["brick"],
   brailleText: ["braille"],
   brailleGrade: ["braille"],
@@ -497,6 +687,7 @@ export const settingKinds = {
   pipeClampPlay: ["pipeClamp"],
   pipeClampWall: ["pipeClamp"],
   pipeClampGap: ["pipeClamp"],
+  pipeClampEarLength: ["pipeClamp"],
   pipeClampScrewSize: ["pipeClamp"],
   pipeClampSinkHead: ["pipeClamp"],
   pipeClampNutPocket: ["pipeClamp"],
@@ -545,10 +736,19 @@ export const settingTopics = ["body", ...Object.keys(gridfinityTopicPatterns)];
 export const kindNotes = {
   pictureFrame: "Lies flat on its back, face up (top towards -z). Pass fields in the pictureFrame object (on layerling_update_object only the fields given change; box width/depth/height only stretch it). Supports two pictures (pictures: \"joined\" or \"hinge\"), hangers (keyholes) and turnButtons. Too big for the printer bed: split with layerling_split_objects (fitPrinter: true). With a plain outer edge it is an exact body (fillets, chamfers, STEP); a patterned edge makes it a mesh.",
   windowFrame: "The box is the window, lying flat on its back (width = outside width, depth = outside height with top towards -z, height = frame depth). Border and dividers keep their widths when resized.",
-  pipeClamp: "Lies flat as it prints: pipe axis vertical (height = clamp width along pipe), screw axis horizontal. Modes via pipeClampParts: onePiece, twoHalves, strap (with pipeClampSingleEar, pipeClampSpacer/pipeClampSpacerThickness), pClip; flexible bore slots via pipeClampSlots and pipeClampSlotWidth/Pitch/Depth.",
+  pipeClamp: "Lies flat as it prints: pipe axis vertical (height = clamp width along pipe), screw axis horizontal. Modes via pipeClampParts: onePiece, twoHalves, strap (with pipeClampSingleEar, pipeClampSpacer/pipeClampSpacerThickness), pClip; pipeClampEarLength extends the ears (0 = automatic, not pClip); flexible bore slots via pipeClampSlots and pipeClampSlotWidth/Pitch/Depth.",
   archPart: "Building parts for model houses (62 parts in 9 styles via archPartModel). archPartWidth and archPartHeight build the part anew; box width/depth/height only stretch it. archPartScale is the model scale behind 1: (45 O as catalogue default, 87 H0, 120 TT, 160 N) and scales sizes along. Lies on its back (mount): set onto the wall or roof with layerling_place_on_face, then texture the wall with layerling_texture_surface so bricks, stones and boards end cleanly round it (archPartSmoothTexture). archPartTextBothSides: true puts sign text on both sides. The opening behind it (light, dormer, flue) is laid beside it in the editor with Add the cutout; group that hole with the wall. layerling_separate_parts splits it into one part per colour.",
   vase: "A plain round vase (circle section, no pattern, straight rim and foot, no drain holes, open wall, lid, lamp, plug-in or moulded legs, or wall rail) is an exact body of revolution. Any other vase is a mesh: edge treatments cannot work on it, so round its rim and foot with rimEdge/baseEdge instead.",
   patties: "An exact body (fillets, chamfers, holes, STEP export); very large patterns stay a mesh.",
+  sketch: "Open lines with stroke take stroke.side (\"left\" or \"right\", seen in the direction the line was drawn; omit or null for centred) to put the full width on one side so the drawn line is an edge of the body. Closed outlines use stroke.align.",
+  turningKnob: "Prints upright without supports: the grip stands on the plate at y = 0 and the collar (workpiece side) is on top. Grip forms: star, wing, pointer, fluted; centre types: hex, insert, shaft (bore forms: round, d, doubleD, spline), round, none.",
+  shelfConnector: "Connector for shelf boards (types: corner, t, cross, straight, corner3d). Configure board thickness per arm, grip depth, wall/base thickness, brace (none, straight, rounded) and screw holes via its settings.",
+  pipeFitting: "Pipe fitting (types: elbow, coupler, tee, wye) with socket or spigot ends. Configure angle, bend radius, curved branch (pipeFittingCurvedBranch, tee and wye), middle length (pipeFittingMiddleLength, coupler), centre to opening (pipeFittingEndACentre and pipeFittingEndBCentre, elbow), wall thickness and clearance, and per end the connection, diameter and length, via its settings.",
+  latticeTower: "Antenna mast parts (`towerPart`: section, top, basePlate, topPlate). Place stacked parts at the same x and z, each at the elevation of the leg ends below.",
+  gemstone: "Six classic cuts (round, emerald, princess, pear, marquise, cabochon) standing upright from y = 0 to height. gemFlatBack is on by default (flat underside at the girdle for glueing/printing without supports; turn off for a pointed pavilion).",
+  panelScale: "Graduated ticks and upright numbers for front panels (`panelScaleType`: dial around a rotary knob, or linear beside a slider/fader) with no base plate; set `hole: true` to recess/engrave into a panel.",
+  egg: "Egg in one piece (`whole`, `crack`) or two hollow halves/shells (`screw`, `slip`, `click`, `hinge`, `broken`) laid side by side ready to print. Set `eggOpenWall: true` on hollow halves or broken shells for a see-through Voronoi wall (turns `eggPointedCeiling` off unless set explicitly).",
+  cone: "width and depth are the bottom circle's diameter (2 * baseRadius); setting baseRadius updates width and depth to 2 * baseRadius (unless a distinct depth is given for an oval base), and setting width updates baseRadius to width / 2. With baseRadius: 0 the cone stands on its tip and width and depth follow 2 * topRadius. When topRadius is larger than baseRadius (with baseRadius > 0), width and depth still count the bottom circle.",
 };
 
 const topicsOf = (key) => Object.entries(gridfinityTopicPatterns).filter(([, pattern]) => pattern.test(key)).map(([topic]) => topic);
@@ -637,6 +837,57 @@ function parsedSettings(args) {
   return settings;
 }
 
+/** Words an older design still has and an answer still names, though none is made anew (brick.ts, BRICK_LEGACY_TYPES). */
+const olderSettingWords = { brickType: ["axle", "pin", "beam", "crank"] };
+/** Another word for a listed one: the interface says "Counterclockwise" (Discussion #3055), the design keeps "anticlockwise". */
+const sameSettingWords = new Map([["ratchetDirection counterclockwise", "anticlockwise"]]);
+/** The editor answers a size it does not know itself, and reads some written another way. */
+const wordsTheEditorChecks = new Set(["threadSize", "washer"]);
+
+/**
+ * The settings as the editor reads them: a word from a list as the list writes it, a number or a yes or no sent as text
+ * as what it is. What is none of it is refused: the editor passed it over, so `eggParts: "halves"` made a whole egg and
+ * `topRadius: "5"` left the cone as it was, and the answer said done (audit gp34-77).
+ */
+function withReadableValues(args, schema) {
+  const read = {};
+  const refuse = (key, wanted, value) => {
+    throw new Error(`${key} must be ${wanted}, not ${JSON.stringify(value)}. Nothing was changed.`);
+  };
+  for (const [key, value] of Object.entries(args)) {
+    const setting = Object.hasOwn(schema, key) ? schema[key] : undefined;
+    if (!setting || wordsTheEditorChecks.has(key) || value === undefined || value === null || value === "") continue;
+    const text = String(value).trim();
+    const kind = setting.type ?? (Array.isArray(setting.anyOf) && setting.anyOf.every((branch) => branch.type === "number" || branch.type === "integer" || branch.type === "boolean" || branch.type === "null")
+      ? setting.anyOf.find((branch) => branch.type && branch.type !== "null")?.type
+      : undefined);
+    if (setting.enum) {
+      const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase()) ?? sameSettingWords.get(`${key} ${text.toLowerCase()}`);
+      if (word === undefined) refuse(key, `one of ${setting.enum.join(", ")}`, value);
+      if (word !== value) read[key] = word;
+    } else if (kind === "number" || kind === "integer") {
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) refuse(key, "a number", value);
+      } else if (typeof value === "string") {
+        const number = text === "" ? NaN : Number(text);
+        if (!Number.isFinite(number)) refuse(key, "a number", value);
+        read[key] = number;
+      } else {
+        refuse(key, "a number", value);
+      }
+    } else if (kind === "boolean") {
+      if (typeof value === "boolean") continue;
+      if (typeof value === "string") {
+        if (!/^(true|false)$/i.test(text)) refuse(key, "true or false", value);
+        read[key] = text.toLowerCase() === "true";
+      } else {
+        refuse(key, "true or false", value);
+      }
+    }
+  }
+  return Object.keys(read).length ? { ...args, ...read } : args;
+}
+
 /**
  * Legt das `settings`-Objekt flach neben die uebrigen Angaben, so wie der Editor sie liest. Steht ein Name beides
  * Mal da, gilt die direkte Angabe. Ein unbekannter Name ist ein Fehler, der aehnliche und die Namen der Form nennt,
@@ -644,7 +895,7 @@ function parsedSettings(args) {
  * Wirkung.
  */
 export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
-  if (!args || args.settings === undefined || args.settings === null) return args || {};
+  if (!args || args.settings === undefined || args.settings === null) return withReadableValues(args || {}, schema);
   const { settings: _given, ...flat } = args;
   const settings = parsedSettings(args);
   const unknown = unknownShapeSettings(args, { schema, toolProperties });
@@ -668,6 +919,10 @@ export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
   const given = { ...settings };
   for (const key of readOnlySettingKeys) delete given[key];
   if (flat.sides !== undefined) delete given.sidesFollowSize;
-  else if (given.sidesFollowSize === true) delete given.sides;
-  return { ...given, ...flat };
+  else {
+    // Only the yes is read here, and what is given directly counts before what stands in settings.
+    const follow = flat.sidesFollowSize ?? given.sidesFollowSize;
+    if (follow !== undefined && withReadableValues({ sidesFollowSize: follow }, schema).sidesFollowSize === true) delete given.sides;
+  }
+  return withReadableValues({ ...given, ...flat }, schema);
 }

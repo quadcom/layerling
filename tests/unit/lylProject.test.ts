@@ -84,7 +84,7 @@ describe("layerling .lyl project packages", () => {
   it("round-trips every supported native shape kind and editable properties", async () => {
     const nativeKinds: ShapeKind[] = [
       "box", "cylinder", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-      "halfSphere", "torus", "tube", "gear", "thread", "spring", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler",
+      "halfSphere", "shapedCylinder", "torus", "tube", "gear", "thread", "spring", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "polygon", "icosahedron", "ruler",
     ];
     const shapes = nativeKinds.map((kind, index) => shape(kind, `${kind}-${index}`, {
       hole: index === 2,
@@ -101,6 +101,9 @@ describe("layerling .lyl project packages", () => {
       helixAngle: kind === "gear" ? -30 : undefined,
       helixQuality: kind === "gear" ? 24 : undefined,
       text: kind === "text" ? "Editable" : undefined,
+      corrugatedType: kind === "corrugatedSheet" ? "rib" : undefined,
+      corrugatedThickness: kind === "corrugatedSheet" ? 0.7 : undefined,
+      corrugatedPitch: kind === "corrugatedSheet" ? 11 : undefined,
       sketchProfile: kind === "sketch" ? {
         points: [
           { id: "p1", x: 0, z: 0 },
@@ -211,9 +214,10 @@ describe("layerling .lyl project packages", () => {
 
   it("keeps a group's Multicolor choice through saving and opening", async () => {
     const group = shape("box", "group-1", { multicolor: false });
-    const other = shape("box", "group-2", { multicolor: true });
+    const other = shape("box", "group-2", { multicolor: true, multicolorFromPaint: true });
     const restored = await importLylProject(await exportLylProject(input([group, other])));
     expect(restored.shapes.map((entry) => entry.multicolor)).toEqual([false, true]);
+    expect(restored.shapes.map((entry) => entry.multicolorFromPaint)).toEqual([undefined, true]);
   });
 
   it("keeps a body's own pivot through saving and opening, on the same spot, and opens a design whose pivot is damaged (Discussion #140)", async () => {
@@ -1004,7 +1008,7 @@ describe("history timestamps", () => {
 // A history at its limit drops its oldest step with every new one, and every state moves down a place (29.11.2026).
 describe("a history that rolls on", () => {
   const stateOf = (index: number) => [shape("box", "box-1", { x: index }), shape("cylinder", "cylinder-1", { z: index * 2, cadBrep: `BREP of state ${index}` })];
-  const serializedStates = (spy: ReturnType<typeof vi.spyOn>) => spy.mock.calls.filter(([value]) => Boolean(value) && typeof value === "object" && "rootNodeIds" in (value as object)).length;
+  const serializedStates = (spy: ReturnType<typeof vi.spyOn>) => spy.mock.calls.filter(([value]) => Boolean(value) && typeof value === "object" && "objectType" in (value as object)).length;
 
   it("serializes only the new state, and writes the very file a first save of that history writes", async () => {
     const entries = [0, 1, 2, 3, 4].map((index) => editorHistoryEntry(stateOf(index), []));
@@ -1014,7 +1018,8 @@ describe("a history that rolls on", () => {
     const rolled = entries.slice(1, 5);
     const stringify = vi.spyOn(JSON, "stringify");
     const warm = await exportLylProject(input(rolled[3].shapes, { history: rolled, historyIndex: 3 }));
-    expect(serializedStates(stringify)).toBe(1);
+    // The two bodies of the new state, each written for itself.
+    expect(serializedStates(stringify)).toBe(2);
     stringify.mockRestore();
     // The same history from shapes nothing has seen yet: nothing remembered, everything made anew.
     const fresh = [1, 2, 3, 4].map((index) => editorHistoryEntry(stateOf(index), []));

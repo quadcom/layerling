@@ -1,14 +1,17 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE } from "@/lib/lidTool";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { threadDriveRadius, threadSettings } from "@/lib/threadGeometry";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type LengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
@@ -319,7 +322,7 @@ export function boltSplitStatus(
     const pieces = result.filament.map((length) => withUnit(length)).join(", ");
     return t(result.placed.head ? "status.boltSplitFilament" : "status.boltSplitFilamentFlush", { name, pieces });
   }
-  if (result.pins) return t("status.boltSplitPins", { name, count: result.pins, diameter: withoutUnit(result.pinDiameter), length: withUnit(result.pinLength) });
+  if (result.pins) return tPlural(result.pins, "status.boltSplitPinsOne", "status.boltSplitPins", { name, diameter: withoutUnit(result.pinDiameter), length: withUnit(result.pinLength) });
   return askedForPins ? t("status.boltSplitNoPins", { name }) : t("status.boltSplit", { name });
 }
 
@@ -455,7 +458,7 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
       }
     }
     const split = splitBoltSolid(runtime, body, { cx, cz }, chosen, options, created);
-    const name = shape.name;
+    const name = displayShapeName(shape);
     const named: Array<[ManifoldSolid, string, string]> = [
       [split.halves[0], t("boltSplit.halfName", { name, number: 1 }), "half-1"],
       [split.halves[1], t("boltSplit.halfName", { name, number: 2 }), "half-2"],
@@ -472,11 +475,14 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
     }
     return { parts, pins: split.pins.length, pinDiameter: split.pinDiameter, pinLength: split.pinLength, headPinLength: split.headPinLength, placed: split.placed, filament: split.filament };
   } catch (error) {
-    return { parts: null, error: t("boltSplit.error.kernel", { message: localizedErrorDetail(error instanceof Error ? error.message : String(error ?? "")) }) };
+    noteManifoldFault(error);
+    if (isProgramLoadError(error)) return { parts: null, error: t("error.programPartLoadFailed") };
+    const message = error instanceof Error ? error.message : String(error ?? "");
+    return { parts: null, error: t("boltSplit.error.kernel", { message: localizedErrorDetail(message) }) };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
       try {
-        value.delete?.();
+        freeManifold(value);
       } catch {
         // Already freed.
       }

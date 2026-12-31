@@ -84,50 +84,92 @@ const STROKE_SHARE = 0.006;
 const distance = (a: PaperPoint, b: PaperPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 const cross = (o: PaperPoint, a: PaperPoint, b: PaperPoint) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
 
-/** How white each pixel is, 0 to 255: its weakest colour, less where it is see-through; evened out over its eight neighbours. */
-function whiteness({ width, height, data }: RasterPixels) {
-  const raw = new Float32Array(width * height);
-  for (let index = 0; index < raw.length; index += 1) {
-    const at = index * 4;
-    raw[index] = Math.min(data[at], data[at + 1], data[at + 2]) * (data[at + 3] / 255);
-  }
-  // The square of nine taken as a row of three and then a column of three: the same sums, as every value is a
-  // float32 of 0 to 255 no finer than 1/255, so the double sums of up to nine are exact in any order.
-  const across = new Float64Array(raw.length);
-  for (let y = 0; y < height; y += 1) {
-    const start = y * width;
-    for (let x = 0; x < width; x += 1) {
-      let sum = raw[start + x];
-      if (x > 0) sum += raw[start + x - 1];
-      if (x + 1 < width) sum += raw[start + x + 1];
-      across[start + x] = sum;
+/**
+ * Streams the 3x3-averaged whiteness row by row using O(width) scratch memory instead of three full-frame buffers:
+ * each pixel's raw whiteness is its weakest colour channel scaled by alpha in Float32, summed horizontally into a
+ * 3-row Float64 ring buffer and vertically into a Float32 row (bit-identical to materialising raw, across and field).
+ */
+function forEachWhitenessRow({ width, height, data }: RasterPixels, onRow: (y: number, row: Float32Array) => void) {
+  if (height <= 0 || width <= 0) return;
+  const rowRaw = new Float32Array(width);
+  const ring = [new Float64Array(width), new Float64Array(width), new Float64Array(width)];
+  const rowOut = new Float32Array(width);
+  const lastX = width - 1;
+  const lastY = height - 1;
+  const fillAcross = (y: number, dst: Float64Array) => {
+    let at = y * width * 4;
+    for (let x = 0; x < width; x += 1, at += 4) {
+      const r = data[at];
+      const g = data[at + 1];
+      const b = data[at + 2];
+      const a = data[at + 3];
+      const low = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      rowRaw[x] = a === 255 ? low : low * (a / 255);
     }
-  }
-  const field = new Float32Array(raw.length);
-  for (let y = 0; y < height; y += 1) {
-    const rows = 1 + (y > 0 ? 1 : 0) + (y + 1 < height ? 1 : 0);
-    for (let x = 0; x < width; x += 1) {
-      const at = y * width + x;
-      let sum = across[at];
-      if (y > 0) sum += across[at - width];
-      if (y + 1 < height) sum += across[at + width];
-      const columns = 1 + (x > 0 ? 1 : 0) + (x + 1 < width ? 1 : 0);
-      field[at] = sum / (rows * columns);
+    if (width === 1) {
+      dst[0] = rowRaw[0];
+      return;
     }
+    dst[0] = rowRaw[0] + rowRaw[1];
+    for (let x = 1; x < lastX; x += 1) dst[x] = rowRaw[x] + rowRaw[x - 1] + rowRaw[x + 1];
+    dst[lastX] = rowRaw[lastX] + rowRaw[lastX - 1];
+  };
+  fillAcross(0, ring[0]);
+  for (let y = 0; y < height; y += 1) {
+    if (y < lastY) fillAcross(y + 1, ring[(y + 1) % 3]);
+    const cur = ring[y % 3];
+    if (y > 0 && y < lastY && width > 1) {
+      const prev = ring[(y - 1) % 3];
+      const next = ring[(y + 1) % 3];
+      rowOut[0] = (cur[0] + prev[0] + next[0]) / 6;
+      for (let x = 1; x < lastX; x += 1) rowOut[x] = (cur[x] + prev[x] + next[x]) / 9;
+      rowOut[lastX] = (cur[lastX] + prev[lastX] + next[lastX]) / 6;
+    } else {
+      const rows = 1 + (y > 0 ? 1 : 0) + (y < lastY ? 1 : 0);
+      const prev = y > 0 ? ring[(y - 1) % 3] : null;
+      const next = y < lastY ? ring[(y + 1) % 3] : null;
+      for (let x = 0; x < width; x += 1) {
+        let sum = cur[x];
+        if (prev) sum += prev[x];
+        if (next) sum += next[x];
+        const columns = 1 + (x > 0 ? 1 : 0) + (x < lastX ? 1 : 0);
+        rowOut[x] = sum / (rows * columns);
+      }
+    }
+    onRow(y, rowOut);
   }
-  return field;
 }
 
-/** The level that splits a field of 0 to 255 into its dark and its light part best (Otsu). */
-export function splitLevel(field: ArrayLike<number>) {
-  const histogram = new Float64Array(256);
-  for (let index = 0; index < field.length; index += 1) histogram[Math.min(255, Math.max(0, Math.round(field[index])))] += 1;
+/** Exact 3x3-averaged whiteness at a single pixel (bit-identical to `forEachWhitenessRow`), used on boundary pixels. */
+function whitenessAt({ width, height, data }: RasterPixels, px: number, py: number) {
+  const y0 = py > 0 ? py - 1 : 0;
+  const y1 = py + 1 < height ? py + 1 : height - 1;
+  const x0 = px > 0 ? px - 1 : 0;
+  const x1 = px + 1 < width ? px + 1 : width - 1;
+  let sum = 0;
+  for (let y = y0; y <= y1; y += 1) {
+    let rowSum = 0;
+    const rowBase = y * width * 4;
+    for (let x = x0; x <= x1; x += 1) {
+      const at = rowBase + x * 4;
+      const r = data[at];
+      const g = data[at + 1];
+      const b = data[at + 2];
+      const low = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      rowSum += Math.fround(low * (data[at + 3] / 255));
+    }
+    sum += rowSum;
+  }
+  return Math.fround(sum / ((y1 - y0 + 1) * (x1 - x0 + 1)));
+}
+
+function splitLevelFromHistogram(histogram: Float64Array) {
   let total = 0;
   let sum = 0;
-  histogram.forEach((count, level) => {
-    total += count;
-    sum += count * level;
-  });
+  for (let level = 0; level < 256; level += 1) {
+    total += histogram[level];
+    sum += histogram[level] * level;
+  }
   let below = 0;
   let belowSum = 0;
   let best = -1;
@@ -146,87 +188,178 @@ export function splitLevel(field: ArrayLike<number>) {
   return split;
 }
 
-/**
- * How many pixels of a mask are set in the square of `radius` round each pixel; outside the picture every pixel
- * counts as `outside` (1 or 0).
- */
-function squareCounts(mask: Uint8Array, width: number, height: number, radius: number, outside: number) {
-  const stride = width + 1;
-  // Whole counts of at most the picture's pixels: 32-bit integers hold them, at half the memory.
-  const sums = new Int32Array(stride * (height + 1));
-  for (let y = 0; y < height; y += 1) {
-    let row = 0;
-    for (let x = 0; x < width; x += 1) {
-      row += mask[y * width + x];
-      sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1] + row;
-    }
-  }
-  const side = 2 * radius + 1;
-  const counts = new Int32Array(width * height);
-  for (let y = 0; y < height; y += 1) {
-    const top = Math.max(0, y - radius);
-    const bottom = Math.min(height, y + radius + 1);
-    for (let x = 0; x < width; x += 1) {
-      const left = Math.max(0, x - radius);
-      const right = Math.min(width, x + radius + 1);
-      const inside = sums[bottom * stride + right] - sums[top * stride + right] - sums[bottom * stride + left] + sums[top * stride + left];
-      counts[y * width + x] = inside + outside * (side * side - (bottom - top) * (right - left));
-    }
-  }
-  return counts;
+/** The level that splits a field of 0 to 255 into its dark and its light part best (Otsu). */
+export function splitLevel(field: ArrayLike<number>) {
+  const histogram = new Float64Array(256);
+  for (let index = 0; index < field.length; index += 1) histogram[Math.min(255, Math.max(0, Math.round(field[index])))] += 1;
+  return splitLevelFromHistogram(histogram);
 }
 
 /**
  * The pixels above the level without the light strokes thinner than a square of `radius` (an opening): what is
  * left is every square of that size that fits wholly into the light, so a stroke is gone and a sheet keeps its
  * straight sides. The picture's border counts as light, so a sheet that runs out of the photo keeps its edge there.
+ * Separable 1D sliding windows keep memory at 3 bytes/pixel (no Int32 prefix-sum/count frames) with identical results.
  */
-function withoutThinStrokes(field: Float32Array, width: number, height: number, level: number, radius: number) {
-  const light = new Uint8Array(width * height);
-  for (let index = 0; index < light.length; index += 1) light[index] = field[index] > level ? 1 : 0;
+function withoutThinStrokes(light: Uint8Array, width: number, height: number, radius: number) {
   if (radius < 1) return light;
-  const full = (2 * radius + 1) ** 2;
-  const fits = squareCounts(light, width, height, radius, 1);
-  const core = new Uint8Array(light.length);
-  for (let index = 0; index < core.length; index += 1) core[index] = fits[index] >= full - 0.5 ? 1 : 0;
-  const reached = squareCounts(core, width, height, radius, 0);
-  const kept = new Uint8Array(light.length);
-  for (let index = 0; index < kept.length; index += 1) kept[index] = reached[index] > 0.5 && light[index] ? 1 : 0;
-  return kept;
-}
+  const tmp = new Uint8Array(width * height);
+  const core = new Uint8Array(width * height);
+  const colCount = new Int32Array(width);
+  const endX0 = Math.min(width - 1, radius);
+  const endY0 = Math.min(height - 1, radius);
 
-/** The largest patch of joined pixels set in a mask: 1 where a pixel belongs to it, and how many do. */
-function largestPatch(mask: Uint8Array, width: number, height: number) {
-  const labels = new Int32Array(width * height);
-  const stack = new Int32Array(width * height);
-  let best = 0;
-  let bestSize = 0;
-  let label = 0;
-  for (let start = 0; start < labels.length; start += 1) {
-    if (labels[start] !== 0 || !mask[start]) continue;
-    label += 1;
-    let size = 0;
-    let top = 0;
-    stack[top++] = start;
-    labels[start] = label;
-    while (top > 0) {
-      const index = stack[--top];
-      size += 1;
-      const x = index % width;
-      const y = (index - x) / width;
-      if (x > 0 && labels[index - 1] === 0 && mask[index - 1]) { labels[index - 1] = label; stack[top++] = index - 1; }
-      if (x < width - 1 && labels[index + 1] === 0 && mask[index + 1]) { labels[index + 1] = label; stack[top++] = index + 1; }
-      if (y > 0 && labels[index - width] === 0 && mask[index - width]) { labels[index - width] = label; stack[top++] = index - width; }
-      if (y < height - 1 && labels[index + width] === 0 && mask[index + width]) { labels[index + width] = label; stack[top++] = index + width; }
-    }
-    if (size > bestSize) {
-      bestSize = size;
-      best = label;
+  // Erosion (outside = 1): a pixel stays 1 iff the clamped (2*radius+1) window holds zero 0s.
+  for (let y = 0; y < height; y += 1) {
+    const base = y * width;
+    let zeros = 0;
+    for (let x = 0; x <= endX0; x += 1) if (!light[base + x]) zeros += 1;
+    for (let x = 0; x < width; x += 1) {
+      tmp[base + x] = zeros === 0 ? 1 : 0;
+      const drop = x - radius;
+      if (drop >= 0 && !light[base + drop]) zeros -= 1;
+      const add = x + radius + 1;
+      if (add < width && !light[base + add]) zeros += 1;
     }
   }
-  const patch = new Uint8Array(labels.length);
-  for (let index = 0; index < labels.length; index += 1) patch[index] = labels[index] === best && best !== 0 ? 1 : 0;
-  return { patch, size: bestSize };
+  for (let y = 0; y <= endY0; y += 1) {
+    const base = y * width;
+    for (let x = 0; x < width; x += 1) if (!tmp[base + x]) colCount[x] += 1;
+  }
+  for (let y = 0; y < height; y += 1) {
+    const base = y * width;
+    for (let x = 0; x < width; x += 1) core[base + x] = colCount[x] === 0 ? 1 : 0;
+    const dropY = y - radius;
+    if (dropY >= 0) {
+      const db = dropY * width;
+      for (let x = 0; x < width; x += 1) if (!tmp[db + x]) colCount[x] -= 1;
+    }
+    const addY = y + radius + 1;
+    if (addY < height) {
+      const ab = addY * width;
+      for (let x = 0; x < width; x += 1) if (!tmp[ab + x]) colCount[x] += 1;
+    }
+  }
+
+  // Dilation (outside = 0) intersected with `light` in place: a pixel stays 1 iff the window holds at least one 1.
+  for (let y = 0; y < height; y += 1) {
+    const base = y * width;
+    let ones = 0;
+    for (let x = 0; x <= endX0; x += 1) ones += core[base + x];
+    for (let x = 0; x < width; x += 1) {
+      tmp[base + x] = ones > 0 ? 1 : 0;
+      const drop = x - radius;
+      if (drop >= 0) ones -= core[base + drop];
+      const add = x + radius + 1;
+      if (add < width) ones += core[base + add];
+    }
+  }
+  colCount.fill(0);
+  for (let y = 0; y <= endY0; y += 1) {
+    const base = y * width;
+    for (let x = 0; x < width; x += 1) colCount[x] += tmp[base + x];
+  }
+  for (let y = 0; y < height; y += 1) {
+    const base = y * width;
+    for (let x = 0; x < width; x += 1) if (colCount[x] === 0) light[base + x] = 0;
+    const dropY = y - radius;
+    if (dropY >= 0) {
+      const db = dropY * width;
+      for (let x = 0; x < width; x += 1) colCount[x] -= tmp[db + x];
+    }
+    const addY = y + radius + 1;
+    if (addY < height) {
+      const ab = addY * width;
+      for (let x = 0; x < width; x += 1) colCount[x] += tmp[ab + x];
+    }
+  }
+  return light;
+}
+
+/**
+ * The largest 4-connected patch of set pixels in `mask`, written back into `mask` in place and returning its size.
+ * Run-length Union-Find avoids the full-frame Int32 `labels` and `stack` arrays (8 bytes/pixel).
+ */
+function largestPatch(mask: Uint8Array, width: number, height: number) {
+  const runY: number[] = [];
+  const runX0: number[] = [];
+  const runX1: number[] = [];
+  const parent: number[] = [];
+  const compSize: number[] = [];
+  const compFirst: number[] = [];
+  const find = (x: number) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  const unite = (a: number, b: number) => {
+    let ra = find(a);
+    let rb = find(b);
+    if (ra === rb) return;
+    if (compSize[ra] < compSize[rb]) {
+      const swap = ra;
+      ra = rb;
+      rb = swap;
+    }
+    parent[rb] = ra;
+    compSize[ra] += compSize[rb];
+    if (compFirst[rb] < compFirst[ra]) compFirst[ra] = compFirst[rb];
+  };
+
+  let prevStart = 0;
+  let prevEnd = 0;
+  for (let y = 0; y < height; y += 1) {
+    const base = y * width;
+    const currStart = runY.length;
+    let x = 0;
+    while (x < width) {
+      while (x < width && !mask[base + x]) x += 1;
+      if (x >= width) break;
+      const x0 = x;
+      while (x < width && mask[base + x]) x += 1;
+      const id = runY.length;
+      runY.push(y);
+      runX0.push(x0);
+      runX1.push(x);
+      parent.push(id);
+      compSize.push(x - x0);
+      compFirst.push(base + x0);
+    }
+    const currEnd = runY.length;
+    let p = prevStart;
+    let c = currStart;
+    while (p < prevEnd && c < currEnd) {
+      if (runX0[p] < runX1[c] && runX0[c] < runX1[p]) unite(p, c);
+      if (runX1[p] < runX1[c]) p += 1;
+      else c += 1;
+    }
+    prevStart = currStart;
+    prevEnd = currEnd;
+  }
+
+  let bestRoot = -1;
+  let bestSize = 0;
+  let bestFirst = Infinity;
+  for (let id = 0; id < parent.length; id += 1) {
+    if (parent[id] !== id) continue;
+    const size = compSize[id];
+    if (size > bestSize || (size === bestSize && compFirst[id] < bestFirst)) {
+      bestSize = size;
+      bestRoot = id;
+      bestFirst = compFirst[id];
+    }
+  }
+  mask.fill(0);
+  if (bestRoot >= 0) {
+    for (let id = 0; id < parent.length; id += 1) {
+      if (find(id) !== bestRoot) continue;
+      const base = runY[id] * width;
+      mask.fill(1, base + runX0[id], base + runX1[id]);
+    }
+  }
+  return { patch: mask, size: bestSize };
 }
 
 /**
@@ -234,35 +367,38 @@ function largestPatch(mask: Uint8Array, width: number, height: number) {
  * column its top and bottom one, each moved to where the field crosses the level on the way to the pixel
  * outside. A pixel at the picture's border stays where it is.
  */
-function edgePoints(patch: Uint8Array, field: Float32Array, width: number, height: number, level: number) {
+function edgePoints(patch: Uint8Array, pixels: RasterPixels, level: number) {
+  const { width, height } = pixels;
   const points: PaperPoint[] = [];
-  const crossing = (inside: number, outside: number) => {
-    const span = field[inside] - field[outside];
-    return span > 1e-6 ? Math.min(1, Math.max(0, (field[inside] - level) / span)) : 0.5;
+  const colFirst = new Int32Array(width).fill(-1);
+  const colLast = new Int32Array(width).fill(-1);
+  const crossing = (ix: number, iy: number, ox: number, oy: number) => {
+    const inside = whitenessAt(pixels, ix, iy);
+    const outside = whitenessAt(pixels, ox, oy);
+    const span = inside - outside;
+    return span > 1e-6 ? Math.min(1, Math.max(0, (inside - level) / span)) : 0.5;
   };
   for (let y = 0; y < height; y += 1) {
+    const base = y * width;
     let first = -1;
     let last = -1;
     for (let x = 0; x < width; x += 1) {
-      if (!patch[y * width + x]) continue;
+      if (!patch[base + x]) continue;
       if (first < 0) first = x;
       last = x;
+      if (colFirst[x] < 0) colFirst[x] = y;
+      colLast[x] = y;
     }
     if (first < 0) continue;
-    points.push({ x: first + 0.5 - (first > 0 ? crossing(y * width + first, y * width + first - 1) : 0.5), y: y + 0.5 });
-    points.push({ x: last + 0.5 + (last < width - 1 ? crossing(y * width + last, y * width + last + 1) : 0.5), y: y + 0.5 });
+    points.push({ x: first + 0.5 - (first > 0 ? crossing(first, y, first - 1, y) : 0.5), y: y + 0.5 });
+    points.push({ x: last + 0.5 + (last < width - 1 ? crossing(last, y, last + 1, y) : 0.5), y: y + 0.5 });
   }
   for (let x = 0; x < width; x += 1) {
-    let first = -1;
-    let last = -1;
-    for (let y = 0; y < height; y += 1) {
-      if (!patch[y * width + x]) continue;
-      if (first < 0) first = y;
-      last = y;
-    }
+    const first = colFirst[x];
     if (first < 0) continue;
-    points.push({ x: x + 0.5, y: first + 0.5 - (first > 0 ? crossing(first * width + x, (first - 1) * width + x) : 0.5) });
-    points.push({ x: x + 0.5, y: last + 0.5 + (last < height - 1 ? crossing(last * width + x, (last + 1) * width + x) : 0.5) });
+    const last = colLast[x];
+    points.push({ x: x + 0.5, y: first + 0.5 - (first > 0 ? crossing(x, first, x, first - 1) : 0.5) });
+    points.push({ x: x + 0.5, y: last + 0.5 + (last < height - 1 ? crossing(x, last, x, last + 1) : 0.5) });
   }
   return points;
 }
@@ -315,19 +451,25 @@ function meeting(a: PaperPoint, b: PaperPoint, c: PaperPoint, d: PaperPoint): Pa
   return { x: (first * (c.x - d.x) - (a.x - b.x) * second) / denominator, y: (first * (c.y - d.y) - (a.y - b.y) * second) / denominator };
 }
 
-/**
- * The smallest four-sided outline round a convex one: its shortest-lived side is taken out again and again -
- * the two sides next to it are run on until they meet - always the side whose removal adds the least area,
- * until four are left. Null when the outline has fewer than four corners or its sides never meet.
- */
-export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
+/** How far outside the photo, in its own lengths, a corner cut off by its border is looked for. */
+const REACH_OUTSIDE = 0.4;
+
+function reduceToFour(outline: readonly PaperPoint[], bounds?: { width: number; height: number }): PaperPoint[] | null {
   const corners = [...outline];
   if (corners.length < 4) return null;
+  const onBorder = bounds
+    ? (from: PaperPoint, to: PaperPoint) =>
+      (from.x <= 0 && to.x <= 0)
+      || (from.x >= bounds.width && to.x >= bounds.width)
+      || (from.y <= 0 && to.y <= 0)
+      || (from.y >= bounds.height && to.y >= bounds.height)
+    : null;
   while (corners.length > 4) {
     const count = corners.length;
     let best = -1;
     let bestArea = Infinity;
     let bestPoint: PaperPoint | null = null;
+    let bestIsBorder = false;
     for (let index = 0; index < count; index += 1) {
       const before = corners[(index + count - 1) % count];
       const from = corners[index];
@@ -340,7 +482,15 @@ export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
       const beyond = (point.x - to.x) * (to.x - after.x) + (point.y - to.y) * (to.y - after.y);
       if (ahead < 0 || beyond < 0) continue;
       const area = Math.abs(cross(from, point, to)) / 2;
-      if (area < bestArea) {
+      // A segment along the photo's border is a cropped corner, not a real paper edge: drop it before a real side
+      // as long as the reconstructed corner stays near the frame. Farther out it hangs on a side only a few pixels long.
+      const isBorder = Boolean(
+        onBorder?.(from, to)
+        && point.x >= -REACH_OUTSIDE * bounds!.width && point.x <= (1 + REACH_OUTSIDE) * bounds!.width
+        && point.y >= -REACH_OUTSIDE * bounds!.height && point.y <= (1 + REACH_OUTSIDE) * bounds!.height,
+      );
+      if ((isBorder && !bestIsBorder) || (isBorder === bestIsBorder && area < bestArea)) {
+        bestIsBorder = isBorder;
         bestArea = area;
         best = index;
         bestPoint = point;
@@ -352,6 +502,15 @@ export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
     corners.splice(next, 1);
   }
   return corners;
+}
+
+/**
+ * The smallest four-sided outline round a convex one: its shortest-lived side is taken out again and again -
+ * the two sides next to it are run on until they meet - always the side whose removal adds the least area,
+ * until four are left. Null when the outline has fewer than four corners or its sides never meet.
+ */
+export function fourSided(outline: readonly PaperPoint[]): PaperPoint[] | null {
+  return reduceToFour(outline);
 }
 
 /** The line that fits some points best, as a point on it and its direction; twice, the second time without the points that stray most. */
@@ -400,13 +559,21 @@ export function orderedCorners(corners: readonly PaperPoint[]): PaperCorners {
 export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
   const { width, height } = pixels;
   if (width < 8 || height < 8) return null;
-  const field = whiteness(pixels);
-  const level = splitLevel(field);
+  const histogram = new Float64Array(256);
+  forEachWhitenessRow(pixels, (_y, row) => {
+    for (let x = 0; x < width; x += 1) histogram[Math.min(255, Math.max(0, Math.round(row[x])))] += 1;
+  });
+  const level = splitLevelFromHistogram(histogram);
+  const light = new Uint8Array(width * height);
+  forEachWhitenessRow(pixels, (y, row) => {
+    const base = y * width;
+    for (let x = 0; x < width; x += 1) light[base + x] = row[x] > level ? 1 : 0;
+  });
   const stroke = Math.max(1, Math.round(STROKE_SHARE * Math.max(width, height)));
-  const { patch, size } = largestPatch(withoutThinStrokes(field, width, height, level, stroke), width, height);
+  const { patch, size } = largestPatch(withoutThinStrokes(light, width, height, stroke), width, height);
   if (size < MIN_PAPER_SHARE * width * height) return null;
-  const edge = edgePoints(patch, field, width, height, level);
-  const rough = fourSided(convexOutline(edge));
+  const edge = edgePoints(patch, pixels, level);
+  const rough = reduceToFour(convexOutline(edge), { width, height });
   if (!rough) return null;
   // Each side again, through the edge points that lie along it: the outline's corners follow single pixels.
   // Twice, the second time along the sides found the first time: a bump on the outline (where a mat's grid line
@@ -420,9 +587,10 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
       const along = { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
       const reach = Math.max(2, 0.01 * length, wide ? Math.min(0.1 * length, 2 * stroke) : 0);
       const near = edge.filter((point) => {
+        // A side that lies on the picture's border is not the sheet's edge: it stays as the outline has it.
+        if (point.x <= 0 || point.x >= width || point.y <= 0 || point.y >= height) return false;
         const run = (point.x - from.x) * along.x + (point.y - from.y) * along.y;
         const off = Math.abs((point.x - from.x) * along.y - (point.y - from.y) * along.x);
-        // A side that lies on the picture's border is not the sheet's edge: it stays as the outline has it.
         return off <= reach && run >= SIDE_END_SHARE * length && run <= (1 - SIDE_END_SHARE) * length;
       });
       return fittedLine(near);
@@ -437,7 +605,8 @@ export function findPaperCorners(pixels: RasterPixels): PaperCorners | null {
     });
   };
   const corners = refit(refit(rough, true), false);
-  return orderedCorners(corners);
+  const ordered = orderedCorners(corners);
+  return paperCornersUsable(ordered) ? ordered : null;
 }
 
 /**
@@ -463,9 +632,10 @@ export function fallbackPaperCorners({ width, height }: Pick<RasterPixels, "widt
  * them): corners dragged across each other would make a mirrored sheet and a mirrored tool.
  */
 export function paperCornersUsable(corners: PaperCorners) {
+  if (corners.length !== 4 || corners.some((corner) => !Number.isFinite(corner.x) || !Number.isFinite(corner.y))) return false;
   for (let index = 0; index < 4; index += 1) {
     const turn = cross(corners[index], corners[(index + 1) % 4], corners[(index + 2) % 4]);
-    if (turn < 1) return false;
+    if (!(turn >= 1)) return false;
   }
   return true;
 }
@@ -495,8 +665,24 @@ export function paperSizeInPicture(corners: PaperCorners, sides: PaperSides) {
 /** A projection of the plane, as the nine numbers of its matrix, row by row. */
 export type Projection = [number, number, number, number, number, number, number, number, number];
 
+function anyThreeInLine(points: readonly PaperPoint[]) {
+  if (points.length !== 4) return true;
+  for (const point of points) if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return true;
+  for (const [i, j, k] of [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]] as const) {
+    const a = points[i], b = points[j], c = points[k];
+    const longest = Math.max(
+      (b.x - a.x) ** 2 + (b.y - a.y) ** 2,
+      (c.x - b.x) ** 2 + (c.y - b.y) ** 2,
+      (a.x - c.x) ** 2 + (a.y - c.y) ** 2,
+    );
+    if (!(longest > 0) || !(Math.abs(cross(a, b, c)) > 1e-9 * longest)) return true;
+  }
+  return false;
+}
+
 /** The projection that maps four points onto four others, or null when three of either lie in a line. */
 export function projectionBetween(from: readonly PaperPoint[], to: readonly PaperPoint[]): Projection | null {
+  if (anyThreeInLine(from) || anyThreeInLine(to)) return null;
   // Eight equations for the eight unknowns of the matrix, its last number being one.
   const rows: number[][] = [];
   for (let index = 0; index < 4; index += 1) {
@@ -508,7 +694,7 @@ export function projectionBetween(from: readonly PaperPoint[], to: readonly Pape
   for (let column = 0; column < 8; column += 1) {
     let pivot = column;
     for (let row = column + 1; row < 8; row += 1) if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column])) pivot = row;
-    if (Math.abs(rows[pivot][column]) < 1e-10) return null;
+    if (!(Math.abs(rows[pivot][column]) >= 1e-10)) return null;
     [rows[column], rows[pivot]] = [rows[pivot], rows[column]];
     for (let row = 0; row < 8; row += 1) {
       if (row === column) continue;
@@ -518,6 +704,7 @@ export function projectionBetween(from: readonly PaperPoint[], to: readonly Pape
     }
   }
   const solved = rows.map((row, index) => row[8] / row[index]);
+  if (solved.some((value) => !Number.isFinite(value))) return null;
   return [solved[0], solved[1], solved[2], solved[3], solved[4], solved[5], solved[6], solved[7], 1];
 }
 
@@ -556,8 +743,10 @@ export const FLAT_PAPER_INSET = 3;
  */
 export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { width: number; height: number }, inset = FLAT_PAPER_INSET): FlatPaper | null {
   if (!paperCornersUsable(corners)) return null;
+  if (!(pixels.width > 0 && pixels.height > 0) || !Number.isFinite(size.width) || !Number.isFinite(size.height) || !(size.width > 0 && size.height > 0) || !Number.isFinite(inset)) return null;
   const margin = Math.max(0, Math.min(inset, Math.min(size.width, size.height) / 4));
   const shown = { width: size.width - 2 * margin, height: size.height - 2 * margin };
+  if (!(shown.width > 0 && shown.height > 0)) return null;
   const matrix = projectionBetween(
     [{ x: 0, y: 0 }, { x: size.width, y: 0 }, { x: size.width, y: size.height }, { x: 0, y: size.height }],
     corners,

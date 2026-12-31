@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { normalizePictureFrameSettings, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { normalizePictureFrameSettings, type NormalizedPictureFrameSettings, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -15,13 +15,36 @@ function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
  * and moved so that the middle of its back stays where it was, also when it is turned.
  */
 export function pictureFrameSettingsPatch(shape: WorkplaneShape, change: PictureFrameSettings): Partial<WorkplaneShape> {
+  return fittedPatch(shape, change, false);
+}
+
+/**
+ * A picture frame changed from portrait to landscape or back (Discussion #2980): the picture's width and height trade
+ * places, everything else stays. The hangers and an arch stay at the picture's top, so on a landscape picture they are on
+ * the long side. A stretch of the frame trades its directions too, so swapping twice gives back the frame as it was.
+ */
+export function pictureFrameSwapPatch(shape: WorkplaneShape): Partial<WorkplaneShape> {
+  const { artWidth, artHeight } = normalizePictureFrameSettings(shape.pictureFrame);
+  return fittedPatch(shape, { artWidth: artHeight, artHeight: artWidth }, true);
+}
+
+/** These settings with a change laid over them. A hingeFlat that is neither true nor false is no choice, so what was there stays. */
+function changedSettings(settings: PictureFrameSettings | undefined, change: PictureFrameSettings): NormalizedPictureFrameSettings {
+  const before = normalizePictureFrameSettings(settings);
+  return normalizePictureFrameSettings({ ...before, ...change, hingeFlat: typeof change.hingeFlat === "boolean" ? change.hingeFlat : before.hingeFlat });
+}
+
+/** The changed settings with the box fitted to them; with `swapStretch` the stretch across becomes the one along and the other way round. */
+function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapStretch: boolean): Partial<WorkplaneShape> {
   const before = pictureFrameNaturalSize(shape.pictureFrame);
-  const pictureFrame = normalizePictureFrameSettings({ ...normalizePictureFrameSettings(shape.pictureFrame), ...change });
+  const pictureFrame = changedSettings(shape.pictureFrame, change);
   const after = pictureFrameNaturalSize(pictureFrame);
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
-  const width = after.width * ratio(shapeWidth(shape), before.width);
+  const across = ratio(shapeWidth(shape), before.width);
+  const along = ratio(shapeDepth(shape), before.depth);
+  const width = after.width * (swapStretch ? along : across);
   const height = after.height * ratio(shape.height, before.height);
-  const depth = after.depth * ratio(shapeDepth(shape), before.depth);
+  const depth = after.depth * (swapStretch ? across : along);
   const sized = { ...shape, pictureFrame, width, height, depth, size: resizedShapeSize(width, depth) };
   const was = placedPoint(shape, [0, 0, 0]);
   const now = placedPoint(sized, [0, 0, 0]);
@@ -35,6 +58,14 @@ export function pictureFrameSettingsPatch(shape: WorkplaneShape, change: Picture
     z: shape.z + was[2] - now[2],
     elevation: (shape.elevation ?? 0) + was[1] - now[1],
   };
+}
+
+/**
+ * The settings of a new frame: what is asked for, laid over the defaults. Only a frame from a file can lack a setting that
+ * came later, so a new hinge closes flat unless it is asked not to.
+ */
+export function newPictureFrameSettings(requested: PictureFrameSettings): NormalizedPictureFrameSettings {
+  return changedSettings(undefined, requested);
 }
 
 /**

@@ -1,36 +1,51 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
+import { fitPiece, type FitPair } from "@/lib/fitPiece";
 import { adapterForShapes } from "@/lib/adapterBody";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
+import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
 import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
+import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
+import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup, verifyCutLooseCandidate, type VerifyCutLooseCandidateInput } from "@/lib/cutLoosePieces";
+import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { dropBrokenManifoldRuntime, makeOnlyToKeep, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat, type MeshExportOptions } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
+import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
+import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
+import { buildSectionMeshes, packSectionMeshes } from "@/lib/sectionMeshes";
 import { sectionShellPositions } from "@/lib/sectionShell";
-import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
+import { openWallPositions, type PackedOpenWallMesh, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
+import { loadRepairing } from "@/lib/programFileRepair";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
+import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
+import { ruinedBricks, type RuinBrick, type RuinSettings } from "@/lib/brickRuin";
+import { ensureVasePatternMapsForValue } from "@/lib/vasePatternMaps";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -53,7 +68,8 @@ self.postMessage(buildMessage());
 let queue: Promise<void> = Promise.resolve();
 
 /** Tasks that read files or forget kept work: they build no body's display mesh, so they need not wait for Manifold. */
-const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget"]);
+const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget", "partColors"]);
+makeOnlyToKeep();
 self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
   // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
   queue = queue.then(() => handleRequest(event)).catch(() => undefined);
@@ -61,11 +77,21 @@ self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
 
 async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
   const request = event.data;
+  const faultsBefore = manifoldFaults();
+  /**
+   * Whether Manifold's memory gave out in this task, whatever became of the error: a task may answer in words of its own or
+   * with a stand-in. What the worker keeps lies in that memory, so the page replaces it (geometryWorker.ts).
+   */
+  const kernelLost = () => {
+    dropBrokenManifoldRuntime();
+    return manifoldFaults() !== faultsBefore;
+  };
   try {
     setManifoldAssetBase(request.assetBase);
     await setLanguage(request.language, false);
     const received = new Map<unknown[], number>();
     const args = unpackValue(request.payload, request.buffers, [], received);
+    await ensureVasePatternMapsForValue(args);
     // A body's display mesh is built in full (Skadis holes, Gridfinity dividers, frames' round ends) only once
     // Manifold has loaded, and a fresh worker - after a timeout or a called-off request - has not loaded it yet:
     // without this an export, estimate, face read or overhang figure could take the stand-in mesh, and a STEP
@@ -74,8 +100,35 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     if (!MANIFOLD_FREE_TASKS.has(request.task)) await getManifoldRuntime().catch(() => null);
     let result: unknown;
     if (request.task === "group") {
-      const { selected, triangleLimit } = args as { selected: WorkplaneShape[]; triangleLimit: number };
-      result = await buildGroupedShapeFromSelection(selected, triangleLimit);
+      const { selected, triangleLimit, checkLoose } = args as { selected: WorkplaneShape[]; triangleLimit: number; checkLoose?: "summary" | "verify" };
+      const built = await buildGroupedShapeFromSelection(selected, triangleLimit);
+      if (checkLoose && built.group && selected.length >= 2) {
+        try {
+          result = { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") };
+        } catch (error) {
+          // Never let loose-piece analysis break or refuse the cut itself; note any kernel fault so the worker restarts cleanly.
+          noteManifoldFault(error);
+          result = built;
+        }
+      } else {
+        result = built;
+      }
+    } else if (request.task === "looseHoles") {
+      const { host, group, cutters, singleName, indexedNameTemplate } = args as { host: WorkplaneShape; group: WorkplaneShape; cutters: WorkplaneShape[]; singleName: string; indexedNameTemplate: string };
+      result = await buildLoosePieceHoleShapes(host, group, cutters, {
+        single: singleName,
+        indexed: (index) => indexedNameTemplate.replace("{index}", String(index)),
+      });
+    } else if (request.task === "punchFillLoose") {
+      const { punch, target, group, hole, axis, clearance } = args as { punch: WorkplaneShape; target: WorkplaneShape; group: WorkplaneShape; hole: WorkplaneShape; axis: SectionPlaneAxis; clearance: number };
+      result = await punchPlanWithFilledLooseForGroup(punch, target, group, hole, axis, clearance);
+    } else if (request.task === "verifyLoose") {
+      try {
+        result = await verifyCutLooseCandidate(args as VerifyCutLooseCandidateInput);
+      } catch (error) {
+        noteManifoldFault(error);
+        result = false;
+      }
     } else if (request.task === "split") {
       const { shape, plane, connectors, stretch, stretchOptions } = args as { shape: WorkplaneShape; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors?: SplitConnectorOptions; stretch?: number; stretchOptions?: StretchOptions };
       result = await splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
@@ -85,15 +138,33 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "flexi") {
       const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: FlexiOptions; workspace?: FlexiLengthWorkspace };
       result = await articulateShapes(targets, options, workspace);
+    } else if (request.task === "jigsaw") {
+      const { targets, options, outline, workspace, exactTargets } = args as { targets: WorkplaneShape[]; options: JigsawOptions; outline?: JigsawOutline | null; workspace?: FlexiLengthWorkspace; exactTargets?: WorkplaneShape[] };
+      result = await jigsawShapes(targets, options, outline, workspace, exactTargets);
+    } else if (request.task === "jigsawOutline") {
+      const { targets } = args as { targets: WorkplaneShape[] };
+      result = await jigsawOutline(targets);
     } else if (request.task === "sectionShell") {
       const { shape, thickness, open, edges, floor } = args as { shape: WorkplaneShape; thickness: number; open: ShellSide[]; edges: ShellEdges; floor: number | null };
       result = await sectionShellPositions(shape, thickness, open, edges, floor);
+    } else if (request.task === "blend") {
+      const { selected, triangleLimit, options } = args as { selected: WorkplaneShape[]; triangleLimit: number; options: BlendBuildOptions };
+      result = await buildBlendShapeFromSelection(selected, triangleLimit, options);
     } else if (request.task === "adapter") {
       const { targets, options } = args as { targets: WorkplaneShape[]; options: AdapterOptions };
       result = await adapterForShapes(targets, options);
+    } else if (request.task === "looseBricks") {
+      const { positions, settings } = args as { positions: Float64Array; settings: SurfaceTextureSettings };
+      result = looseBricks(await getManifoldRuntime(), positions, settings);
+    } else if (request.task === "brickRuin") {
+      const { body, bricks, shape, settings } = args as { body: Float64Array; bricks: RuinBrick[]; shape: Float64Array; settings: RuinSettings };
+      result = ruinedBricks(await getManifoldRuntime(), body, bricks, shape, settings);
     } else if (request.task === "clearance") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<ClearanceOptions> };
       result = await checkClearance(source, options);
+    } else if (request.task === "fitPiece") {
+      const { source, pair, options } = args as { source: WorkplaneShape[]; pair: FitPair; options: { size?: number; make?: boolean } };
+      result = await fitPiece(source, pair, options);
     } else if (request.task === "printCheck") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<PrintCheckOptions> };
       result = await checkPrint(source, options);
@@ -153,12 +224,22 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "stepExport") {
       // The text, not the Blob: the page hands it on as text anyway.
       const { shapes } = args as { shapes: WorkplaneShape[] };
-      const { exportShapesToStep } = await import("@/lib/stepExport");
-      const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
-      result = { text: await blob.text(), exportedCount, skipped };
+      const { exportShapesToStep, StepExportEmptyError } = await loadRepairing(() => import("@/lib/stepExport"));
+      try {
+        const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
+        result = { text: await blob.text(), exportedCount, skipped };
+      } catch (error) {
+        // An error reaches the page as its name and its words alone: with nothing written, what was left out goes
+        // over as an answer, and the page makes the error of it (exportShapesToStepOffThread).
+        if (!(error instanceof StepExportEmptyError)) throw error;
+        result = { text: "", exportedCount: 0, skipped: error.skipped };
+      }
     } else if (request.task === "meshExport") {
       const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
       result = await meshExportFile(shapes, format, title, thumbnail, options);
+    } else if (request.task === "sectionMeshes") {
+      const { shapes } = args as { shapes: WorkplaneShape[] };
+      result = packSectionMeshes(await buildSectionMeshes(shapes));
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
@@ -169,9 +250,17 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "meshOffset") {
       const { shape, distance, shrink } = args as { shape: WorkplaneShape; distance: number; shrink: boolean };
       result = await meshOffsetPositions(shape, distance, shrink);
+    } else if (request.task === "meshHollow") {
+      const { shape, wall, openSides, how } = args as { shape: WorkplaneShape; wall: number; openSides: ShellSide[]; how: MeshHollowHow };
+      result = await meshHollowPositions(shape, wall, openSides, how);
     } else if (request.task === "openWall") {
-      const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
-      result = await openWallPositions(outer, hollowed, settings, wall, openSides);
+      const { outer, outerMesh, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape | null; outerMesh?: PackedOpenWallMesh; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
+      result = await openWallPositions(outer, hollowed, settings, wall, openSides, undefined, outerMesh);
+    } else if (request.task === "simplifyPainted") {
+      const { shape, positions } = args as { shape: WorkplaneShape; positions: number[] };
+      result = simplifiedMeshShape(shape, positions);
+    } else if (request.task === "partColors") {
+      result = partColorFaces(args as PartColorInput);
     } else if (request.task === "simplifyForget") {
       forgetSimplifySources();
       result = null;
@@ -196,12 +285,14 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     });
     // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
     // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
-    if (request.task === "meshExport" || request.task === "face") transfer.push(...viewTransfer(result, transfer));
-    post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays }, transfer);
+    if (request.task === "meshExport" || request.task === "sectionMeshes" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
+    post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays, ...(kernelLost() ? { kernelLost: true } : {}) }, transfer);
   } catch (error) {
+    noteManifoldFault(error);
     post({
       requestId: request.requestId,
       ok: false,
+      ...(kernelLost() ? { kernelLost: true } : {}),
       message: error instanceof Error ? error.message : String(error ?? ""),
       name: error instanceof Error ? error.name : "Error",
     });

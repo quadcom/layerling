@@ -39,19 +39,23 @@ Každý příkaz z vyhledávání příkazů můžete dát na vlastní klávesu:
 Klávesa, kterou už používá editor, kterou si nechává prohlížeč (třeba [[Ctrl]]+[[W]]), nebo některá z vašich vlastních kláves se odmítne a okno řekne, k čemu slouží. Kliknutím na klávesu v seznamu ji změníte, křížkem vedle ní ji odeberete, {{ui:customKeys.removeAll}} začne znovu.
 
 - Klávesa spustí příkaz stejně jako vyhledávání příkazů. Když teď nejde, většinou proto, že nic není vybráno, řekne to stavový řádek.
+- Pro ovládací panel s otočnými knoflíky nebo pro makro klávesy jsou tu malé kroky jako příkazy: napište „otočit“, „posunout“ nebo „pohled“. Otočí výběr kolem X, Y nebo Z o 1° nebo 45° z jeho současné polohy, posunou ho o krok mřížky podél osy, nebo otočí a posunou pohled, přičemž výběr zůstane. Jeden stisk je jeden krok.
 - Vaše klávesy jsou vidět vedle svých příkazů ve vyhledávání příkazů a na vytištěném seznamu.
 - Zůstávají v tomto prohlížeči, stejně jako motiv. Klávesa pro nástroj náčrtu funguje v náčrtu, klávesa pro 3D editor mimo něj.
 - Když píšete do pole, vaše klávesy se drží stranou jako všechny ostatní.
 
 ## Interaktivní nápověda
 
+= Klikněte na libovolné tlačítko, pole nebo úchyt pro krátké vysvětlení a otevření odpovídající části příručky ([[Shift]]+[[F1]]).
+
 Nevíte, kde si o tlačítku nebo políčku přečíst? Nechte se k tomu zavést programem. Klikněte na otazník v oblasti {{ui:editor.group.help}} nebo stiskněte [[Shift]]+[[F1]]. Ukazatel se změní na otazník a to, co je pod ním, dostane rámeček.
 
-- Klikněte na tlačítko, políčko, přepínač, úchyt, skupinu pásu karet nebo na záhlaví okna. Nestane se to, co obvykle. Místo toho se otevře malé okno s názvem prvku, krátkým shrnutím části tohoto návodu, která o něm pojednává, až dvěma dalšími místy, kde se zmiňuje, a tlačítkem {{ui:interactiveHelp.open}}.
+- Klikněte na tlačítko, políčko, přepínač, úchyt, skupinu pásu nástrojů nebo na záhlaví okna. Nestane se to, co obvykle. Místo toho se otevře malé okno s názvem prvku, krátkým shrnutím části tohoto návodu, která o něm pojednává, až dvěma dalšími místy, kde se zmiňuje, a tlačítkem {{ui:interactiveHelp.open}}.
 - Nápověda se týká prvku, na který jste ukázali, ne celého okna kolem něj. Prvek bez vlastního názvu použije nejbližší název kolem sebe; uvnitř okna se vrátí k otazníku tohoto okna.
 - {{ui:interactiveHelp.open}} otevře návod na této části v novém panelu. Část je tam barevně orámovaná od nadpisu až po konec, takže vidíte, kde začíná a končí.
 - Pokud o prvku návod nic neříká, okno to sdělí a nabídne {{ui:interactiveHelp.search}}.
 - [[Esc]] nebo další klepnutí na otazník režim ukončí. Na dotykové obrazovce nic nenajíždí: klepnutí na prvek okno otevře rovnou.
+- Okno {{ui:whatsNew.footerLink}} jde během tohoto režimu používat jako obvykle: můžete v něm posouvat, otevírat odkazy a zavřít ho. [[Esc]] zavře nejdřív okno a teprve potom ukončí režim.
 
 Okno se přesouvá za záhlaví jako ostatní. Program najde část podle názvu prvku - popisku tlačítka, názvu políčka - protože tento návod píše každé tlačítko tak, jak se jmenuje v programu. Hledá ho stejným vyhledáváním jako pole nahoře na každé stránce návodu, v jazyce, který používáte, a vše běží ve vašem prohlížeči.
 

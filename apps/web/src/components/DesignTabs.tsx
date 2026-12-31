@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Archive, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import type { BackupNoteState } from "@/lib/backupState";
@@ -41,7 +41,7 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
       <div className="dashboard-section-header design-tabs-header">
         {tabs.length > 1 ? (
           <div className="design-tabs" role="tablist" aria-label={t("dashboard.projects")}>
-            {tabs.map((tab) => (
+            {tabs.map((tab, index) => (
               <button
                 key={tab.id}
                 className={`design-tab${tab.id === active ? " active" : ""}${tab.dropTarget ? " drop-target" : ""}`}
@@ -49,6 +49,23 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
                 role="tab"
                 aria-selected={tab.id === active}
                 onClick={() => onSelect(tab.id)}
+                onKeyDown={(event) => {
+                  if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  const targetIndex = event.key === "ArrowRight"
+                    ? (index + 1) % tabs.length
+                    : event.key === "ArrowLeft"
+                      ? (index - 1 + tabs.length) % tabs.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tabs.length - 1
+                          : -1;
+                  if (targetIndex < 0) return;
+                  event.preventDefault();
+                  const buttons = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                  buttons?.[targetIndex]?.focus();
+                  onSelect(tabs[targetIndex].id);
+                }}
                 {...tab.dropProps}
               >
                 {tab.label}
@@ -68,11 +85,13 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
  * day and time. The longer the last backup lies back, the louder it gets (`urgency`): with a button to back up now
  * once it is overdue, and in red when there has been none with several designs, or none for a month.
  */
-export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, held = "", onChooseFolder, onAllowFolder }: {
+export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, names = "", count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, held = "", onChooseFolder, onAllowFolder }: {
   state: BackupNoteState;
   when: string;
   urgency?: BackupUrgency;
   days?: number;
+  /** The designs in no backup as they are now (backupMissingNames). */
+  names?: string;
   count?: number;
   onBackUpNow?: () => void;
   /**
@@ -142,12 +161,12 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
     ? t("storageNotice.chooseFolder")
     : loud
     ? state.kind === "never"
-      ? t("storageNotice.urgentNever", { count })
-      : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, when })
+      ? tPlural(count, "storageNotice.urgentNeverOne", "storageNotice.urgentNever")
+      : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, names })
     : state.kind === "never"
       ? t("storageNotice.line", { button })
       : state.kind === "changed"
-        ? t("storageNotice.changed", { when, count: state.count, button })
+        ? t("storageNotice.changed", { when, count: state.missing.length, names, button })
         : t("storageNotice.current", { when });
   const Icon = state.kind === "current" ? ShieldCheck : ShieldAlert;
   const level = state.kind === "current" ? " backed-up" : loud ? ` ${urgency}` : "";
@@ -180,16 +199,20 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
  */
 export type BackupStatus = "active" | "problem" | null;
 
-export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency }: {
+export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency, restoring = false }: {
   folder: NonNullable<BackupFolderState> | "none" | "unsupported";
   automaticWhen: string;
   folderStale: boolean;
   held?: string;
   urgency: BackupUrgency;
+  /** While a restore runs, a "problem" state stays hidden; an "active" backup folder shield may stay (Discussion #3188). */
+  restoring?: boolean;
 }): BackupStatus {
   const folderReady = typeof folder === "object" && folder.permission === "granted";
+  if (folderReady && automaticWhen !== "" && !folderStale && !held) return "active";
+  if (restoring) return null;
   if (folderReady && held) return "problem";
-  if (folderReady && automaticWhen !== "") return folderStale ? "problem" : "active";
+  if (folderReady && automaticWhen !== "") return "problem";
   // A folder just chosen, its first backup not written yet, is no problem of its own.
   if (typeof folder === "object" && !folderReady) return "problem";
   return urgency === "overdue" || urgency === "urgent" ? "problem" : null;

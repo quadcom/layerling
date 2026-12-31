@@ -15,20 +15,20 @@ function sliceBetween(startMarker: string, endMarker: string) {
 describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/key guards", () => {
   it("captures shapes, notes, and historyToStore atomically after async thumbnail encoding in .lyl export, snapshots, and server saves", () => {
     const lylBlock = sliceBetween("const thumbnailDataUrl = await capturedDesignPicture(", "const { historyTrimmed } = await saveWithLessHistoryIfNeeded(exportedHistory.entries, exportedHistory.index, packDesign");
-    const pngPos = lylBlock.indexOf("await projectThumbnailPngBytes(thumbnailDataUrl)");
+    const pngPos = lylBlock.indexOf("await projectThumbnailPngBytes(resolvedThumbnail)");
     const historyPos = lylBlock.indexOf("historyToStore(shapesNow)");
     expect(pngPos).toBeGreaterThan(-1);
     expect(historyPos).toBeGreaterThan(pngPos);
 
     const snapshotBlock = sliceBetween("takeSnapshotRef.current = async () => {", "const pickProjectFile = useCallback");
-    const snapPngPos = snapshotBlock.indexOf("await projectThumbnailPngBytes(await capturedDesignPicture())");
+    const snapPngPos = snapshotBlock.indexOf("await projectThumbnailPngBytes(picture)");
     const snapHistoryPos = snapshotBlock.indexOf("historyToStore(shapesNow)");
     expect(snapPngPos).toBeGreaterThan(-1);
     expect(snapHistoryPos).toBeGreaterThan(snapPngPos);
     expect(snapshotBlock).toContain("window.cancelIdleCallback(idleHandle)");
     expect(snapshotBlock).toContain("if (!bytes || projectInfoRef.current.projectId !== snapshotProjectId) return false;");
 
-    const serverBlock = sliceBetween("const saveToServerNow = useCallback(async () => {", "const saveToServerRef = useRef");
+    const serverBlock = sliceBetween("const saveToServerNow = useCallback(", "const saveToServerRef = useRef");
     const serverPngPos = serverBlock.indexOf("await projectThumbnailPngBytes(thumbnailDataUrl)");
     const serverHistoryPos = serverBlock.indexOf("historyToStore(shapesNow)");
     expect(serverPngPos).toBeGreaterThan(-1);
@@ -56,7 +56,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(beginBlock).toContain("setPaintTool(null);");
     expect(beginBlock).toContain("setDeleteFaceTool(null);");
 
-    const leaveBlock = sliceBetween("const leaveToDashboard = useCallback(() => {", "const insertLylDesign = useCallback");
+    const leaveBlock = sliceBetween("const countDesignItems = useCallback(() => {", "const insertLylDesign = useCallback");
     expect(leaveBlock).toContain("sketchDraftWriteRef.current?.();");
     expect(leaveBlock).toContain("+ sketchItems");
   });
@@ -67,7 +67,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(branchBlock).toContain("historyProjectCreatingRef.current = true;");
 
     const stackLidBlock = sliceBetween("const makeStackLid = useCallback", "const replaceRebuiltShape = useCallback");
-    expect(stackLidBlock).toContain("if (shellRunRef.current !== run) return;");
+    expect(stackLidBlock).toContain("if (shellRunRef.current !== run || cancelAbort.signal.aborted) return;");
 
     const relaySketchBlock = sliceBetween("const relaySketchEdgeTreatments = useCallback", "const applyEdgeModifier = useCallback");
     expect(relaySketchBlock).toContain("if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;");
@@ -98,9 +98,9 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(menuBlock).toContain("if (single && !bodyHeld && !isNonSolidShape(single))");
     expect(menuBlock).toContain("single.groupOperation !== \"bundle\"");
 
-    const toolbarBlock = sliceBetween("<SecondaryToolbar", "onSplit={toggleSplitMode}");
+    const toolbarBlock = sliceBetween("<SecondaryToolbar", "onSplit={toolbarHandlers.onSplit}");
     expect(toolbarBlock).toContain("!sketchActive && !edgeModifier");
     expect(toolbarBlock).toContain("selectedShapes[0].groupOperation !== \"bundle\"");
-    expect(toolbarBlock).toContain("canPaint={!selectionLocked && selectedShapes.length === 1 && !selectedShapes[0].hidden && canPaintShape(selectedShapes[0])}");
+    expect(toolbarBlock).toContain("canPaint={paintableBodies(selectedShapes).length > 0}");
   });
 });

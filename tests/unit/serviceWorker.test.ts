@@ -46,17 +46,17 @@ describe("offline copy of layerling", () => {
 
   it("keeps the guide's pages for offline use but not its pictures", () => {
     const paths = precachePaths([
-      "anleitung/index.html",
-      "anleitung/formen.html",
-      "anleitung/img/editor-overview.webp",
+      "guide/de/index.html",
+      "guide/de/shapes.html",
+      "guide/de/img/editor-overview.webp",
       "guide/shapes.html",
       "guide/img/editor-overview.webp",
     ]);
-    expect(paths).toEqual(["/anleitung/formen.html", "/anleitung/index.html", "/guide/shapes.html"]);
+    expect(paths).toEqual(["/guide/de/index.html", "/guide/de/shapes.html", "/guide/shapes.html"]);
     // The page for printing the whole guide is big and opened by few.
-    expect(precachePaths(["anleitung/print-all.html", "guide/print-all.html", "handleiding/print-all.html", "guide/shapes.html"])).toEqual(["/guide/shapes.html"]);
+    expect(precachePaths(["guide/de/print-all.html", "guide/print-all.html", "guide/nl/print-all.html", "guide/shapes.html"])).toEqual(["/guide/shapes.html"]);
     // Every language's folder, not only the first three (the Arabic pictures and 16 print pages went in, 28.10.2026).
-    expect(precachePaths(["dalil/img/editor-overview.webp", "dalil/print-all.html", "zh-cn/print-all.html", "zh-cn/index.html"])).toEqual(["/zh-cn/index.html"]);
+    expect(precachePaths(["guide/ar/img/editor-overview.webp", "guide/ar/print-all.html", "guide/zh-cn/print-all.html", "guide/zh-cn/index.html"])).toEqual(["/guide/zh-cn/index.html"]);
   });
 
   /*
@@ -210,6 +210,15 @@ describe("offline copy of layerling", () => {
       // Installing the same version again does not push the others out.
       await client.install("v4", ["/"]);
       expect([...client.stores.keys()].filter((name) => name !== "layerling-meta" && name !== "layerling-guide").sort()).toEqual(["layerling-v2", "layerling-v3", "layerling-v4"]);
+    });
+
+    it("leaves the shape catalogue to the browser: not stored, and never answered with the editor's page", async () => {
+      expect(precachePaths(["index.html", "downloads/layerling-shapes.pdf"])).toEqual(["/"]);
+      const client = browser(new Set(["/"]));
+      await client.install("v1", ["/"]);
+      client.setStatus(503);
+      expect(await client.request("/", "navigate")).toEqual({ status: 200, body: "server:/" });
+      expect(await client.request("/downloads/layerling-shapes.pdf", "navigate")).toEqual({ status: 503, body: "err:503" });
     });
 
     it("falls back to the stored page on 5xx navigation errors, keeps 4xx, and returns 5xx when nothing is stored", async () => {

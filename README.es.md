@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">CAD 3D sencillo para la impresión 3D</h3>
         <p align="right">
-          Pon una forma, abre un orificio, redondea una arista e imprímelo. En el navegador, sin cuenta y sin saber de CAD.
+          CAD que se ve: construyes directamente con cuerpos, sin conocimientos previos, y aun así el resultado es exacto. En el navegador, sin cuenta.
         </p>
       </td>
     </tr>
@@ -21,35 +21,49 @@
     <a href="#skill-mcp-de-layerling"><img alt="Manejable por una IA" src="https://img.shields.io/badge/manejable%20por%20IA-servidor%20MCP-16c0d4"></a>
   </p>
 
-  <p><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <strong>Español</strong> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><a href="README.md">English</a> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <strong>Español</strong> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling en el navegador">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Seis cosas hechas con layerling: cajas Gridfinity, una carcasa para Raspberry Pi con tapa, un engranaje con un tornillo y un muelle, bloques de construcción con una figura, una casa de ladrillo y dos jarrones">
 </p>
 
-<p align="center"><em>layerling en el navegador</em></p>
+<p align="center"><em>Todo esto está hecho en layerling</em></p>
 
-<p align="center"><a href="https://layerling.com/guia-es/index.html"><strong>Guía de usuario</strong></a>, paso a paso y con imágenes</p>
+<p align="center"><a href="https://layerling.com/guide/es/index.html"><strong>Guía de usuario</strong></a>, paso a paso y con imágenes</p>
 
 ## Para quién es
 
-Tienes una impresora 3D y quieres una pieza que encaje, no hacer carrera en el CAD. layerling funciona como Tinkercad (formas sobre una placa, orificios, agrupar, exportar) y sigue donde Tinkercad se detiene: redondeos, roscas, bocetos, vaciado, división y geometría CAD exacta hasta el archivo STEP.
+Tienes una impresora 3D y quieres una pieza que encaje, no hacer carrera en el CAD. layerling es fácil de aprender, aunque nunca hayas usado un programa de CAD. No empiezas con un dibujo plano y una lista de restricciones: pones cuerpos sobre una placa, los unes, abres orificios y ves crecer tu pieza delante de ti.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="De un bloque a una caja en cuatro pasos: un bloque, esquinas redondeadas, vaciado con compartimentos y una tapa con texto">
+</p>
+
+Rara vez empiezas de cero: roscas, tapas, piezas para cajas, cajas Gridfinity, bloques de construcción y mucho más ya están listos para ajustarlos a tus medidas. Para todo lo demás hay bocetos, redondeos y vaciado. La geometría sigue siendo exacta y puedes exportarla como STEP. No es un paquete de CAD completo: no tiene línea de tiempo paramétrica ni ensamblajes. Así sigue siendo fácil.
 
 Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y construye. Tus diseños se quedan en tu propio navegador o, si tienes tu propia copia, en tu propio servidor.
 
+También puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arranca sin internet) o montar tu propia copia en Windows, en un NAS o en un servidor de casa; mira [Primeros pasos](#primeros-pasos).
+
 ## Qué puedes hacer
 
-- **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
-- **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
-- **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, une dos cuerpos con un adaptador o intersécalo.
-- **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan, se cierran o sellan con una junta, bisagras y cadenas portacables que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
-- **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
+- **Listo para usar** – más de cien formas y herramientas, cada una con tus medidas:
+  - **Orden:** cajas y bases Gridfinity, ganchos, cajas y vasos para paneles perforados con ranuras, openGrid, French cleat, organizadores de herramientas a partir de una foto.
+  - **Cajas y electrónica:** placas Raspberry Pi y otras, aberturas para USB, HDMI y red, ventiladores, motores paso a paso, torretas para tornillos, clips de encaje, tapas, patrones de orificios.
+  - **Mecánica:** roscas, tornillos y tuercas, engranajes, poleas, rodamientos, muelles, bisagras, cadenas portacables, vigas y perfiles ranurados.
+  - **Juego y manualidades:** bloques de construcción que encajan con los que ya tienes, con figuras, pistas de canicas, figuras flexi, cortadores de galletas y moldes.
+  - **Maquetas:** puertas, ventanas, tejados, escaleras y muros de ladrillo.
+  - **Decoración y rótulos:** jarrones, pantallas de lámpara, marcos, gemas, texturas de superficie, rótulos con nombre, códigos QR, braille.
+- **Empezar con formas sencillas** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
+- **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava o con dos tamaños distintos, coloca una moldura a lo largo y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
+- **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, fúndelo con otro, une dos cuerpos con un adaptador o intersécalo.
+- **Piezas que encajan** – roscas (métricas, UNC/UNF/UNEF/8-UN, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan, se cierran o sellan con una junta, bisagras y cadenas portacables que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2/HTD/T5/AT5, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
-- **Archivos de entrada y de salida** – importa STL, OBJ, 3MF, STEP, SVG y DXF, y convierte una malla descargada en un cuerpo exacto. Exporta STL, 3MF y OBJ con colores, STEP, SVG, DXF y un dibujo a escala 1:1 en PDF.
-- **Tu forma de trabajar** – 27 idiomas, milímetros o pulgadas, botones del ratón como en tu slicer, ratón 3D, tableta y lápiz, búsqueda de comandos (Ctrl+K), teclas y cinta propias, y un modo sencillo para clases.
+- **Archivos de entrada y de salida** – importa STL, OBJ, 3MF, STEP, SVG y DXF, y convierte una malla descargada en un cuerpo exacto. Exporta STL, 3MF y OBJ con colores, STEP, SVG, DXF y un dibujo a escala 1:1 en PDF. Guarda una vuelta completa de tu modelo como vídeo o GIF animado para enseñarlo.
+- **Tu forma de trabajar** – 28 idiomas, milímetros o pulgadas, botones del ratón como en tu slicer, ratón 3D, tableta y lápiz, búsqueda de comandos (Ctrl+K), teclas y cinta propias, y un modo sencillo para clases.
 
-**[Todo lo que layerling puede hacer](https://layerling.com/guia-es/features.html)** – la lista completa, con todas las opciones, en la guía de usuario.
+**[Todo lo que layerling puede hacer](https://layerling.com/guide/es/features.html)** – la lista completa, con todas las opciones, en la guía de usuario.
 
 > **Una IA puede construir contigo.** layerling trae un servidor MCP: Claude, Codex, Antigravity y otros clientes de IA ven tu
 > editor abierto y construyen en él mientras miras: añaden formas, cambian medidas, redondean aristas y leen la escena de
@@ -60,8 +74,6 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 ### ¿Vienes de Tinkercad?
 
 Lo reconocerás todo: la placa, los sólidos y los orificios, agrupar y desagrupar, los conjuntos (Ctrl+B), arrastrar con Alt para copiar, apoyar formas sobre caras como Cruise; y con un clic en los ajustes, la zona de trabajo también se ve como la de Tinkercad. Lo que layerling añade está en la lista de arriba.
-
-No es un paquete de CAD completo: no tiene línea de tiempo paramétrica ni ensamblajes. Y puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arranca sin internet) o montar tu propia copia en Windows, en un NAS o en un servidor de casa; mira [Primeros pasos](#primeros-pasos).
 
 ### Vídeos
 
@@ -125,8 +137,8 @@ Si tu acceso directo lo creó una versión anterior del script, ejecuta la líne
 ¿Prefieres hacerlo a mano? Abre PowerShell y ejecuta:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 y abre tú mismo `http://127.0.0.1:3000/`. En cualquier caso, `Ctrl+C` en esa ventana lo detiene.
@@ -166,7 +178,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` muestra qué versión ejecuta de verdad el contenedor. Si montaste una carpeta para el almacenamiento del servidor, vuelve a añadir la misma opción `-v`.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` muestra qué versión ejecuta de verdad el contenedor. Si montaste una carpeta para el almacenamiento del servidor, vuelve a añadir la misma opción `-v`.
 
 Si prefieres construir tú la imagen, usa el [`Dockerfile`](docker/Dockerfile) y el [`compose.yml`](docker/compose.yml) incluidos:
 
@@ -191,7 +203,7 @@ Si prefieres construir tú la imagen, usa el [`Dockerfile`](docker/Dockerfile) y
 
 **Instalarlo como aplicación y usarlo sin conexión requiere https y la exportación estática.** Un navegador instala una aplicación y la guarda para usarla sin conexión solo en `https://` o en `localhost`; en una dirección `http://192.168.x.x:3000` normal no ofrece ninguna de las dos cosas (layerling oculta ahí su sugerencia de instalación). Incluso con https, los archivos para usarlo sin conexión (`sw.js`) solo se escriben en la exportación estática (mira [Alojamiento estático](#alojamiento-estático-archivos-en-un-servidor-web)), no en esta imagen, que ejecuta la versión de servidor. Para instalarlo y usarlo sin conexión en una red, sirve la exportación estática por https; para tener una dirección https delante del contenedor, usa un proxy inverso como Caddy o nginx con un certificado (por ejemplo, de mkcert).
 
-La imagen ejecuta `node apps/web/server.js` en modo de producción, así que el puente MCP está desactivado salvo que lo actives (mira [Conectar un cliente de IA a una copia en un NAS o servidor](#conectar-un-cliente-de-ia-a-una-copia-en-un-nas-o-servidor)). Para ofrecer una carpeta de proyectos compartida, monta un directorio con permiso de escritura y pon en `LAYERLING_SHARED_PROJECTS_DIR`, en `compose.yml`, la ruta dentro del contenedor en la que está montado; por ejemplo, `./shared-projects:/shared-projects` con `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (mira [Diseños compartidos en una red](#diseños-compartidos-en-una-red)). El contenedor se ejecuta como el usuario con el número 999, así que ese usuario tiene que poder escribir en la carpeta: `sudo chown 999:999 ./shared-projects`, o añade `user: "1000:1000"` al servicio (tus propios números de usuario y grupo, que muestran `id -u` e `id -g`) para que el contenedor se ejecute como tú. Si no, la carpeta aparece en la página de inicio, pero no se puede guardar nada en ella. Después de cambiarlo, ejecuta `docker compose up -d`: `docker compose restart` mantiene el ajuste antiguo. `docker exec <contenedor> printenv LAYERLING_SHARED_PROJECTS_DIR` muestra el que está en uso.
+La imagen ejecuta `node apps/web/server.js` en modo de producción, así que el puente MCP está desactivado salvo que lo actives (mira [Conectar un cliente de IA a una copia en un NAS o servidor](#conectar-un-cliente-de-ia-a-una-copia-en-un-nas-o-servidor)). Para ofrecer una carpeta de proyectos compartida, monta un directorio con permiso de escritura y pon en `LAYERLING_SHARED_PROJECTS_DIR`, en `compose.yml`, la ruta dentro del contenedor en la que está montado; por ejemplo, `./shared-projects:/shared-projects` con `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (las rutas relativas en `docker/compose.yml` se resuelven junto a `compose.yml`, así que `./shared-projects` equivale a `docker/shared-projects` en una copia del repositorio; mira [Diseños compartidos en una red](#diseños-compartidos-en-una-red)). El contenedor se ejecuta como el usuario con el número 999, así que ese usuario tiene que poder escribir en la carpeta: `sudo chown 999:999 docker/shared-projects`, o añade `user: "1000:1000"` al servicio (tus propios números de usuario y grupo, que muestran `id -u` e `id -g`) para que el contenedor se ejecute como tú. Si no, la carpeta aparece en la página de inicio, pero no se puede guardar nada en ella. Después de cambiarlo, ejecuta `docker compose -f docker/compose.yml up -d`: `docker compose -f docker/compose.yml restart` mantiene el ajuste antiguo. `docker exec <contenedor> printenv LAYERLING_SHARED_PROJECTS_DIR` muestra el que está en uso.
 
 Para guardar todos los diseños en esa carpeta y ninguno en el navegador, hay una guía completa en inglés y alemán, con su propio archivo compose y un script de actualización que comprueba la configuración, hace una copia de seguridad de la carpeta y deshace una actualización fallida: [docs/docker](docs/docker/README.md), escrita por Jürgen Keller. Con `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"`, todo lo que crea un diseño va a la carpeta del servidor: la tarjeta «Crear nuevo diseño 3D», abrir o importar un archivo, restaurar una copia de seguridad (con sus carpetas), duplicar y un estado sacado del historial; y «Nueva carpeta», en la página de inicio, crea una carpeta en el servidor.
 
@@ -233,7 +245,7 @@ Abre el editor, añade una caja y selecciónala. La cinta sencilla usa el tamañ
 
 - `version` debe ser `1`. Un `base` opcional con `simple` o `full` elige esa disposición para esta página, por delante de la elección del navegador y del valor predeterminado del servidor Node. Si lo omites, se mantiene el cambio de modo habitual.
 - Pon `enlargeInSimpleMode: false` para que la barra de herramientas, el menú de formas y los controles tengan el mismo tamaño que en el modo completo. El tamaño de la barra de herramientas elegido en el navegador sigue valiendo.
-- En `tools`, `visible: true` o `false` sustituye a la disposición para las herramientas de las secciones portapapeles, historial, combinar, modificar y organizar de la cinta 3D, y también para `import`. Usa el ID de la herramienta (el atributo `data-layerling-tool` de los botones normales de la cinta). Los ajustes de la cinta pueden seguir ocultando o reordenando las herramientas que ofrece el perfil activo. Una herramienta visible sigue necesitando la selección habitual. Las entradas desconocidas no tienen efecto.
+- En `tools`, `visible: true` o `false` sustituye a la disposición para las herramientas de las secciones portapapeles, historial, combinar, modificar, organizar e imprimir de la cinta 3D, y también para `import`. Usa el ID de la herramienta (el atributo `data-layerling-tool` de los botones normales de la cinta). Los ajustes de la cinta pueden seguir ocultando o reordenando las herramientas que ofrece el perfil activo. Una herramienta visible sigue necesitando la selección habitual. Las entradas desconocidas no tienen efecto.
 - En `tools.fillet.options`, `amount.default` es un radio en milímetros. Un radio recordado válido tiene prioridad, y se usa el valor inicial propio de la herramienta cuando ninguno de los dos cabe en el cuerpo. `onlyVisibleEdges` acepta `visible`, un `default` booleano y `locked`. Un bloqueo necesita un valor predeterminado y tiene prioridad sobre el valor recordado.
 - Los perfiles afectan a la cinta y a las opciones de los diálogos relacionados. Los menús contextuales, los atajos de teclado, las formas y la cámara se comportan como siempre. Para el acceso a los proyectos, usa la autorización del host.
 
@@ -252,7 +264,7 @@ LAYERLING_SHARED_PROJECTS_DIR=/srv/layerling-projects npm run start
 
 La página de inicio muestra entonces los diseños en dos pestañas: **Servidor** para la carpeta compartida y **Navegador** para los diseños de este navegador. Con la pestaña Servidor abierta, **Crear nuevo diseño 3D** empieza un diseño en la carpeta del servidor en la que estás, **Nueva carpeta** crea una subcarpeta y una ruta bajo las pestañas dice dónde estás y lleva de vuelta hacia fuera. Los diseños se mueven arrastrándolos sobre una carpeta o sobre un tramo de la ruta, o con **Mover a…** en su menú. Un diseño de tu navegador pasa al servidor arrastrando su tarjeta sobre la pestaña Servidor, o con **Pasar al servidor** en su menú; una carpeta pasa del mismo modo, con todo lo que contiene, y sigue siendo una carpeta en el servidor. El camino de vuelta es **Poner en este navegador** en el menú de un diseño del servidor, o arrastrar su tarjeta sobre la pestaña Navegador: el diseño pasa entonces a vivir solo en este navegador y sale de la carpeta del servidor, también para los demás.
 
-Dos botones de la página de inicio ahorran el trabajo de mover los diseños de uno en uno: **Pasar todos al servidor** mueve de una vez todos los diseños de este navegador a la carpeta del servidor, en las mismas carpetas, y la casilla **Diseños nuevos en el servidor** hace que cada diseño nuevo empiece en la carpeta del servidor, para que se guarde allí desde el primer cambio. Un diseño cuyo nombre ya está ocupado en el servidor se queda en el navegador.
+Dos botones de la página de inicio ahorran el trabajo de mover los diseños de uno en uno: **Pasar todos al servidor** mueve de una vez todos los diseños de este navegador a la carpeta del servidor, en las mismas carpetas, y la casilla **Diseños nuevos en el servidor** hace que cada diseño nuevo empiece en la carpeta del servidor, para que se guarde allí desde el primer cambio. Con **Pasar todos al servidor**, un diseño cuyo nombre ya está ocupado en el servidor se queda en el navegador; un diseño nuevo recibe un nombre que aún está libre.
 
 El cuadro de búsqueda de arriba busca en toda la carpeta del servidor, no solo en la que estás. Cada resultado dice
 qué carpeta lo contiene, y esa carpeta es un botón: un clic y estás allí, con la búsqueda borrada. Las carpetas
@@ -283,6 +295,8 @@ servidor; si otra persona ha cambiado el archivo entretanto, layerling se niega 
 con otro nombre. Esto es almacenamiento compartido de archivos, no edición simultánea.
 
 Detrás de un proxy inverso con autenticación (como Authelia, oauth2-proxy, Cloudflare Access o la autenticación básica HTTP), pon en `LAYERLING_USER_HEADER` la cabecera que pone tu proxy (por ejemplo, `LAYERLING_USER_HEADER=X-Forwarded-Email` o, en Apache, `SetEnv LAYERLING_USER_HEADER Remote-User`) para separar los diseños de cada usuario en `.users/<usuario>/`. Esto solo es seguro cuando a layerling únicamente se puede llegar a través del proxy, para que nadie pueda enviar cabeceras arbitrarias directamente al servidor.
+
+Los nombres de inicio de sesión simples (`a-z`, `0-9`, `_.-`, hasta 80 caracteres) y las direcciones de correo simples (`<local>@<dominio>`, guardadas como `<local>_at_<dominio>`) conservan su nombre de carpeta sin cambios. Los nombres con otros caracteres (como tildes, diéresis, escrituras no latinas, `+` o puntos finales), los nombres de dispositivo de Windows o los nombres de más de 80 caracteres reciben `<parte-legible>~<suma-de-comprobación>` (o `user~<suma-de-comprobación>` si no queda parte ASCII) para que nombres distintos nunca compartan carpeta, y `LAYERLING_TEACHERS` compara el nombre completo. Tras una actualización, las carpetas existentes con un nombre corto anterior nunca se mueven ni se borran automáticamente; la primera vez que entra uno de esos usuarios, el servidor crea la carpeta nueva y escribe una línea en el registro indicando `.users/<antiguo>` y `.users/<nuevo>`. Comprueba a quién pertenece la carpeta anterior, borra la carpeta vacía `.users/<nuevo>` y renombra `.users/<antiguo>` a `.users/<nuevo>` (o mueve los archivos dentro de `.users/<nuevo>`).
 
 #### Sin Node: la carpeta `store`
 
@@ -316,7 +330,7 @@ Algo que hay que recordar al desplegar: si replicas la exportación con una opci
 
 ### Colegios y aulas
 
-Para clases, talleres y espacios *maker*, las opciones anteriores se combinan en una configuración completa de aula autoalojada (consulta también [Usar layerling en colegios y clases](https://layerling.com/guia-es/offline-and-install.html#using-layerling-in-schools-and-classes) en la guía de usuario):
+Para clases, talleres y espacios *maker*, las opciones anteriores se combinan en una configuración completa de aula autoalojada (consulta también [Usar layerling en colegios y clases](https://layerling.com/guide/es/offline-and-install.html#using-layerling-in-schools-and-classes) en la guía de usuario):
 
 - **Interfaz despejada y vista al estilo de Tinkercad:** Pon `LAYERLING_SIMPLE_MODE=always` (o abre `?mode=simple`) para tener una barra de herramientas reducida con botones más grandes y sin enlaces externos, o usa `LAYERLING_EDITOR_PROFILE` ([Perfiles del editor](#perfiles-del-editor)) para elegir las herramientas exactas de la cinta y los valores predeterminados de cada clase. En los ajustes, **Aspecto clásico** reproduce la cuadrícula, las líneas de arista y la iluminación superior de Tinkercad, y **Seleccionar antes de mover** evita arrastres accidentales.
 - **Almacenamiento central en lugar de datos locales del navegador:** Monta `LAYERLING_SHARED_PROJECTS_DIR` y pon `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) para que cada diseño se guarde como archivo `.lyl` en el servidor del centro o en la nube en vez de quedarse en los navegadores individuales del aula.
@@ -483,7 +497,7 @@ Grok Build, la herramienta de línea de comandos de xAI (`grok`), también lee e
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -565,7 +579,7 @@ layerling es una versión modificada de SketchForge-3D y se distribuye bajo la *
 (`AGPL-3.0-only`), la misma licencia que el original. Mira [LICENSE](LICENSE).
 
 Si modificas layerling y dejas que otras personas usen la versión modificada a través de una red, la sección 13 de la licencia te obliga a
-ofrecerles el código fuente correspondiente. El panel lleva un enlace **Source** precisamente para eso: al construir, pon en
+ofrecerles el código fuente correspondiente. El panel lleva un enlace **GitHub** precisamente para eso: al construir, pon en
 `NEXT_PUBLIC_SOURCE_CODE_URL` la dirección pública del código fuente del que sale tu construcción.
 
 La traducción al braille inglés de grado 2 (UEB) utiliza [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (compilado sin cambios a WebAssembly en `apps/web/public/liblouis/`), con licencia **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; véase `apps/web/public/liblouis/COPYING.LESSER`).

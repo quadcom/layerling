@@ -68,6 +68,19 @@ describe("The picture frame in the settings panel", () => {
     expect(selectWith(panel, "A4")!.value).toBe("13x18");
   });
 
+  it("offers a hinge that closes flat only where there is a hinge, and says how far it stands out (Discussion #2883)", () => {
+    expect(text(mount(frame()))).not.toContain("Closes flat");
+    expect(text(mount(frame({ pictures: "hinge", outline: "oval" })))).not.toContain("Closes flat");
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount(frame({ pictures: "hinge" }), (patch) => patches.push(patch));
+    expect(text(panel)).toContain("stands out 3.7 mm at the front");
+    const row = [...panel.querySelectorAll<HTMLElement>("label, .property-toggle, .toggle-property")].find((entry) => entry.textContent?.includes("Closes flat"))!;
+    const control = row.querySelector<HTMLElement>("input, button") ?? row;
+    act(() => control.click());
+    expect(patches[0].pictureFrame?.hingeFlat).toBe(false);
+    expect(patches[0].height).toBeLessThan(pictureFrameNaturalSize({ pictures: "hinge", hingeFlat: true }).height - 3);
+  });
+
   it("says what glass, mat and backing are cut to and how deep the rabbet is", () => {
     const panel = mount(frame());
     expect(text(panel)).toContain("Glass, mat and backing at most 131 × 181 mm. Visible: 122 × 172 mm. Rabbet depth: 6.2 mm.");
@@ -96,6 +109,25 @@ describe("The picture frame in the settings panel", () => {
     expect(a4.pictureFrame).toMatchObject({ artWidth: 210, artHeight: 297 });
     expect(a4.width).toBeCloseTo(pictureFrameNaturalSize({ artWidth: 210, artHeight: 297 }).width, 6);
     expect(a4.depth).toBeGreaterThan(shape.depth!);
+  });
+
+  it("swaps portrait and landscape with a button, and the ready sizes follow (Discussion #2980)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const swap = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=picture-frame-swap]")!;
+    const upright = mount(frame(), (patch) => patches.push(patch));
+    expect(swap(upright).textContent).toBe("Swap portrait and landscape");
+    act(() => swap(upright).click());
+    expect(patches.at(-1)?.pictureFrame).toMatchObject({ artWidth: 180, artHeight: 130 });
+    expect(patches.at(-1)!.width!).toBeGreaterThan(patches.at(-1)!.depth!);
+
+    const landscape = mount(frame({ artWidth: 180, artHeight: 130 }), (patch) => patches.push(patch));
+    const sizes = selectWith(landscape, "A4")!;
+    expect(sizes.value).toBe("13x18");
+    expect(sizes.selectedOptions[0].textContent).toBe("18 × 13 cm");
+    choose(sizes, "A4");
+    expect(patches.at(-1)?.pictureFrame).toMatchObject({ artWidth: 297, artHeight: 210 });
+
+    expect(swap(mount(frame({ artWidth: 200, artHeight: 200 }))).disabled).toBe(true);
   });
 
   it("offers keyhole hangers, says what fits in them, and says when the moulding has no room (Discussion #2690)", () => {
@@ -156,5 +188,22 @@ describe("The picture frame in the settings panel", () => {
     const none = mount(frame());
     expect(button(none)).toBeNull();
     expect(hint(none)).toBeUndefined();
+  });
+
+  it("says at the three sizes on top that they only stretch the frame, openly once it is stretched (Discussion #2980)", () => {
+    const line = "The outside size of the whole frame.";
+    const lines = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>(".property-hint")].filter((hint) => hint.textContent?.startsWith(line));
+    const open = (panel: HTMLElement) => lines(panel).map((hint) => !hint.hidden);
+    const own = frame();
+    const panel = mount(own);
+    expect(lines(panel)[0].textContent).toContain("use “Picture width” and “Picture height” below");
+    expect(open(panel)).toEqual([false, false, false]);
+    // One line is enough: the first stretched size shows it, the others keep it behind their i.
+    expect(open(mount({ ...own, depth: own.depth! + 20 }))).toEqual([true, false, false]);
+    expect(open(mount({ ...own, width: own.width! + 20, height: own.height + 5 }))).toEqual([false, true, false]);
+    expect(open(mount({ ...own, height: own.height + 5 }))).toEqual([false, false, true]);
+    // Rounding is not a stretch, and neither is another picture size, which builds the frame anew.
+    expect(open(mount({ ...own, depth: own.depth! + 0.01 }))).toEqual([false, false, false]);
+    expect(open(mount(frame({ artWidth: 297, artHeight: 210, hangers: "two", edge: "waves" })))).toEqual([false, false, false]);
   });
 });

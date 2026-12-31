@@ -1,13 +1,21 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
+import { normalizeBoreClearance, normalizeShaftBoreForm, shaftBore, shaftBoreReach, shaftBoreRing, shaftDiameterLimit, type ShaftBore } from "@/lib/shaftBore";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
+import { eggSizedPatch } from "@/lib/eggPlan";
+import { shapedSizedPatch } from "@/lib/shapedCylinder";
+import { turningKnobSizedPatch } from "@/lib/turningKnob";
+import { shelfConnectorSizedPatch } from "@/lib/shelfConnector";
+import { pipeFittingSizedPatch } from "@/lib/pipeFittingPlan";
+import { tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { brailleSizedPatch } from "@/lib/brailleResize";
+import { latchSizedPatch } from "@/lib/latchShape";
+import { isToothedPulleyGroove, minPulleyTeeth, PULLEY_BELTS, pulleyBeltOutsideDiameter, pulleyBeltPitchDiameter, pulleyGrooveForm, type ToothedPulleyGroove } from "@/lib/pulleyBelts";
 import type { PulleyBearing, PulleyGroove, WorkplaneShape } from "@/types/layerling";
 import {
-  MIN_PULLEY_TEETH,
+  PULLEY_GROOVES,
   MAX_PULLEY_TEETH,
   MIN_PULLEY_BELT_WIDTH,
   MAX_PULLEY_BELT_WIDTH,
@@ -59,6 +67,7 @@ export {
 /*
  * Pulley (Discussions #1319 and #2603):
  * - "gt2": a 2 mm GT2 timing belt pulley with true-arc grooves, flanges, hub and bore.
+ * - "htd3", "htd5", "htd8", "t5", "at5": the same pulley for the timing belts in pulleyBelts.ts.
  * - "v": a V-groove pulley for V-belts or ropes, sized by its groove-bottom (root) diameter,
  *   groove angle (default 40°), groove depth and top width.
  * - "round": a round-groove rope pulley (sheave) for a rope of diameter d, with semicircular
@@ -74,8 +83,6 @@ export {
  * Built in the shape's own frame: y up from y = 0, centred on x and z, angles from +x towards +z.
  */
 
-export const GT2_PITCH = 2;
-export const GT2_PITCH_LINE_DIFFERENTIAL = 0.254;
 export const GT2_GROOVE_DEPTH = 0.75;
 export const GT2_TIP_RADIUS = 0.555;
 export const GT2_FLANK_RADIUS = 1;
@@ -112,14 +119,20 @@ export type PulleyBearingSpec = {
   od: number;
   /** Axial width (seat depth), in mm. */
   width: number;
+  /**
+   * The hole through the shoulder on a new pulley, in mm: wider than the inner ring's shoulder (623 5.2, 625 8.4,
+   * 688 10.2, 608 12.1, 6001 17 mm), so that ring turns free, and narrower than the outer ring's inside, so the
+   * shoulder still holds the outer one all round.
+   */
+  throughDiameter: number;
 };
 
 export const PULLEY_BEARING_SPECS: readonly PulleyBearingSpec[] = [
-  { id: "623", bore: 3, od: 10, width: 4 },
-  { id: "625", bore: 5, od: 16, width: 5 },
-  { id: "688", bore: 8, od: 16, width: 5 },
-  { id: "608", bore: 8, od: 22, width: 7 },
-  { id: "6001", bore: 12, od: 28, width: 8 },
+  { id: "623", bore: 3, od: 10, width: 4, throughDiameter: 6.2 },
+  { id: "625", bore: 5, od: 16, width: 5, throughDiameter: 10 },
+  { id: "688", bore: 8, od: 16, width: 5, throughDiameter: 11.6 },
+  { id: "608", bore: 8, od: 22, width: 7, throughDiameter: 14.3 },
+  { id: "6001", bore: 12, od: 28, width: 8, throughDiameter: 19.2 },
 ];
 
 export function pulleyBearingSpec(bearing?: PulleyBearing): PulleyBearingSpec | null {
@@ -128,7 +141,7 @@ export function pulleyBearingSpec(bearing?: PulleyBearing): PulleyBearingSpec | 
 }
 
 export function normalizePulleyGroove(value?: unknown): PulleyGroove {
-  return value === "v" || value === "round" ? value : "gt2";
+  return (PULLEY_GROOVES as readonly unknown[]).includes(value) ? (value as PulleyGroove) : "gt2";
 }
 
 export function normalizePulleyBearing(value?: unknown): PulleyBearing {
@@ -157,6 +170,7 @@ type PulleySource = Pick<
   | "boreForm"
   | "boreFlat"
   | "boreTeeth"
+  | "boreKeyWidth"
   | "boreClearance"
   | "boreRotation"
   | "pulleyGroove"
@@ -175,6 +189,7 @@ type PulleySource = Pick<
   | "pulleyFlangeRise"
   | "pulleyHubHeight"
   | "pulleyHubDiameter"
+  | "pulleyV2"
 >;
 
 export type PulleyBearingSeat = {
@@ -258,21 +273,23 @@ function finite(value: number | undefined, fallback: number) {
   return Number.isFinite(value) ? (value as number) : fallback;
 }
 
-export function normalizePulleyTeeth(value?: number) {
-  return clamp(Math.round(finite(value, DEFAULT_PULLEY_TEETH)), MIN_PULLEY_TEETH, MAX_PULLEY_TEETH);
+/** The number of teeth a pulley is built with: a belt of a larger pitch does not bend round as few as GT2 does. */
+export function normalizePulleyTeeth(value?: number, groove: PulleyGroove = "gt2") {
+  return clamp(Math.round(finite(value, DEFAULT_PULLEY_TEETH)), minPulleyTeeth(groove), MAX_PULLEY_TEETH);
 }
 
-export function pulleyPitchDiameter(teeth?: number) {
-  return (normalizePulleyTeeth(teeth) * GT2_PITCH) / Math.PI;
+export function pulleyPitchDiameter(teeth?: number, groove: ToothedPulleyGroove = "gt2") {
+  return pulleyBeltPitchDiameter(groove, normalizePulleyTeeth(teeth, groove));
 }
 
-export function pulleyOutsideDiameter(teeth?: number) {
-  return pulleyPitchDiameter(teeth) - 2 * GT2_PITCH_LINE_DIFFERENTIAL;
+export function pulleyOutsideDiameter(teeth?: number, groove: ToothedPulleyGroove = "gt2") {
+  return pulleyBeltOutsideDiameter(groove, normalizePulleyTeeth(teeth, groove));
 }
 
 export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
   const groove = normalizePulleyGroove(shape.pulleyGroove);
-  const teeth = normalizePulleyTeeth(shape.teeth);
+  const toothed = isToothedPulleyGroove(groove);
+  const teeth = normalizePulleyTeeth(shape.teeth, groove);
   const grooveDiameter = clamp(finite(shape.pulleyDiameter, DEFAULT_PULLEY_DIAMETER), MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
   const grooveAngle = clamp(finite(shape.pulleyGrooveAngle, DEFAULT_PULLEY_GROOVE_ANGLE), MIN_PULLEY_GROOVE_ANGLE, MAX_PULLEY_GROOVE_ANGLE);
   const grooveDepth = clamp(finite(shape.pulleyGrooveDepth, DEFAULT_PULLEY_GROOVE_DEPTH), MIN_PULLEY_GROOVE_DEPTH, MAX_PULLEY_GROOVE_DEPTH);
@@ -298,8 +315,8 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     outsideRadius = rootRadius + rGroove;
     beltWidth = 2 * rGroove;
   } else {
-    outsideRadius = pulleyOutsideDiameter(teeth) / 2;
-    rootRadius = outsideRadius - GT2_GROOVE_DEPTH;
+    outsideRadius = pulleyOutsideDiameter(teeth, groove) / 2;
+    rootRadius = outsideRadius - (groove === "gt2" ? GT2_GROOVE_DEPTH : pulleyGrooveForm(groove, teeth).depth);
     beltWidth = clamp(finite(shape.pulleyBeltWidth, DEFAULT_PULLEY_BELT_WIDTH), MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
   }
 
@@ -321,8 +338,8 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
   let hubHeight = clamp(finite(shape.pulleyHubHeight, DEFAULT_PULLEY_HUB_HEIGHT), 0, MAX_PULLEY_HUB_HEIGHT);
   if (hubHeight < MIN_PART) hubHeight = 0;
 
-  // The hub stands on the top flange (or top face) and stays within it; without flanges on GT2 it stays inside the tooth roots.
-  const hubLimit = flange > 0 ? flangeRadius : groove === "gt2" ? rootRadius - 0.2 : outsideRadius;
+  // The hub stands on the top flange (or top face) and stays within it; without flanges on a toothed one it stays inside the tooth roots.
+  const hubLimit = flange > 0 ? flangeRadius : toothed ? rootRadius - 0.2 : outsideRadius;
   const clearance = normalizeBoreClearance(shape.boreClearance);
 
   const bearingKind = normalizePulleyBearing(shape.pulleyBearing);
@@ -343,7 +360,8 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
 
   if (bearingSpec) {
     const seatRadius = bearingSpec.od / 2 + clearance;
-    const throughRadius = Math.min(bearingSpec.bore + 2, bearingSpec.od - 2 * MIN_PULLEY_WALL) / 2;
+    // One saved before `pulleyV2` keeps the hole 2 mm wider than the shaft, whose shoulder rubs on the inner ring.
+    const throughRadius = (shape.pulleyV2 === true ? bearingSpec.throughDiameter : Math.min(bearingSpec.bore + 2, bearingSpec.od - 2 * MIN_PULLEY_WALL)) / 2;
     bearingMinDiameter = 2 * (seatRadius + MIN_PULLEY_WALL);
     bearingMinHeight = bearingCountWanted === 2 ? 2 * bearingSpec.width + MIN_BEARING_SHOULDER : bearingSpec.width;
 
@@ -351,8 +369,11 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     const fitsSingleAxial = bodyHeight >= bearingSpec.width - 1e-9;
     const fitsDoubleAxial = bodyHeight >= 2 * bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
     // A single seat without a shoulder is cut through the whole height, hub included, so the hub must take it then too.
+    // On a new pulley (`pulleyV2`), if the main body holds less than MIN_BEARING_SHOULDER above the seat, the retaining
+    // shoulder sits inside the hub: keeping the hub narrower than the seat wall detaches it at `width === 2 * flange + beltWidth`
+    // (2 solids in OCCT) or leaves a paper-thin web.
     const singleHasShoulder = bodyHeight >= bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
-    const singleReachesHub = hubHeight > 0 && (!singleHasShoulder || bearingSpec.width > 2 * flange + beltWidth + 1e-9);
+    const singleReachesHub = hubHeight > 0 && (!singleHasShoulder || bearingSpec.width + (shape.pulleyV2 === true ? MIN_BEARING_SHOULDER : 0) > 2 * flange + beltWidth + 1e-9);
     const hubCanTakeSeat = hubHeight === 0 || hubLimit >= seatRadius + MIN_PULLEY_WALL - 1e-9;
 
     bearingDoubleFits = fitsBodyRadial && fitsDoubleAxial && hubCanTakeSeat;
@@ -386,24 +407,27 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     // The shaft's own size, and the room round it (Discussion #2436): the hole is cut that much wider all round.
     const shaftWanted = Math.max(0, finite(shape.centerHoleSize, DEFAULT_PULLEY_BORE)) / 2;
     const boreWanted = shaftWanted > 0 ? shaftWanted + clearance : 0;
-    const hubFloor = Math.min(hubLimit, boreWanted + MIN_PULLEY_WALL);
+    // A keyway goes further out than the round part; what is held within the walls is the farthest it reaches.
+    const keyed = normalizeShaftBoreForm(shape.boreForm) === "keyway";
+    const hubFloor = Math.min(hubLimit, (keyed ? shaftBoreReach(shaftBore(2 * shaftWanted, shape)) : boreWanted) + MIN_PULLEY_WALL);
     hubRadius = hubHeight > 0 ? clamp(finite(shape.pulleyHubDiameter, DEFAULT_PULLEY_HUB_DIAMETER) / 2, hubFloor, hubLimit) : 0;
     const boreLimit = Math.max(0, Math.min(rootRadius, hubHeight > 0 ? hubRadius : Infinity) - MIN_PULLEY_WALL);
-    let shaftRadius = Math.min(shaftWanted, Math.max(0, boreLimit - clearance));
+    const widest = keyed ? shaftDiameterLimit(2 * boreLimit, shape) / 2 : Math.max(0, boreLimit - clearance);
+    let shaftRadius = Math.min(shaftWanted, widest);
     if (shaftRadius < MIN_PART) shaftRadius = 0;
     bore = shaftBore(2 * shaftRadius, shape, 2 * boreLimit);
     boreRadius = bore?.radius ?? 0;
     shaftDiameter = 2 * shaftRadius;
-    shaftLimit = 2 * Math.max(0, boreLimit - clearance);
+    shaftLimit = 2 * widest;
   }
 
   // Thrust ring on both end faces around the shaft bore (Discussion #2603).
   // With a ball bearing selected, the pulley rotates with the outer race and runs on the inner race or a washer,
   // so no thrust ring is built while keeping stored thrust-ring values for when switching back to a shaft bore.
-  // Without flanges on GT2 the ring stays 0.2 mm inside the tooth roots as the hub does: at rootRadius it would touch every groove bottom.
-  const bottomFaceRadius = flange > 0 ? flangeRadius : groove === "gt2" ? rootRadius - 0.2 : outsideRadius;
+  // Without flanges on a toothed pulley the ring stays 0.2 mm inside the tooth roots as the hub does: at rootRadius it would touch every groove bottom.
+  const bottomFaceRadius = flange > 0 ? flangeRadius : toothed ? rootRadius - 0.2 : outsideRadius;
   const topFaceRadius = hubHeight > 0 ? hubRadius : bottomFaceRadius;
-  const ringMinRadius = boreRadius + MIN_PULLEY_WALL;
+  const ringMinRadius = shaftBoreReach(bore) + MIN_PULLEY_WALL;
   const ringMaxRadius = Math.min(bottomFaceRadius, topFaceRadius);
 
   let thrustRingHeight = 0;
@@ -461,7 +485,7 @@ export function pulleyFootprint(shape: PulleySource) {
 
 /**
  * A handle dragged to a new width or height:
- * - GT2: nearest teeth for width, belt width for height.
+ * - Timing belts: nearest teeth for width, belt width for height.
  * - V-groove: groove bottom diameter for width, groove top width for height.
  * - Round rope groove: groove bottom diameter for width, rope diameter for height.
  * Missing sizes keep what they set.
@@ -506,7 +530,17 @@ export function pulleyFromSize(
     // The flange (or the outside circle) is what is wider than the hub when that is dragged; past the hub's width the teeth still follow.
     const rim = measures.flange > 0 ? measures.flangeRadius - measures.outsideRadius : 0;
     const outside = (size.width as number) - 2 * rim;
-    teeth = normalizePulleyTeeth((Math.PI * (outside + 2 * GT2_PITCH_LINE_DIFFERENTIAL)) / GT2_PITCH);
+    const belt = PULLEY_BELTS[measures.groove];
+    teeth = normalizePulleyTeeth((Math.PI * (outside + belt.drop)) / belt.pitch, measures.groove);
+    if (belt.chordal) {
+      // HTD 8M's chordal addition at 28-33 teeth shifts those outside diameters; pick the closest tooth count.
+      let bestError = Math.abs(pulleyOutsideDiameter(teeth, measures.groove) - outside);
+      for (const delta of [-1, 1]) {
+        const candidate = normalizePulleyTeeth(teeth + delta, measures.groove);
+        const error = Math.abs(pulleyOutsideDiameter(candidate, measures.groove) - outside);
+        if (error < bestError) { bestError = error; teeth = candidate; }
+      }
+    }
   }
   let beltWidth = measures.beltWidth;
   if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {
@@ -524,10 +558,17 @@ export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<Workplane
   // A hinge scaled the same all round takes its pin and leaf along (Discussion #2845); it shares this hook with the pulley.
   if (shape.kind === "hinge") return hingeScaledPatch(shape, patch);
   if (shape.kind === "bearing") return bearingSizedPatch(shape, patch);
+  if (shape.kind === "egg") return eggSizedPatch(shape, patch);
+  if (shape.kind === "shapedCylinder") return shapedSizedPatch(shape, patch);
+  if (shape.kind === "turningKnob") return turningKnobSizedPatch(shape, patch);
+  if (shape.kind === "shelfConnector") return shelfConnectorSizedPatch(shape, patch);
+  if (shape.kind === "pipeFitting") return pipeFittingSizedPatch(shape, patch);
+  if ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape)) return tubeBellSizedPatch(shape, patch);
   // A building brick takes the size as whole studs and plates, never stretched; it shares this hook too.
   if (shape.kind === "brick") return brickSizedPatch(shape, patch);
   // Braille keeps ISO 17049 dots untouched; width/depth size the plate independently and height adjusts only plate thickness.
   if (shape.kind === "braille") return brailleSizedPatch(shape, patch);
+  if (shape.kind === "latch") return latchSizedPatch(shape, patch);
   if (shape.kind !== "pulley") return patch;
   const change = (next: number | undefined, current: number) => (Number.isFinite(next) && (next as number) > 0 && current > 0 && Math.abs((next as number) - current) > 1e-6 ? Math.abs(Math.log((next as number) / current)) : 0);
   const widthChange = change(patch.width, shape.width);
@@ -607,15 +648,73 @@ export function pulleyToothArcs(measures: Pick<PulleyMeasures, "teeth" | "outsid
   return arcs;
 }
 
+/** A piece of the toothed band's outline: a true arc, or a straight flank or groove bottom. */
+export type PulleyOutlinePiece = ({ kind: "arc" } & PulleyArc) | { kind: "line"; from: Vec; to: Vec };
+
+/**
+ * The toothed band's outline of any timing belt, in order with rising angle, groove 0 centred on +x. GT2 is its
+ * arcs above; the others are, per groove, the rounding from the outside circle, the straight flank, the radius to
+ * the bottom, the flat there (where there is one) and the same back up, then the land to the next groove.
+ */
+export function pulleyToothOutline(measures: Pick<PulleyMeasures, "teeth" | "outsideRadius" | "groove">): PulleyOutlinePiece[] {
+  const { teeth, outsideRadius: R, groove } = measures;
+  if (groove === "gt2" || !isToothedPulleyGroove(groove)) return pulleyToothArcs(measures).map((arc) => ({ kind: "arc", ...arc }));
+  const form = pulleyGrooveForm(groove, teeth);
+  const lean = (form.flank * Math.PI) / 180;
+  // One side of the groove in its own frame: a across the middle, b out from the axis.
+  const normal = { a: Math.cos(lean), b: -Math.sin(lean) };
+  const along = { a: Math.sin(lean), b: Math.cos(lean) };
+  const root = { a: form.floorHalf, b: R - form.depth + form.rootRadius };
+  const flankFoot = { a: root.a + form.rootRadius * normal.a, b: root.b + form.rootRadius * normal.b };
+  // The rounding's centre lies its radius outside the flank and as far inside the outside circle.
+  const offset = flankFoot.a * normal.a + flankFoot.b * normal.b + form.tipRadius;
+  const reach = Math.sqrt(Math.max(0, (R - form.tipRadius) ** 2 - offset * offset));
+  const tip = { a: offset * normal.a + reach * along.a, b: offset * normal.b + reach * along.b };
+  const flankTop = { a: tip.a - form.tipRadius * normal.a, b: tip.b - form.tipRadius * normal.b };
+  const land = { a: (tip.a * R) / (R - form.tipRadius), b: (tip.b * R) / (R - form.tipRadius) };
+  const floor = { a: root.a, b: R - form.depth };
+  const flat = form.floorHalf > 1e-6;
+  const origin = { x: 0, z: 0 };
+  const place = (index: number, sign: 1 | -1, point: { a: number; b: number }): Vec => {
+    const angle = (index * 2 * Math.PI) / teeth;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    return { x: point.b * cos - sign * point.a * sin, z: point.b * sin + sign * point.a * cos };
+  };
+  const pieces: PulleyOutlinePiece[] = [];
+  const arc = (centre: Vec, radius: number, from: Vec, to: Vec) => pieces.push({ kind: "arc", ...arcBetween(centre, radius, from, to) });
+  for (let index = 0; index < teeth; index += 1) {
+    const left = (point: { a: number; b: number }) => place(index, -1, point);
+    const right = (point: { a: number; b: number }) => place(index, 1, point);
+    arc(left(tip), form.tipRadius, left(land), left(flankTop));
+    pieces.push({ kind: "line", from: left(flankTop), to: left(flankFoot) });
+    if (flat) {
+      arc(left(root), form.rootRadius, left(flankFoot), left(floor));
+      pieces.push({ kind: "line", from: left(floor), to: right(floor) });
+      arc(right(root), form.rootRadius, right(floor), right(flankFoot));
+    } else {
+      arc(right(root), form.rootRadius, left(flankFoot), right(flankFoot));
+    }
+    pieces.push({ kind: "line", from: right(flankFoot), to: right(flankTop) });
+    arc(right(tip), form.tipRadius, right(flankTop), right(land));
+    arc(origin, R, right(land), place((index + 1) % teeth, -1, land));
+  }
+  return pieces;
+}
+
 /** The point of an arc at the given angle. */
 export function pulleyArcPoint(arc: Pick<PulleyArc, "cx" | "cz" | "radius">, angle: number): Vec {
   return { x: arc.cx + arc.radius * Math.cos(angle), z: arc.cz + arc.radius * Math.sin(angle) };
 }
 
-/** The outline as points, each arc in steps of at most `step` radians (its end is the next arc's start). */
-function sampleArcs(arcs: PulleyArc[], step: number) {
+/** The outline as points, each arc in steps of at most `step` radians (its end is the next piece's start). */
+function sampleOutline(pieces: PulleyOutlinePiece[], step: number) {
   const points: Vec[] = [];
-  for (const arc of arcs) {
+  for (const arc of pieces) {
+    if (arc.kind === "line") {
+      points.push(arc.from);
+      continue;
+    }
     const count = Math.max(1, Math.ceil(Math.abs(arc.end - arc.start) / step));
     for (let index = 0; index < count; index += 1) points.push(pulleyArcPoint(arc, arc.start + ((arc.end - arc.start) * index) / count));
   }
@@ -902,16 +1001,16 @@ function createRevolvedPulleyGeometry(measures: PulleyMeasures) {
 /**
  * The display mesh:
  * - For V-groove and round rope pulleys: revolved half-section (exact match to CAD revolution).
- * - For GT2: a stack of prisms - thrust ring, flange, toothed band, flange, hub, thrust ring - each
+ * - For a timing belt: a stack of prisms - thrust ring, flange, toothed band, flange, hub, thrust ring - each
  *   with its wall, the ring between two neighbours as a flat face, and the bore or stepped bearing
  *   seat through all of them. Every ring is drawn once per height and shared, so the mesh is closed.
  */
 export function createPulleyGeometry(shape: PulleySource) {
   const measures = pulleyMeasures(shape);
-  if (measures.groove !== "gt2") return createRevolvedPulleyGeometry(measures);
+  if (!isToothedPulleyGroove(measures.groove)) return createRevolvedPulleyGeometry(measures);
 
   const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, thrustRingHeight, thrustRingRadius, bearing, bore, height } = measures;
-  const teethRing = sampleArcs(pulleyToothArcs(measures), (6 * Math.PI) / 180);
+  const teethRing = sampleOutline(pulleyToothOutline(measures), (6 * Math.PI) / 180);
   const sides = Math.max(96, measures.teeth * 4);
   const flangeRing = circlePoints(flangeRadius, sides);
   const hubRing = circlePoints(hubRadius, sides);

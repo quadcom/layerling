@@ -5,15 +5,20 @@ import { X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { guideHref } from "@/lib/guideLinks";
 import { comboFromKeyPress, commandForCombo, readCustomShortcuts, takenKeys, type KeyOwner } from "@/lib/customShortcuts";
-import { isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { loadGuideIndex, lookupHelp, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
+import { loadGuideIndex, lookupHelp, panelGuideHref, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
 import { getLanguage, t } from "@/lib/i18n";
+import { inlineHelpCardFor } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
+import { ToolCardPicture } from "@/components/ToolCardPicture";
+import { helpWithToolCard, loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 
-/** What stays itself while the mode is on: the window and the button that leaves the mode. */
-const EXEMPT = "[data-help-window], [data-help-exempt]";
+/** The list of updates: it holds no tool, only text to read beside the mode, so it scrolls, opens its links and closes. */
+const UPDATES = ".whats-new-window";
+/** What stays itself while the mode is on: the window, the button that leaves the mode and the list of updates. */
+const EXEMPT = `[data-help-window], [data-help-exempt], ${UPDATES}`;
 
 /** The events that would start or finish an action of the program; the mode keeps them from it. */
 const BLOCKED_POINTER_EVENTS = ["pointerdown", "pointerup", "mousedown", "mouseup", "dblclick", "auxclick", "contextmenu", "dragstart"] as const;
@@ -48,13 +53,14 @@ export function helpKeyAction(event: Pick<KeyboardEvent, "key" | "code" | "ctrlK
   if (!modified) return { action: "hold", quiet: false };
   const combo = comboFromKeyPress(event);
   if (combo && FREE_COMBOS.has(combo)) return { action: "pass", quiet: false };
-  return { action: "hold", quiet: Boolean(combo && editorTakesCombo(combo)) && !isTypingTarget(event.target) };
+  return { action: "hold", quiet: Boolean(combo && editorTakesCombo(combo)) && (!isTypingTarget(event.target) || isNonTextControl(event.target)) };
 }
 
 type Asked =
   | { state: "nothing" }
   | { state: "loading"; name: string }
-  | { state: "done"; name: string; result: HelpResult; href: string | null }
+  | { state: "done"; name: string; result: HelpResult; href: string | null; card?: ToolCard }
+  | { state: "inline"; name: string; card: ToolCard; href: string | null }
   | { state: "panel"; name: string; href: string }
   | { state: "noIndex"; name: string };
 
@@ -128,9 +134,14 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
       event.stopPropagation();
       event.stopImmediatePropagation();
       const hit = event.target instanceof Element ? elementAt(event.clientX, event.clientY, event.target) : null;
-      const target = hit ? resolveHelpTarget(hit) : null;
+      const inline = inlineHelpCardFor(hit);
       const request = requestRef.current + 1;
       requestRef.current = request;
+      if (inline) {
+        setAsked({ state: "inline", name: inline.title, card: inline.card, href: hit ? panelGuideHref(hit) : null });
+        return;
+      }
+      const target = hit ? resolveHelpTarget(hit) : null;
       if (!target) {
         setAsked({ state: "nothing" });
         return;
@@ -140,14 +151,17 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
         return;
       }
       setAsked({ state: "loading", name: target.name });
-      void loadGuideIndex(language).then((index) => {
+      // A tool of the ribbon has the words and the picture of its help card (Discussion #3140).
+      const tool = toolWithCard(target.element);
+      void Promise.all([loadGuideIndex(language), tool ? loadToolCards(language) : null]).then(([index, cards]) => {
         // A later click has its own answer coming.
         if (requestRef.current !== request) return;
         if (!index) {
           setAsked({ state: "noIndex", name: target.name });
           return;
         }
-        setAsked({ state: "done", name: target.name, result: lookupHelp(index, target.name, language), href: target.guideHref });
+        const card = cards?.[tool];
+        setAsked({ state: "done", name: target.name, result: helpWithToolCard(lookupHelp(index, target.name, language), card, index), href: target.guideHref, card });
       });
     };
 
@@ -158,7 +172,8 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
         document.body.classList.remove("help-void");
         return;
       }
-      const under = elementAt(event.clientX, event.clientY, document.elementFromPoint(event.clientX, event.clientY));
+      const top = document.elementFromPoint(event.clientX, event.clientY);
+      const under = top?.closest(EXEMPT) ? top : elementAt(event.clientX, event.clientY, top);
       if (!under || under.closest(EXEMPT)) {
         setHover(null);
         document.body.classList.remove("help-void");
@@ -173,6 +188,8 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
     const keys = (event: KeyboardEvent) => {
       // A dialog keeps its keys, Esc too: it closes the dialog first, the next Esc leaves the mode.
       if (modalHoldsKeys()) return;
+      // Nor does the list of updates while it has the focus: Esc closes it first.
+      if (event.target instanceof Element && event.target.closest(UPDATES)) return;
       const { action, quiet } = helpKeyAction(event);
       if (action === "exit") {
         // An Escape already taken by a menu opened before help started (e.g. language or theme list) closes only that menu.
@@ -216,7 +233,7 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
   const quoted = (name: string) => (name ? t("interactiveHelp.named", { name }) : "");
   const result = asked.state === "done" ? asked.result : null;
   const best = result?.best ?? null;
-  const openHref = best?.entry.u ?? (asked.state === "done" || asked.state === "panel" ? asked.href : null);
+  const openHref = best?.entry.u ?? (asked.state === "done" || asked.state === "panel" || asked.state === "inline" ? asked.href : null);
   const searchHref = guideHref(language);
 
   return (
@@ -248,9 +265,17 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
       {asked.state === "panel" ? <p className="interactive-help-note">{t(asked.name ? "interactiveHelp.sectionOnly" : "interactiveHelp.panelOnly")}</p> : null}
       {asked.state === "done" && !best ? <p className="interactive-help-note">{t("interactiveHelp.noMatch", { name: asked.name })}</p> : null}
 
+      {asked.state === "inline" ? (
+        <section className="interactive-help-answer">
+          <ToolCardPicture card={asked.card} key={asked.card.p} />
+          <p>{asked.card.t}</p>
+        </section>
+      ) : null}
+
       {best ? (
         <section className="interactive-help-answer">
           <small>{best.entry.h ? `${best.entry.c} › ${best.entry.h}` : best.entry.c}</small>
+          {asked.state === "done" && asked.card ? <ToolCardPicture card={asked.card} key={asked.card.p} /> : null}
           <p>{best.summary}</p>
         </section>
       ) : null}

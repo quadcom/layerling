@@ -19,7 +19,7 @@
   height: 32px;
   place-items: center;
   padding: 0;
-  color: #96816a;
+  color: #75624e;
   background: transparent;
   border: 0;
   border-radius: 6px;
@@ -88,7 +88,7 @@
 }
 
 .dashboard-welcome-summary-hint {
-  color: #96816a;
+  color: #75624e;
   font-size: 13px;
   font-weight: 600;
 }
@@ -194,20 +194,72 @@
   font-size: inherit;
 }
 
+/* What comes ready to use: a picture and a line for each kind of part. */
+.dashboard-welcome-more .dashboard-welcome-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 18px;
+  padding: 6px 0 4px;
+  list-style: none;
+}
+
+.dashboard-welcome-more .dashboard-welcome-tiles li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 9px;
+  overflow-wrap: break-word;
+}
+
+.dashboard-welcome-tiles img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 860px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .dashboard-welcome-more .dashboard-welcome-tiles li {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Too narrow for long words beside a picture. */
+@media (max-width: 370px) {
+  .dashboard-welcome-more .dashboard-welcome-tiles li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-theme="dark"] .dashboard-welcome-tiles img {
+  filter: brightness(0.9);
+}
+
 .dashboard-welcome-videos a {
   color: #8f4700;
   font-weight: 700;
 }
 
 .dashboard-welcome-video-meta {
-  color: #8a745c;
+  color: #75624e;
   font-size: 13px;
 }
 
 /* ... which leaves the pointer to the in-editor help as a quiet closing line,
    not a second box competing with it. */
 .dashboard-welcome-help {
-  color: #8a745c;
+  color: #75624e;
   font-size: 13px;
 }
 
@@ -254,7 +306,7 @@ html[data-theme="dark"] .dashboard-welcome-summary-title {
 }
 
 html[data-theme="dark"] .dashboard-welcome-summary-hint {
-  color: #a79078;
+  color: #c0ab95;
 }
 
 html[data-theme="dark"] .dashboard-welcome-summary:hover .dashboard-welcome-summary-title {
@@ -288,7 +340,7 @@ html[data-theme="dark"] .dashboard-welcome-videos a {
 
 html[data-theme="dark"] .dashboard-welcome-video-meta,
 html[data-theme="dark"] .dashboard-welcome-help {
-  color: #a08a71;
+  color: #c0ab95;
 }
 
 html[data-theme="dark"] .dashboard-welcome-guide-link {
@@ -322,7 +374,7 @@ html[data-theme="dark"] .dashboard-welcome-guide-link:focus-visible {
 .design-tab {
   margin-bottom: -1px;
   padding: 8px 12px 10px;
-  color: #97836e;
+  color: #74614d;
   font: inherit;
   font-size: 19px;
   font-weight: 600;
@@ -576,13 +628,21 @@ html[data-theme="dark"] .dashboard-update-preview .whats-new-topic {
   color: inherit;
 }
 
+.whats-new-picture {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 4px 0 6px;
+  border-radius: 8px;
+}
+
 .whats-new-guide-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   justify-self: start;
   margin-top: 2px;
-  color: #bf6508;
+  color: #a65504;
   font-size: 13px;
   font-weight: 600;
 }
@@ -802,5 +862,14 @@ html[data-theme="dark"] .backup-status-popover > strong {
   .dashboard-shell > .dashboard-layout {
     flex: 1 0 auto;
     min-height: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .dashboard-topbar .backup-status-button {
+    min-width: 40px;
+    min-height: 40px;
+    height: 40px;
+    justify-content: center;
   }
 }

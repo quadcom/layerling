@@ -3,7 +3,8 @@ import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
-import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldLoaderKnown, noteManifoldFault, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { resolveElementPercentLengths, resolveSvgPercentLengths, resolveViewportPercentLengths, svgLength, svgPhysicalLengthToUserUnits, svgViewportOf, viewportRoundSvgElement, withReadableSvgMarkup } from "@/lib/svgMarkup";
 import { openingSvgTag, openingSvgTagAt } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -204,27 +205,15 @@ const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
 const MAX_SVG_USE_DEPTH = 32;
 const USE_OWN_ATTRIBUTES = new Set(["href", "xlink:href", "x", "y", "width", "height", "transform"]);
 
-/** px per unit as SVGLoader reads a length (its default 90 dpi), so a use's offset lands where SVGLoader puts the rest. */
-const SVG_LOADER_DPI = 90;
-const PX_PER_UNIT: Record<string, number> = { mm: SVG_LOADER_DPI / 25.4, cm: SVG_LOADER_DPI / 2.54, in: SVG_LOADER_DPI, pt: SVG_LOADER_DPI / 72, pc: SVG_LOADER_DPI / 6, px: 1 };
-
-/** A length attribute in px, its unit taken into account; null when absent, a percentage or not a number. */
-function svgLength(value: string | null): number | null {
-  const match = value?.trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(mm|cm|in|pt|pc|px)?$/i);
-  if (!match) return null;
-  const length = Number(match[1]) * PX_PER_UNIT[(match[2] ?? "px").toLowerCase()];
-  return Number.isFinite(length) ? length : null;
-}
-
 /**
  * The transform that fits a symbol's viewBox into the box a use gives it (width and height of the use, else of the
  * symbol), as SVG does with preserveAspectRatio (default xMidYMid meet). Empty without a viewBox or a box.
  */
-function symbolViewBoxTransform(symbol: Element, use: Element): string {
+function symbolViewBoxTransform(symbol: Element, use: Element, dpi: 90 | 96 = 96): string {
   const box = symbol.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
   if (!box || box.length !== 4 || box.some((value) => !Number.isFinite(value)) || box[2] <= 0 || box[3] <= 0) return "";
-  const width = svgLength(use.getAttribute("width")) ?? svgLength(symbol.getAttribute("width"));
-  const height = svgLength(use.getAttribute("height")) ?? svgLength(symbol.getAttribute("height"));
+  const width = svgLength(use.getAttribute("width"), dpi) ?? svgLength(symbol.getAttribute("width"), dpi);
+  const height = svgLength(use.getAttribute("height"), dpi) ?? svgLength(symbol.getAttribute("height"), dpi);
   if (!width || !height || width <= 0 || height <= 0) return "";
   const [minX, minY, boxWidth, boxHeight] = box;
   const [align = "xMidYMid", fit = "meet"] = (symbol.getAttribute("preserveAspectRatio") ?? "").trim().split(/\s+/).filter(Boolean);
@@ -268,7 +257,8 @@ function useTarget(use: Element) {
  * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
  * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
  */
-export type SvgReadOptions = { legacyNestedSvg?: boolean; legacyRotatedArcs?: boolean };
+/** The legacy flags read a file as an older version did, for designs saved then: they build their meshes from it again. */
+export type SvgReadOptions = { legacyNestedSvg?: boolean; legacyRotatedArcs?: boolean; legacyMarkup?: boolean };
 
 /** Whether the SVG contains a nested `<svg>` element outside XML comments. */
 export function svgHasNestedSvg(source: string) {
@@ -277,19 +267,24 @@ export function svgHasNestedSvg(source: string) {
   return openingSvgTagAt(source.slice(first.index + first.tag.length)) !== null;
 }
 
-function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean) {
+function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean, legacyMarkup: boolean) {
+  const dpi = legacyMarkup ? 90 : 96;
   const placed = document.createElementNS(ns, "g");
   for (const attribute of Array.from(element.attributes)) {
     if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
       placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
     }
   }
-  const ownX = withOwnOffset ? (svgLength(element.getAttribute("x")) ?? 0) : 0;
-  const ownY = withOwnOffset ? (svgLength(element.getAttribute("y")) ?? 0) : 0;
+  const ownX = withOwnOffset ? (svgLength(element.getAttribute("x"), dpi) ?? 0) : 0;
+  const ownY = withOwnOffset ? (svgLength(element.getAttribute("y"), dpi) ?? 0) : 0;
+  const own = placed.getAttribute("transform")?.trim();
+  // A nested <svg>'s own transform moves its whole box: it lies outside the offset and the viewBox, not in the viewBox's units.
+  const ownOutside = element.localName === "svg" && !legacyMarkup;
   const fitted = [
+    ownOutside ? own : "",
     ownX || ownY ? `translate(${ownX} ${ownY})` : "",
-    symbolViewBoxTransform(element, boxSource),
-    placed.getAttribute("transform")?.trim(),
+    symbolViewBoxTransform(element, boxSource, dpi),
+    ownOutside ? "" : own,
   ].filter(Boolean).join(" ");
   if (fitted) placed.setAttribute("transform", fitted);
   while (element.firstChild) placed.appendChild(element.firstChild);
@@ -300,19 +295,21 @@ export function expandSvgUseElements(source: string, options: SvgReadOptions = {
   return expandSvgUseElementsInternal(source, options).source;
 }
 
-function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean } {
+function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean; resolvedPercent: boolean } {
   const legacyNestedSvg = Boolean(options.legacyNestedSvg);
+  const legacyMarkup = Boolean(options.legacyMarkup);
   const hasNestedSvg = !legacyNestedSvg && svgHasNestedSvg(source);
   if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
-    return { source, unwrappedNestedSvg: false };
+    return { source, unwrappedNestedSvg: false, resolvedPercent: false };
   }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
-    return { source, unwrappedNestedSvg: false };
+    return { source, unwrappedNestedSvg: false, resolvedPercent: false };
   }
   let changed = false;
   let unwrappedNestedSvg = false;
+  let resolvedPercent = false;
 
   const byId = new Map<string, Element>();
   for (const element of Array.from(root.getElementsByTagName("*"))) {
@@ -338,31 +335,41 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       }
       if (chain.includes(id) || template.contains(use)) throw tooComplex("a <use> refers to a drawing that holds it");
       if (chain.length >= MAX_SVG_USE_DEPTH) throw tooComplex("<use> references nest too deeply");
+      const useViewport = !legacyMarkup ? viewportRoundSvgElement(use) : null;
+      if (useViewport && resolveElementPercentLengths(use, useViewport)) resolvedPercent = true;
       const group = document.createElementNS(root.namespaceURI, "g");
       for (const attribute of Array.from(use.attributes)) {
         if (!USE_OWN_ATTRIBUTES.has(attribute.name) && !(attribute.localName === "href" && attribute.namespaceURI === XLINK_NAMESPACE)) {
           group.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
         }
       }
-      // In px with its unit, as SVGLoader reads the rest (Antigravity round 30: "20mm" was taken as 20 px).
-      const x = svgLength(use.getAttribute("x")) ?? (Number.parseFloat(use.getAttribute("x") ?? "") || 0);
-      const y = svgLength(use.getAttribute("y")) ?? (Number.parseFloat(use.getAttribute("y") ?? "") || 0);
+      // In px with its unit, as SVGLoader reads the rest (Antigravity round 30: "20mm" was taken as 20 px; 96 DPI on fresh imports).
+      const dpi = legacyMarkup ? 90 : 96;
+      const x = svgLength(use.getAttribute("x"), dpi) ?? (Number.parseFloat(use.getAttribute("x") ?? "") || 0);
+      const y = svgLength(use.getAttribute("y"), dpi) ?? (Number.parseFloat(use.getAttribute("y") ?? "") || 0);
       const transform = [use.getAttribute("transform")?.trim(), x || y ? `translate(${x} ${y})` : ""].filter(Boolean).join(" ");
       if (transform) group.setAttribute("transform", transform);
       const copy = template.cloneNode(true) as Element;
       elementCount += copy.getElementsByTagName("*").length + 2;
       if (elementCount > MAX_SVG_XML_ELEMENTS) throw tooComplex(`<use> repeats the drawing into more than ${MAX_SVG_XML_ELEMENTS} elements`);
-      let placed: Element = copy;
-      if (copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg")) {
-        // A symbol or nested svg referenced by <use> is drawn as a group with its viewBox fitted into the use's box.
-        if (copy.localName === "svg") unwrappedNestedSvg = true;
-        placed = svgViewportGroup(copy, use, document, root.namespaceURI, false);
-      }
-      group.appendChild(placed);
+      const isViewportTemplate = copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg");
+      if (isViewportTemplate && useViewport && resolveElementPercentLengths(copy, useViewport)) resolvedPercent = true;
+      group.appendChild(copy);
       parent.replaceChild(group, use);
       elementCount -= 1;
       changed = true;
-      expandWithin(placed, [...chain, id]);
+      // Expand nested <use> inside the placed copy while its own <symbol>/<svg> viewport is still intact so
+      // percentage coordinates and sizes inside the template resolve against that viewport before unwrapping.
+      expandWithin(copy, [...chain, id]);
+      if (isViewportTemplate) {
+        if (copy.localName === "svg") unwrappedNestedSvg = true;
+        if (!legacyMarkup) {
+          const ownViewport = svgViewportOf(copy, use) ?? useViewport;
+          if (ownViewport && resolveViewportPercentLengths(copy, ownViewport)) resolvedPercent = true;
+        }
+        const placed = svgViewportGroup(copy, use, document, root.namespaceURI, false, legacyMarkup);
+        group.replaceChild(placed, copy);
+      }
     }
   };
   expandWithin(root, []);
@@ -379,13 +386,22 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       .reverse();
     for (const nested of nestedSvgs) {
       if (!nested.parentNode) continue;
-      const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true);
+      if (!legacyMarkup) {
+        const parentViewport = viewportRoundSvgElement(nested);
+        if (parentViewport && resolveElementPercentLengths(nested, parentViewport)) resolvedPercent = true;
+        const ownViewport = svgViewportOf(nested) ?? parentViewport;
+        if (ownViewport && resolveViewportPercentLengths(nested, ownViewport)) resolvedPercent = true;
+      }
+      const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true, legacyMarkup);
       nested.parentNode.replaceChild(group, nested);
       changed = true;
       unwrappedNestedSvg = true;
     }
   }
-  if (!changed) return { source, unwrappedNestedSvg };
+  if (!legacyMarkup && changed && resolveSvgPercentLengths(root)) {
+    resolvedPercent = true;
+  }
+  if (!changed) return { source, unwrappedNestedSvg, resolvedPercent };
   const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
     /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
   ).length;
@@ -396,7 +412,7 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
   if (pathCommandsOver(root, MAX_SVG_PATH_COMMANDS)) {
     throw new Error(`SVG has too many path commands (maximum ${MAX_SVG_PATH_COMMANDS})`);
   }
-  return { source: new XMLSerializer().serializeToString(document), unwrappedNestedSvg };
+  return { source: new XMLSerializer().serializeToString(document), unwrappedNestedSvg, resolvedPercent };
 }
 
 /** The style properties the import reads, which a `<style>` rule may set. */
@@ -404,16 +420,169 @@ const SVG_STYLE_PROPERTIES = new Set([
   "fill", "fill-opacity", "fill-rule", "opacity", "stroke", "stroke-opacity", "stroke-width", "stroke-linejoin",
   "stroke-linecap", "stroke-miterlimit", "visibility", "display",
 ]);
+const SVG_STYLE_PROPERTIES_MODERN = new Set([...SVG_STYLE_PROPERTIES, "color"]);
+const SVG_NON_INHERITED_PROPERTIES = new Set(["opacity", "display"]);
+const SVG_INITIAL_STYLE: Record<string, string> = {
+  fill: "#000000",
+  "fill-opacity": "1",
+  "fill-rule": "nonzero",
+  opacity: "1",
+  stroke: "none",
+  "stroke-opacity": "1",
+  "stroke-width": "1",
+  "stroke-linejoin": "miter",
+  "stroke-linecap": "butt",
+  "stroke-miterlimit": "4",
+  visibility: "visible",
+  display: "inline",
+  color: "#000000",
+};
 
-type SvgCssRule = { selector: { tag?: string; className?: string; id?: string }; specificity: number; order: number; declarations: [string, string][] };
+type SvgCompoundPart = {
+  tag?: string;
+  id?: string;
+  classes?: string[];
+  universal?: boolean;
+};
+
+type SvgComplexSelector = {
+  /** Contiguous `>` child-chains separated by `" "` descendant combinators, left to right. */
+  chains: SvgCompoundPart[][];
+  /** The rightmost part matching the target element itself. */
+  subject: SvgCompoundPart;
+  /** Required ancestor tokens across all non-subject parts for O(1) DFS pre-filtering. */
+  reqTags: string[];
+  reqClasses: string[];
+  reqIds: string[];
+  /** True when the entire selector is a 2-part simple descendant `A B` whose ancestor `A` is a single tag/class/id. */
+  fastDescendant: boolean;
+  /** True when the entire selector is a 2-part child `A > B`. */
+  fastChild: boolean;
+  key: string;
+};
+
+type SvgCssDecl = { property: string; value: string; important: boolean };
+
+type SvgCssRule = {
+  selector: { tag?: string; className?: string; id?: string; complex?: SvgComplexSelector };
+  specificity: number;
+  order: number;
+  declarations: SvgCssDecl[];
+};
+
+function parseCompoundPart(raw: string): { part: SvgCompoundPart; ids: number; classes: number; tags: number; tokens: number; key: string } | null {
+  const normalized = raw === ":root" ? "svg" : raw;
+  if (normalized === "*") return { part: { universal: true }, ids: 0, classes: 0, tags: 0, tokens: 1, key: "*" };
+  const match = normalized.match(/^(\*|[a-zA-Z][\w-]*)?((?:\.-?[_a-zA-Z][\w-]*|#[\w-]+)*)$/);
+  if (!match || (!match[1] && !match[2])) return null;
+  const tag = match[1] && match[1] !== "*" ? match[1].toLowerCase() : undefined;
+  const universal = match[1] === "*" && !match[2];
+  const classes: string[] = [];
+  let id: string | undefined;
+  let idCount = 0;
+  let classCount = 0;
+  for (const token of match[2].matchAll(/\.(-?[_a-zA-Z][\w-]*)|#([\w-]+)/g)) {
+    if (token[1]) {
+      classCount += 1;
+      if (!classes.includes(token[1])) classes.push(token[1]);
+    } else if (token[2]) {
+      idCount += 1;
+      if (id !== undefined && id !== token[2]) return null;
+      id = token[2];
+    }
+  }
+  const tokens = idCount + classCount + (tag ? 1 : 0) + (universal ? 1 : 0);
+  if (tokens === 0 || tokens > 16) return null;
+  const sortedClasses = classes.length > 1 ? [...classes].sort() : classes;
+  const key = `${tag ?? (universal ? "*" : "")}${id ? `#${id}` : ""}${sortedClasses.map((c) => `.${c}`).join("")}`;
+  return {
+    part: { ...(tag ? { tag } : {}), ...(id ? { id } : {}), ...(classes.length ? { classes } : {}), ...(universal ? { universal: true } : {}) },
+    ids: idCount,
+    classes: classCount,
+    tags: tag ? 1 : 0,
+    tokens,
+    key,
+  };
+}
+
+function parseComplexSelector(selector: string): { complex: SvgComplexSelector; specificity: number } | null {
+  const collapsed = selector.trim().replace(/\s*>\s*/g, ">").replace(/\s+/g, " ");
+  if (!collapsed || collapsed.startsWith(">") || collapsed.endsWith(">") || collapsed.includes(">>")) return null;
+  const descendantGroups = collapsed.split(" ");
+  const chains: SvgCompoundPart[][] = [];
+  let totalParts = 0;
+  let totalTokens = 0;
+  let totalIds = 0;
+  let totalClasses = 0;
+  let totalTags = 0;
+  const keyGroups: string[] = [];
+  for (const group of descendantGroups) {
+    if (!group) return null;
+    const rawParts = group.split(">");
+    const chain: SvgCompoundPart[] = [];
+    const keyParts: string[] = [];
+    for (const rawPart of rawParts) {
+      if (!rawPart) return null;
+      totalParts += 1;
+      if (totalParts > 8) return null;
+      const parsed = parseCompoundPart(rawPart);
+      if (!parsed) return null;
+      totalTokens += parsed.tokens;
+      if (totalTokens > 16) return null;
+      totalIds += parsed.ids;
+      totalClasses += parsed.classes;
+      totalTags += parsed.tags;
+      chain.push(parsed.part);
+      keyParts.push(parsed.key);
+    }
+    chains.push(chain);
+    keyGroups.push(keyParts.join(">"));
+  }
+  const lastChain = chains[chains.length - 1];
+  const subject = lastChain[lastChain.length - 1];
+  const reqTags = new Set<string>();
+  const reqClasses = new Set<string>();
+  const reqIds = new Set<string>();
+  for (let gi = 0; gi < chains.length; gi += 1) {
+    const chain = chains[gi];
+    const limit = gi === chains.length - 1 ? chain.length - 1 : chain.length;
+    for (let pi = 0; pi < limit; pi += 1) {
+      const p = chain[pi];
+      if (p.tag) reqTags.add(p.tag);
+      if (p.id) reqIds.add(p.id);
+      if (p.classes) for (const c of p.classes) reqClasses.add(c);
+    }
+  }
+  const fastDescendant = chains.length === 2 && chains[0].length === 1 && chains[1].length === 1 && (() => {
+    const anc = chains[0][0];
+    return !anc.universal && ((anc.tag ? 1 : 0) + (anc.id ? 1 : 0) + (anc.classes?.length ?? 0) === 1);
+  })();
+  const fastChild = chains.length === 1 && chains[0].length === 2;
+  const specificity = Math.min(99, totalIds) * 10_000 + Math.min(99, totalClasses) * 100 + Math.min(99, totalTags);
+  return {
+    complex: {
+      chains,
+      subject,
+      reqTags: [...reqTags],
+      reqClasses: [...reqClasses],
+      reqIds: [...reqIds],
+      fastDescendant,
+      fastChild,
+      key: keyGroups.join(" "),
+    },
+    specificity,
+  };
+}
 
 /**
- * The rules of the drawing's `<style>` blocks with plain selectors (`rect`, `.cls-1`, `#logo`, lists of these),
- * for the properties the import reads. Comments and at-rules (`@media`, `@font-face`) are left out, as are
- * selectors with more parts, which no plain rule matches.
+ * The rules of the drawing's `<style>` blocks: simple selectors (`rect`, `.cls-1`, `#logo`), and on fresh imports
+ * compound selectors (`rect.cls-1`, `.a.b`, `path#logo`), descendant/child combinators (`g .a`, `g > path`),
+ * `!important`, and `color`, plus comma-separated lists of these. Comments and at-rules (`@media`, `@font-face`)
+ * are left out.
  */
-function svgCssRules(root: Element): SvgCssRule[] {
+function svgCssRules(root: Element, allowModern: boolean): SvgCssRule[] {
   const rules: SvgCssRule[] = [];
+  const allowedProps = allowModern ? SVG_STYLE_PROPERTIES_MODERN : SVG_STYLE_PROPERTIES;
   let order = 0;
   for (const style of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "style")) {
     let text = (style.textContent ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -431,23 +600,37 @@ function svgCssRules(root: Element): SvgCssRule[] {
     }
     text = text.replace(/@[\w-]+[^;{]*;/g, "");
     for (const match of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      const declarations: [string, string][] = [];
+      const declarations: SvgCssDecl[] = [];
       for (const part of match[2].split(";")) {
         const colon = part.indexOf(":");
         if (colon < 0) continue;
         const property = part.slice(0, colon).trim().toLowerCase();
-        const value = part.slice(colon + 1).replace(/!\s*important\s*$/i, "").trim();
-        if (SVG_STYLE_PROPERTIES.has(property) && value) declarations.push([property, value]);
+        const rawValue = part.slice(colon + 1).trim();
+        const importantMatch = /!\s*important\s*$/i.exec(rawValue);
+        const important = allowModern && Boolean(importantMatch);
+        const value = (importantMatch ? rawValue.slice(0, importantMatch.index) : rawValue).trim();
+        if (allowedProps.has(property) && value) declarations.push({ property, value, important });
       }
       if (!declarations.length) continue;
       for (const raw of match[1].split(",")) {
         const selector = raw.trim();
         const plain = selector.match(/^(?:([a-zA-Z][\w-]*)|\.(-?[_a-zA-Z][\w-]*)|#([\w-]+))$/);
-        if (!plain) continue;
-        const [, tag, className, id] = plain;
+        if (plain) {
+          const [, tag, className, id] = plain;
+          rules.push({
+            selector: tag ? { tag: tag.toLowerCase() } : className ? { className } : { id },
+            specificity: id ? 10_000 : className ? 100 : 1,
+            order: order++,
+            declarations,
+          });
+          continue;
+        }
+        if (!allowModern) continue;
+        const parsed = parseComplexSelector(selector);
+        if (!parsed) continue;
         rules.push({
-          selector: tag ? { tag: tag.toLowerCase() } : className ? { className } : { id },
-          specificity: id ? 100 : className ? 10 : 1,
+          selector: { complex: parsed.complex },
+          specificity: parsed.specificity,
           order: order++,
           declarations,
         });
@@ -457,12 +640,43 @@ function svgCssRules(root: Element): SvgCssRule[] {
   return rules;
 }
 
+/** Whether SVGLoader reads this colour; anything else it draws white. */
+function readablePaint(value: string): boolean {
+  const paint = value.trim().toLowerCase();
+  return /^(?:none|currentcolor|inherit|transparent|url\(.*|#[0-9a-f]{3}|#[0-9a-f]{6}|(?:rgb|hsl)a?\([^,]+,[^,]+,[^)]+\))$/.test(paint)
+    || Object.hasOwn(THREE.Color.NAMES, paint);
+}
+
+type InlineStyleEntry = { property: string; rawName: string; value: string; important: boolean };
+
+function parseInlineStyle(styleAttr: string): InlineStyleEntry[] {
+  const entries: InlineStyleEntry[] = [];
+  for (const part of styleAttr.split(";")) {
+    const colon = part.indexOf(":");
+    if (colon < 0) continue;
+    const rawName = part.slice(0, colon).trim();
+    const property = rawName.toLowerCase();
+    const rawValue = part.slice(colon + 1).trim();
+    if (!property || !rawValue) continue;
+    const importantMatch = /!\s*important\s*$/i.exec(rawValue);
+    const value = (importantMatch ? rawValue.slice(0, importantMatch.index) : rawValue).trim();
+    if (value) entries.push({ property, rawName, value, important: Boolean(importantMatch) });
+  }
+  return entries;
+}
+
+function serializeInlineStyle(entries: readonly InlineStyleEntry[]): string {
+  return entries.map((entry) => `${entry.rawName}: ${entry.value}${entry.important ? " !important" : ""}`).join("; ");
+}
+
 /**
  * What SVGLoader does not do itself, done on the markup before it reads it (Antigravity, round 35):
  * - The rules of `<style>` blocks are written onto the elements they match as presentation attributes. SVGLoader
  *   reads them from the style sheet's `sheet`, which a document from DOMParser does not have, so the classes of an
  *   Illustrator file (`.cls-1{fill:none}`) were lost: an unfilled frame came out filled. A rule outranks a
- *   presentation attribute as in CSS; an inline `style` still outranks the rule, as SVGLoader reads it last.
+ *   presentation attribute as in CSS; an inline `style` still outranks a normal rule, while `!important` rules
+ *   outrank normal inline styles. On fresh imports, compound, descendant (`g .a`), and child (`g > path`) selectors
+ *   as well as `!important`, `inherit`, and `currentColor` are resolved in linear time via DFS ancestor tracking.
  * - A `<rect>`'s corner radii are clamped as SVG says: a missing one takes the other, neither is more than half its
  *   side, a negative one counts as none; a rect of no width or height is not drawn. SVGLoader took a pill shape with
  *   `rx="999"` as a loop crossing itself, nearly two metres across.
@@ -472,111 +686,452 @@ export function resolveSvgStylesAndRects(source: string, options: SvgReadOptions
   return resolveSvgStylesAndRectsInternal(source, options).source;
 }
 
-function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOptions = {}): { source: string; convertedRotatedArc: boolean } {
+function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOptions = {}): { source: string; convertedRotatedArc: boolean; resolvedCompoundCss: boolean } {
+  const allowModern = !options.legacyMarkup;
   const hasStyle = /<style\b/i.test(source);
+  const hasCssKeyword = allowModern && /\b(?:inherit|currentColor)\b/i.test(source);
   const hasRect = /<rect\b/i.test(source);
   const hasPoly = /<poly(?:gon|line)\b/i.test(source);
   const hasSkewableArc = /\btransform\s*=/i.test(source) && /<path\b[^>]*\bd\s*=\s*(["'])[^"']*[Aa]/i.test(source);
-  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
-    return { source, convertedRotatedArc: false };
+  if ((!hasStyle && !hasCssKeyword && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
+    return { source, convertedRotatedArc: false, resolvedCompoundCss: false };
   }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
-    return { source, convertedRotatedArc: false };
+    return { source, convertedRotatedArc: false, resolvedCompoundCss: false };
   }
   let changed = false;
   let convertedRotatedArc = false;
+  let resolvedCompoundCss = false;
 
-  const rules = hasStyle ? svgCssRules(root) : [];
-  if (rules.length) {
-    // Collapse each selector bucket to at most one entry per property (<= 12 entries per selector) while
-    // preserving first-seen declaration order so matching stays O(rules + elements) with identical output.
-    type BucketDecl = { value: string; specificity: number; order: number; firstDeclOrder: number };
+  const rules = hasStyle ? svgCssRules(root, allowModern) : [];
+  if (rules.length || hasCssKeyword) {
+    // Collapse each selector bucket to at most one entry per property while preserving first-seen declaration
+    // order so matching stays O(rules + elements) with identical output on legacy plain selectors.
+    type BucketDecl = { value: string; specificity: number; order: number; firstDeclOrder: number; important: boolean; fromModern?: boolean };
+    type ComplexBucket = { selector: SvgComplexSelector; decls: Map<string, BucketDecl> };
     const byTag = new Map<string, Map<string, BucketDecl>>();
     const byClass = new Map<string, Map<string, BucketDecl>>();
     const byId = new Map<string, Map<string, BucketDecl>>();
+    const complexByKey = new Map<string, ComplexBucket>();
+    const complexById = new Map<string, ComplexBucket[]>();
+    const complexByClass = new Map<string, ComplexBucket[]>();
+    const complexByTag = new Map<string, ComplexBucket[]>();
+    const complexUniversal: ComplexBucket[] = [];
+    // The same property twice in one rule: the later value counts, as in CSS, unless it is a colour SVGLoader cannot read
+    // (`fill:#D90000;fill:color(display-p3 …)`). A design saved before took the first one, and keeps it.
+    const beats = (challenger: BucketDecl, current: BucketDecl, property: string) => {
+      const sameRule = challenger.order === current.order;
+      if (allowModern && sameRule && /^(?:fill|stroke|color)$/.test(property) && !readablePaint(challenger.value)) return false;
+      if (challenger.important !== current.important) return challenger.important;
+      if (challenger.specificity !== current.specificity) return challenger.specificity > current.specificity;
+      return sameRule ? allowModern : challenger.order > current.order;
+    };
     let declOrder = 0;
     for (const rule of rules) {
       const { selector } = rule;
+      if (selector.complex) {
+        let bucket = complexByKey.get(selector.complex.key);
+        if (!bucket) {
+          bucket = { selector: selector.complex, decls: new Map() };
+          complexByKey.set(selector.complex.key, bucket);
+          const { subject } = selector.complex;
+          if (subject.id) {
+            let list = complexById.get(subject.id);
+            if (!list) complexById.set(subject.id, (list = []));
+            list.push(bucket);
+          } else if (subject.classes?.length) {
+            const anchor = subject.classes[0];
+            let list = complexByClass.get(anchor);
+            if (!list) complexByClass.set(anchor, (list = []));
+            list.push(bucket);
+          } else if (subject.tag) {
+            let list = complexByTag.get(subject.tag);
+            if (!list) complexByTag.set(subject.tag, (list = []));
+            list.push(bucket);
+          } else {
+            complexUniversal.push(bucket);
+          }
+        }
+        for (const { property, value, important } of rule.declarations) {
+          const orderHere = declOrder++;
+          const incoming: BucketDecl = { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere, important, fromModern: true };
+          const existing = bucket.decls.get(property);
+          if (!existing) {
+            bucket.decls.set(property, incoming);
+          } else if (beats(incoming, existing, property)) {
+            bucket.decls.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder });
+          }
+        }
+        continue;
+      }
       const index = selector.tag ? byTag : selector.className ? byClass : byId;
       const key = selector.tag ?? selector.className ?? selector.id!;
       let bucket = index.get(key);
       if (!bucket) index.set(key, (bucket = new Map()));
-      for (const [property, value] of rule.declarations) {
+      for (const { property, value, important } of rule.declarations) {
         const orderHere = declOrder++;
+        const incoming: BucketDecl = { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere, important };
         const existing = bucket.get(property);
         if (!existing) {
-          bucket.set(property, { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere });
-        } else if (rule.order > existing.order) {
-          existing.value = value;
-          existing.order = rule.order;
+          bucket.set(property, incoming);
+        } else if (beats(incoming, existing, property)) {
+          const wonByImportant = important && !existing.important && (rule.order < existing.order);
+          const wonInRule = rule.order === existing.order && value !== existing.value;
+          bucket.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder, fromModern: existing.fromModern || wonByImportant || wonInRule });
+        } else if (existing.important && !important) {
+          existing.fromModern = true;
         }
       }
     }
-    const applyBucket = (
-      winners: Map<string, BucketDecl>,
-      bucket: Map<string, BucketDecl> | undefined,
-    ) => {
-      if (!bucket) return;
-      for (const [property, entry] of bucket) {
-        const won = winners.get(property);
-        if (!won) {
-          winners.set(property, { ...entry });
-        } else {
-          const firstDeclOrder = Math.min(won.firstDeclOrder, entry.firstDeclOrder);
-          if (entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order)) {
-            winners.set(property, { ...entry, firstDeclOrder });
+    const applyEntry = (winners: Map<string, BucketDecl>, property: string, entry: BucketDecl) => {
+      const won = winners.get(property);
+      if (!won) {
+        winners.set(property, { ...entry });
+      } else {
+        const firstDeclOrder = Math.min(won.firstDeclOrder, entry.firstDeclOrder);
+        if (entry.important !== won.important) {
+          if (entry.important) {
+            const changedByImportant = entry.specificity < won.specificity || (entry.specificity === won.specificity && entry.order < won.order);
+            winners.set(property, { ...entry, firstDeclOrder, fromModern: entry.fromModern || changedByImportant });
           } else {
+            const changedByImportant = entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order);
             won.firstDeclOrder = firstDeclOrder;
+            if (changedByImportant) won.fromModern = true;
           }
+        } else if (entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order)) {
+          winners.set(property, { ...entry, firstDeclOrder });
+        } else {
+          won.firstDeclOrder = firstDeclOrder;
         }
       }
     };
-    for (const element of Array.from(root.getElementsByTagName("*"))) {
-      if (element.localName === "style") continue;
-      const tag = element.localName.toLowerCase();
-      const classAttr = element.getAttribute("class");
-      const id = element.getAttribute("id");
-      const tagBucket = byTag.get(tag);
-      const idBucket = id ? byId.get(id) : undefined;
-      let winners: Map<string, BucketDecl> | null = null;
-      if (tagBucket) {
-        winners = new Map();
-        applyBucket(winners, tagBucket);
-      }
-      if (classAttr) {
-        const seenClasses = new Set<string>();
-        for (const className of classAttr.split(/\s+/)) {
-          if (!className || seenClasses.has(className)) continue;
-          seenClasses.add(className);
-          const classBucket = byClass.get(className);
-          if (classBucket) {
-            winners ??= new Map();
-            applyBucket(winners, classBucket);
+    const applyBucket = (winners: Map<string, BucketDecl>, bucket: Map<string, BucketDecl> | undefined) => {
+      if (!bucket) return;
+      for (const [property, entry] of bucket) applyEntry(winners, property, entry);
+    };
+
+    if (!allowModern) {
+      // Legacy mode: preserve pre-GP48-25 single-selector matching bit-for-bit for saved designs,
+      // while still ignoring synthetic scaleSvgText wrappers (added in GP48-25) so `g { ... }` rules
+      // do not match the wrapper on `.lyl` reopen.
+      for (const element of Array.from(root.getElementsByTagName("*"))) {
+        if (element.localName === "style") continue;
+        if (element.localName === "g" && element.hasAttribute("data-layerling-scale")) continue;
+        const tag = element.localName.toLowerCase();
+        const classAttr = element.getAttribute("class");
+        const id = element.getAttribute("id");
+        const tagBucket = byTag.get(tag);
+        const idBucket = id ? byId.get(id) : undefined;
+        let winners: Map<string, BucketDecl> | null = null;
+        if (tagBucket) {
+          winners = new Map();
+          applyBucket(winners, tagBucket);
+        }
+        if (classAttr) {
+          const seenClasses = new Set<string>();
+          for (const className of classAttr.split(/\s+/)) {
+            if (!className || seenClasses.has(className)) continue;
+            seenClasses.add(className);
+            const classBucket = byClass.get(className);
+            if (classBucket) {
+              winners ??= new Map();
+              applyBucket(winners, classBucket);
+            }
           }
         }
+        if (idBucket) {
+          winners ??= new Map();
+          applyBucket(winners, idBucket);
+        }
+        if (!winners) continue;
+        const ordered = winners.size > 1
+          ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder)
+          : Array.from(winners.entries());
+        for (const [property, { value }] of ordered) {
+          if (element.getAttribute(property) === value) continue;
+          element.setAttribute(property, value);
+          changed = true;
+        }
       }
-      if (idBucket) {
-        winners ??= new Map();
-        applyBucket(winners, idBucket);
-      }
-      if (!winners) continue;
-      const ordered = winners.size > 1
-        ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder)
-        : Array.from(winners.entries());
-      for (const [property, { value }] of ordered) {
-        if (element.getAttribute(property) === value) continue;
-        element.setAttribute(property, value);
-        changed = true;
-      }
+    } else {
+      // Modern mode: top-down DFS maintaining ancestor tag/class/id counts (O(1) pre-filter + O(1) simple
+      // descendant/child matching) and parent computed style (for `inherit` and `currentColor`).
+      type NodeInfo = { element: Element; tag: string; id: string | null; classes: Set<string> | null; parent: NodeInfo | null };
+      const ancestorTags = new Map<string, number>();
+      const ancestorClasses = new Map<string, number>();
+      const ancestorIds = new Map<string, number>();
+      const bump = (map: Map<string, number>, key: string, delta: 1 | -1) => {
+        const next = (map.get(key) ?? 0) + delta;
+        if (next <= 0) map.delete(key);
+        else map.set(key, next);
+      };
+      const matchesPart = (node: NodeInfo, part: SvgCompoundPart): boolean => {
+        if (part.universal) return true;
+        if (part.tag && part.tag !== node.tag) return false;
+        if (part.id && part.id !== node.id) return false;
+        if (part.classes && (!node.classes || !part.classes.every((name) => node.classes!.has(name)))) return false;
+        return true;
+      };
+      const matchesChildChain = (bottom: NodeInfo, chain: readonly SvgCompoundPart[]): NodeInfo | null => {
+        let cursor: NodeInfo | null = bottom;
+        for (let i = chain.length - 1; i >= 0; i -= 1) {
+          if (!cursor || !matchesPart(cursor, chain[i])) return null;
+          if (i > 0) cursor = cursor.parent;
+        }
+        return cursor;
+      };
+      const matchesComplex = (node: NodeInfo, selector: SvgComplexSelector): boolean => {
+        if (!matchesPart(node, selector.subject)) return false;
+        const { chains } = selector;
+        if (chains.length === 1 && chains[0].length === 1) return true;
+        for (const t of selector.reqTags) if (!ancestorTags.has(t)) return false;
+        for (const c of selector.reqClasses) if (!ancestorClasses.has(c)) return false;
+        for (const i of selector.reqIds) if (!ancestorIds.has(i)) return false;
+        if (selector.fastDescendant) return true;
+        if (selector.fastChild) return node.parent !== null && matchesPart(node.parent, chains[0][0]);
+        const subjectChain = chains[chains.length - 1];
+        let top = matchesChildChain(node, subjectChain);
+        if (!top) return false;
+        for (let ci = chains.length - 2; ci >= 0; ci -= 1) {
+          const chain = chains[ci];
+          let cursor = top.parent;
+          let matchedTop: NodeInfo | null = null;
+          while (cursor) {
+            matchedTop = matchesChildChain(cursor, chain);
+            if (matchedTop) break;
+            cursor = cursor.parent;
+          }
+          if (!matchedTop) return false;
+          top = matchedTop;
+        }
+        return true;
+      };
+      const hasComplex = complexByKey.size > 0;
+      const walk = (element: Element, logicalParent: NodeInfo | null, parentComputed: Record<string, string>) => {
+        if (element.localName === "style") return;
+        // Skip synthetic scale wrapper groups added by scaleSvgText so `svg > rect` / `g rect` stay true to the file.
+        if (element.localName === "g" && element.hasAttribute("data-layerling-scale")) {
+          for (const child of Array.from(element.children)) walk(child, logicalParent, parentComputed);
+          return;
+        }
+        const tag = element.localName.toLowerCase();
+        const id = element.getAttribute("id");
+        const classAttr = element.getAttribute("class");
+        let classes: Set<string> | null = null;
+        if (classAttr) {
+          classes = new Set<string>();
+          for (const className of classAttr.split(/\s+/)) if (className) classes.add(className);
+          if (classes.size === 0) classes = null;
+        }
+        const info: NodeInfo = { element, tag, id, classes, parent: logicalParent };
+
+        // Match `<style>` rules (excluding root `<svg>` for legacy parity unless a complex/color rule matches it).
+        let winners: Map<string, BucketDecl> | null = null;
+        if (rules.length && element !== root) {
+          const tagBucket = byTag.get(tag);
+          if (tagBucket) {
+            winners = new Map();
+            applyBucket(winners, tagBucket);
+          }
+          if (classes) {
+            for (const className of classes) {
+              const classBucket = byClass.get(className);
+              if (classBucket) {
+                winners ??= new Map();
+                applyBucket(winners, classBucket);
+              }
+            }
+          }
+          if (id) {
+            const idBucket = byId.get(id);
+            if (idBucket) {
+              winners ??= new Map();
+              applyBucket(winners, idBucket);
+            }
+          }
+        }
+        if (rules.length && element === root) {
+          // On root `<svg>`, only apply `color` or `:root` / `svg` / class / id rules that matter for inheritance/currentColor.
+          const applyRootBucket = (bucket: Map<string, BucketDecl> | undefined) => {
+            if (!bucket) return;
+            for (const [prop, entry] of bucket) {
+              if (prop === "color" || entry.important) {
+                winners ??= new Map();
+                applyEntry(winners, prop, { ...entry, fromModern: true });
+              }
+            }
+          };
+          applyRootBucket(byTag.get("svg"));
+          if (classes) for (const className of classes) applyRootBucket(byClass.get(className));
+          if (id) applyRootBucket(byId.get(id));
+        }
+        if (hasComplex) {
+          const applyComplexList = (list: ComplexBucket[] | undefined) => {
+            if (!list) return;
+            for (const bucket of list) {
+              if (!matchesComplex(info, bucket.selector)) continue;
+              winners ??= new Map();
+              applyBucket(winners, bucket.decls);
+            }
+          };
+          if (id) applyComplexList(complexById.get(id));
+          if (classes) for (const className of classes) applyComplexList(complexByClass.get(className));
+          applyComplexList(complexByTag.get(tag));
+          if (complexUniversal.length) applyComplexList(complexUniversal);
+        }
+
+        // Parse inline style (only when needed: element has style attr and either rules matched or keywords exist).
+        const inlineAttr = element.getAttribute("style");
+        const inlineEntries = inlineAttr ? parseInlineStyle(inlineAttr) : null;
+        const inlineWinners = inlineEntries ? new Map<string, { value: string; important: boolean }>() : null;
+        if (inlineEntries && inlineWinners) {
+          for (const entry of inlineEntries) {
+            if (!SVG_STYLE_PROPERTIES_MODERN.has(entry.property)) continue;
+            const prev = inlineWinners.get(entry.property);
+            if (!prev || entry.important || !prev.important) {
+              inlineWinners.set(entry.property, { value: entry.value, important: entry.important });
+            }
+          }
+        }
+
+        // Compute effective color first so `currentColor` on fill/stroke resolves against this element's color.
+        const computed: Record<string, string> = {};
+        for (const prop of SVG_STYLE_PROPERTIES_MODERN) {
+          computed[prop] = SVG_NON_INHERITED_PROPERTIES.has(prop) ? SVG_INITIAL_STYLE[prop] : parentComputed[prop];
+        }
+        const resolvePropCascade = (prop: string) => {
+          const attrVal = element.getAttribute(prop)?.trim() || null;
+          const cssWin = winners?.get(prop) ?? null;
+          const inlWin = inlineWinners?.get(prop) ?? null;
+          if (!attrVal && !cssWin && !inlWin) return null;
+          let value: string;
+          let source: "attr" | "css" | "inline";
+          let cssBeatInline = false;
+          if (inlWin?.important) {
+            value = inlWin.value;
+            source = "inline";
+          } else if (cssWin?.important) {
+            value = cssWin.value;
+            source = "css";
+            if (inlWin) cssBeatInline = true;
+          } else if (inlWin) {
+            value = inlWin.value;
+            source = "inline";
+          } else if (cssWin) {
+            value = cssWin.value;
+            source = "css";
+          } else {
+            value = attrVal!;
+            source = "attr";
+          }
+          return { value, source, cssWin, cssBeatInline };
+        };
+
+        const colorState = resolvePropCascade("color");
+        if (colorState) {
+          const lower = colorState.value.toLowerCase();
+          computed.color = lower === "inherit" ? parentComputed.color : colorState.value;
+        }
+
+        const inlineOverrides = new Map<string, string | null>();
+        const orderedProps: Array<[string, BucketDecl]> = winners
+          ? (winners.size > 1 ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder) : Array.from(winners.entries()))
+          : [];
+        const touchedProps = new Set<string>();
+        for (const [prop] of orderedProps) touchedProps.add(prop);
+        if (hasCssKeyword) {
+          for (const prop of SVG_STYLE_PROPERTIES) {
+            if (element.hasAttribute(prop) || inlineWinners?.has(prop)) touchedProps.add(prop);
+          }
+        }
+
+        for (const prop of touchedProps) {
+          if (prop === "color") continue;
+          const cascade = resolvePropCascade(prop);
+          if (!cascade) continue;
+          let resolved = cascade.value;
+          let keywordResolved = false;
+          if (resolved.toLowerCase() === "inherit") {
+            resolved = parentComputed[prop];
+            keywordResolved = true;
+          }
+          if ((prop === "fill" || prop === "stroke") && resolved.toLowerCase() === "currentcolor") {
+            resolved = computed.color;
+            keywordResolved = true;
+          }
+          if (prop === "stroke-width") {
+            const units = svgPhysicalLengthToUserUnits(resolved);
+            if (units !== null) {
+              resolved = units;
+              keywordResolved = true;
+            }
+          }
+          computed[prop] = resolved;
+
+          if (cascade.source === "css") {
+            if (cascade.cssWin?.fromModern || cascade.cssBeatInline || keywordResolved) resolvedCompoundCss = true;
+            if (cascade.cssBeatInline) {
+              // Remove overridden normal inline declaration so SVGLoader reads the winning !important rule.
+              inlineOverrides.set(prop, null);
+            }
+            if (element.getAttribute(prop) !== resolved) {
+              element.setAttribute(prop, resolved);
+              changed = true;
+            }
+          } else if (cascade.source === "inline") {
+            if (keywordResolved) {
+              resolvedCompoundCss = true;
+              inlineOverrides.set(prop, resolved);
+            }
+            // Still mirror plain `<style>` presentation attribute when legacy would have written it? No: inline wins.
+          } else if (keywordResolved) {
+            resolvedCompoundCss = true;
+            if (element.getAttribute(prop) !== resolved) {
+              element.setAttribute(prop, resolved);
+              changed = true;
+            }
+          }
+        }
+
+        if (inlineOverrides.size && inlineEntries) {
+          const rewritten: InlineStyleEntry[] = [];
+          for (const entry of inlineEntries) {
+            if (!inlineOverrides.has(entry.property)) {
+              rewritten.push(entry);
+              continue;
+            }
+            const nextVal = inlineOverrides.get(entry.property);
+            if (nextVal !== null && nextVal !== undefined) {
+              rewritten.push({ ...entry, value: nextVal });
+            }
+          }
+          const nextStyle = serializeInlineStyle(rewritten);
+          if (nextStyle) element.setAttribute("style", nextStyle);
+          else element.removeAttribute("style");
+          changed = true;
+        }
+
+        if (element.children.length) {
+          bump(ancestorTags, tag, 1);
+          if (id) bump(ancestorIds, id, 1);
+          if (classes) for (const className of classes) bump(ancestorClasses, className, 1);
+          for (const child of Array.from(element.children)) walk(child, info, computed);
+          bump(ancestorTags, tag, -1);
+          if (id) bump(ancestorIds, id, -1);
+          if (classes) for (const className of classes) bump(ancestorClasses, className, -1);
+        }
+      };
+      walk(root, null, SVG_INITIAL_STYLE);
     }
   }
 
   if (hasRect) {
+    const dpi = options.legacyMarkup ? 90 : 96;
     for (const rect of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "rect")) {
-      const width = svgLength(rect.getAttribute("width"));
-      const height = svgLength(rect.getAttribute("height"));
+      const width = svgLength(rect.getAttribute("width"), dpi);
+      const height = svgLength(rect.getAttribute("height"), dpi);
       if (width === null || height === null) continue;
       if (width <= 0 || height <= 0) {
         rect.parentNode?.removeChild(rect);
@@ -586,8 +1141,8 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
       const rxRaw = rect.getAttribute("rx");
       const ryRaw = rect.getAttribute("ry");
       if (rxRaw === null && ryRaw === null) continue;
-      const rxGiven = svgLength(rxRaw);
-      const ryGiven = svgLength(ryRaw);
+      const rxGiven = svgLength(rxRaw, dpi);
+      const ryGiven = svgLength(ryRaw, dpi);
       // A radius that is no plain length (a percentage) is left to SVGLoader, as before.
       if ((rxRaw !== null && rxGiven === null) || (ryRaw !== null && ryGiven === null)) continue;
       const rxOwn = rxGiven !== null && rxGiven >= 0 ? rxGiven : null;
@@ -631,7 +1186,7 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
       if (!skews) convertedRotatedArc = true;
     }
   }
-  return { source: changed ? new XMLSerializer().serializeToString(document) : source, convertedRotatedArc };
+  return { source: changed ? new XMLSerializer().serializeToString(document) : source, convertedRotatedArc, resolvedCompoundCss };
 }
 
 /** Whether `points` holds a pair of numbers as SVGLoader reads them: a digit, one comma or blank, the next number. Told without a capture it stays linear. */
@@ -1085,9 +1640,47 @@ function withoutStraightPoints(points: THREE.Vector2[], tolerance: number) {
   return result;
 }
 
-function ringSamplePoint(points: THREE.Vector2[]) {
-  const triangles = THREE.ShapeUtils.triangulateShape(points, []);
-  const triangle = triangles[0];
+/**
+ * The first triangle three.js (earcut) cuts off a ring, without cutting off the rest: the same start, the same direction
+ * and the same test for each corner, number for number. Null when no corner passes that test as the ring stands; earcut
+ * then goes on by other means. An outline of 5,000 points that crosses itself kept the page busy for a minute with
+ * triangles nobody reads.
+ */
+function firstTriangleOf(points: readonly THREE.Vector2[], count: number): [number, number, number] | null {
+  let turn = 0;
+  for (let index = 0, before = count - 1; index < count; before = index, index += 1) {
+    turn += (points[before].x - points[index].x) * (points[index].y + points[before].y);
+  }
+  // The corners in the order they are walked, from the last one of the list on.
+  let ring = Array.from({ length: count }, (_, step) => (turn > 0 ? (count - 1 + step) % count : (count - step) % count));
+  if (count > 1 && points[ring[0]].equals(points[ring[1]])) ring = ring.slice(1);
+  const corners = ring.length;
+  if (corners < 3) return null;
+  for (let step = 0; step < corners; step += 1) {
+    const a = ring[(step + corners - 1) % corners], b = ring[step], c = ring[(step + 1) % corners];
+    const ax = points[a].x, ay = points[a].y, bx = points[b].x, by = points[b].y, cx = points[c].x, cy = points[c].y;
+    if ((by - ay) * (cx - bx) - (bx - ax) * (cy - by) >= 0) continue;
+    const minX = Math.min(ax, bx, cx), minY = Math.min(ay, by, cy), maxX = Math.max(ax, bx, cx), maxY = Math.max(ay, by, cy);
+    let free = true;
+    for (let other = step + 2; free && other < step + corners - 1; other += 1) {
+      const { x, y } = points[ring[other % corners]];
+      if (!(x >= minX && x <= maxX && y >= minY && y <= maxY) || (x === ax && y === ay)) continue;
+      const within = (cx - x) * (ay - y) >= (ax - x) * (cy - y) && (ax - x) * (by - y) >= (bx - x) * (ay - y) && (bx - x) * (cy - y) >= (cx - x) * (by - y);
+      if (!within) continue;
+      const before = points[ring[(other - 1) % corners]], after = points[ring[(other + 1) % corners]];
+      free = !((y - before.y) * (after.x - x) - (x - before.x) * (after.y - y) >= 0);
+    }
+    if (free) return [a, b, c];
+  }
+  return null;
+}
+
+export function ringSamplePoint(points: THREE.Vector2[]) {
+  // The triangulation takes a last point that repeats the first out of the ring itself; so does this.
+  const closed = points.length > 2 && points[points.length - 1].equals(points[0]);
+  const first = firstTriangleOf(points, closed ? points.length - 1 : points.length);
+  if (first && closed) points.pop();
+  const triangle = first ?? THREE.ShapeUtils.triangulateShape(points, [])[0];
   if (!triangle) return points[0].clone();
   return points[triangle[0]].clone().add(points[triangle[1]]).add(points[triangle[2]]).multiplyScalar(1 / 3);
 }
@@ -1166,7 +1759,20 @@ function orientation(a: THREE.Vector2, b: THREE.Vector2, c: THREE.Vector2) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
-function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, boxB: RingBox) {
+/** The one corner two rings share, or null when they share none or several. */
+function sharedCorner(a: THREE.Vector2[], b: THREE.Vector2[], tolerance: number) {
+  const near = (one: THREE.Vector2, other: THREE.Vector2) => Math.abs(one.x - other.x) <= tolerance && Math.abs(one.y - other.y) <= tolerance;
+  let found: THREE.Vector2 | null = null;
+  for (const point of a) {
+    if (!b.some((other) => near(point, other)) || (found && near(found, point))) continue;
+    if (found) return null;
+    found = point;
+  }
+  return found;
+}
+
+/** Whether two rings cross or touch; what they do in the point `except` alone does not count as touching. */
+function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, boxB: RingBox, except: THREE.Vector2 | null = null) {
   const scale = Math.max(boxA.extent, boxB.extent);
   const tolerance = scale * 1e-9;
   // Two edges can only cross or touch where their boxes, widened by the reach, meet; the other pairs need no test. That
@@ -1188,6 +1794,7 @@ function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, b
     nearB.push(bi);
   }
   if (!nearB.length) return false;
+  const excepted = (point: THREE.Vector2) => except !== null && Math.abs(point.x - except.x) <= tolerance && Math.abs(point.y - except.y) <= tolerance;
   for (let ai = 0; ai < a.length; ai += 1) {
     const a0 = a[ai];
     const a1 = a[(ai + 1) % a.length];
@@ -1207,10 +1814,10 @@ function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, b
       const o4 = orientation(b0, b1, a1);
       if (((o1 > tolerance && o2 < -tolerance) || (o1 < -tolerance && o2 > tolerance)) &&
           ((o3 > tolerance && o4 < -tolerance) || (o3 < -tolerance && o4 > tolerance))) return true;
-      if (Math.abs(o1) <= tolerance && pointOnSegment(b0, a0, a1, tolerance)) return true;
-      if (Math.abs(o2) <= tolerance && pointOnSegment(b1, a0, a1, tolerance)) return true;
-      if (Math.abs(o3) <= tolerance && pointOnSegment(a0, b0, b1, tolerance)) return true;
-      if (Math.abs(o4) <= tolerance && pointOnSegment(a1, b0, b1, tolerance)) return true;
+      if (Math.abs(o1) <= tolerance && pointOnSegment(b0, a0, a1, tolerance) && !excepted(b0)) return true;
+      if (Math.abs(o2) <= tolerance && pointOnSegment(b1, a0, a1, tolerance) && !excepted(b1)) return true;
+      if (Math.abs(o3) <= tolerance && pointOnSegment(a0, b0, b1, tolerance) && !excepted(a0)) return true;
+      if (Math.abs(o4) <= tolerance && pointOnSegment(a1, b0, b1, tolerance) && !excepted(a1)) return true;
     }
   }
   return false;
@@ -1244,7 +1851,56 @@ function pathPointsByLength(path: THREE.Path, longestPiece: number) {
   return points;
 }
 
-function composeNestedRings(shapes: THREE.Shape[]) {
+/**
+ * What a self-crossing outline encloses although its lobes, wound opposite ways, cancel out in the signed area (a
+ * symmetric bow tie or figure 8). 0 for an outline that encloses nothing, and without the kernel, which alone builds a
+ * body from such an outline.
+ */
+function selfCrossingArea(points: readonly THREE.Vector2[]): number {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime || points.length < 4 || !points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))) return 0;
+  let section: InstanceType<typeof runtime.CrossSection> | null = null;
+  try {
+    section = new runtime.CrossSection([points.map((point): [number, number] => [point.x, point.y])], "EvenOdd");
+    return section.isEmpty() ? 0 : section.area();
+  } catch (error) {
+    noteManifoldFault(error);
+    return 0;
+  } finally {
+    freeManifold(section);
+  }
+}
+
+/**
+ * The outlines three.js leaves out because their signed area is 0 (ShapePath.toShapes), as shapes of their own: among
+ * them the ones that cross themselves in the middle. Ones that enclose nothing are sorted out with the rings.
+ */
+function cancelledOutlines(paths: readonly THREE.ShapePath[]) {
+  return paths.flatMap((path) => path.subPaths).flatMap((subPath) => {
+    let points: THREE.Vector2[];
+    try {
+      points = subPath.getPoints();
+    } catch {
+      // A damaged outline is left out here as ShapePath.toShapes leaves it out.
+      return [];
+    }
+    if (points.length < 4 || THREE.ShapeUtils.area(points) !== 0) return [];
+    const shape = new THREE.Shape();
+    shape.curves = subPath.curves;
+    shape.autoClose = subPath.autoClose;
+    return [shape];
+  });
+}
+
+/** The outlines left out because they cross themselves in the middle and their halves cancel out, and what they enclose. */
+export type CrossingOutlines = { count: number; area: number };
+
+/**
+ * The outlines as shapes with their holes; none when no outline encloses anything. `crossing`: also those whose halves
+ * cancel out; without it they are counted in `leftOut`. `corners`: a ring that shares one corner with the ring round it is
+ * a hole of it too, and counted there. Without it such a ring is a solid of its own, as saved designs read their files.
+ */
+function composeNestedRings(shapes: THREE.Shape[], crossing = false, leftOut: CrossingOutlines = { count: 0, area: 0 }, corners: { count: number } | null = null) {
   const rings: SvgRing[] = [];
   // The size of the drawing, from a rough reading of its outlines.
   let extentOfDrawing = 0;
@@ -1257,16 +1913,23 @@ function composeNestedRings(shapes: THREE.Shape[]) {
     for (const rawPoints of [extracted.shape, ...extracted.holes]) {
       const points = cleanRingPoints(rawPoints);
       if (points.length < 3) continue;
-      const area = Math.abs(THREE.ShapeUtils.area(points));
       const extent = points.reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
-      if (!Number.isFinite(area) || area <= (extent * 1e-9) ** 2) {
-        continue;
+      const areaTolerance = (extent * 1e-9) ** 2;
+      let area = Math.abs(THREE.ShapeUtils.area(points));
+      if (!Number.isFinite(area) || area <= areaTolerance) {
+        area = selfCrossingArea(points);
+        if (!(area > areaTolerance)) continue;
+        if (!crossing) {
+          leftOut.count += 1;
+          leftOut.area += area;
+          continue;
+        }
       }
       rings.push({ points, area, parent: null, depth: 0 });
     }
   }
 
-  if (!rings.length) throw new Error("SVG has no readable filled paths");
+  if (!rings.length) return [];
   rings.sort((a, b) => b.area - a.area);
 
   const boxes: RingBox[] = [];
@@ -1281,7 +1944,11 @@ function composeNestedRings(shapes: THREE.Shape[]) {
     for (let candidate = index - 1; candidate >= 0; candidate -= 1) {
       const possibleParent = rings[candidate];
       if (possibleParent.area <= ring.area || !pointInRing(sample, possibleParent.points, boxes[candidate])) continue;
-      if (ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate])) continue;
+      if (ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate])) {
+        const corner = corners && sharedCorner(ring.points, possibleParent.points, Math.max(box.extent, boxes[candidate].extent) * 1e-9);
+        if (!corner || ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate], corner)) continue;
+        corners.count += 1;
+      }
       ring.parent = candidate;
       break;
     }
@@ -1481,19 +2148,21 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
 }
 
 export type SvgSketchSubPath = { subPath: THREE.Path; closed: boolean };
+/** A chain of open strokes joined where their ends meet, with the strokes it is made of. */
+type JoinedStrokes = SvgSketchSubPath & { strokes: readonly THREE.Path[] };
 
 /**
  * Joins open strokes whose ends meet uniquely within tolerance into connected chains (open or closed).
  * Used by sketch SVG import so a path split into several open pieces (e.g. from Affinity or multiple
  * touching `<line>`/`<path>` elements) comes in as one connected chain.
  */
-function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
+function joinedOpenSubPaths(open: readonly THREE.Path[]): JoinedStrokes[] {
   const strokes = open.filter((path) => path.curves.length > 0).map((path) => ({
     path,
     ends: [path.curves[0].getPoint(0), path.curves[path.curves.length - 1].getPoint(1)] as const,
   }));
   if (strokes.length === 0) return [];
-  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false }];
+  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false, strokes: [strokes[0].path] }];
 
   let extent = 1;
   strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
@@ -1538,19 +2207,19 @@ function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
   };
 
   const used = new Set<number>();
-  const result: SvgSketchSubPath[] = [];
-  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): SvgSketchSubPath[] => {
+  const result: JoinedStrokes[] = [];
+  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): JoinedStrokes[] => {
     const curves = run.flatMap(({ stroke, reversed }) => {
       const own = strokes[stroke].path.curves as THREE.Curve<THREE.Vector2>[];
       return reversed ? [...own].reverse().map(reversedCurve) : own;
     });
     if (curves.some((curve) => !curve)) {
-      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false }));
+      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false, strokes: [strokes[stroke].path] }));
     }
     const joined = new THREE.Path();
     joined.curves.push(...(curves as THREE.Curve<THREE.Vector2>[]));
     joined.autoClose = closed;
-    return [{ subPath: joined, closed }];
+    return [{ subPath: joined, closed, strokes: run.map(({ stroke }) => strokes[stroke].path) }];
   };
 
   // First follow open chains starting from any free end (no unique partner on that end).
@@ -1593,23 +2262,55 @@ function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
   return result;
 }
 
+/** Whether a sub-path left open has an area to fill: a straight line has none, although it inherits the black fill too. */
+function openSubPathHasArea(path: THREE.Path) {
+  const points = path.getPoints(SVG_CURVE_SEGMENTS);
+  const [start] = points;
+  let far = start;
+  for (const point of points) if (point.distanceToSquared(start) > far.distanceToSquared(start)) far = point;
+  const length = far.distanceTo(start);
+  if (!(length > 0)) return false;
+  const across = (far.x - start.x) / length;
+  const down = (far.y - start.y) / length;
+  // A hundredth of a millimetre to the side of the line, the least the sketch import keeps at all.
+  return points.some((point) => Math.abs((point.x - start.x) * down - (point.y - start.y) * across) > 0.01);
+}
+
 /**
- * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650):
- * includes both closed outlines and open strokes (with or without fill), unlike {@link svgProfilePaths}
- * which keeps only closed profiles for 3D extrusion.
+ * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650): closed outlines and open
+ * strokes, unlike {@link svgProfilePaths} which keeps only closed profiles for 3D extrusion.
+ *
+ * With `closeFilled`, a sub-path without a closing command whose path is filled is closed from its end to its start, as
+ * every browser fills it; a path that says nothing of a fill is filled black. Open pieces that make one closed outline
+ * together stay that outline: each closed on its own would leave the middle out. Strokes without a fill stay open.
  */
-export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubPath[] {
+export function svgSketchPaths(paths: readonly THREE.ShapePath[], options: { closeFilled?: boolean } = {}): SvgSketchSubPath[] {
   const closed: SvgSketchSubPath[] = [];
   const open: THREE.Path[] = [];
+  const filled = new Set<THREE.Path>();
   for (const path of paths) {
-    if (!pathHasVisibleFill(path) && !pathHasVisibleStroke(path)) continue;
+    const hasFill = pathHasVisibleFill(path);
+    if (!hasFill && !pathHasVisibleStroke(path)) continue;
     for (const subPath of path.subPaths) {
       if (!subPath.curves.length) continue;
       if (subPathIsClosed(subPath)) closed.push({ subPath, closed: true });
-      else open.push(subPath);
+      else {
+        open.push(subPath);
+        if (options.closeFilled && hasFill && openSubPathHasArea(subPath)) filled.add(subPath);
+      }
     }
   }
-  return [...closed, ...joinedOpenSubPaths(open)];
+  const joined = joinedOpenSubPaths(open);
+  if (!filled.size) return [...closed, ...joined];
+  const strokes: THREE.Path[] = [];
+  for (const chain of joined) {
+    if (chain.closed) closed.push(chain);
+    else for (const stroke of chain.strokes) {
+      if (filled.has(stroke)) closed.push({ subPath: stroke, closed: true });
+      else strokes.push(stroke);
+    }
+  }
+  return [...closed, ...joinedOpenSubPaths(strokes)];
 }
 
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
@@ -1620,7 +2321,9 @@ export function parseSvgForImport(raw: string, options: SvgReadOptions = {}) {
 function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const expanded = expandSvgUseElementsInternal(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))), options);
+  const plain = normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source)));
+  const readable = options.legacyMarkup ? { source: plain, changed: false } : withReadableSvgMarkup(plain);
+  const expanded = expandSvgUseElementsInternal(readable.source, options);
   const resolved = resolveSvgStylesAndRectsInternal(expanded.source, options);
   let parsed: ReturnType<typeof svgLoader.parse>;
   try {
@@ -1633,7 +2336,7 @@ function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
     throw new Error("SVG is not valid XML");
   }
-  return { parsed, usedModernReading: expanded.unwrappedNestedSvg || resolved.convertedRotatedArc };
+  return { parsed, usedModernReading: readable.changed || expanded.unwrappedNestedSvg || expanded.resolvedPercent || resolved.convertedRotatedArc || resolved.resolvedCompoundCss };
 }
 
 /**
@@ -1662,9 +2365,9 @@ export async function prepareSvgImport(timeoutMs = 10_000) {
  * out as one clean solid, where the caps built from each outline alone can overlap or turn the wrong way and
  * leave a body that no cut can use (#420). Null when the kernel cannot make it; the plain build then goes on.
  */
-const SVG_TOUCH_CLOSING = 0.05;
+export const SVG_TOUCH_CLOSING = 0.05;
 const SVG_TOUCH_SIMPLIFY = 0.002;
-const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
+export const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
 // A part drawn no nearer to the rest than this, and no thinner, is safe as it is drawn: the closing's own measure,
 // five hundred times what the later steps weld.
 const SVG_PLAIN_CLEARANCE = SVG_TOUCH_CLOSING;
@@ -1875,10 +2578,11 @@ function extrudeShapesWithKernel(
     // plain join does not have. Then the joined outlines are used as they are; if they are no cleaner, the result stays as it was.
     const plain = plainBody();
     return plain && isClean(plain.analysis) ? { ...plain, skippedShapes } : { positions, analysis, skippedShapes };
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -1934,11 +2638,46 @@ function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape | null {
   return resolved;
 }
 
-export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
+/** Whether the parsed SVG XML holds visible `<text>` elements with text content (not inside defs/hidden containers). */
+export function svgHasVisibleText(xml: unknown): boolean {
+  if (!xml || typeof xml !== "object") return false;
+  const root = "documentElement" in xml ? (xml as Document).documentElement : (xml as Element);
+  if (!root || typeof root.getElementsByTagName !== "function") return false;
+  for (const element of Array.from(root.getElementsByTagName("*"))) {
+    if (element.localName.toLowerCase() !== "text") continue;
+    if (!(element.textContent ?? "").trim()) continue;
+    if (elementOrAncestorSuppressesRendering(element)) continue;
+    const visibility = elementStyleValue(element, "visibility")?.trim().toLowerCase();
+    if (visibility === "hidden" || visibility === "collapse") continue;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * `holesInCorners`: also cuts out a hole that shares a corner with its outline; a saved design reads its file without it,
+ * and keeps its body. Where no sound body comes of that (without the kernel, say), the drawing is built as before.
+ */
+export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[], { holesInCorners = false, xml = null }: { holesInCorners?: boolean; xml?: unknown } = {}) {
+  if (!holesInCorners) return extrudeSvgPaths(paths, null, xml);
+  const corners = { count: 0 };
+  try {
+    const built = extrudeSvgPaths(paths, corners, xml);
+    if (corners.count === 0 || built.skippedShapes === 0) return built;
+  } catch (error) {
+    if (corners.count === 0) throw error;
+  }
+  return extrudeSvgPaths(paths, null, xml);
+}
+
+function extrudeSvgPaths(paths: readonly THREE.ShapePath[], corners: { count: number } | null, xml: unknown = null) {
   const profilePaths = svgProfilePaths(paths);
   if (!profilePaths.length) {
     if (paths.some(pathHasVisibleStroke)) {
       throw new Error("SVG contains only open strokes. Close the paths or convert the strokes to filled outlines before importing");
+    }
+    if (svgHasVisibleText(xml)) {
+      throw new Error("SVG contains only text. Convert the text to paths before importing");
     }
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
@@ -1957,7 +2696,27 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       return [];
     }
   });
-  const shapes = composeNestedRings(sourceShapes);
+  let crossingOutlines: CrossingOutlines = { count: 0, area: 0 };
+  let shapes = composeNestedRings(sourceShapes, false, crossingOutlines, corners);
+  // Only a drawing that would be refused is read once more with the outlines whose halves cancel out (a bow tie). In
+  // one that is taken they stay out as before: a saved design reads its SVG again when it opens, and must not change.
+  // They are counted, so that the import can say so.
+  const cancelled = cancelledOutlines(profilePaths);
+  if (shapes.length) {
+    for (const shape of cancelled) {
+      // As three.js read it: read finer, the halves of a curved one need not cancel out to the last digit.
+      const points = cleanRingPoints(shape.getPoints(SVG_CURVE_SEGMENTS));
+      const extent = points.reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
+      const area = points.length < 3 ? 0 : selfCrossingArea(points);
+      if (!(area > (extent * 1e-9) ** 2)) continue;
+      crossingOutlines.count += 1;
+      crossingOutlines.area += area;
+    }
+  } else {
+    shapes = composeNestedRings([...sourceShapes, ...cancelled], true, undefined, corners);
+    crossingOutlines = { count: 0, area: 0 };
+  }
+  if (!shapes.length) throw new Error("SVG has no readable filled paths");
   const rawPositions: number[] = [];
   const acceptedAnalyses: TriangleSoupAnalysis[] = [];
   // Shapes that do not build into a solid are left out; the import says how many (#258).
@@ -2050,7 +2809,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const rawNormals: number[] = [];
   for (let index = 0; index < normal.count; index += 1) rawNormals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
   geometry.dispose();
-  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths };
+  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths, crossingOutlines, cornerHoles: corners?.count ?? 0 };
 }
 
 export function importedShapeFromSvg(fileName: string, source: string, options: SvgReadOptions = {}): WorkplaneShape {
@@ -2089,17 +2848,18 @@ export function svgPageOfDrawing(source: string): SvgPage | null {
 }
 
 /**
- * The imported shape, how many of the drawing's shapes could not be built and were left out, and
- * what became of a wish to keep the drawing's place on its page: true when it was kept, false when
+ * The imported shape, how many of the drawing's shapes could not be built and were left out, how many outlines were left
+ * out because they cross themselves in the middle and their halves cancel out (`crossingOutlines`), and what became of a wish to keep the drawing's place on its page: true when it was kept, false when
  * the drawing states no page and was centred as usual, null when it was not asked for.
  */
 export function importedShapeFromSvgWithReport(
   fileName: string,
   source: string,
   options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
-): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
+): { shape: WorkplaneShape; skippedShapes: number; crossingOutlines: CrossingOutlines; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
   const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
-  const { shape, skippedShapes, middle } = svgMeshShape(fileName, buildSvgExtrusionFromPaths(parsed.paths));
+  const built = buildSvgExtrusionFromPaths(parsed.paths, { holesInCorners: !options.legacyMarkup, xml: parsed.xml });
+  const { shape, skippedShapes, middle } = svgMeshShape(fileName, built);
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
     const page = svgPageOfDrawing(source);
@@ -2121,7 +2881,7 @@ export function importedShapeFromSvgWithReport(
       pageKept = false;
     }
   }
-  return { shape, skippedShapes, pageKept, middle, usedModernReading };
+  return { shape, skippedShapes, crossingOutlines: built.crossingOutlines, pageKept, middle, usedModernReading: usedModernReading || built.cornerHoles > 0 };
 }
 
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */
@@ -2182,16 +2942,16 @@ export function importedColourShapesFromSvg(
   fileName: string,
   source: string,
   whole: { shape: WorkplaneShape; middle: { x: number; y: number } },
-): { parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[] }>; skippedShapes: number } | null {
+): { parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[]; crossingOutlines: CrossingOutlines }>; skippedShapes: number } | null {
   const groups = svgColourGroups(parseSvgForImport(source).paths);
   if (groups.length < 2 || groups.length > MAX_SVG_COLOUR_PARTS) return null;
   const baseName = whole.shape.name;
-  const parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[] }> = [];
+  const parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[]; crossingOutlines: CrossingOutlines }> = [];
   let skippedShapes = 0;
   for (const group of groups) {
     let built: ReturnType<typeof buildSvgExtrusionFromPaths>;
     try {
-      built = buildSvgExtrusionFromPaths(group.paths);
+      built = buildSvgExtrusionFromPaths(group.paths, { holesInCorners: true });
     } catch {
       skippedShapes += group.paths.length;
       continue;
@@ -2207,6 +2967,7 @@ export function importedColourShapesFromSvg(
         z: whole.shape.z + middle.y - whole.middle.y,
       },
       paths: group.paths,
+      crossingOutlines: built.crossingOutlines,
     });
   }
   return parts.length ? { parts, skippedShapes } : null;

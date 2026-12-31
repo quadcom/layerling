@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Easy 3D CAD for 3D printing</h3>
         <p align="right">
-          Drop a shape, cut a hole, round an edge, print it. In your browser, with no account and no CAD background.
+          CAD you can see: you build directly with solid shapes, no experience needed, and the result is still exact. In your browser, with no account.
         </p>
       </td>
     </tr>
@@ -21,35 +21,51 @@
     <a href="#layerling-mcp-skill"><img alt="Drivable by AI" src="https://img.shields.io/badge/AI--drivable-MCP%20server-16c0d4"></a>
   </p>
 
-  <p><strong>English</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.ar.md">العربية</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
+  <p><strong>English</strong> · <a href="README.ms.md">Bahasa Melayu</a> · <a href="README.cs.md">Čeština</a> · <a href="README.da.md">Dansk</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.it.md">Italiano</a> · <a href="README.hu.md">Magyar</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.nb.md">Norsk</a> · <a href="README.pl.md">Polski</a> · <a href="README.pt-br.md">Português (Brasil)</a> · <a href="README.pt-pt.md">Português (Portugal)</a> · <a href="README.ro.md">Română</a> · <a href="README.sl.md">Slovenščina</a> · <a href="README.fi.md">Suomi</a> · <a href="README.sv.md">Svenska</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a> · <a href="README.he.md">עברית</a> · <a href="README.ar.md">العربية</a> · <a href="README.th.md">ไทย</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-cn.md">简体中文</a> · <a href="README.zh-tw.md">繁體中文</a></p>
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling in the browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Six things made with layerling: Gridfinity bins, a Raspberry Pi case with a lid, a gear with a screw and a spring, building bricks with a figure, a brick house and two vases">
 </p>
 
-<p align="center"><em>layerling in the browser</em></p>
+<p align="center"><em>All of this was made in layerling</em></p>
 
 <p align="center"><a href="https://layerling.com/guide/index.html"><strong>User guide</strong></a>, step by step and with pictures</p>
 
 ## Who It Is For
 
-You own a 3D printer and want a part that fits, not a career in CAD. layerling works like Tinkercad – shapes on a plate, holes, group, export – and keeps going where Tinkercad stops: fillets, threads, sketches, hollowing, splitting, and exact CAD geometry all the way into a STEP file.
+You own a 3D printer and want a part that fits, not a career in CAD. layerling is easy to learn, even if you have never used a CAD program. You don't start with a flat drawing and a list of constraints: you put solid shapes on a plate, join them, cut holes and see your part grow in front of you.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="From a block to a box in four steps: a block, rounded corners, hollowed out with compartments, a lid with lettering">
+</p>
+
+You rarely start from zero: threads, lids, enclosure parts, Gridfinity bins, building bricks and many more are ready to be set to your sizes. For everything else there are sketches, fillets and hollowing. The geometry stays exact, and you can export it as STEP. It is not a full CAD package: there is no parametric timeline and no assemblies. That keeps it easy.
 
 Free, no account, nothing to install: open **https://layerling.com/** and build. Your designs stay in your own browser – or, if you run your own copy, on your own server.
 
+You can also **run it yourself**: install it as an app (it then starts without internet), or host your own copy on Windows, a NAS or a home server – see [Getting Started](#getting-started).
+
 ## What You Can Do
 
-- **Build the way you know it** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
-- **Finish the edges** – chamfer or fillet any edge, round it out concave, and change or remove it later. The geometry stays exact.
-- **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, adapter, intersect.
-- **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
-- **Ready-made helpers** – over a hundred shapes and tools: Gridfinity bins and baseplates, Raspberry Pi boards and connector cut-outs, fans, springs, vases, hole patterns and surface textures, molds, cookie cutters, flexi figures, name tags, text along a curve.
+- **Ready to use** – over a hundred shapes and tools, each in the size you need:
+  - **Storage:** Gridfinity bins and baseplates, hooks, boxes and cups for slotted pegboards, openGrid, French cleats, tool inserts made from a photo.
+  - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, stepper motors, screw bosses, snap-fits, lids, hole patterns.
+  - **Mechanics:** threads, screws and nuts, gears, pulleys, bearings, springs, hinges, energy chains, beams and slotted profiles.
+  - **Play and craft:** building bricks that fit the ones you have, with figures, marble tracks, flexi figures, cookie cutters and molds.
+  - **Model making:** doors, windows, roofs, stairs and brick walls.
+  - **Decoration and signs:** vases, lampshades, picture frames, gemstones, surface textures, name tags, QR codes, Braille.
+- **Start with simple shapes** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
+- **Finish the edges** – chamfer or fillet any edge, round it out concave or with two different sizes, run a moulding along it, and change or remove it later. The geometry stays exact.
+- **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, blend, adapter, intersect.
+- **Parts that fit together** – threads (metric, UNC/UNF/UNEF/8-UN, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2/HTD/T5/AT5, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
-- **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF.
-- **Your way of working** – 27 languages, millimetres or inches, mouse buttons like your slicer or CAD program, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
+- **Files in, files out** – import STL, OBJ, 3MF, STEP, SVG and DXF, and turn a downloaded mesh into an exact body. Export STL, 3MF and OBJ with colours, STEP, SVG, DXF, and a 1:1 drawing as PDF. Save one turn of your model as a video or an animated GIF to show it around.
+- **Your way of working** – 28 languages, millimetres or inches, mouse buttons like your slicer or CAD program, 3D mouse, tablet and pen, command search (Ctrl+K), keys and ribbon of your own, and a simple mode for classes.
 
 **[Everything layerling can do](https://layerling.com/guide/features.html)** – the complete list, with every option, in the user guide.
+
+**[All shapes and their settings (PDF)](https://layerling.com/downloads/layerling-shapes.pdf)** – every shape of the library with every setting, its range and what it does.
 
 > **An AI can build along with you.** layerling ships an MCP server: Claude, Codex, Antigravity and other AI clients see your open
 > editor and build in it while you watch – add shapes, change measurements, round edges, read the scene back. It runs on a copy
@@ -59,8 +75,6 @@ Free, no account, nothing to install: open **https://layerling.com/** and build.
 ### Coming From Tinkercad?
 
 You will recognise everything: the plate, solids and holes, group and ungroup, bundle (Ctrl+B), Alt-drag for a copy, setting shapes down on faces like Cruise – and one click in the settings makes the work area look like Tinkercad too. What layerling adds is listed above.
-
-It is not a full CAD package: there is no parametric timeline and no assemblies. And you can **run it yourself**: install it as an app (it then starts without internet), or host your own copy on Windows, a NAS or a home server – see [Getting Started](#getting-started).
 
 ### Videos
 
@@ -124,8 +138,8 @@ If your shortcut was made by an older version of the script, run the one-liner o
 Prefer doing it by hand? Open PowerShell and run:
 
 ```powershell
-cd $env:USERPROFILE\layerling
-npm run dev
+cd -LiteralPath "$env:USERPROFILE\layerling"
+npm.cmd run dev
 ```
 
 then open `http://127.0.0.1:3000/` yourself. `Ctrl+C` in that window stops it either way.
@@ -165,7 +179,7 @@ docker rm layerling
 docker run -d --name layerling -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails --restart unless-stopped ghcr.io/henmedia/layerling:latest
 ```
 
-`docker inspect layerling | grep image.version` shows which version the container really runs. If you mounted a folder for the server storage, add the same `-v` option again.
+`docker inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' layerling` shows which version the container really runs. If you mounted a folder for the server storage, add the same `-v` option again.
 
 To build the image yourself instead, use the included [`Dockerfile`](docker/Dockerfile) and [`compose.yml`](docker/compose.yml):
 
@@ -190,7 +204,7 @@ Everyday commands:
 
 **Installing as an app and offline use need https, and the static export.** A browser installs an app and keeps it for offline use only on `https://` or on `localhost`; on a plain `http://192.168.x.x:3000` address it offers neither (layerling hides its install hint there). Even with https, the offline files (`sw.js`) are written only into the static export (see [Static Hosting](#static-hosting-plain-files-on-a-web-server)), not into this image, which runs the server version. For installing and offline use on a network, serve the static export over https; for an https address in front of the container, use a reverse proxy such as Caddy or nginx with a certificate (for example from mkcert).
 
-The image runs `node apps/web/server.js` in production mode, so the MCP bridge is off there unless you switch it on (see [Letting an AI client reach a copy on a NAS or server](#letting-an-ai-client-reach-a-copy-on-a-nas-or-server)). To offer a shared project folder, bind a writable directory and set `LAYERLING_SHARED_PROJECTS_DIR` in `compose.yml` to the path inside the container where it is mounted, for example `./shared-projects:/shared-projects` with `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (see [Shared Designs on a Network](#shared-designs-on-a-network)). The container runs as the user with the number 999, so that user must be allowed to write to the folder: `sudo chown 999:999 ./shared-projects`, or add `user: "1000:1000"` to the service (your own user and group numbers, `id -u` and `id -g` show them) so that the container runs as you. Without it the folder shows up on the start page but nothing can be saved there. After changing it, run `docker compose up -d`: `docker compose restart` keeps the old setting. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` shows the one in use.
+The image runs `node apps/web/server.js` in production mode, so the MCP bridge is off there unless you switch it on (see [Letting an AI client reach a copy on a NAS or server](#letting-an-ai-client-reach-a-copy-on-a-nas-or-server)). To offer a shared project folder, bind a writable directory and set `LAYERLING_SHARED_PROJECTS_DIR` in `compose.yml` to the path inside the container where it is mounted, for example `./shared-projects:/shared-projects` with `LAYERLING_SHARED_PROJECTS_DIR: "/shared-projects"` (relative paths in `docker/compose.yml` resolve next to `compose.yml`, so `./shared-projects` means `docker/shared-projects` in a checkout; see [Shared Designs on a Network](#shared-designs-on-a-network)). The container runs as the user with the number 999, so that user must be allowed to write to the folder: `sudo chown 999:999 docker/shared-projects`, or add `user: "1000:1000"` to the service (your own user and group numbers, `id -u` and `id -g` show them) so that the container runs as you. Without it the folder shows up on the start page but nothing can be saved there. After changing it, run `docker compose -f docker/compose.yml up -d`: `docker compose -f docker/compose.yml restart` keeps the old setting. `docker exec <container> printenv LAYERLING_SHARED_PROJECTS_DIR` shows the one in use.
 
 To keep every design in that folder and none in the browser, there is a complete guide in English and German with its own compose file and an update script that checks the configuration, backs up the folder and rolls back a failed update: [docs/docker](docs/docker/README.md), written by Jürgen Keller. With `LAYERLING_NEW_DESIGNS_ON_SERVER: "always"`, everything that makes a design goes to the server folder: the tile, opening or importing a file, restoring a backup (with its folders), duplicating and a state taken from the history, and New folder on the start page makes a server folder.
 
@@ -232,11 +246,11 @@ Open the editor, add a box, and select it. The simple ribbon uses the usual icon
 
 - `version` must be `1`. An optional `base` of `simple` or `full` selects that layout for this page, ahead of the browser choice and the Node server default. Omit it to keep the ordinary mode switch.
 - Set `enlargeInSimpleMode: false` to use the same toolbar, shape menu and control sizing as in full mode. The browser’s toolbar size choice still applies.
-- Under `tools`, `visible: true` or `false` overrides the layout for tools in the clipboard, history, combine, modify and arrange sections of the 3D ribbon, as well as `import`. Use the tool's ID (the `data-layerling-tool` attribute on regular ribbon buttons). The Ribbon settings can still hide or reorder the tools available in the active profile. A visible tool still needs the usual selection. Unknown entries have no effect.
+- Under `tools`, `visible: true` or `false` overrides the layout for tools in the clipboard, history, combine, modify, arrange and print sections of the 3D ribbon, as well as `import`. Use the tool's ID (the `data-layerling-tool` attribute on regular ribbon buttons). The Ribbon settings can still hide or reorder the tools available in the active profile. A visible tool still needs the usual selection. Unknown entries have no effect.
 - Under `tools.fillet.options`, `amount.default` is a radius in millimetres. A valid remembered radius takes precedence, and the tool's own starting value is used when neither fits the body. `onlyVisibleEdges` accepts `visible`, a boolean `default`, and `locked`. A lock requires a default and takes precedence over the remembered value.
 - Profiles affect the ribbon and the connected dialog options. Context menus, keyboard shortcuts, shapes and the camera retain their normal behavior. Use the host's authorization for access to projects.
 
-`LAYERLING_EDITOR_PROFILE` is read by the layout when the HTML is generated. Set it before starting the development server or building production HTML, including a static export. Hosts that generate HTML themselves may instead provide one `<script type="application/json" id="layerling-editor-profile">…</script>` in the document head before Layerling's scripts. Escape literal `<` in the serialized JSON as `\u003c`. Profiles are independent of project files and browser settings and are read once per page load. For per-account profiles, serve the personalized HTML from a private, uncached page outside the static service worker’s offline cache, such as a PHP entry point.
+`LAYERLING_EDITOR_PROFILE` is read by the layout when the HTML is generated. Set it before starting the development server or building production HTML, including a static export. Hosts that generate HTML themselves may instead provide one `<script type="application/json" id="layerling-editor-profile">…</script>` in the document head before layerling's scripts. Escape literal `<` in the serialized JSON as `\u003c`. Profiles are independent of project files and browser settings and are read once per page load. For per-account profiles, serve the personalized HTML from a private, uncached page outside the static service worker’s offline cache, such as a PHP entry point.
 
 ### Shared Designs on a Network
 
@@ -258,7 +272,7 @@ same way, with everything in it, and stays a folder on the server. The way back 
 **Put in this browser** in the menu of a server design, or dragging its card onto the Browser tab: the design then lives
 only in this browser and leaves the server folder, also for the others.
 
-Two buttons on the start page save the trouble of moving designs one by one: **Put all on the server** moves every design of this browser into the server folder in one go, in the same folders, and the tick **New designs on the server** makes each new design start in the server folder, so it is saved there from the first change on. A design whose name is already taken on the server stays in the browser.
+Two buttons on the start page save the trouble of moving designs one by one: **Put all on the server** moves every design of this browser into the server folder in one go, in the same folders, and the tick **New designs on the server** makes each new design start in the server folder, so it is saved there from the first change on. With **Put all on the server**, a design whose name is already taken on the server stays in the browser; a new design gets a name that is still free.
 
 The search box at the top searches the whole server folder, not just the one you are standing in. Every hit says
 which folder holds it, and that folder is a button: one click and you are there, with the search cleared. Folders are
@@ -287,9 +301,13 @@ the whole store; the last one saved in any browser wins. Delete the file to go b
 
 Opening a design from the server gives you a private local working copy. Saving back checks the revision on the server
 first; if someone else changed the file in the meantime, layerling refuses to overwrite it and asks you to reload or save
-under a different name. This is shared file storage, not simultaneous editing.
+under a different name. Opened again from the start page, the design has the files, notes and measurements of both sides.
+If the bodies were changed on both sides too, the version on the server opens, and yours is kept as a design of its own in
+the browser, with a message that names it. This is shared file storage, not simultaneous editing.
 
 Behind an authenticating reverse proxy (such as Authelia, oauth2-proxy, Cloudflare Access, or HTTP Basic Auth), set `LAYERLING_USER_HEADER` to the header your proxy sets (e.g. `LAYERLING_USER_HEADER=X-Forwarded-Email` or in Apache `SetEnv LAYERLING_USER_HEADER Remote-User`) to isolate each user's designs into `.users/<user>/`. This is only safe when layerling can be reached through the proxy alone, so nobody can send arbitrary headers directly to the server.
+
+Plain login names (`a-z`, `0-9`, `_.-`, up to 80 characters) and plain email addresses (`<local>@<domain>`, stored as `<local>_at_<domain>`) keep their folder name as before. Names with other characters (such as umlauts, non-Latin scripts, `+` or trailing dots), Windows device names, or names over 80 characters get `<readable>~<checksum>` (or `user~<checksum>` if no ASCII characters remain) so different names never map to the same folder, and `LAYERLING_TEACHERS` compares the full login name. After an update, existing folders under an earlier short name are never moved or deleted automatically; the first time such a user signs in, the server creates the new folder and logs one line naming both `.users/<old>` and `.users/<new>`. Check which person owns the earlier folder, then remove the empty `.users/<new>` folder and rename `.users/<old>` to `.users/<new>` (or move the files into `.users/<new>`).
 
 #### Without Node: the `store` Folder
 
@@ -493,7 +511,7 @@ Grok Build, xAI's command-line tool (`grok`), also reads the project's `.mcp.jso
 
 If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
 
-1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `powershell -ExecutionPolicy Bypass -File scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
 2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
 3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
 4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
@@ -575,7 +593,7 @@ layerling is a modified version of SketchForge-3D and is licensed under the **GN
 (`AGPL-3.0-only`) – the same licence as the original. See [LICENSE](LICENSE).
 
 If you modify layerling and let people use the modified version over a network, section 13 of the licence requires you to
-offer them the corresponding source code. The dashboard carries a **Source** link for exactly that: set
+offer them the corresponding source code. The dashboard carries a **GitHub** link for exactly that: set
 `NEXT_PUBLIC_SOURCE_CODE_URL` at build time to the public URL of the source your build came from.
 
 Grade 2 English Braille (UEB) translation uses [liblouis](https://github.com/liblouis/liblouis) 3.40.0 (built unchanged to WebAssembly in `apps/web/public/liblouis/`), licensed under the **GNU Lesser General Public License v2.1 or later** (`LGPL-2.1-or-later`; see `apps/web/public/liblouis/COPYING.LESSER`).

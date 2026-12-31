@@ -16,7 +16,9 @@ export type ShapeKind =
   | "halfSphere"
   | "paraboloid"
   | "curvedCone"
+  | "shapedCylinder"
   | "head"
+  | "egg"
   | "screwBoss"
   | "snapFit"
   | "latch"
@@ -24,6 +26,7 @@ export type ShapeKind =
   | "torus"
   | "tube"
   | "bentTube"
+  | "pipeFitting"
   | "star"
   | "heart"
   | "crescent"
@@ -42,6 +45,8 @@ export type ShapeKind =
   | "countersink"
   | "doubleCountersink"
   | "finishingWasher"
+  | "turningKnob"
+  | "shelfConnector"
   | "teardrop"
   | "keyhole"
   | "arrow"
@@ -54,6 +59,9 @@ export type ShapeKind =
   | "ring"
   | "wedge"
   | "cove"
+  | "profileBar"
+  | "corrugatedSheet"
+  | "gemstone"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -64,7 +72,11 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "houseRoof"
+  | "marbleTrack"
   | "gratingPlatform"
+  | "latticeTower"
+  | "panelScale"
   | "brick"
   | "braille"
   | "mesh";
@@ -83,6 +95,14 @@ export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChan
 export type BentTubeLid = { of?: string; play: number };
 
 /**
+ * A profile bar that fills a slot of a slotted one down to its floor (lib/profileBarFill): `of` is that bar's id while it
+ * follows it, `play` the gap on every side in mm, `bar` the section whose slot it fills, so it stands without the bar too.
+ * With `snap` it is a strip that snaps in behind the slot's lips and comes out again, and `snap` how far it reaches behind
+ * each of them in mm.
+ */
+export type ProfileBarFill = { of?: string; play: number; snap?: number; bar: { width: number; height: number; double?: boolean; web: number; flange: number; slot: number } };
+
+/**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
  * `bendAngle` degrees around a centre line radius of `bendRadius`. `roll`
  * turns the plane of this bend about the running direction, in degrees,
@@ -95,7 +115,7 @@ export type BentTubeSegment = {
   roll: number;
 };
 
-export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyGroove = "gt2" | "htd3" | "htd5" | "htd8" | "t5" | "at5" | "v" | "round";
 export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
 
 export type ShapeAsset = {
@@ -176,6 +196,158 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Trapezohedron (#3182): how much of the top tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronTopFlat?: number;
+  /** Trapezohedron (#3182): how much of the bottom tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronBottomFlat?: number;
+  /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
+  shapedTop?: number;
+  /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
+  shapedBottom?: number;
+  /** Shaped cylinder: the bottom by itself (absent), in the same curve as the top ("follow") or its mirror image ("mirror"). */
+  shapedBottomMode?: "own" | "follow" | "mirror";
+  /** Shaped cylinder: the rounding of the upper and of the lower rim, mm; of the opening's rims too. */
+  shapedTopRim?: number;
+  shapedBottomRim?: number;
+  /** Shaped cylinder: the wall round an opening through the middle, mm; absent or 0 is solid. */
+  shapedWall?: number;
+  /** Shaped cylinder, seen from above: the back's curve, 100 round, 0 straight, down to -100 pushed in. */
+  shapedSide?: number;
+  /** Shaped cylinder: where it is widest, in per cent of the length from the back (20 to 80, 50 in the middle). */
+  shapedWidest?: number;
+  /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
+  shapedFullness?: number;
+  /** Turning knob (turningKnob.ts, Discussion #3116): grip style. */
+  turningKnobGrip?: "star" | "wing" | "pointer" | "fluted";
+  /** Turning knob: outer diameter for star and fluted grips, mm. */
+  turningKnobDiameter?: number;
+  /** Turning knob: lobe count for star grip (3 to 12). */
+  turningKnobLobes?: number;
+  /** Turning knob: notch depth from outer radius for star grip, mm. */
+  turningKnobNotchDepth?: number;
+  /** Turning knob: convex tip arc radius for star grip, mm. */
+  turningKnobTipRadius?: number;
+  /** Turning knob: overall length for wing and pointer grips, mm. */
+  turningKnobLength?: number;
+  /** Turning knob: hub diameter for wing and pointer grips, mm. */
+  turningKnobHubDiameter?: number;
+  /** Turning knob: arm width at the hub for wing and pointer grips, mm. */
+  turningKnobArmWidth?: number;
+  /** Turning knob: arm width at the tip for wing and pointer grips, mm. */
+  turningKnobArmTipWidth?: number;
+  /** Turning knob: flute count for fluted grip (12 to 60). */
+  turningKnobFlutes?: number;
+  /** Turning knob: flute depth for fluted grip, mm. */
+  turningKnobFluteDepth?: number;
+  /** Turning knob: collar height on top of the grip, mm (0 = none). */
+  turningKnobCollarHeight?: number;
+  /** Turning knob: collar diameter, mm. */
+  turningKnobCollarDiameter?: number;
+  /** Turning knob: 45-degree chamfer on both ends of the grip, mm (0 = none). */
+  turningKnobChamfer?: number;
+  /** Turning knob: centre hardware type. */
+  turningKnobCenter?: "hex" | "insert" | "shaft" | "round" | "none";
+  /** Turning knob: metric hex size (M3..M20) or "custom". */
+  turningKnobHexSize?: "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20" | "custom";
+  /** Turning knob: custom hex width across flats, mm. */
+  turningKnobHexAcrossFlats?: number;
+  /** Turning knob: custom hex through clearance hole diameter, mm. */
+  turningKnobHexHoleDiameter?: number;
+  /** Turning knob: hex pocket depth, mm. */
+  turningKnobPocketDepth?: number;
+  /** Turning knob: which side the hex pocket opens on ("grip" or "collar"). */
+  turningKnobPocketSide?: "grip" | "collar";
+  /** Turning knob: print clearance added to hex across-flats, mm. */
+  turningKnobPocketRoom?: number;
+  /** Turning knob: heat-set insert preset name or "custom". */
+  turningKnobInsertSize?: string;
+  /** Turning knob: custom insert hole diameter, mm. */
+  turningKnobInsertDiameter?: number;
+  /** Turning knob: custom insert length, mm. */
+  turningKnobInsertLength?: number;
+  /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
+  turningKnobHoleDepth?: number;
+  /** Shelf connector (shelfConnector.ts, Discussion #3181): layout type. */
+  shelfConnectorType?: "corner" | "t" | "cross" | "straight" | "corner3d";
+  /** Shelf connector: common board thickness, mm. */
+  shelfConnectorBoardThickness?: number;
+  /** Shelf connector: whether each arm has its own board thickness. */
+  shelfConnectorPerArm?: boolean;
+  /** Shelf connector: board thickness of the right (+X) arm, mm. */
+  shelfConnectorBoardRight?: number;
+  /** Shelf connector: board thickness of the left (-X) arm, mm. */
+  shelfConnectorBoardLeft?: number;
+  /** Shelf connector: board thickness of the front (+Z) arm, mm. */
+  shelfConnectorBoardFront?: number;
+  /** Shelf connector: board thickness of the back (-Z) arm or 3D corner back board, mm. */
+  shelfConnectorBoardBack?: number;
+  /** Shelf connector (3D corner): board thickness of the bottom board, mm. */
+  shelfConnectorBoardBottom?: number;
+  /** Shelf connector (3D corner): board thickness of the side board, mm. */
+  shelfConnectorBoardSide?: number;
+  /** Shelf connector: alignment when opposite arms differ in thickness. */
+  shelfConnectorAlign?: "centered" | "flush";
+  /** Shelf connector: total extra width added to each channel (channel = board + clearance), mm. */
+  shelfConnectorClearance?: number;
+  /** Shelf connector: how far each arm extends from the edge of the node (or pocket back wall on 3D corner) to the open end, mm. */
+  shelfConnectorArmLength?: number;
+  /** Shelf connector: depth of the U-channel above the base, mm. */
+  shelfConnectorGripDepth?: number;
+  /** Shelf connector: side wall thickness (or plate wall thickness on 3D corner), mm. */
+  shelfConnectorWall?: number;
+  /** Shelf connector: closed base thickness on the build plate, mm. */
+  shelfConnectorBase?: number;
+  /** Shelf connector: inner corner brace (flat types) or free far-corner treatment (3D corner). */
+  shelfConnectorBrace?: "none" | "straight" | "rounded";
+  /** Shelf connector: inner corner brace size / far-corner bevel or fillet size, mm. */
+  shelfConnectorBraceSize?: number;
+  /** Shelf connector: screw hole through the base into each board's end edge. */
+  shelfConnectorBaseScrews?: boolean;
+  /** Shelf connector: screw hole through both walls/plates into the board faces. */
+  shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
+  /** Shelf connector: screw clearance hole diameter, mm. */
+  shelfConnectorScrewHole?: number;
+  /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
+  shelfConnectorScrewHead?: number;
+  /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
+  shelfConnectorStandOnCorner?: boolean;
+  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212, #3231): fitting type. */
+  pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
+  /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
+  pipeFittingCurvedBranch?: boolean;
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  pipeFittingAngle?: number;
+  /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
+  pipeFittingBendRadius?: number;
+  /** Pipe fitting (coupler, Discussion #3231): straight piece between the two ends' cones, 0..200 mm (default 0). */
+  pipeFittingMiddleLength?: number;
+  /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
+  pipeFittingWall?: number;
+  /** Pipe fitting: fit clearance per side for all ends, mm. */
+  pipeFittingClearance?: number;
+  /** Pipe fitting: end A (bottom, upright) connection type. */
+  pipeFittingEndAConnection?: "socket" | "spigot";
+  /** Pipe fitting: end A nominal pipe diameter (OD for socket, ID for spigot), mm. */
+  pipeFittingEndADiameter?: number;
+  /** Pipe fitting: end A socket depth or spigot reach, mm. */
+  pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
+  /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
+  pipeFittingEndBConnection?: "socket" | "spigot";
+  /** Pipe fitting: end B nominal pipe diameter, mm. */
+  pipeFittingEndBDiameter?: number;
+  /** Pipe fitting: end B socket depth or spigot reach, mm. */
+  pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
+  /** Pipe fitting (tee & wye): end C (branch) connection type. */
+  pipeFittingEndCConnection?: "socket" | "spigot";
+  /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
+  pipeFittingEndCDiameter?: number;
+  /** Pipe fitting (tee & wye): end C socket depth or spigot reach, mm. */
+  pipeFittingEndCLength?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -208,6 +380,39 @@ export type ShapeCustomization = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
+  /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
+  /** Egg: the closed egg's width and height, mm; its box follows from them. */
+  eggWidth?: number;
+  eggHeight?: number;
+  /** Egg: how high the widest point lies, as a share of the height. */
+  eggWidest?: number;
+  /** Egg: a flat base's diameter as a share of the width, 0 for none. */
+  eggBase?: number;
+  /** Egg: the hole for a string through the tip, mm, 0 for none. */
+  eggHole?: number;
+  /** Egg in halves: the wall, the room per side, the neck's length and the thread's pitch, mm. */
+  eggWall?: number;
+  eggPointedCeiling?: boolean;
+  eggGap?: number;
+  eggNeck?: number;
+  eggPitch?: number;
+  eggBead?: number;
+  /** Egg in halves or broken shells: Voronoi open wall settings (eggOpenWall.ts). */
+  eggOpenWall?: boolean;
+  eggOpenWallCell?: number;
+  eggOpenWallWeb?: number;
+  eggOpenWallSeed?: number;
+  eggOpenWallSupportFree?: boolean;
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
+  eggV2?: true;
+  /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
+  eggTeeth?: number;
+  eggToothHeight?: number;
+  eggCrackAt?: number;
+  /** Egg in one piece with a crack: the groove's width and depth, mm. */
+  eggCrackWidth?: number;
+  eggCrackDepth?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -257,11 +462,13 @@ export type ShapeCustomization = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -418,11 +625,41 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, c, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "c" | "z" | "l" | "omega" | "slotted" | "insert";
+  /** Profile bar: web thickness in mm; on a U the floor, on a C purlin the top, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm, on a C purlin its lips' too; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside; C purlin: how far each lip reaches in, from the outside. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Slotted profile bar: two cells one above the other, each half the height (20 × 40 mm). */
+  profileBarDouble?: boolean;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
+  profileBarClearance?: number;
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, the R panel or the Ag panel of metal buildings, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "rPanel" | "agPanel" | "seam";
+  /** Corrugated sheet: how thick the sheet itself is, in mm. */
+  corrugatedThickness?: number;
+  /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
+  corrugatedPitch?: number;
+  /** Gemstone (lib/gemstone.ts, Discussion #3161): cut style, table ratio, crown height share, girdle thickness in mm, and flat-back toggle. */
+  gemCut?: "round" | "emerald" | "princess" | "pear" | "marquise" | "cabochon";
+  gemTable?: number;
+  gemCrown?: number;
+  gemGirdle?: number;
+  gemFlatBack?: boolean;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 or missing = automatic, up to 100. */
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
@@ -461,6 +698,14 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -473,6 +718,57 @@ export type ShapeCustomization = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Marble track (lib/marbleTrack.ts, Discussions #2919 and #2895): straight or curved, a round groove or a flat floor, the marble's size, its play and the walls in mm, the length or the radius, the angle in degrees and the turn, the slope in percent, solid down to the plate or not, and the pins' holes in both ends (0: none). */
+  marbleTrackType?: "straight" | "curve";
+  marbleTrackFloor?: "round" | "flat";
+  marbleTrackMarble?: number;
+  marbleTrackPlay?: number;
+  marbleTrackWall?: number;
+  marbleTrackLength?: number;
+  marbleTrackRadius?: number;
+  marbleTrackAngle?: number;
+  marbleTrackTurn?: "left" | "right";
+  marbleTrackSlope?: number;
+  marbleTrackSolid?: boolean;
+  marbleTrackPinHole?: number;
+  /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
+  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPlan?: "triangle" | "square";
+  towerBracing?: "rungs" | "cross" | "zigzag";
+  towerFace?: number;
+  towerLeg?: number;
+  towerBrace?: number;
+  towerHeight?: number;
+  towerBay?: number;
+  towerEnd?: number;
+  towerTaper?: number;
+  towerPlate?: number;
+  towerMargin?: number;
+  towerBolt?: number;
+  towerPipe?: number;
+  towerPipeWall?: number;
+  towerPipeLength?: number;
+  towerPin?: number;
+  towerPinLength?: number;
+  towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
+  /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
+  panelScaleType?: "dial" | "linear";
+  panelScaleDiameter?: number;
+  panelScaleAngle?: number;
+  panelScaleLength?: number;
+  panelScaleFrom?: number;
+  panelScaleTo?: number;
+  panelScaleSteps?: number;
+  panelScaleMinor?: number;
+  panelScaleTickLength?: number;
+  panelScaleTickWidth?: number;
+  panelScaleTextSize?: number;
+  panelScaleNumbers?: "outside" | "left" | "right" | "none";
+  panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -501,20 +797,28 @@ export type ShapeCustomization = {
   platformOpeningOffset?: number;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
-   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm, free) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "movingFigure" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
   brickStuds?: "all" | "none" | "center";
   brickHollow?: boolean;
-  brickScale?: "normal" | "large" | "mini";
+  brickScale?: "normal" | "large" | "mini" | "free";
+  /** Only at the free scale: the distance from stud to stud in mm; everything else follows it (Discussion #3095). */
+  brickPitch?: number;
   brickPlay?: number;
+  /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
+  brickPlayUnder?: number;
+  /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
+  brickPlayPins?: number;
+  /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
+  brickWall?: number;
   brickArm?: number;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
-  brailleGrade?: "grade1" | "grade2";
+  brailleGrade?: "grade1" | "grade2" | "ascii";
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;
@@ -532,6 +836,16 @@ export type ShapeCustomization = {
    * T-Clip seat: grouped, it cuts its own round hole through the part it sits in (Discussion #2482), as deep as `tClipSeatWall`.
    */
   tubeBoreHole?: boolean;
+  /** Tube and Bent Tube (Discussion #3229): widened bell end ("none" | "start" | "end" | "both"). Missing = no bell. */
+  bellEnd?: "none" | "start" | "end" | "both";
+  /** Tube and Bent Tube (Discussion #3229): straight socket depth of the bell in mm (2 to 200). */
+  bellDepth?: number;
+  /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
+  bellClearance?: number;
+  /** U channel (a bent tube's profile) only: a dovetail socket in the floor at the start, a tail at the end, or both, to click channels together (Discussion #3236). */
+  channelDovetail?: "none" | "start" | "end" | "both";
+  /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
+  channelDovetailGap?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -644,24 +958,40 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
+  /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the front wall. */
+  /** Gridfinity bin or tray: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the left wall. */
+  /** Gridfinity bin or tray: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the right wall. */
+  /** Gridfinity bin or tray: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
-  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  /** Gridfinity bin or tray: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
   gridfinityLabelWedgeAngle?: number;
-  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  /** Gridfinity bin or tray: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
   gridfinityLabelWedgePullBack?: number;
-  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the front wall's wedge, its height. */
   gridfinityLabelWedgePullFront?: number;
-  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the left wall's wedge, its height. */
   gridfinityLabelWedgePullLeft?: number;
-  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the right wall's wedge, its height. */
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity bin or tray: the length of the back wall's label along it (Discussion #2509), 10 to 504 mm, built at most as long as the wall's straight part leaves; missing is 30. */
+  gridfinityLabelOutsideLengthBack?: number;
+  /** Gridfinity bin or tray: the length of the front wall's label. */
+  gridfinityLabelOutsideLengthFront?: number;
+  /** Gridfinity bin or tray: the length of the left wall's label. */
+  gridfinityLabelOutsideLengthLeft?: number;
+  /** Gridfinity bin or tray: the length of the right wall's label. */
+  gridfinityLabelOutsideLengthRight?: number;
+  /** Gridfinity bin or tray: the width of the back wall's label (Discussion #2509), 4 to 60 mm: how far down the wall a pocket's reaches, a wedge's slope less 2.3 mm; missing is 17 in a pocket and what the wedges' angle gives on a wedge. */
+  gridfinityLabelOutsideWidthBack?: number;
+  /** Gridfinity bin or tray: the width of the front wall's label. */
+  gridfinityLabelOutsideWidthFront?: number;
+  /** Gridfinity bin or tray: the width of the left wall's label. */
+  gridfinityLabelOutsideWidthLeft?: number;
+  /** Gridfinity bin or tray: the width of the right wall's label. */
+  gridfinityLabelOutsideWidthRight?: number;
   /** Gridfinity bin: the font of the letters on its label shelves (#1308), one of the built-in ones; missing is Multilanguage. */
   gridfinityLabelFont?: string;
   /** Gridfinity bin: the colour of the letters on its label shelves (#1308), "#rrggbb"; missing, or the bin's own colour, is the bin's. */
@@ -768,8 +1098,8 @@ export type ShapeCustomization = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
-   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
-   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   * Skådis hook, bin and cup: a snap lock (Discussion #2921), a springy tongue in the plate or back over every top hook
+   * whose catch clicks into the slot when the part drops, so that it is not lifted off by accident; off unless true.
    */
   skadisSnapLock?: boolean;
   /**
@@ -804,6 +1134,12 @@ export type ShapeCustomization = {
    * reach gets what the part would place itself. Unset, the part places them itself.
    */
   skadisHookMarks?: string;
+  /**
+   * Nordic Hook, Box and Cup: how many hooks sit side by side (Discussion #3172), centred and evenly spread, a whole
+   * number of the board's slots apart; no more than the width has room for. Unset or 0, one at every slot, and with
+   * skadisHookMarks those hold.
+   */
+  skadisHookCount?: number;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -874,8 +1210,9 @@ export type ShapeCustomization = {
   /**
    * A loose insert made by Hollow (dividers "as a loose insert"): the body it goes into (its id). When that body is
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
+   * `rule` says how it was worked out (shellInsert.ts SHELL_INSERT_RULE), so made again it stays as it was; none up to 1.212.0.
    */
-  insertFor?: { body: string };
+  insertFor?: { body: string; rule?: number };
   /** Transition (loft, #188): the outline at the bottom and at the top. */
   loftBottomOutline?: "round" | "rectangle" | "polygon";
   loftTopOutline?: "round" | "rectangle" | "polygon";
@@ -926,6 +1263,8 @@ export type ShapeCustomization = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
@@ -1007,6 +1346,8 @@ export type ShapeCustomizationMap = Partial<Record<ShapeKind, ShapeCustomization
 
 export type FlushFacesMode = "calm" | "flicker" | "hatch";
 
+export type HoleColorMode = "grey" | "body" | "custom";
+
 export type WorkplaneWorkspaceSettings = {
   width: number;
   depth: number;
@@ -1060,6 +1401,10 @@ export type WorkplaneWorkspaceSettings = {
    * 0 is automatic: 52 %, or 72 % with Show holes more clearly, as before the slider.
    */
   holeOpacity: number;
+  /** The colour loose holes are drawn in (Discussion #3074): grey as ever, the colour the body has as a solid, or holeColor. */
+  holeColorMode: HoleColorMode;
+  /** The colour of every hole while holeColorMode is "custom". */
+  holeColor: string;
   /** How overlapping coplanar faces of two bodies are drawn: calm (staggered depth offset), flicker (no depth bias, as before 1.209.0), or hatch (default: calm plus diagonal hatching on the selection's flush faces; #2902). */
   flushFaces: FlushFacesMode;
   showShadows: boolean;
@@ -1131,6 +1476,8 @@ export type WorkplaneWorkspaceSettings = {
   showHoverHints: boolean;
   /** With hover hints off, they go only over the 3D view and the sketch; the ribbon, the bars and the windows keep theirs (Discussion #2459). */
   hoverHintsOffOnWorkplaneOnly: boolean;
+  /** A tool of the ribbon explains itself in a card with a picture when the mouse rests on it (Discussion #3140). */
+  showToolCards: boolean;
   /** The editor opens a design with the view's scrollbars shown (Discussion #1241); the view bar still switches them. */
   startWithScrollbars: boolean;
   /** A folded view bar opens while the mouse is over its arrow and folds again once the mouse has left it (Discussion #1552). */
@@ -1144,6 +1491,8 @@ export type WorkplaneWorkspaceSettings = {
   /** The 3D view centres on the part the properties panel leaves open, so the model sits in the middle of what is seen and its lines run straight ahead (viewCentre.ts); on by default. */
   viewCentredOnOpenArea: boolean;
   zoomSpeed: number;
+  /** Visible − and + buttons beside the number fields in the properties panel (Discussion #3209); off by default, always on in simple mode. */
+  showFieldStepButtons: boolean;
   /** One mouse wheel notch in a length field that has the focus, in millimetres; 0 is Auto (the field's own step). */
   wheelFieldStep: number;
   /** One mouse wheel notch while a handle, a body or a sketch point is dragged, or a sketch line drawn, in millimetres. */
@@ -1254,6 +1603,7 @@ export type SketchImage = {
 
 /** Where the wall of a stroked closed outline lies against the drawn line; "grow" keeps the area and widens it by the width (#215), "shrink" keeps it and moves its edge in by the width (#558). */
 export type SketchStrokeAlign = "center" | "inside" | "outside" | "grow" | "shrink";
+export type SketchStrokeSide = "left" | "right";
 export type SketchStrokeJoin = "miter" | "round" | "bevel";
 export type SketchStrokeCap = "flat" | "square" | "round";
 /**
@@ -1271,6 +1621,14 @@ export type SketchStrokeCap = "flat" | "square" | "round";
  */
 export type TagBack = { text: string; size: number; depth: number; font?: string; /** The font picked for the back itself; without it a name tag's back takes the tag's own font. */ ownFont?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
 
+/**
+ * A cable channel along the underside of a name tag (Discussion #2887): the tag is pressed onto a cable (USB, UTP) and
+ * holds it. `diameter` is the cable's, `play` the printer's play added round it when it was set, `grip` how much
+ * narrower than the cable the opening in the underside is, so the cable snaps in. The channel runs along the letters,
+ * under their middle, with a 45 degree point on top so it prints without supports. Kept on the bottom layer.
+ */
+export type TagCable = { diameter: number; grip: number; play: number };
+
 export type FlushLayer = {
   depth: number;
   height: number;
@@ -1281,7 +1639,7 @@ export type FlushLayer = {
  * A sketch drawn as a line of this width instead of a filled area (#154). `edge` makes the wall a cutting edge (#982): its top
  * runs in to that width with a 45° chamfer on both sides; only for a line inside, outside or centred, and narrower than the line.
  */
-export type SketchStroke = { width: number; align: SketchStrokeAlign; join: SketchStrokeJoin; cap: SketchStrokeCap; edge?: number };
+export type SketchStroke = { width: number; align: SketchStrokeAlign; join: SketchStrokeJoin; cap: SketchStrokeCap; edge?: number; side?: SketchStrokeSide };
 /** Where a name tag's key ring hole sits, seen from above (#215). */
 export type TextKeyringSide = "left" | "right" | "top";
 /**
@@ -1504,13 +1862,22 @@ export type EdgeTreatmentFeature = {
    * has its edges found again by where they lie on the mesh body (lib/cadProfileExtrusion.ts, EXACT_SINCE_MESH_NUMBERED).
    */
   exactNumbered?: true;
+  /**
+   * The edges were numbered on a group whose parts were moved flush, by a rounding, before they were joined (lib/cadFlushParts.ts,
+   * Issue #3147). The body then has fewer edges, so an entry without this is prepared with the parts where they lie.
+   */
+  flushParts?: true;
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;
+  /** Only for a fillet (Issue #198): how far it reaches down the faces beside the flat one it is measured on, `amount` its reach along that one. */
+  sideAmount?: number;
   /** Only for a fillet (#1160): the edges were scooped out (a concave fillet) instead of rounded. */
   concave?: boolean;
   /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */
   outward?: boolean;
+  /** Only for an outward chamfer (Discussion #3214): `chamferAngle` was applied to the outward wedge; saved outward chamfers without this flag were built at 45 degrees and keep 45 degrees when rebuilt. */
+  outwardAngle?: true;
   openings?: ShellOpenings;
   /** Only for "shell" and "offset"; missing means "round". */
   shellEdges?: ShellEdges;
@@ -1521,7 +1888,7 @@ export type EdgeTreatmentFeature = {
   /** Only for "shell" with the top open: a Gridfinity baseplate in the floor with at most `cells` cells; with `fit` the walls are thickened to the cells. */
   shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
   /** Only for "shell" with the top open: this many dividers across (x) and along (z) the inside, evenly spaced. */
-  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar"; insertKnobSize?: number };
+  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar" | "bow" | "cup" | "notch"; insertKnobSize?: number; insertRails?: "under" | "sides"; insertRailSize?: number; insertFront?: "flat" | "bevel" | "frame" };
   /** Only for "shell" with the top open (#1663): the width in mm of a ledge round the inside of the wall for a plate to rest on; missing means none. */
   shellShelf?: number;
   /** Only with `shellShelf`: how high in mm the top of the ledge lies above the inside of the floor. */
@@ -1536,6 +1903,8 @@ export type EdgeTreatmentFeature = {
   shellFloor?: number;
   /** Only for "shell" (Discussion #2753): the wall grown outward round the body, which becomes the cavity; missing means inward. Not with a floor of its own, stacking, a Gridfinity floor, dividers or ledges. */
   shellOutward?: boolean;
+  /** Only with `shellOutward` (Discussion #3125): the room in mm between the body and the wall on every closed side but the bottom; missing means none, the cavity exactly as large as the body. */
+  shellClearance?: number;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
@@ -1545,6 +1914,11 @@ export type EdgeTreatmentFeature = {
   faceCount?: number;
   /** Only for "surfaceTexture": the settings it was made with, masks included. */
   surfaceTexture?: import("@/lib/surfaceTexture").SurfaceTextureSettings;
+  /**
+   * Only for "surfaceTexture" with loose bricks: where each brick was laid, six numbers in mm (its middle and a corner,
+   * as seen from the body), to tell whether someone worked on them since (looseBricksChanged).
+   */
+  looseParts?: number[];
 };
 
 export type EdgeTreatmentHistoryEntry = {
@@ -1583,14 +1957,18 @@ export type CadBrepFrame = {
 };
 
 /**
- * Where an extruded sketch body's sketch lay once an edge treatment or hollowing baked its turn and place into its exact
+ * Where a sketch body's sketch lay once an edge treatment or hollowing baked its turn and place into its exact
  * body (#1006): `transform` takes sketch points (y up from the sketch) into the exact body's own coordinates, `height`
- * is the extrusion's and `anchor` the point of the outline under the body's middle, as it was before.
+ * is the body's own and `anchor` the point of the outline under its middle, as they were before. Along which of its axes
+ * it was mirrored is kept beside the transform, which only turns and moves.
  */
 export type SketchPose = {
   transform: number[];
   height: number;
   anchor: { x: number; z: number };
+  mirrorX?: boolean;
+  mirrorY?: boolean;
+  mirrorZ?: boolean;
 };
 
 /**
@@ -1679,12 +2057,22 @@ export type LoftMiddleSection = {
   offsetZ?: number;
 };
 
+/** How finely a blend is worked out: the finer, the longer it takes (lib/blendShapes.ts). */
+export type BlendDetail = "coarse" | "medium" | "fine";
+
 /** What a group does with its parts when it is resized (Discussion #526); see WorkplaneShape.groupResize. */
 export type GroupResizeMode = "stretch" | "keepParts";
 
 export type WorkplaneShape = {
   id: string;
   name: string;
+  /**
+   * What the body was while it got its name from the editor ("Box"), kept when a tool makes something else of it - a mesh
+   * by hollowing, say - so the name goes on being shown in the language (shapeCatalog.ts, keepDefaultName).
+   */
+  defaultNameOf?: { kind: ShapeKind; archPartModel?: string; polygonRoof?: boolean; washer?: boolean };
+  /** Somebody typed this name although the editor hands out the same one ("Box"): it is shown as typed, in every language. */
+  nameTyped?: boolean;
   kind: ShapeKind;
   color: string;
   hole?: boolean;
@@ -1712,6 +2100,158 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Trapezohedron (#3182): how much of the top tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronTopFlat?: number;
+  /** Trapezohedron (#3182): how much of the bottom tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronBottomFlat?: number;
+  /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
+  shapedTop?: number;
+  /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
+  shapedBottom?: number;
+  /** Shaped cylinder: the bottom by itself (absent), in the same curve as the top ("follow") or its mirror image ("mirror"). */
+  shapedBottomMode?: "own" | "follow" | "mirror";
+  /** Shaped cylinder: the rounding of the upper and of the lower rim, mm; of the opening's rims too. */
+  shapedTopRim?: number;
+  shapedBottomRim?: number;
+  /** Shaped cylinder: the wall round an opening through the middle, mm; absent or 0 is solid. */
+  shapedWall?: number;
+  /** Shaped cylinder, seen from above: the back's curve, 100 round, 0 straight, down to -100 pushed in. */
+  shapedSide?: number;
+  /** Shaped cylinder: where it is widest, in per cent of the length from the back (20 to 80, 50 in the middle). */
+  shapedWidest?: number;
+  /** Shaped cylinder: how full the outline's curves are, 0 an ellipse to 100. */
+  shapedFullness?: number;
+  /** Turning knob (turningKnob.ts, Discussion #3116): grip style. */
+  turningKnobGrip?: "star" | "wing" | "pointer" | "fluted";
+  /** Turning knob: outer diameter for star and fluted grips, mm. */
+  turningKnobDiameter?: number;
+  /** Turning knob: lobe count for star grip (3 to 12). */
+  turningKnobLobes?: number;
+  /** Turning knob: notch depth from outer radius for star grip, mm. */
+  turningKnobNotchDepth?: number;
+  /** Turning knob: convex tip arc radius for star grip, mm. */
+  turningKnobTipRadius?: number;
+  /** Turning knob: overall length for wing and pointer grips, mm. */
+  turningKnobLength?: number;
+  /** Turning knob: hub diameter for wing and pointer grips, mm. */
+  turningKnobHubDiameter?: number;
+  /** Turning knob: arm width at the hub for wing and pointer grips, mm. */
+  turningKnobArmWidth?: number;
+  /** Turning knob: arm width at the tip for wing and pointer grips, mm. */
+  turningKnobArmTipWidth?: number;
+  /** Turning knob: flute count for fluted grip (12 to 60). */
+  turningKnobFlutes?: number;
+  /** Turning knob: flute depth for fluted grip, mm. */
+  turningKnobFluteDepth?: number;
+  /** Turning knob: collar height on top of the grip, mm (0 = none). */
+  turningKnobCollarHeight?: number;
+  /** Turning knob: collar diameter, mm. */
+  turningKnobCollarDiameter?: number;
+  /** Turning knob: 45-degree chamfer on both ends of the grip, mm (0 = none). */
+  turningKnobChamfer?: number;
+  /** Turning knob: centre hardware type. */
+  turningKnobCenter?: "hex" | "insert" | "shaft" | "round" | "none";
+  /** Turning knob: metric hex size (M3..M20) or "custom". */
+  turningKnobHexSize?: "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20" | "custom";
+  /** Turning knob: custom hex width across flats, mm. */
+  turningKnobHexAcrossFlats?: number;
+  /** Turning knob: custom hex through clearance hole diameter, mm. */
+  turningKnobHexHoleDiameter?: number;
+  /** Turning knob: hex pocket depth, mm. */
+  turningKnobPocketDepth?: number;
+  /** Turning knob: which side the hex pocket opens on ("grip" or "collar"). */
+  turningKnobPocketSide?: "grip" | "collar";
+  /** Turning knob: print clearance added to hex across-flats, mm. */
+  turningKnobPocketRoom?: number;
+  /** Turning knob: heat-set insert preset name or "custom". */
+  turningKnobInsertSize?: string;
+  /** Turning knob: custom insert hole diameter, mm. */
+  turningKnobInsertDiameter?: number;
+  /** Turning knob: custom insert length, mm. */
+  turningKnobInsertLength?: number;
+  /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
+  turningKnobHoleDepth?: number;
+  /** Shelf connector (shelfConnector.ts, Discussion #3181): layout type. */
+  shelfConnectorType?: "corner" | "t" | "cross" | "straight" | "corner3d";
+  /** Shelf connector: common board thickness, mm. */
+  shelfConnectorBoardThickness?: number;
+  /** Shelf connector: whether each arm has its own board thickness. */
+  shelfConnectorPerArm?: boolean;
+  /** Shelf connector: board thickness of the right (+X) arm, mm. */
+  shelfConnectorBoardRight?: number;
+  /** Shelf connector: board thickness of the left (-X) arm, mm. */
+  shelfConnectorBoardLeft?: number;
+  /** Shelf connector: board thickness of the front (+Z) arm, mm. */
+  shelfConnectorBoardFront?: number;
+  /** Shelf connector: board thickness of the back (-Z) arm or 3D corner back board, mm. */
+  shelfConnectorBoardBack?: number;
+  /** Shelf connector (3D corner): board thickness of the bottom board, mm. */
+  shelfConnectorBoardBottom?: number;
+  /** Shelf connector (3D corner): board thickness of the side board, mm. */
+  shelfConnectorBoardSide?: number;
+  /** Shelf connector: alignment when opposite arms differ in thickness. */
+  shelfConnectorAlign?: "centered" | "flush";
+  /** Shelf connector: total extra width added to each channel (channel = board + clearance), mm. */
+  shelfConnectorClearance?: number;
+  /** Shelf connector: how far each arm extends from the edge of the node (or pocket back wall on 3D corner) to the open end, mm. */
+  shelfConnectorArmLength?: number;
+  /** Shelf connector: depth of the U-channel above the base, mm. */
+  shelfConnectorGripDepth?: number;
+  /** Shelf connector: side wall thickness (or plate wall thickness on 3D corner), mm. */
+  shelfConnectorWall?: number;
+  /** Shelf connector: closed base thickness on the build plate, mm. */
+  shelfConnectorBase?: number;
+  /** Shelf connector: inner corner brace (flat types) or free far-corner treatment (3D corner). */
+  shelfConnectorBrace?: "none" | "straight" | "rounded";
+  /** Shelf connector: inner corner brace size / far-corner bevel or fillet size, mm. */
+  shelfConnectorBraceSize?: number;
+  /** Shelf connector: screw hole through the base into each board's end edge. */
+  shelfConnectorBaseScrews?: boolean;
+  /** Shelf connector: screw hole through both walls/plates into the board faces. */
+  shelfConnectorSideScrews?: boolean;
+  shelfConnectorCountersinkInside?: boolean;
+  /** Shelf connector: screw clearance hole diameter, mm. */
+  shelfConnectorScrewHole?: number;
+  /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
+  shelfConnectorScrewHead?: number;
+  /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
+  shelfConnectorStandOnCorner?: boolean;
+  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212, #3231): fitting type. */
+  pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
+  /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
+  pipeFittingCurvedBranch?: boolean;
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  pipeFittingAngle?: number;
+  /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
+  pipeFittingBendRadius?: number;
+  /** Pipe fitting (coupler, Discussion #3231): straight piece between the two ends' cones, 0..200 mm (default 0). */
+  pipeFittingMiddleLength?: number;
+  /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
+  pipeFittingWall?: number;
+  /** Pipe fitting: fit clearance per side for all ends, mm. */
+  pipeFittingClearance?: number;
+  /** Pipe fitting: end A (bottom, upright) connection type. */
+  pipeFittingEndAConnection?: "socket" | "spigot";
+  /** Pipe fitting: end A nominal pipe diameter (OD for socket, ID for spigot), mm. */
+  pipeFittingEndADiameter?: number;
+  /** Pipe fitting: end A socket depth or spigot reach, mm. */
+  pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
+  /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
+  pipeFittingEndBConnection?: "socket" | "spigot";
+  /** Pipe fitting: end B nominal pipe diameter, mm. */
+  pipeFittingEndBDiameter?: number;
+  /** Pipe fitting: end B socket depth or spigot reach, mm. */
+  pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
+  /** Pipe fitting (tee & wye): end C (branch) connection type. */
+  pipeFittingEndCConnection?: "socket" | "spigot";
+  /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
+  pipeFittingEndCDiameter?: number;
+  /** Pipe fitting (tee & wye): end C socket depth or spigot reach, mm. */
+  pipeFittingEndCLength?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -1744,6 +2284,39 @@ export type WorkplaneShape = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
+  /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
+  /** Egg: the closed egg's width and height, mm; its box follows from them. */
+  eggWidth?: number;
+  eggHeight?: number;
+  /** Egg: how high the widest point lies, as a share of the height. */
+  eggWidest?: number;
+  /** Egg: a flat base's diameter as a share of the width, 0 for none. */
+  eggBase?: number;
+  /** Egg: the hole for a string through the tip, mm, 0 for none. */
+  eggHole?: number;
+  /** Egg in halves: the wall, the room per side, the neck's length and the thread's pitch, mm. */
+  eggWall?: number;
+  eggPointedCeiling?: boolean;
+  eggGap?: number;
+  eggNeck?: number;
+  eggPitch?: number;
+  eggBead?: number;
+  /** Egg in halves or broken shells: Voronoi open wall settings (eggOpenWall.ts). */
+  eggOpenWall?: boolean;
+  eggOpenWallCell?: number;
+  eggOpenWallWeb?: number;
+  eggOpenWallSeed?: number;
+  eggOpenWallSupportFree?: boolean;
+  /** Version gate for new eggs, whose hollow halves and shells have a ceiling of 45 degrees, no level step above the socket and steeper cell tops; missing on older saved designs so released eggs keep their body. */
+  eggV2?: true;
+  /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
+  eggTeeth?: number;
+  eggToothHeight?: number;
+  eggCrackAt?: number;
+  /** Egg in one piece with a crack: the groove's width and depth, mm. */
+  eggCrackWidth?: number;
+  eggCrackDepth?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -1861,11 +2434,13 @@ export type WorkplaneShape = {
   toothWidth?: number;
   centerHoleSize?: number;
   /** The centre hole's form on a pulley, gear or Hirth joint (Discussion #2436, shaftBore.ts): round when missing, a D or a double D for a motor shaft, splined for a servo (#1681). */
-  boreForm?: "round" | "d" | "doubleD" | "spline";
+  boreForm?: "round" | "d" | "doubleD" | "spline" | "keyway";
   /** A D's width from the flat to the round side, a double D's between its flats, a spline's root diameter, in mm; missing gives a usual share of the diameter. */
   boreFlat?: number;
   /** How many splines a splined centre hole has; missing is 25. */
   boreTeeth?: number;
+  /** How wide a keyway in the centre hole is, in mm; missing is DIN 6885-1's width for the diameter. Its depth in the hub is boreFlat. */
+  boreKeyWidth?: number;
   /** Room on every side of the centre hole, flats included, in mm; missing is 0. */
   boreClearance?: number;
   /** How far the centre hole is turned about the axis, in degrees, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
@@ -1908,6 +2483,8 @@ export type WorkplaneShape = {
   pulleyHubHeight?: number;
   /** GT2 pulley: the hub's diameter. */
   pulleyHubDiameter?: number;
+  /** Pulley: the shoulder of its bearing seat clears the bearing's inner ring (lib/pulleyGeometry); missing on one saved before, which keeps its narrow hole. */
+  pulleyV2?: true;
   /** Print-in-place bearing (Discussion #2894): inner bore diameter in mm (8 mm for a 608). */
   bearingBore?: number;
   /** Print-in-place bearing: outer diameter in mm (22 mm for a 608). */
@@ -1918,6 +2495,8 @@ export type WorkplaneShape = {
   bearingClearance?: number;
   /** Print-in-place bearing: radial depth of the 45-degree V-ridge locking inner and outer rings axially, in mm. */
   bearingRidgeDepth?: number;
+  /** Bearing: rings with as many sides as its size and play need (lib/bearingGeometry); missing on one saved before, which keeps its 64. */
+  bearingV2?: true;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -1965,6 +2544,8 @@ export type WorkplaneShape = {
   threadDepth?: number;
   threadFlankAngle?: number;
   threadQuality?: number;
+  /** Thread: true while its quality follows the diameter, false once one was chosen (lib/threadGeometry); missing on one saved before, which keeps its number. */
+  threadQualityAuto?: boolean;
   threadHeadHeight?: number;
   threadChamfer?: number;
   /** The chamfer at the bottom end; without it the bottom end has the same chamfer as the top. */
@@ -2022,11 +2603,41 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, c, z, l, omega, slotted or insert, which closes a slotted one's slot (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "c" | "z" | "l" | "omega" | "slotted" | "insert";
+  /** Profile bar: web thickness in mm; on a U the floor, on a C purlin the top, on an omega the crown and its two sides, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm, on a C purlin its lips' too; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm; omega: the raised part's width outside; C purlin: how far each lip reaches in, from the outside. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Slotted profile bar: two cells one above the other, each half the height (20 × 40 mm). */
+  profileBarDouble?: boolean;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
+  profileBarClearance?: number;
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, the R panel or the Ag panel of metal buildings, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "rPanel" | "agPanel" | "seam";
+  /** Corrugated sheet: how thick the sheet itself is, in mm. */
+  corrugatedThickness?: number;
+  /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
+  corrugatedPitch?: number;
+  /** Gemstone (lib/gemstone.ts, Discussion #3161): cut style, table ratio, crown height share, girdle thickness in mm, and flat-back toggle. */
+  gemCut?: "round" | "emerald" | "princess" | "pear" | "marquise" | "cabochon";
+  gemTable?: number;
+  gemCrown?: number;
+  gemGirdle?: number;
+  gemFlatBack?: boolean;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 or missing = automatic, up to 100. */
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
@@ -2065,6 +2676,14 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -2077,6 +2696,57 @@ export type WorkplaneShape = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Marble track (lib/marbleTrack.ts, Discussions #2919 and #2895): straight or curved, a round groove or a flat floor, the marble's size, its play and the walls in mm, the length or the radius, the angle in degrees and the turn, the slope in percent, solid down to the plate or not, and the pins' holes in both ends (0: none). */
+  marbleTrackType?: "straight" | "curve";
+  marbleTrackFloor?: "round" | "flat";
+  marbleTrackMarble?: number;
+  marbleTrackPlay?: number;
+  marbleTrackWall?: number;
+  marbleTrackLength?: number;
+  marbleTrackRadius?: number;
+  marbleTrackAngle?: number;
+  marbleTrackTurn?: "left" | "right";
+  marbleTrackSlope?: number;
+  marbleTrackSolid?: boolean;
+  marbleTrackPinHole?: number;
+  /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
+  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPlan?: "triangle" | "square";
+  towerBracing?: "rungs" | "cross" | "zigzag";
+  towerFace?: number;
+  towerLeg?: number;
+  towerBrace?: number;
+  towerHeight?: number;
+  towerBay?: number;
+  towerEnd?: number;
+  towerTaper?: number;
+  towerPlate?: number;
+  towerMargin?: number;
+  towerBolt?: number;
+  towerPipe?: number;
+  towerPipeWall?: number;
+  towerPipeLength?: number;
+  towerPin?: number;
+  towerPinLength?: number;
+  towerPlay?: number;
+  towerScale?: number;
+  towerMinRod?: number;
+  /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
+  panelScaleType?: "dial" | "linear";
+  panelScaleDiameter?: number;
+  panelScaleAngle?: number;
+  panelScaleLength?: number;
+  panelScaleFrom?: number;
+  panelScaleTo?: number;
+  panelScaleSteps?: number;
+  panelScaleMinor?: number;
+  panelScaleTickLength?: number;
+  panelScaleTickWidth?: number;
+  panelScaleTextSize?: number;
+  panelScaleNumbers?: "outside" | "left" | "right" | "none";
+  panelScaleArc?: boolean;
+  panelScaleRotation?: number;
+  panelScaleLabels?: string;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2107,22 +2777,30 @@ export type WorkplaneShape = {
   platformV2?: true;
   /**
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
-   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
+   * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm, free) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "figure" | "movingFigure" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
   brickStuds?: "all" | "none" | "center";
   brickHollow?: boolean;
-  brickScale?: "normal" | "large" | "mini";
+  brickScale?: "normal" | "large" | "mini" | "free";
+  /** Only at the free scale: the distance from stud to stud in mm; everything else follows it (Discussion #3095). */
+  brickPitch?: number;
   brickPlay?: number;
+  /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
+  brickPlayUnder?: number;
+  /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
+  brickPlayPins?: number;
+  /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
+  brickWall?: number;
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, stored Grade 2 cells, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
-  brailleGrade?: "grade1" | "grade2";
+  brailleGrade?: "grade1" | "grade2" | "ascii";
   brailleCells?: string;
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
@@ -2141,6 +2819,16 @@ export type WorkplaneShape = {
    * T-Clip seat: grouped, it cuts its own round hole through the part it sits in (Discussion #2482), as deep as `tClipSeatWall`.
    */
   tubeBoreHole?: boolean;
+  /** Tube and Bent Tube (Discussion #3229): widened bell end ("none" | "start" | "end" | "both"). Missing = no bell. */
+  bellEnd?: "none" | "start" | "end" | "both";
+  /** Tube and Bent Tube (Discussion #3229): straight socket depth of the bell in mm (2 to 200). */
+  bellDepth?: number;
+  /** Tube and Bent Tube (Discussion #3229): radial push-fit clearance per side in mm (0 to 2). */
+  bellClearance?: number;
+  /** U channel (a bent tube's profile) only: a dovetail socket in the floor at the start, a tail at the end, or both, to click channels together (Discussion #3236). */
+  channelDovetail?: "none" | "start" | "end" | "both";
+  /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
+  channelDovetailGap?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**
@@ -2148,6 +2836,17 @@ export type WorkplaneShape = {
    * through. The seat is then built as what it takes away instead of the seat itself.
    */
   tClipSeatCut?: number;
+  /**
+   * Internal explicit bell profile used when splitting a bell tube / bent tube into solid + bore hole
+   * (`splitBoreTubeParts`, `splitBentTubeBore`, `cutLoosePieces`). Never stored as a user setting.
+   */
+  bellCut?: {
+    end: "start" | "end" | "both";
+    pipeRadius: number;
+    bellRadius: number;
+    coneStart: number;
+    coneEnd: number;
+  };
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
   hingeKnuckleWidth?: number;
   /** Hinge, cone style: the diameter of the cones at their root in mm; left out, the largest that fits (#907). */
@@ -2258,24 +2957,40 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
+  /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the front wall. */
+  /** Gridfinity bin or tray: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the left wall. */
+  /** Gridfinity bin or tray: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the right wall. */
+  /** Gridfinity bin or tray: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
-  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  /** Gridfinity bin or tray: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
   gridfinityLabelWedgeAngle?: number;
-  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  /** Gridfinity bin or tray: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
   gridfinityLabelWedgePullBack?: number;
-  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the front wall's wedge, its height. */
   gridfinityLabelWedgePullFront?: number;
-  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the left wall's wedge, its height. */
   gridfinityLabelWedgePullLeft?: number;
-  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the right wall's wedge, its height. */
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity bin or tray: the length of the back wall's label along it (Discussion #2509), 10 to 504 mm, built at most as long as the wall's straight part leaves; missing is 30. */
+  gridfinityLabelOutsideLengthBack?: number;
+  /** Gridfinity bin or tray: the length of the front wall's label. */
+  gridfinityLabelOutsideLengthFront?: number;
+  /** Gridfinity bin or tray: the length of the left wall's label. */
+  gridfinityLabelOutsideLengthLeft?: number;
+  /** Gridfinity bin or tray: the length of the right wall's label. */
+  gridfinityLabelOutsideLengthRight?: number;
+  /** Gridfinity bin or tray: the width of the back wall's label (Discussion #2509), 4 to 60 mm: how far down the wall a pocket's reaches, a wedge's slope less 2.3 mm; missing is 17 in a pocket and what the wedges' angle gives on a wedge. */
+  gridfinityLabelOutsideWidthBack?: number;
+  /** Gridfinity bin or tray: the width of the front wall's label. */
+  gridfinityLabelOutsideWidthFront?: number;
+  /** Gridfinity bin or tray: the width of the left wall's label. */
+  gridfinityLabelOutsideWidthLeft?: number;
+  /** Gridfinity bin or tray: the width of the right wall's label. */
+  gridfinityLabelOutsideWidthRight?: number;
   /** Gridfinity bin: the text raised on the back wall's label shelf (#1308), up to 24 characters; missing or blank has none. */
   gridfinityLabelBackText?: string;
   /** Gridfinity bin: the text raised on the front wall's label shelf. */
@@ -2402,8 +3117,8 @@ export type WorkplaneShape = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
-   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
-   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   * Skådis hook, bin and cup: a snap lock (Discussion #2921), a springy tongue in the plate or back over every top hook
+   * whose catch clicks into the slot when the part drops, so that it is not lifted off by accident; off unless true.
    */
   skadisSnapLock?: boolean;
   /**
@@ -2438,6 +3153,12 @@ export type WorkplaneShape = {
    * reach gets what the part would place itself. Unset, the part places them itself.
    */
   skadisHookMarks?: string;
+  /**
+   * Nordic Hook, Box and Cup: how many hooks sit side by side (Discussion #3172), centred and evenly spread, a whole
+   * number of the board's slots apart; no more than the width has room for. Unset or 0, one at every slot, and with
+   * skadisHookMarks those hold.
+   */
+  skadisHookCount?: number;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2508,8 +3229,9 @@ export type WorkplaneShape = {
   /**
    * A loose insert made by Hollow (dividers "as a loose insert"): the body it goes into (its id). When that body is
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
+   * `rule` says how it was worked out (shellInsert.ts SHELL_INSERT_RULE), so made again it stays as it was; none up to 1.212.0.
    */
-  insertFor?: { body: string };
+  insertFor?: { body: string; rule?: number };
   /** Transition (loft, #188): the outline at the bottom and at the top. */
   loftBottomOutline?: "round" | "rectangle" | "polygon";
   loftTopOutline?: "round" | "rectangle" | "polygon";
@@ -2619,6 +3341,8 @@ export type WorkplaneShape = {
   boxFrameX?: number;
   boxFrameY?: number;
   boxFrameZ?: number;
+  /** An even wall while the opening up is 0 (a tube): thinner than the corners' rounding if set so, the opening's corners following the outside at the wall's distance (Discussion #3240). Unset in older designs, which keep their look. */
+  boxFrameEven?: boolean;
   /** The frame's opening from above with corners of its own rounding: off (unset), they follow the outside corners. */
   boxFrameInnerOwn?: boolean;
   /** The rounding of the opening's corners in mm, while boxFrameInnerOwn is on. */
@@ -2713,6 +3437,8 @@ export type WorkplaneShape = {
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
+  /** Profile bar, insert: it fills a whole slot of a slotted bar instead of closing its mouth only (Discussion #3039). */
+  profileBarFill?: ProfileBarFill;
   /** Bent tube, U channel profile: the snap-on lid of a channel, which it follows (Discussion #2929). */
   bentTubeLid?: BentTubeLid;
   text?: string;
@@ -2755,6 +3481,8 @@ export type WorkplaneShape = {
   /** The bottom layer of a name tag with text on its back: see TagBack. With `textBackFill`, the part that fills that text. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** The bottom layer of a name tag with a cable channel on its underside (Discussion #2887): see TagCable. */
+  textCable?: TagCable;
   /** A name tag's logo beside or above its letters (Discussion #2604): see TextLogo. */
   textLogo?: TextLogo;
   /**
@@ -2843,10 +3571,24 @@ export type WorkplaneShape = {
    */
   fan?: FanSettings;
   /**
+   * A stepper motor: its size, the room round it and how far its pilot, screw holes and connector reach out, so the
+   * properties panel can make it again. On the group that holds its parts.
+   */
+  stepperMotor?: StepperMotorSettings;
+  /** A linear rail: its size, length and how it cuts, so it can be made again. On the group that holds its parts. */
+  linearRail?: LinearRailSettings;
+  /** A linear rail's carriage, by itself or on a rail (`rail`). On the group that holds its parts. */
+  linearCarriage?: LinearCarriageSettings;
+  /**
    * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
    * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
    */
   foldingHandle?: FoldingHandleSettings;
+  /**
+   * A French cleat (Discussion #1625): its rails, measures and screws, so the properties panel can make it again.
+   * On the group that holds the rails and their screw holes.
+   */
+  frenchCleat?: FrenchCleatSettings;
   /**
    * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
    * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
@@ -2977,11 +3719,17 @@ export type WorkplaneShape = {
   groupedBaseDepth?: number;
   groupedBaseHeight?: number;
   /**
+   * On a group inside a cut group: it was resized before the cut and went into it as it is drawn, though opened its parts
+   * would keep measures in millimetres (a tube its wall). Without the mark the cut took its parts opened, as every
+   * version up to 1.215.0 did. See groupCutsAsParts.
+   */
+  cutAsDrawn?: boolean;
+  /**
    * How the parts are put together. "bundle" (the usual Ctrl+B) only holds
    * them together: no cutting, every part keeps its colour and goes out as
    * its own body.
    */
-  groupOperation?: "group" | "intersection" | "hull" | "bundle" | "loft";
+  groupOperation?: "group" | "intersection" | "hull" | "blend" | "bundle" | "loft";
   /**
    * A support rib (Discussion #1385) keeps the id of the part it holds, as it was before any grouping
    * (localIdBase): its bridges are meant to reach into that part and to be thin, so the clearance and print
@@ -3023,6 +3771,11 @@ export type WorkplaneShape = {
    */
   multicolor?: boolean;
   /**
+   * Multicolor was switched on by paint on a part, not by hand: the group is still the one body it was, so a STEP file
+   * joins its touching parts of one colour. Read with multicolorIsFromPaint().
+   */
+  multicolorFromPaint?: boolean;
+  /**
    * What a group does with its parts when it is resized (Discussion #526). Left out, it stretches
    * them all with it, as groups always have. "keepParts" stretches only the parts that reach across
    * (nearly) the whole group along the axis that changed; every other part keeps its own size there
@@ -3035,6 +3788,11 @@ export type WorkplaneShape = {
    * grouped with its holes - where the hull would wrap and fill them. Left out, the hull fills them, as it always has.
    */
   hullKeepHoles?: boolean;
+  /** A loft through three sketches or more only (Discussion #3164): its walls run smoothly through all of them. Left out, straight from each to the next. */
+  sketchLoftSmooth?: boolean;
+  /** A blend only (Discussion #2166): over how many mm its parts flow into each other, and how finely; left out, medium. */
+  blendRadius?: number;
+  blendDetail?: BlendDetail;
   locked?: boolean;
   /**
    * Lock shape (#1277): the part still moves, turns and groups with others, but its size, settings,
@@ -3282,6 +4040,29 @@ export type FoldingHandleSettings = {
   play: number;
 };
 
+/** Which rails a French cleat has (Discussion #1625): the one on the wall, the one on what hangs there, or both side by side. */
+export type FrenchCleatPart = "pair" | "wall" | "hanger";
+
+/** A French cleat's measures in mm, its angle in degrees (frenchCleat.ts). */
+export type FrenchCleatSettings = {
+  part: FrenchCleatPart;
+  /** Along the rail. */
+  length: number;
+  /** From the rail's square edge to the tip of its slope. */
+  railHeight: number;
+  /** The wall rail, from its back to its front. */
+  thickness: number;
+  /** Between the slope and the rail's large face. */
+  angle: number;
+  /** How much thicker the hanger is, so what hangs on it clears the wall rail. */
+  play: number;
+  /** Countersunk screw holes in each rail. */
+  screws: number;
+  /** The holes' diameter, and that of the countersunk head. */
+  screwShaft: number;
+  screwHead: number;
+};
+
 export type FanSettings = {
   fan: FanType;
   /** Extra room in mm on every side of the body and the air openings, 0 to 2; the screw holes keep their size. */
@@ -3292,6 +4073,58 @@ export type FanSettings = {
   outletReach?: number;
   /** How far in mm the screw holes reach out of the fan on both faces, 0 to 50; missing is 0. */
   screwReach?: number;
+};
+
+/** The stepper motors the Stepper motor shape knows: frame size and body length. */
+export type StepperMotorType = "nema17x20" | "nema17x34" | "nema17x40" | "nema17x48" | "nema17x60";
+
+export type StepperMotorSettings = {
+  motor: StepperMotorType;
+  /** Extra room in mm at the sides and the rear, round the pilot and the shaft, 0 to 2; the mounting face and the screw holes stay. */
+  clearance: number;
+  /** The shaft from the mounting face to its end in mm, 5 to 100; missing is the motor's own. */
+  shaftLength?: number;
+  /** How far in mm the pilot's opening reaches on through a wall, 0 to 50; missing is 0. */
+  pilotReach?: number;
+  /** How far in mm the screw holes reach up from the mounting face, 0 to 50; missing is 0. */
+  screwReach?: number;
+  /** How far in mm the connector's (or the cable's) opening reaches out sideways, 0 to 50; missing is 0. */
+  connectorReach?: number;
+  /** Extra room in mm round the connector, 0 to 5, so its plug fits through as well; missing is 0. */
+  connectorClearance?: number;
+};
+
+/** The miniature linear rails the shape library knows, by their width. */
+export type LinearRailSize = "mgn9" | "mgn12";
+/** The carriage's length: C the short one, H the long one. */
+export type LinearCarriageType = "c" | "h";
+
+export type LinearRailSettings = {
+  size: LinearRailSize;
+  /** The rail's length in mm. */
+  length: number;
+  /** From the rail's start to the middle of its first screw hole in mm; missing leaves the same rest at both ends. */
+  firstHole?: number;
+  /** As a hole: extra room in mm at the sides, the ends and the top, 0 to 2. */
+  clearance: number;
+  /** How far in mm the screw holes reach on behind the face the rail is screwed down with, 0 to 50; missing is 0. */
+  holeReach?: number;
+  /** Made as the room it needs, for cutting; follows the shape being a hole. */
+  cut?: true;
+};
+
+export type LinearCarriageSettings = {
+  size: LinearRailSize;
+  type: LinearCarriageType;
+  /** As a hole: extra room in mm at the sides, the ends and below, 0 to 2. */
+  clearance: number;
+  /** How far in mm the four screw holes reach up through the part on the carriage, 0 to 50; missing is 0. */
+  holeReach?: number;
+  /** The gap in mm between its slot and the rail all round, for sliding on a printed one, 0.05 to 0.5; missing is 0.2. */
+  slotGap?: number;
+  cut?: true;
+  /** The rail it sits on, and the free rail in mm between the rail's start and the carriage. Missing: a body of its own. */
+  rail?: { of: string; at: number };
 };
 
 export type QrCodeSettings = {

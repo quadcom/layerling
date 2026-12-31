@@ -9,6 +9,7 @@ import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { displayToMillimeters, formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -217,7 +218,7 @@ export function ThreadInsertPanel({
       </div>
 
       <label className="edge-modifier-field">
-        <span>{t("threadInsert.size")}</span>
+        <span {...settingHintProps(t("threadInsert.size"), t("threadInsert.sizeHint"))}>{t("threadInsert.size")}</span>
         <select value={preset} disabled={busy} onChange={(event) => onPreset(event.target.value)}>
           {THREAD_INSERT_SIZES.map((size) => <option key={size.name} value={size.name}>{size.name}</option>)}
           <option value={CUSTOM_THREAD_INSERT}>{t("threadInsert.custom")}</option>
@@ -245,7 +246,7 @@ export function ThreadInsertPanel({
         <>
           {coordinates ? (
             <div className="edge-modifier-field">
-              <span>{t("threadInsert.position")}</span>
+              <span {...settingHintProps(t("threadInsert.position"), t("threadInsert.positionHint"))}>{t("threadInsert.position")}</span>
               <div className="shell-opening-options">
                 <label>
                   <span>X ({unit.label})</span>
@@ -271,7 +272,7 @@ export function ThreadInsertPanel({
       ) : null}
 
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
+        <button type="button" className="secondary" disabled={ready && busy} onClick={ready ? onRepick : onCancel}>
           {ready ? t("threadInsert.repick") : made > 0 ? t("threadInsert.done") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>

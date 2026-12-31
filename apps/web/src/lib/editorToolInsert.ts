@@ -1,3 +1,4 @@
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
@@ -20,7 +21,6 @@ import {
   svgUnitInMm,
   toolInsertChamfer,
   toolInsertGripPlaces,
-  toolInsertPlan,
   type PocketOutline,
   normalizeToolInsertRecord,
   type ToolInsertPlan,
@@ -28,9 +28,10 @@ import {
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { loadToolInsertLabelFonts, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** The insert's colour: a tray's grey, on which tools of any colour show. */
@@ -68,7 +69,8 @@ export type ToolDrawing = { profile: NonNullable<ReturnType<typeof sketchProfile
 export function toolDrawingFromSvg(source: string): ToolDrawing {
   let profile: ReturnType<typeof sketchProfileFromSvg> = null;
   try {
-    profile = sketchProfileFromSvg(source);
+    // As drawn: a pocket is to have the tool's outline, and no edge of the drawing itself is filleted.
+    profile = sketchProfileFromSvg(source, true);
   } catch {
     profile = null;
   }
@@ -85,10 +87,10 @@ export function toolDrawingPicture(drawing: ToolDrawing, width = drawing.width):
   return picture;
 }
 
-/** The sentence for an insert that cannot be made as it is set. */
-export function toolInsertProblemText(plan: ToolInsertPlan) {
+/** The sentence for an insert that cannot be made as it is set; `labelled` says that its pockets have labels, which need room too. */
+export function toolInsertProblemText(plan: ToolInsertPlan, labelled = false) {
   if (plan.problem === "empty") return t("toolInsert.noTool");
-  if (plan.problem === "tooSmall") return t("toolInsert.tooSmall", { width: plan.least.width, depth: plan.least.depth });
+  if (plan.problem === "tooSmall") return t(labelled ? "toolInsert.tooSmallLabels" : "toolInsert.tooSmall", { width: plan.least.width, depth: plan.least.depth });
   if (plan.problem === "tooLarge") return t(plan.cells ? "toolInsert.tooLargeGridfinity" : "toolInsert.tooLarge");
   return null;
 }
@@ -97,16 +99,18 @@ export function toolInsertProblemText(plan: ToolInsertPlan) {
  * A tool insert as a new shape, standing on the middle of the plate: the tray - a box with rounded corners
  * or a Gridfinity bin without a lip, filled to its top - with the pockets cut into its top as one extruded
  * sketch, the bevel round their rims as a body of its own, and the grip recesses as round holes (a cylinder
- * straight down, or half an ellipsoid down to the pockets' floor for a round hollow), all in one group.
- * Opened, the group shows the tray, the pockets' sketch, the bevel and the recesses, each to be changed on its
- * own. A Gridfinity bin with magnets has the usual magnet holes under its feet. The group keeps the settings and the
+ * straight down, or half an ellipsoid down to the pockets' floor for a round hollow) and the labels as texts
+ * (Discussion #3084), all in one group. Opened, the group shows the tray, the pockets' sketch, the bevel, the
+ * recesses and the labels, each to be changed on its own. A Gridfinity bin with magnets has the usual magnet holes under its feet. The group keeps the settings and the
  * pockets (`toolInsert`), so its properties panel can open the window again and make it anew (Discussion #2427).
  * Throws with a sentence when the pockets do not fit the tray.
  */
 export async function toolInsertShape(outline: PocketOutline, input: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const settings = normalizeToolInsertSettings(input);
-  const plan = toolInsertPlan(settings, outline.box);
-  const problem = toolInsertProblemText(plan);
+  await loadToolInsertLabelFonts(settings.labels);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const { labels, plan } = toolInsertLayout(outline, settings);
+  const problem = toolInsertProblemText(plan, labels.length > 0);
   if (problem) throw new Error(problem);
   const at = { x: 0, z: 0, elevation: 0 };
   let tray: WorkplaneShape;
@@ -150,7 +154,22 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
     name: "Grip recess",
     hole: true,
   }));
-  const result = await buildGroupedShapeOffThread([tray, pocket, ...bevel, ...grips], triangleLimit, signal);
+  // Engraved from the top, never deeper than the pockets, so the floor under them stays whole. Each goes by its own words
+  // in the object list.
+  const engraved = Math.min(settings.labelDepth, depth);
+  const texts = labels.map((place) => canonicalizeShape({
+    ...place.shape,
+    id: createLocalId("tool-insert-label"),
+    name: place.label.text.trim(),
+    color: TOOL_INSERT_COLOR,
+    hole: true,
+    height: engraved + POCKET_OVERSHOOT,
+    x: place.x - plan.centre.x,
+    z: place.y - plan.centre.y,
+    elevation: plan.height - engraved,
+    rotation: place.label.turned ? 90 : 0,
+  }));
+  const result = await buildGroupedShapeOffThread([tray, pocket, ...bevel, ...grips, ...texts], triangleLimit, signal);
   if (!result.group) throw new Error(result.failureNotice || t("toolInsert.failed"));
   // Named in English as the editor names what it makes; the object list shows it translated.
   const kept: ToolInsertRecord = { settings, pockets: { rings: outline.rings.map((ring) => structuredClone(ring)), box: outline.box ? { ...outline.box } : null } };
@@ -168,7 +187,7 @@ export function toolInsertOf(shape: WorkplaneShape | null | undefined): ToolInse
  */
 export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: PocketOutline, settings: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const built = await toolInsertShape(outline, settings, triangleLimit, signal);
-  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, {
+  const base = {
     ...built,
     id: old.id,
     name: old.name,
@@ -185,9 +204,10 @@ export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: P
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  }));
+  };
+  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, old.hole ? withHoleMode(base, true) : base));
   if (old.rotationX || old.rotationZ) {
     const deltaY = meshAabb(old).minY - meshAabb(placed).minY;
     if (Number.isFinite(deltaY) && Math.abs(deltaY) > 1e-9) {

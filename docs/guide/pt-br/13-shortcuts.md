@@ -39,11 +39,14 @@ Qualquer comando da pesquisa de comandos pode ir para uma tecla sua: uma ferrame
 Uma tecla que o editor já usa, uma que o navegador guarda para si (como [[Ctrl]]+[[W]]) ou uma das suas próprias teclas é recusada, e a janela diz para que ela serve. Clique numa tecla da lista para trocá-la, no X ao lado para removê-la, ou em {{ui:customKeys.removeAll}} para recomeçar.
 
 - A tecla executa o comando exatamente como a pesquisa de comandos. Se agora ele não puder ser executado, quase sempre porque nada está selecionado, a barra de status avisa.
+- Para um painel de controle com botões giratórios ou para teclas de macro há passos pequenos como comandos: digite "girar", "mover" ou "vista". Eles giram a seleção em torno de X, Y ou Z em 1° ou 45° a partir da posição atual, movem-na um incremento da grade ao longo de um eixo, ou giram e deslocam a vista enquanto a seleção permanece. Um toque é um passo.
 - Suas teclas aparecem ao lado dos comandos na pesquisa de comandos e na lista impressa.
 - Elas ficam neste navegador, como o tema. Uma tecla para uma ferramenta de esboço funciona no modo de esboço, uma para o editor 3D fora dele.
 - Enquanto você digita num campo, suas teclas ficam de lado, como todas as outras.
 
 ## Ajuda interativa
+
+= Clique em qualquer botão, campo ou alça para ver uma breve explicação e abrir a seção correspondente no guia ([[Shift]]+[[F1]]).
 
 Não acha onde ler sobre um botão ou um campo? Deixe o programa levar você até lá. Clique no ponto de interrogação na área {{ui:editor.group.help}}, ou pressione [[Shift]]+[[F1]]. O ponteiro vira um ponto de interrogação, e o que estiver embaixo dele fica contornado.
 
@@ -52,6 +55,7 @@ Não acha onde ler sobre um botão ou um campo? Deixe o programa levar você at�
 - {{ui:interactiveHelp.open}} abre o guia nessa seção numa nova aba. Na nova aba, a seção fica com um contorno colorido, do título até o fim, para você ver onde ela começa e termina.
 - Se o guia não fala nada sobre o elemento, a janela diz isso e oferece {{ui:interactiveHelp.search}}.
 - [[Esc]], ou o ponto de interrogação de novo, sai do modo. Numa tela sensível ao toque não existe passar o mouse por cima: um toque num elemento abre a janela na hora.
+- A janela {{ui:whatsNew.footerLink}} continua funcionando normalmente enquanto o modo está ligado: você pode rolar, abrir os links e fechá-la. [[Esc]] fecha primeiro essa janela e só depois sai do modo.
 
 A janela se move pela barra de título, como as outras janelas. O programa encontra a seção pelo nome do elemento (o texto de um botão, o nome de um campo), porque este guia usa os nomes dos botões exatamente como aparecem no programa. Ele procura na mesma pesquisa da caixa no topo de cada página do guia, no idioma que você está usando, e roda inteiramente no seu navegador.
 

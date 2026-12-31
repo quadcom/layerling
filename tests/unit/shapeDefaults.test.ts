@@ -111,6 +111,11 @@ describe("what is saved as default comes back in a new shape", () => {
     ["slot", { slotEndRatio: 0.5 }],
     ["cove", { coveLand: 2 }],
     ["cove", { coveRadius: 14 }],
+    ["shapedCylinder", { shapedTop: -3, shapedBottom: 2, shapedTopRim: 2, shapedBottomRim: 0, shapedWall: 6, shapedSide: -40, shapedWidest: 30, shapedFullness: 25 }],
+    ["shapedCylinder", { shapedTop: 6, shapedBottomMode: "mirror" }],
+    ["profileBar", { profileBarType: "z", profileBarWeb: 4, profileBarFlange: 2.5, profileBarRadius: 1, profileBarClearance: 0.3 }],
+    ["profileBar", { profileBarType: "slotted", profileBarSlot: 7, profileBarBore: 4 }],
+    ["corrugatedSheet", { corrugatedType: "seam", corrugatedThickness: 0.6, corrugatedPitch: 12 }],
     ["tube", { tubeBoreHole: true }],
     ["spring", { springForm: "flat", springPattern: "spiral", springEnds: "tab" }],
     ["torus", { torusTubeRatio: 0.35 }],
@@ -127,15 +132,33 @@ describe("what is saved as default comes back in a new shape", () => {
     ["text", { textVertical: true }],
     ["text", { textEdge: { kind: "chamfer", size: 0.4, side: "both" } }],
     ["text", { textCurved: true, textRadius: 30, textFullCircle: true }],
+    // Panel scale (Discussion #2731): dial and linear settings plus thickness, with box width/depth following settings.
+    ["panelScale", { panelScaleDiameter: 36, panelScaleAngle: 300, panelScaleFrom: -20, panelScaleTo: 3, panelScaleSteps: 11, panelScaleMinor: 2, panelScaleTickLength: 5, panelScaleTickWidth: 1.2, panelScaleTextSize: 6, panelScaleNumbers: "none", panelScaleArc: true, height: 1.2 }],
+    ["panelScale", { panelScaleType: "linear", panelScaleLength: 80, panelScaleFrom: 10, panelScaleTo: 0, panelScaleNumbers: "right" }],
   ])("%s keeps %o", (kind, patch) => {
     const made = roundTrip(kind, patch);
     for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);
+  });
+
+  it("keeps both sides of a slotted profile bar that is not square, also where one is the start size", () => {
+    for (const [width, height] of [[30, 20], [20, 30], [30, 30]]) {
+      expect(roundTrip("profileBar", { profileBarType: "slotted", width, height })).toMatchObject({ width, height });
+    }
   });
 
   it("starts a latch saved wider in the box that width gives", () => {
     const made = roundTrip("latch", { latchWidth: 30 });
     const standard = makeShapeFromAsset(shapeDefaultsAsset("latch")!);
     expect(made.width as number).toBeGreaterThan(standard.width);
+  });
+
+  it("keeps a panel scale's box following its saved settings without storing width/depth", () => {
+    expect(shapeDefaultsFromShape(shapeOf("panelScale"))).toBeNull();
+    const saved = shapeDefaultsFromShape(shapeOf("panelScale", { panelScaleType: "linear", panelScaleLength: 90, height: 1.0 }));
+    expect(saved).toEqual({ panelScaleType: "linear", panelScaleLength: 90, height: 1.0 });
+    const made = roundTrip("panelScale", { panelScaleType: "linear", panelScaleLength: 90, height: 1.0 });
+    expect(made.depth as number).toBeGreaterThan(85);
+    expect(made.height).toBe(1.0);
   });
 });
 

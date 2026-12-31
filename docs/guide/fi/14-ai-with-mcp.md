@@ -98,7 +98,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_move_object` | siirtää kohteen toiseen paikkaan kohdeluettelossa |
 | `layerling_shape_settings` | antaa yhden tai useamman muototyypin asetukset yksiköineen ja rajoineen; tekoäly tarkistaa ne ennen arvojen asettamista |
 | `layerling_create_shape` | luo muodon: laatikon, sylinterin, tekstin (myös kaarevan), kierteen, hammaspyörän, luonnoskappaleen ja kaikki muut muodot |
-| `layerling_import_file` | tuo tiedoston samalla tavalla kuin tuonti-ikkuna: värillisen OBJ- tai 3MF-tiedoston yksi kappale väriä kohden ja useita kohteita sisältävän 3MF-tiedoston yksi kappale kohdetta kohden |
+| `layerling_import_file` | tuo tiedoston samalla tavalla kuin tuonti-ikkuna: värillisen OBJ- tai 3MF-tiedoston yksi kappale väriä kohden ja useita kohteita sisältävän 3MF-tiedoston yksi kappale kohdetta kohden; kappale, joka on suljettu vasta kaikkien väriensä kanssa yhdessä, tulee yhtenä maalattuna kappaleena |
 | `layerling_add_font` | lisää oman fontin tekstiä varten TrueType-, OpenType- tai WOFF-tiedostosta; fontti säilyy selaimessa, ja suunnitelma säilyttää vain käyttämänsä kirjaimet |
 | `layerling_list_fonts` | luettelee sisäänrakennetut ja omat fontit tunnisteineen ja nimineen |
 | `layerling_import_mesh` | tuo kolmioverkon suunnitelmaan |
@@ -112,7 +112,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_magnet_pocket` | leikkaa kolon pyöreälle magneetille (2 × 1 – 12 × 3 mm tai oma koko) ja sen alle kapeamman liimakuopan tasaiseen pintaan tai sylinterin tai putken ulkoseinämään saman tarkistuksen jälkeen, sekä saman kolon vastakkain siihen osaan, joka koskettaa pintaa kyseisessä kohdassa; kumpikin jää reikänä oman osansa kanssa ryhmitetyksi |
 | `layerling_sweep_sketch` | pyyhkäisee suorakulmaisen tai pyöreän poikkileikkauksen pistepolkua pitkin yhdeksi tarkaksi kappaleeksi; suljetusta polusta syntyy rengas |
 | `layerling_push_face` | työntää tasaista pintaa ulos tai leikkaa siihen taskun, tai käsittelee useita saman kappaleen pintoja kerralla (`targetFaces`), reunavaralla ja kulmasäteellä; uusi osa on kappaleen kanssa ryhmitetty luonnoskappale tai valinnalla `separate` oma erillinen kappaleensa |
-| `layerling_paint` | maalaa kappaleen osia omilla väreillään moniväritulostusta varten (Maalaus): täyttää pinnan sen teräviin särmiin saakka, maalaa pyöreän täplän, siveltimenvedon polkua pitkin, vaakasuoran vyöhykkeen tietyllä korkeudella tai litteässä näkymässä piirretyn lasson, tai täyttää pienet hajanaiset aukot; pyyhkii ja tyhjentää; tallentuu kappaleen mukana ja kirjoitetaan 3MF-tiedostoon maalattuina pintoina |
+| `layerling_paint` | maalaa kappaleen osia omilla väreillään moniväritulostusta varten (Maalaus): täyttää pinnan sen teräviin särmiin saakka, maalaa pyöreän täplän, siveltimenvedon polkua pitkin, vaakasuoran vyöhykkeen tietyllä korkeudella tai litteässä näkymässä piirretyn lasson, tai täyttää pienet hajanaiset aukot; pyyhkii ja tyhjentää; tallentuu kappaleen mukana ja kirjoitetaan 3MF-tiedostoon maalattuina pintoina; korvaa yhden värin toisella kaikkialla |
 | `layerling_support_rib` | pystyttää ohuen tukirivan yhden särmänsä varassa vinoon tulostettavan osan alapinnan alle yhden kerroksen korkuisilla silloilla (Tukiripa) |
 | `layerling_stencil_bridges` | pitää läpi leikatulla tekstillä varustetun levyn muuten irtoavat osat paikallaan silloilla, jotka ryhmitetään levyn kanssa annetun levyisinä ja korkuisina (Sapluunan sillat) |
 | `layerling_mate_faces` | tuo kohteen pinnan toisen kohteen pintaa vasten, pinnat vastakkain tai tasan, asettaa kaksi pyöreää pintaa samalle akselille tai siirtää pisteen (tai enintään kolme pisteparia) kohdepisteisiin |
@@ -125,21 +125,26 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_boolean_cut` | leikkaa kiinteitä kappaleita rei’illä |
 | `layerling_intersect_objects` | säilyttää vain sen, mikä on kohteille yhteistä (Leikkaus) |
 | `layerling_hull_objects` | kietoo kohteet yhdeksi kuperaksi kappaleeksi kuin kutistemuovilla (Kupera verho) |
+| `layerling_blend_objects` | antaa kohteiden sulautua pehmeästi toisiinsa pyöristetyllä täytteellä (Sulauta yhteen) |
 | `layerling_make_adapter` | tekee sovittimen kahden kappaleen väliin: uuden kappaleen yhden päästä toisen päähän, umpinaisen tai läpiviennillä (Sovitin) |
 | `layerling_cookie_cutter` | tekee kohteista piparkakkumuotin: seinämä leikkuureunalla ja reunus peilatun ääriviivan ympärillä (Piparkakkumuotti) |
 | `layerling_flexi_joints` | leikkaa litteän kappaleen paloiksi paikoillaan tulostettavilla nivelillä, jotka kääntyvät sivuille tai taittuvat ylös ja alas (Flexi-nivelet) |
-| `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asettuvan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |
+| `layerling_jigsaw_puzzle` | leikkaa minkä muotoisen litteän kappaleen tahansa palapelin paloiksi maalauksineen ja koholla olevine osineen, haluttaessa mukana kehys ja numerot takapuolella (Palapeli) |
+| `layerling_make_lid` | tekee kannen päältä avoimelle kappaleelle: sisään painettavan, päälle asetettavan tai litteän, valitsemallasi sovitteella ja halutessasi magneeteilla (Kansi) |
 | `layerling_make_mold` | tekee mallikappaleesta muotin tai leimasimen: kaksiosaisen valumuotin (myös neljässä osassa, sauman kautta valettavan, sydänlangan reiällä), silikonivalukehyksen, silikonisen nahkamuotin tukikuorineen, keernamuotin astialle, kaksi koteloa muotin puolikkaiden valamista varten, osista koostuvan kipsisen valumassamuotin tulostettuine valulaatikoineen, avoimen muotin tai leimasimen ja vastinkappaleen levylle; vastaus kertoo sekoitettavat määrät (Muotti ja leimasin) |
+| `layerling_bar_between_points` | tekee tangon kahden pisteen väliin: sylinterin, jolla on halkaisija ja pituus, jonka se jatkuu kummankin pisteen ohi (Tanko mittausta pitkin) |
 | `layerling_make_cable_channel` | vetää pyöreän kaapelikanavan kappaleen läpi sisääntulosta ulostuloon ja etsii reitin itse loivin kaartein (Kaapelikanava) |
-| `layerling_loft_sketches` | yhdistää kaksi luonnoskappaletta loftiksi ääriviivasta toiseen (Loft luonnoksista) |
+| `layerling_loft_sketches` | yhdistää 2–12 luonnoskappaletta loft-muodoksi, suoraan ääriviivasta toiseen tai pehmeästi kaikkien läpi (Loft luonnoksista) |
 | `layerling_separate_parts` | jakaa muodon irrallisiin osiinsa, luonnoskappaleen yhdeksi kappaleeksi ääriviivaa kohden |
 | `layerling_split_objects` | jakaa kiinteät kappaleet tai reiät kahtia tasolla |
 | `layerling_list_edges` | luettelee kohteen oikeat CAD-särmät |
 | `layerling_apply_edge_treatment` | viistää tai pyöristää valitut särmät |
 | `layerling_change_edge_treatment` | antaa kappaleessa jo olevalle viisteelle tai pyöristykselle uuden koon; uudemmat asetetaan uudelleen |
+| `layerling_add_moulding` | asettaa räystäslistan, jalkalistan tai kehyksen valittuja särmiä pitkin omaksi kappaleekseen |
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
-| `layerling_cut_out` | leikkaa yhden kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osa jää paikalleen, ja välyksen verran kasvatettu kopio vähennetään toisesta kappaleesta; asetuksella `keepBoth` osa toimii leikkausmuotona ja kappale leikataan paikallaan kahteen osaan |
-| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
+| `layerling_cut_out` | leikkaa yhden tai useamman kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osat jäävät paikalleen (`partId` tai `partIds`), ja välyksen verran kasvatetut kopiot vähennetään toisesta kappaleesta; asetuksella `keepBoth` (yhdelle osalle) osa toimii leikkausmuotona ja kappale leikataan paikalleen kahteen osaan; `removeLoose` poistaa myös onton leikkurin sisälle jäävät irralliset palat |
+| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi tai syvyyteen `depth` mm; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta; läpileikkauksessa `removeLoose` poistaa onton ääriviivan sisälle jäävät irralliset ytimet |
+| `layerling_break_bricks` | rikkoo irtotiiliseinän raunioksi kohdasta, jonka toinen kappale peittää |
 | `layerling_offset_object` | rakentaa puristussovitteen välyksen: kasvattaa tai kutistaa kiinteää kappaletta, lisää kasvatetun kopion reikänä tai siirtää vain sivuja |
 | `layerling_list_faces` | luettelee tarkan kappaleen pinnat |
 | `layerling_delete_faces` | poistaa pinnat ja sulkee aukon |
@@ -152,16 +157,24 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_create_tool_insert` | tekee kaukalon, jossa on työkaluihin sovitetut taskut, kuten muotokirjaston muoto {{ui:shape.toolInsert}} – paperiarkilla olevien työkalujen valokuvasta (A4, Letter ja muut koot tai annetut arkin kulmat) tai SVG-piirroksesta, väljyydellä työkalujen ympärillä, taskujen syvyydellä, pohjalla ja sormikoloilla sekä umpinaisena kappaleena laatikkoon tai vetolaatikkoon tai Gridfinity-rasiana |
 | `layerling_create_sbc_board` | asettaa SBC-piirilevyn todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.sbcBoard}} – 27 piirilevyä, mukaan lukien Raspberry Pi, Pico, Arduino, ESP32 ja BIGTREETECH Pi – reikineen ja liittimineen, reunaliittimien välyksineen, annettuun paikkaan sekä tarvittaessa reikänä kotelon leikkaamista varten |
 | `layerling_create_fan` | asettaa tuulettimen todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.fan}} – 16 radiaalipuhallinta ja aksiaalituuletinta (kuten 5015-radiaalipuhallin tai 30 x 10 -aksiaalituuletin); sen imuaukko, poistoaukko ja ruuvinreiät voivat ulottua ulos leikkaamaan seinämän läpi |
+| `layerling_create_stepper_motor` | asettaa askelmoottorin todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.stepperMotor}} – NEMA 17, jonka runko on 20, 34, 40, 48 tai 60 mm pitkä; sen ohjausolake, ruuvinreiät ja liitin voivat ulottua ulos leikkaamaan seinämän läpi |
+| `layerling_create_linear_rail` | asettaa oikean kokoisen lineaarijohteen, kuten {{ui:shape.linearRail}} muotokirjastossa - MGN9 tai MGN12, pituus 50–1500 mm; reikänä se leikkaa paikkansa ja ruuvinreikänsä |
+| `layerling_create_linear_carriage` | asettaa tällaisen johteen vaunun - MGN9C, MGN9H, MGN12C tai MGN12H; parametrilla `rail` se istuu kyseisellä johteella ja liukuu sitä pitkin |
 | `layerling_create_folding_handle` | asettaa taittuvan kantokahvan, kuten muotokirjaston muoto {{ui:shape.foldingHandle}}: paikalleen tulostuvana korvakkeineen ja tappeineen, pinnalle tai omaan kaukaloonsa upotettuna |
+| `layerling_create_french_cleat` | asettaa French cleatin, kuten {{ui:shape.frenchCleat}} muotokirjastossa: listan seinään, listan esineeseen tai molemmat, vinolla reunalla ja kartioupotetuilla ruuvinrei'illä |
 | `layerling_create_energy_chain` | asettaa kaapeliketjun, kuten {{ui:shape.energyChain}} muotokirjastossa: lenkit spiraalissa yhtenä kappaleena tulostettuina, 10 × 15 tai 15 × 20, haluttaessa päätekappaleineen ja luukkuineen |
-| `layerling_reference_image` | lisää viitekuvan kuvatiedostosta kuten toiminto {{ui:import.referenceImage}}, tai siirtää, kääntää, kalibroi (kaksi kuvan pistettä ja niiden todellinen etäisyys), häivyttää tai lukitsee sen – apukuva, jota ei koskaan viedä tai tulosteta; `trace` muuntaa kuvan tumman tai vaalean osan sen päällä seisovaksi luonnoskappaleeksi |
+| `layerling_reference_image` | lisää viitekuvan kuvatiedostosta kuten toiminto {{ui:import.referenceImage}}, tai siirtää, kääntää, kalibroi (kaksi kuvan pistettä ja niiden todellinen etäisyys), häivyttää tai lukitsee sen – apukuva, jota ei koskaan viedä tai tulosteta; `trace` muuntaa kuvan tumman tai vaalean osan sen päällä seisovaksi luonnoskappaleeksi; valinnalla `paint` se maalaa kuvan kappaleisiin |
 | `layerling_measure_section` | mittaa leikkaustasolla kahden ääriviivaan tarttuvan pisteen välistä etäisyyttä – seinämän paksuuksia, rakoja ja sovitteita |
 | `layerling_show_overhangs` | kytkee ylitysten viivoituksen päälle tai pois, asettaa kulman ja kertoo jokaisen kappaleen osalta tukia tarvitsevan pinta-alan |
 | `layerling_estimate_print` | arvioi valinnan tai koko suunnitelman tilavuuden, painon ja filamentin kulutuksen: sekä umpinaisena kappaleena että karkeana arviona seinämien ja täytön kanssa kuten vienti-ikkunassa |
-| `layerling_check_clearance` | tarkistaa ennen tulostusta, mitkä osat menevät päällekkäin, koskettavat toisiaan tai jäävät vähimmäisrakoa lähemmäs (Tarkista väljyys), mukaan lukien saman kohteen erilliset osat |
+| `layerling_check_clearance` | tarkistaa ennen tulostusta, mitkä osat menevät päällekkäin, koskettavat toisiaan tai jäävät vähimmäisrakoa lähemmäs (Tarkista väljyys), mukaan lukien saman kohteen erilliset osat, sekä kuinka paljon tilaa suljetulla kannella on sivulla |
+| `layerling_fit_piece` | leikkaa kahdesta osasta kohdan, jossa ne menevät toisiinsa, kahdeksi pieneksi palaksi ensin tulostettavaksi (Tee sovituspala) |
 | `layerling_printer_play` | lukee, asettaa tai tyhjentää tulostimesi välyksen (asetusten kohta {{ui:workspace.printerPlay}}) ja asettaa sen mittaavan sovitustestin |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | tarkistaa ennen tulostusta, mikä menisi pieleen: suuttimelle liian ohuet seinämät, ilmassa leijuvat osat, pieni kosketuspinta tulostusalustaan, ylitykset ja avoimet verkot (Tulostustarkistus) |
 | `layerling_check_layers` | leikkaa tulosteen kerroksiin ja luettelee kerros kerrokselta, mikä menisi pieleen: ylitykset, ilman tukea jäävät kohdat, sillat, ohuet seinämät, pienet saarekkeet ja osa tulostusalustan sisällä (Tulostusanalyysi) |
+| `layerling_final_check` | viimeinen vaihe ennen kuin tekoäly sanoo mallin olevan valmis: ajaa kolme tarkistusta (väljyys, tuloste, kerrokset) jokaiselle näkyvälle kohteelle, vertaa pyydettyjä mittoja ja kertoo, mikä on vialla, mitä jää päätettäväksi ja mitä ei tarkistettu |
 | `layerling_split_bolt` | halkaisee ruuvin tai kierretangon pituussuunnassa akselin läpi ja asettaa molemmat puoliskot leikkuupinnoilleen tulostusta varten, halutessasi keskitystapeilla |
 | `layerling_add_reference_points` | merkitsee vertailupisteitä – kohteiden keskikohtaan, kulmiin tai särmien keskikohtiin tai tarkkoihin paikkoihin – joihin muodot tarttuvat |
 | `layerling_list_reference_points` | luettelee vertailupisteet tunnisteineen ja sijainteineen |
@@ -175,19 +188,19 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_update_note` | muokkaa muistiinpanoa tai vastaa siihen; vastaus sulkee pyynnön |
 | `layerling_remove_notes` | poistaa muistiinpanoja tunnisteen mukaan |
 | `layerling_inspect_errors` | näyttää viimeisimmän ilmoituksen ja viimeisimmän virheen sekä istunnon ilmoitukset ja virheet |
-| `layerling_wrap_around_cylinder` | kiertää vaakatasossa makaavan kappaleen, esimerkiksi SVG-kuvan tai tekstin, sylinterin ympärille ulospäin tai sisäänpäin kaiverruksena |
+| `layerling_wrap_around_cylinder` | kiertää vaakatasossa makaavan kappaleen, esimerkiksi SVG-kuvan tai tekstin, sylinterin ympärille ulospäin tai sisäänpäin kaiverruksena; `ids` kiertää useita kappaleita yhdessä saman akselin ympäri |
 | `layerling_take_rotation_as_zero` | ottaa käännetyn verkon nykyisen asennon nollaksi: kappale jää paikalleen, ja sen kulmat ovat 0; tavallinen ryhmä ryhmitellään uudelleen paikallaan, ja sen osat säilyttävät mittansa; tasaisen pinnan `point`- ja `normal`-arvoilla kohdistaa kehyksen sen sijaan tuohon pintaan kappaletta liikuttamatta (myös 0°:ssa) |
 | `layerling_texture_surface` | lisää kappaleen pintaan pintakuvioinnin: urat, uurteituksen, kennoston tai nypyt parempaa pitoa tai ulkonäköä varten, ja muuttaa tai poistaa sen myöhemmin |
 | `layerling_simplify_mesh` | vähentää tuodun verkon kolmiomäärää prosenttiosuuteen tai tiettyyn kolmiomäärään |
 | `layerling_make_exact` | muuntaa tuodun verkon tarkaksi CAD-kappaleeksi: tasoista, sylintereistä, kartioista, palloista ja toruksista tulee oikeita pintoja, jotta särmät pyöristyvät siististi ja STEP-vienti säilyttää ne |
 | `layerling_save_custom_shape` | tallentaa kappaleita omaksi muodoksi palvelimelle tai selaimeen muihin suunnitelmiin lisättäväksi |
-| `layerling_new_design_from_selection` | luo uuden mallin vain valituista kappaleista (tai `ids`) ja jättää avoimen mallin ennalleen |
+| `layerling_new_design_from_selection` | luo uuden mallin vain valituista kappaleista (tai `ids`) nykyisellä näkymällä; valinnainen `remove: true` poistaa kopioidut kappaleet avoimesta mallista yhdellä kumoamisaskeleella tallennuksen jälkeen |
 | `layerling_list_custom_shapes` | luettelee palvelimella ja selaimessa olevat omat muodot |
 | `layerling_insert_custom_shape` | lisää oman muodon avoinna olevaan suunnitelmaan, halutessasi tiettyyn x/z-kohtaan |
 | `layerling_delete_custom_shape` | poistaa oman muodon; suunnitelmiin lisätyt kappaleet säilyvät |
 | `layerling_show_workplane` | piilottaa ja näyttää tulostusalustan ruudukkoineen esimerkiksi alapuolen kuvaa varten (koskee vain näkymää) |
 | `layerling_focus_mode` | kytkee keskittymistilan päälle ja pois: piilottaa otsikkorivin ja alatunnisteen lisätilaa varten (koskee vain editorin kehystä) |
-| `layerling_view_mode` | kytkee esikatselun (palkit ja paneelit pois, työtaso jää) tai esityksen (vain malli, koko näyttö) päälle ja pois |
+| `layerling_view_mode` | kytkee esikatselun (palkit ja paneelit pois, työtaso jää) tai esityksen (vain malli, koko näyttö) päälle ja pois; tallentaa yhden kierroksen videona tai animoituna GIF-kuvana; antaa esitykselle oman taustan; näyttää tekstin mallin vieressä; vetää osat erilleen räjäytyskuvaksi |
 | `layerling_detail_level` | lukee tai asettaa editorin tai luonnoksen yksityiskohtaisuuden: kuinka paljon apumerkintöjä mallin ympärille piirretään (koskee vain näkymää) |
 | `layerling_set_section_view` | leikkaa näkymän auki tasoa pitkin sisään katsomista varten (koskee vain näkymää, mitään ei leikata poikki) |
 | `layerling_measurements` | näyttää tai piilottaa mittanauhan mittaukset ja luettelee ne pituuksineen, piilottaa tai näyttää valinnan ympärillä olevat mitat kuten [[Q]] ja kirjoittaa johonkin niistä pituuden, mikä siirtää sen päässä olevaa kappaletta samalla tavalla kuin luvun napsauttaminen |

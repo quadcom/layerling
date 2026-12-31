@@ -1,15 +1,21 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { disposeManifold, exportBodiesWithLooseHoles, shapeToManifoldSolid, visibleExportShapes } from "@/lib/editorBooleans";
+import { closedLidFit, closedLidLeastGap, lidMates, type ClosedLid } from "@/lib/closedLid";
+import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
+import { bundleHolesAlone, disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, keptWholeForItsDeform, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
+import { DRAW_LATCH_TAB_OVERLAP } from "@/lib/lidDrawLatch";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { isSameBodyRegrouped, localIdBase } from "@/lib/localIds";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
-import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { isNonSolidShape, shapeHasShapeDeform } from "@/lib/workplaneShapes";
+import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -52,6 +58,12 @@ export type ClearanceOptions = {
    * print separately and are never compared against each other. Null or one: the design is one plate.
    */
   plateCenters?: Array<[number, number]> | null;
+  /** The box of a lid checked without it, and the other way round (closedLid.ts lidMates): the lid's fit is measured on them, and a lid says which levers are its box's. */
+  lidMates?: readonly WorkplaneShape[];
+  /** Shapes of the design that are not checked, whose loose holes still cut the bodies that are, as the export does (looseHolesFor). */
+  looseHoles?: readonly WorkplaneShape[];
+  /** Less room than this (mm) beside a closed lid is too tight; without it the tightest fit Make lid offers. */
+  leastLidGap?: number;
 };
 
 export type ClearancePart = {
@@ -89,6 +101,10 @@ export type ClearanceResult = {
   /** Pairs with nothing closer than the search length (their boxes apart, or measured). */
   clearCount: number;
   unchecked: ClearanceUnchecked[];
+  /** Each lid made with Make lid, measured as it closes its box, wherever it lies. */
+  lids: ClosedLid[];
+  /** The names of bodies left out because their mesh is not closed. */
+  notClosed: string[];
   /** Not enough to check: fewer than two parts. */
   tooFew: boolean;
 };
@@ -206,6 +222,45 @@ export function clearanceSourceShapes(source: readonly WorkplaneShape[]) {
   return visibleExportShapes(source).visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
 }
 
+/** What is visible in the design but not among `shapes`, and has holes that cut the bodies round it: loose ones, and those of a bundle. */
+export function looseHolesFor(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const ids = new Set(shapes.map((shape) => shape.id));
+  return design.filter((shape) => !ids.has(shape.id) && !shape.hidden && hasVisibleHole(shape));
+}
+
+/** Whether the export takes a hole out of `shape` (visibleHoles), told without building the parts of a resized bundle: the panels ask at every change of the design. */
+function hasVisibleHole(shape: WorkplaneShape, inHole = false): boolean {
+  if (shape.hidden || isNonSolidShape(shape)) return false;
+  const hole = inHole || Boolean(shape.hole);
+  if (shape.groupOperation !== "bundle" || !shape.groupedShapes?.length || keptWholeForItsDeform(shape)) return hole;
+  return shape.groupedShapes.some((part) => hasVisibleHole(part, hole));
+}
+
+/** The loose holes an export of `shapes` takes along from the design; a bundle with its holes alone (bundleHolesAlone). */
+export function looseHolesAlone(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
+  return looseHolesFor(shapes, design).map((shape) => (shape.hole ? shape : bundleHolesAlone(shape)));
+}
+
+/** Whether a bundle's box may miss its holes: its taper, lean or twist is measured on its visible parts, its box on all of them. */
+export function holesMayLeaveBox(shape: WorkplaneShape): boolean {
+  const hides = (part: WorkplaneShape): boolean => Boolean(part.groupedShapes?.some((child) => child.hidden || hides(child)));
+  return shapeHasShapeDeform(shape) ? hides(shape) : Boolean(shape.groupedShapes?.some(holesMayLeaveBox));
+}
+
+/** `shapes` with the loose holes of the rest of the design, which cut them in the export too; of a bundle its holes alone, not its bodies. */
+export function withLooseHoles(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
+  return [...shapes, ...visibleHoles(looseHolesFor(shapes, design))];
+}
+
+/** What a check of only `shapes` takes from the rest of the design: the lids and boxes that belong to them, and the loose holes. */
+export function clearanceSurroundings(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]) {
+  const mates = lidMates(shapes, design);
+  const looseHoles = looseHolesFor([...shapes, ...mates], design);
+  return { lidMates: mates, looseHoles, all: [...mates, ...looseHoles] };
+}
+
+const visibleHoles = (source: readonly WorkplaneShape[]) => visibleExportShapes(source).visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
+
 /**
  * The bodies the clearance, print and layer checks measure: those of clearanceSourceShapes, with the holes left
  * ungrouped cut out of them as the export cuts them (#203). Without such a hole they are those bodies as they are.
@@ -235,15 +290,88 @@ function cutBodyShape(shape: WorkplaneShape, mesh: MeshData): WorkplaneShape | n
   // The name as the checks show the body (a box keeps its translated name, not the mesh's).
   const made = clearanceMeshShape(shape.id, displayShapeName(shape), shape.color, positions);
   if (!made) return null;
+  const scope = exportBundleScopeOf(shape);
+  // The cut body starts from its size now: how much its levers had grown goes along.
+  const growth = leversGrowth(shape);
   return {
     ...made,
+    ...(scope ? { exportBundleScope: scope } : {}),
     ...(shape.supportRibFor ? { supportRibFor: shape.supportRibFor } : {}),
     ...(shape.breakawayBase ? { breakawayBase: shape.breakawayBase } : {}),
-  };
+    ...(shape.groupedShapes?.length ? { clearanceIds: idsWithin(shape) } : {}),
+    ...(growth !== null ? { clearanceGrowth: growth } : {}),
+  } as ExportScopedShape;
 }
 
 /** `geometry` is built the first time a pair near enough needs it: parts far from every other never get their tree. */
-type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number };
+type Part = ClearancePart & { solid: ManifoldSolid; geometry: THREE.BufferGeometry | null; plate: number; shape: WorkplaneShape };
+
+/**
+ * Whether two bodies meet only in the break-off tabs of a draw latch: one holds a lid's levers and the other the box they
+ * were made for (known by the ids the lid tool gives them, also inside a group, or by what the lid remembers), and they
+ * share four places for each latch, every one as small as a tab's. A lever pushed into the box, or another body that grazes one, is an overlap.
+ */
+function heldByLatchTabs(a: WorkplaneShape, b: WorkplaneShape, lids: readonly LidLink[], common: ManifoldSolid, created: ManifoldSolid[]) {
+  const levers = leversOf(a, b, lids) ? a : leversOf(b, a, lids) ? b : null;
+  if (!levers) return false;
+  // The tabs grow with the box: in one scaled to 200 % each holds eight times as much.
+  const most = DRAW_LATCH_TAB_OVERLAP * Math.max(1, leversGrowth(levers) ?? 1);
+  const places = common.decompose();
+  created.push(...places);
+  return places.length > 0 && places.length % 4 === 0 && places.every((place) => place.volume() <= most);
+}
+
+/** By how much the volume of the levers in a body has grown since the lid was made; null when it holds none. */
+function leversGrowth(shape: WorkplaneShape & { clearanceGrowth?: number }): number | null {
+  if (shape.clearanceGrowth !== undefined) return shape.clearanceGrowth;
+  const mesh = shape.importedMesh;
+  // A plain group has no mesh of its own, but the size it was grouped at.
+  const before = mesh
+    ? mesh.baseWidth * mesh.baseDepth * mesh.baseHeight
+    : (shape.groupedBaseWidth ?? 0) * (shape.groupedBaseDepth ?? 0) * (shape.groupedBaseHeight ?? 0);
+  const own = before > 0 ? (shape.width * shape.depth * shape.height) / before : 1;
+  if (shape.id.includes(LATCH_LEVERS_ID)) return own;
+  for (const part of shape.groupedShapes ?? []) {
+    const inside = leversGrowth(part);
+    if (inside !== null) return own * inside;
+  }
+  return null;
+}
+
+const LATCH_LEVERS_ID = "-latch-levers-";
+
+type LidLink = NonNullable<WorkplaneShape["lidFor"]>;
+
+/** What each lid among `shapes`, also inside a bundle or a group, remembers of its box and its loose parts. */
+function lidLinks(shapes: readonly WorkplaneShape[]): LidLink[] {
+  return shapes.flatMap((shape) => [...(shape.lidFor ? [shape.lidFor] : []), ...lidLinks(shape.groupedShapes ?? [])]);
+}
+
+/**
+ * Whether `levers` holds the levers of a draw latch on `box`: both carry the id the box had as the lid was made, or the
+ * lid names them both. Merged into one body, a box has no parts left to tell it by.
+ */
+function leversOf(levers: WorkplaneShape, box: WorkplaneShape, lids: readonly LidLink[]) {
+  const leverIds = idsWithin(levers).filter((id) => id.includes(LATCH_LEVERS_ID));
+  if (!leverIds.length) return false;
+  const boxIds = idsWithin(box);
+  if (lids.some((lid) => lid.parts?.some((part) => leverIds.some((id) => isSameBodyRegrouped(id, part))) && boxIds.some((id) => isSameBodyRegrouped(id, lid.body)))) return true;
+  return leverIds.some((id) => {
+    const owner = id.slice(0, id.indexOf(LATCH_LEVERS_ID));
+    return boxIds.some((other) => other.startsWith(`${owner}-latch-blocks-`) || (!other.includes("-latch-") && localIdBase(other) === localIdBase(owner)));
+  });
+}
+
+/** Whether one of the two is the levers of a draw latch and the other the box they print on; `design` holds the lid, if there is one. */
+export function isLatchOnBox(a: WorkplaneShape, b: WorkplaneShape, design: readonly WorkplaneShape[]) {
+  const lids = lidLinks(design);
+  return leversOf(a, b, lids) || leversOf(b, a, lids);
+}
+
+/** The ids of a body and of all it was grouped from; a body cut by a loose hole keeps those it had (`cutBodyShape`). */
+function idsWithin(shape: WorkplaneShape & { clearanceIds?: string[] }): string[] {
+  return shape.clearanceIds ?? [shape.id, ...(shape.groupedShapes ?? []).flatMap(idsWithin)];
+}
 
 function partGeometry(part: Part) {
   return (part.geometry ??= closestPointGeometry(part.solid));
@@ -544,27 +672,61 @@ export function closestPointsBetweenGeometries(
  * negative volume: the body came back solid, and a ball printed in a cage overlapped the whole cage (round 31). Each
  * cavity is turned outward and taken off the body instead.
  */
-function bodyWithCavities(runtime: ManifoldToplevel, body: ManifoldSolid, cavities: readonly ManifoldSolid[], created: ManifoldSolid[]): ManifoldSolid {
+export function bodyWithCavities(runtime: ManifoldToplevel, body: ManifoldSolid, cavities: readonly ManifoldSolid[], created: ManifoldSolid[]): ManifoldSolid {
   let whole = body;
   for (const cavity of cavities) {
-    const mesh = cavity.getMesh();
-    let turned: ManifoldSolid;
-    try {
-      const triVerts = Uint32Array.from(mesh.triVerts);
-      for (let index = 0; index < triVerts.length; index += 3) {
-        const second = triVerts[index + 1];
-        triVerts[index + 1] = triVerts[index + 2];
-        triVerts[index + 2] = second;
-      }
-      turned = new runtime.Manifold(new runtime.Mesh({ numProp: mesh.numProp, vertProperties: mesh.vertProperties, triVerts }));
-    } finally {
-      disposeManifold(mesh);
-    }
+    const turned = turnedInsideOut(runtime, cavity);
     created.push(turned);
     whole = whole.subtract(turned);
     created.push(whole);
   }
   return whole;
+}
+
+/** The same surface facing the other way. */
+function turnedInsideOut(runtime: ManifoldToplevel, solid: ManifoldSolid): ManifoldSolid {
+  const mesh = solid.getMesh();
+  try {
+    const triVerts = Uint32Array.from(mesh.triVerts);
+    for (let index = 0; index < triVerts.length; index += 3) {
+      const second = triVerts[index + 1];
+      triVerts[index + 1] = triVerts[index + 2];
+      triVerts[index + 2] = second;
+    }
+    return new runtime.Manifold(new runtime.Mesh({ numProp: mesh.numProp, vertProperties: mesh.vertProperties, triVerts }));
+  } finally {
+    disposeManifold(mesh);
+  }
+}
+
+/**
+ * A mesh that is inside out as a whole, turned the right way round: its overlap with a neighbour was not found, and one
+ * with two or more cavities came apart into those, with gaps to the cavities. It is one when it holds less than nothing
+ * and whatever faces outward lies in a skin that faces inward; a loose shell turned inside out beside sound bodies
+ * leaves the mesh as it is, also when they stand in a recess of it. The print check asks for the same.
+ */
+export function rightWayRound(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
+  if (!(solid.volume() < 0)) return solid;
+  const components = solid.decompose();
+  let inward: Array<{ skin: ManifoldSolid; outer: ReturnType<typeof boxOf>; mesh: SolidMesh | null }> = [];
+  try {
+    const pieces = components.filter(hasThickness);
+    inward = pieces.filter((piece) => piece.volume() < 0).map((skin) => ({ skin, outer: boxOf(skin), mesh: null }));
+    const inSkin = pieces.every((piece) => {
+      if (piece.volume() < 0) return true;
+      const box = boxOf(piece);
+      const around = inward.filter(({ outer }) => [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9));
+      const corner = around.length ? firstCorner(piece) : null;
+      return corner !== null && around.some((entry) => pointInsideMesh((entry.mesh ??= entry.skin.getMesh()), corner));
+    });
+    if (!inSkin) return solid;
+  } finally {
+    for (const { mesh } of inward) if (mesh) disposeManifold(mesh);
+    components.forEach(disposeManifold);
+  }
+  const turned = turnedInsideOut(runtime, solid);
+  created.push(turned);
+  return turned.status() === "NoError" ? turned : solid;
 }
 
 /** A corner of a solid's mesh, or null when it has none. */
@@ -578,35 +740,32 @@ function firstCorner(solid: ManifoldSolid): [number, number, number] | null {
   }
 }
 
-/** Whether `point` lies inside the closed solid, by the crossings of a ray along a slightly skewed direction. */
-function pointInsideSolid(solid: ManifoldSolid, point: readonly [number, number, number]) {
-  const mesh = solid.getMesh();
-  try {
-    const props = mesh.vertProperties;
-    const stride = mesh.numProp;
-    const tris = mesh.triVerts;
-    // Skewed off the axes so the ray does not run along an edge or through a corner of an axis-aligned mesh.
-    const dir = [0.8726, 0.3412, 0.3496];
-    let crossings = 0;
-    for (let t = 0; t < tris.length; t += 3) {
-      const a = tris[t] * stride, b = tris[t + 1] * stride, c = tris[t + 2] * stride;
-      const e1 = [props[b] - props[a], props[b + 1] - props[a + 1], props[b + 2] - props[a + 2]];
-      const e2 = [props[c] - props[a], props[c + 1] - props[a + 1], props[c + 2] - props[a + 2]];
-      const p = [dir[1] * e2[2] - dir[2] * e2[1], dir[2] * e2[0] - dir[0] * e2[2], dir[0] * e2[1] - dir[1] * e2[0]];
-      const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
-      if (Math.abs(det) < 1e-12) continue;
-      const s = [point[0] - props[a], point[1] - props[a + 1], point[2] - props[a + 2]];
-      const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
-      if (u < 0 || u > 1) continue;
-      const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
-      const v = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) / det;
-      if (v < 0 || u + v > 1) continue;
-      if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 1e-9) crossings += 1;
-    }
-    return crossings % 2 === 1;
-  } finally {
-    disposeManifold(mesh);
+type SolidMesh = ReturnType<ManifoldSolid["getMesh"]>;
+
+/** Whether `point` lies inside the closed solid of this mesh, by the crossings of a ray along a slightly skewed direction. */
+function pointInsideMesh(mesh: SolidMesh, point: readonly [number, number, number]) {
+  const props = mesh.vertProperties;
+  const stride = mesh.numProp;
+  const tris = mesh.triVerts;
+  // Skewed off the axes so the ray does not run along an edge or through a corner of an axis-aligned mesh.
+  const dir = [0.8726, 0.3412, 0.3496];
+  let crossings = 0;
+  for (let t = 0; t < tris.length; t += 3) {
+    const a = tris[t] * stride, b = tris[t + 1] * stride, c = tris[t + 2] * stride;
+    const e1 = [props[b] - props[a], props[b + 1] - props[a + 1], props[b + 2] - props[a + 2]];
+    const e2 = [props[c] - props[a], props[c + 1] - props[a + 1], props[c + 2] - props[a + 2]];
+    const p = [dir[1] * e2[2] - dir[2] * e2[1], dir[2] * e2[0] - dir[0] * e2[2], dir[0] * e2[1] - dir[1] * e2[0]];
+    const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+    if (Math.abs(det) < 1e-12) continue;
+    const s = [point[0] - props[a], point[1] - props[a + 1], point[2] - props[a + 2]];
+    const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
+    if (u < 0 || u > 1) continue;
+    const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+    const v = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) / det;
+    if (v < 0 || u + v > 1) continue;
+    if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 1e-9) crossings += 1;
   }
+  return crossings % 2 === 1;
 }
 
 /**
@@ -629,29 +788,44 @@ export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, c
     return [bodyWithCavities(runtime, bodies[0], cavities, created)];
   }
   if (!cavities.length) return bodies;
-  const holes = new Map<ManifoldSolid, ManifoldSolid[]>();
-  for (const cavity of cavities) {
-    const box = cavity.boundingBox();
-    // The smallest skin round the cavity's box holds it; where the boxes of several skins hold it (an L-shaped body
-    // beside a hollow box), the smallest one a corner of the cavity lies in.
-    const candidates = bodies
-      .filter((body) => {
-        const outer = body.boundingBox();
-        return [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9);
-      })
-      .sort((p, q) => p.volume() - q.volume());
-    let holder = candidates[0];
-    if (candidates.length > 1) {
-      const corner = firstCorner(cavity);
-      if (corner) holder = candidates.find((body) => pointInsideSolid(body, corner)) ?? holder;
-    }
-    if (holder) holes.set(holder, [...(holes.get(holder) ?? []), cavity]);
-  }
+  const holes = cavitiesOf(bodies, cavities);
   return bodies.map((body) => {
     const inside = holes.get(body);
     if (!inside) return body;
     return bodyWithCavities(runtime, body, inside, created);
   });
+}
+
+/** Which of the `cavities` (skins turned inside out) lie inside which of the outer skins `bodies`. */
+export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly ManifoldSolid[]) {
+  const holes = new Map<ManifoldSolid, ManifoldSolid[]>();
+  // Read from the kernel once for each body, not again for every cavity: 200 hollow parts asked 40,000 times for a box.
+  const skins = bodies.map((body) => ({ body, box: body.boundingBox(), volume: body.volume(), mesh: null as SolidMesh | null }));
+  try {
+    for (const cavity of cavities) {
+      const box = cavity.boundingBox();
+      // The smallest skin round the cavity's box holds it; where the boxes of several skins hold it (an L-shaped body
+      // beside a hollow box), the smallest one a corner of the cavity lies in.
+      const candidates = skins
+        .filter(({ box: outer }) => {
+          for (let k = 0; k < 3; k += 1) if (!(outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9)) return false;
+          return true;
+        })
+        .sort((p, q) => p.volume - q.volume);
+      let holder = candidates[0];
+      if (candidates.length > 1) {
+        const corner = firstCorner(cavity);
+        if (corner) holder = candidates.find((skin) => pointInsideMesh((skin.mesh ??= skin.body.getMesh()), corner)) ?? holder;
+      }
+      if (!holder) continue;
+      const inside = holes.get(holder.body);
+      if (inside) inside.push(cavity);
+      else holes.set(holder.body, [cavity]);
+    }
+  } finally {
+    for (const skin of skins) if (skin.mesh) disposeManifold(skin.mesh);
+  }
+  return holes;
 }
 
 /**
@@ -661,12 +835,19 @@ export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, c
  */
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
-  const shapes = await clearanceCheckShapes(source);
-  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], tooFew: true };
+  await ensureVasePatternMapsForShapes([...source, ...(given.lidMates ?? []), ...(given.looseHoles ?? [])]);
+  // Taken apart once: the parts of a bundle get new ids each time, and a lid is found by them among the bodies cut here.
+  const { visible } = visibleExportShapes(source);
+  const mates = visibleExportShapes(given.lidMates ?? []).visible;
+  const holes = visibleHoles([...(given.looseHoles ?? []), ...(given.lidMates ?? [])]);
+  const shapes = await clearanceCheckShapes([...visible, ...holes]);
+  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], notClosed: [], tooFew: true };
   if (!shapes.length) return empty;
   const runtime = await getManifoldRuntime();
   const created: ManifoldSolid[] = [];
   const parts: Part[] = [];
+  const wholes = new Map<string, ManifoldSolid>();
+  const notClosed: string[] = [];
   try {
     for (const shape of shapes) {
       // An open mesh too large to cap is refused as "Not manifold" (#1711, as in checkPrint): skip that body like
@@ -674,12 +855,18 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       let solid: ManifoldSolid | null = null;
       try {
         solid = shapeToManifoldSolid(runtime, shape, created);
-      } catch {
+      } catch (error) {
+        // Left out without a word, this body and every one after it would count as clear of the others.
+        if (noteManifoldFault(error)) throw error;
         solid = null;
+        notClosed.push(displayShapeName(shape));
       }
       if (!solid) continue;
       created.push(solid);
+      if (solid.status() !== "NoError") notClosed.push(displayShapeName(shape));
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
+      solid = rightWayRound(runtime, solid, created);
+      wholes.set(lidEndKey(shape), solid);
       const centers = options.plateCenters;
       let plate = 0;
       if (centers && centers.length > 1) {
@@ -690,12 +877,13 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           if (Math.hypot(x - cx, z - cz) < Math.hypot(x - centers[plate][0], z - centers[plate][1])) plate = index;
         });
       }
+      const ownerId = exportBundleScopeOf(shape) ?? shape.id;
       const pieces = options.splitParts ? separateParts(runtime, solid, created) : [solid];
       pieces.forEach((piece, index) => {
         const part = pieces.length > 1 ? index + 1 : null;
         parts.push({
           key: part === null ? shape.id : `${shape.id}#${part}`,
-          id: shape.id,
+          id: ownerId,
           name: clearancePartName(displayShapeName(shape), part, partLabel),
           part,
           box: boxOf(piece),
@@ -703,21 +891,21 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           solid: piece,
           geometry: null,
           plate,
+          shape,
         });
       });
     }
     const perPlate = new Map<number, number>();
     for (const part of parts) perPlate.set(part.plate, (perPlate.get(part.plate) ?? 0) + 1);
     const hasSamePlatePair = [...perPlate.values()].some((count) => count >= 2);
-    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, ...part }) => part), tooFew: !hasSamePlatePair };
-    const shapeOf = new Map(shapes.map((shape) => [shape.id, shape]));
+    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, shape: _shape, ...part }) => part), notClosed: [...new Set(notClosed)], tooFew: !hasSamePlatePair };
+    const lids = lidLinks([...source, ...(given.lidMates ?? [])]);
     for (let i = 0; i < parts.length; i += 1) {
       for (let j = i + 1; j < parts.length; j += 1) {
         const a = parts[i], b = parts[j];
         if (a.plate !== b.plate) continue;
         // A support rib and the part it holds (Discussion #1385): its bridges reach into the part on purpose.
-        const shapeA = shapeOf.get(a.id), shapeB = shapeOf.get(b.id);
-        if (shapeA && shapeB && supportRibHolds(shapeA, shapeB)) continue;
+        if (supportRibHolds(a.shape, b.shape)) continue;
         if (!clearanceBoxesNear(a.box, b.box, options.searchLength)) {
           result.clearCount += 1;
           continue;
@@ -730,6 +918,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const common = clearanceBoxesNear(a.box, b.box, 0) ? a.solid.intersect(b.solid) : null;
           if (common) created.push(common);
           const volume = common ? Math.max(0, common.volume()) : 0;
+          // A draw latch's lever and the box it prints on (#3166): thin break-off tabs hold it on purpose.
+          if (common && volume > 0 && heldByLatchTabs(a.shape, b.shape, lids, common, created)) continue;
           if (common && volume >= CLEARANCE_OVERLAP_MM3) {
             const box = boxOf(common);
             const mesh = common.getMesh();
@@ -760,11 +950,14 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const kind = volume > 0 ? "touching" : classifyClearanceGap(gap, options.threshold);
           if (kind === "touching") result.touching.push({ a: a.key, b: b.key, point: found ? pointA : null });
           else (kind === "tight" ? result.tight : result.fine).push({ a: a.key, b: b.key, gapMm: gap, pointA, pointB, direction: clearanceDirection(pointA, pointB) });
-        } catch {
+        } catch (error) {
+          if (noteManifoldFault(error)) throw error;
           result.unchecked.push({ a: a.key, b: b.key, reason: "failed" });
         }
       }
     }
+    const mateBodies = mates.length ? await clearanceCheckShapes([...mates, ...visible.filter((shape) => shape.hole), ...holes]) : [];
+    result.lids = await closedLids(runtime, [...visible, ...mates], mateBodies, wholes, { ...options, leastGap: given.leastLidGap ?? closedLidLeastGap(null) }, created);
     return sortClearanceResult(result);
   } finally {
     for (const part of parts) {
@@ -781,6 +974,54 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       }
     }
   }
+}
+
+/** What a lid and its box are found by: their ids, which only within one bundle are sure to be one object's. */
+const lidEndKey = (shape: WorkplaneShape) => `${exportBundleScopeOf(shape) ?? ""}\u0000${shape.id}`;
+
+/** The fit of every lid among `shapes` whose box is there too. `wholes` are the bodies the check has already, `mates` those it has not, holes cut. */
+async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], mates: readonly WorkplaneShape[], wholes: Map<string, ManifoldSolid>, options: ClearanceOptions & { leastGap: number }, created: ManifoldSolid[]): Promise<ClosedLid[]> {
+  const solidOf = (shape: WorkplaneShape) => {
+    const have = wholes.get(lidEndKey(shape));
+    if (have) return have;
+    const solid = shapeToManifoldSolid(runtime, mates.find((mate) => lidEndKey(mate) === lidEndKey(shape)) ?? shape, created);
+    if (solid) created.push(solid);
+    return solid && solid.status() === "NoError" && solid.numTri() > 0 ? rightWayRound(runtime, solid, created) : null;
+  };
+  const byScope = new Map<string, WorkplaneShape[]>();
+  for (const shape of shapes) {
+    const scope = exportBundleScopeOf(shape) ?? "";
+    let list = byScope.get(scope);
+    if (!list) {
+      list = [];
+      byScope.set(scope, list);
+    }
+    list.push(shape);
+  }
+  const lids: ClosedLid[] = [];
+  for (const lid of shapes) {
+    if (!lid.lidFor || lid.hole) continue;
+    const match = lidOwnerMatch(byScope.get(exportBundleScopeOf(lid) ?? "") ?? [], lid);
+    const body = match && !match.owner.hole ? match.owner : null;
+    if (!body) continue;
+    const upOf = match!.path.length ? lidStandingAtPath(body, match!.path) : body;
+    const row = {
+      key: `lid\u0000${lidEndKey(lid)}`,
+      lid: exportBundleScopeOf(lid) ?? lid.id, body: exportBundleScopeOf(body) ?? body.id, lidName: displayShapeName(lid), bodyName: displayShapeName(body),
+      unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, closing: null, overlap: null,
+      ends: { lid: { scope: exportBundleScopeOf(lid) ?? "", id: lid.id }, body: { scope: exportBundleScopeOf(body) ?? "", id: body.id } },
+    };
+    try {
+      const [lidSolid, bodySolid] = [solidOf(lid), solidOf(body)];
+      if (!lidSolid || !bodySolid) lids.push({ ...row, unchecked: "failed" });
+      else if (lidSolid.numTri() + bodySolid.numTri() > options.triangleLimit) lids.push({ ...row, unchecked: "triangles" });
+      else lids.push({ ...row, ...(await closedLidFit(runtime, { lid, body, upOf }, lidSolid, bodySolid, options.leastGap, created)) });
+    } catch (error) {
+      if (noteManifoldFault(error)) throw error;
+      lids.push({ ...row, unchecked: "failed" });
+    }
+  }
+  return lids;
 }
 
 /**
@@ -809,7 +1050,7 @@ export function clearanceStartThreshold(play: number | null) {
 
 function storedClearanceSettings(storage: Storage): Partial<ClearanceOptions> {
   const stored: unknown = JSON.parse(storage.getItem(CLEARANCE_SETTINGS_KEY) ?? "{}");
-  return stored && typeof stored === "object" ? stored as Partial<ClearanceOptions> : {};
+  return stored && typeof stored === "object" && !Array.isArray(stored) ? stored as Partial<ClearanceOptions> : {};
 }
 
 /**
@@ -821,7 +1062,11 @@ export function readClearanceSettings(play: number | null = null, storage: Stora
   try {
     if (!storage) throw new Error("no storage");
     const stored = storedClearanceSettings(storage);
-    const { threshold, splitParts } = normalizeClearanceOptions({ threshold: start, ...stored });
+    const hasThreshold = typeof stored.threshold === "number" && Number.isFinite(stored.threshold);
+    const { threshold, splitParts } = normalizeClearanceOptions({
+      ...stored,
+      threshold: hasThreshold ? stored.threshold : start,
+    });
     return { threshold, splitParts };
   } catch {
     return { threshold: start, splitParts: true };

@@ -84,7 +84,11 @@ export function spaceMouseDriverMotion(): NavlibMotion {
 }
 
 function sendFocus() {
-  if (session?.ready) session.update({ focus: document.hasFocus() && !document.hidden }).catch(() => undefined);
+  if (!session?.ready) return;
+  const focus = document.hasFocus() && !document.hidden;
+  // Without the focus 3DxWare may stop in the middle of a motion and never report its end.
+  if (!focus) releaseView(models[models.length - 1] ?? null);
+  session.update({ focus }).catch(() => undefined);
 }
 
 /** Sends the button panel's commands when they changed since the last time this connection sent them. */
@@ -294,6 +298,11 @@ export function offerSpaceMouseDriverCommands(set: NavlibActionSet) {
   commandSets.set(set.id, set);
   activeSet = set.id;
   sendCommands();
+}
+
+/** The connection to 3DxWare as it is now, outside React. */
+export function spaceMouseDriverStatus(): SpaceMouseDriverStatus {
+  return status;
 }
 
 export function useSpaceMouseDriverStatus(): SpaceMouseDriverStatus {

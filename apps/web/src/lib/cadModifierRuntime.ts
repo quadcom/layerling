@@ -1,13 +1,21 @@
+import { MOULDING_CURVE_MESSAGE, MOULDING_FAILED_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMoulding";
+import { MOULDING_NO_OUTLINE_MESSAGE } from "@/lib/mouldingProfile";
+import { MOULDING_NO_SKETCH_MESSAGE, type MouldingSettings } from "@/lib/mouldingSettings";
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
+import { UNEVEN_FILLET_FAILED_MESSAGE, UNEVEN_FILLET_FLAT_FACE_MESSAGE } from "@/lib/cadUnevenFilletMessages";
 import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
-import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
-import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
+import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, DIVIDERS_WITH_GRID_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, HALVES_HOLLOW_MESSAGE } from "@/lib/shellLimits";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE } from "@/lib/shellFloor";
+import { HOLLOW_GRID_PLAIN_ONLY, hollowGridSettings } from "@/lib/hollowGridLimits";
+import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE } from "@/lib/shellRailLimits";
 import { SHELF_FAILED_MESSAGE, SHELF_HEIGHT_MESSAGE, SHELF_NEEDS_TOP_MESSAGE, SHELF_NOT_STRAIGHT_MESSAGE } from "@/lib/shellShelfMessages";
 import { STACK_FAILED_MESSAGE, STACK_NEEDS_TOP_MESSAGE, STACK_NOT_STRAIGHT_MESSAGE, STACK_TOO_LOW_MESSAGE, STACK_WALL_THIN_MESSAGE } from "@/lib/shellStackMessages";
 import { TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
 import { t } from "@/lib/i18n";
+import { formatCurrentLengthWithUnit } from "@/lib/measurementUnits";
 import { isKernelMemoryFault, isWasmMemoryFaultMessage } from "@/lib/kernelFault";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { localizedError } from "@/lib/userErrors";
 import type { CadModifierDeflection, CadModifierEdge, CadModifierQuality } from "@/lib/cadModifierTypes";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
@@ -15,6 +23,8 @@ import { tightBendFromMessage } from "@/lib/cadTightBends";
 
 /** The worker's error when no way of cutting a hole of a group came out right (Discussion #1523). */
 export const HOLE_CUT_FAILED_MESSAGE = "A hole of the group could not be cut cleanly";
+/** A group whose parts the kernel could not join without losing one of them (lib/cadFuzzyCut.ts, checkedFuse). */
+export const PART_LOST_MESSAGE = "The parts of the group could not be joined cleanly";
 
 const occtRuntimeVersion = process.env.NEXT_PUBLIC_OCCT_RUNTIME_VERSION;
 /** Where scripts/copy-occt-wasm.mjs stages the kernel: one folder per kernel version. */
@@ -209,14 +219,14 @@ export function rescueSharpAngleForEdges(
  * an Apply (#538) the value without edges (#1115). The value comes along whenever the kind is the same.
  */
 export function cadModifierPresetValues<Kind extends string>(
-  preset: { kind: Kind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] } | null,
+  preset: { kind: Kind; amount: number; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] } | null,
   kind: Kind,
   existingEdgeIds: ReadonlySet<number>,
 ) {
   if (!preset || preset.kind !== kind) return { edgeIds: [] as number[], values: null };
   return {
     edgeIds: preset.edgeIds.filter((edgeId) => existingEdgeIds.has(edgeId)),
-    values: { amount: preset.amount, chamferAngle: preset.chamferAngle, endAmount: preset.endAmount ?? null, concave: preset.concave === true, outward: preset.outward === true },
+    values: { amount: preset.amount, chamferAngle: preset.chamferAngle, endAmount: preset.endAmount ?? null, sideAmount: preset.sideAmount ?? null, concave: preset.concave === true, outward: preset.outward === true },
   };
 }
 
@@ -224,8 +234,85 @@ export function cadModifierPresetValues<Kind extends string>(
  * What a chamfer or fillet preview is asked for, as one key: the preview that crashed the kernel is not sent again
  * by itself when the tool comes back with the same edges and size (Discussion #1970).
  */
-export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean }) {
-  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true]);
+export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: number[]; amount: number; quality: string; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; moulding?: MouldingSettings }) {
+  return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.sideAmount ?? null, session.concave === true, session.outward === true, ...(session.kind === "moulding" ? [session.moulding] : [])]);
+}
+
+type CadPreviewSession<Kind extends string, Quality extends string> = { kind: Kind; selectedEdgeIds: number[]; amount: number; quality: Quality; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; moulding?: MouldingSettings };
+
+/** What the edge tool's settings ask a preview for: only what the worker computes with, so nothing left over from the other kind. */
+export function cadPreviewSettings<Kind extends string, Quality extends string>(session: CadPreviewSession<Kind, Quality>) {
+  return {
+    kind: session.kind,
+    edgeIds: session.selectedEdgeIds,
+    amount: session.amount,
+    quality: session.quality,
+    chamferAngle: session.chamferAngle,
+    ...(session.kind === "fillet" && session.endAmount != null ? { endAmount: session.endAmount } : {}),
+    ...(session.kind === "fillet" && session.sideAmount != null ? { sideAmount: session.sideAmount } : {}),
+    ...(session.kind === "fillet" && session.concave ? { concave: true } : {}),
+    ...((session.kind === "fillet" || session.kind === "chamfer") && session.outward ? { outward: true } : {}),
+    ...(session.kind === "moulding" && session.moulding ? { moulding: session.moulding } : {}),
+  };
+}
+
+/**
+ * Whether the answer to `sent` is a preview of what the edge tool is set to now. A new size waits a moment before it is
+ * asked for; an answer to the one before it that comes in that moment may be shown, but not applied as the new one.
+ */
+export function cadPreviewStillWanted(sent: ReturnType<typeof cadPreviewSettings> | null, session: CadPreviewSession<string, string>) {
+  if (!sent) return false;
+  const { kind, edgeIds, amount, quality, chamferAngle, endAmount, sideAmount, concave, outward, moulding } = sent;
+  const wanted = cadPreviewSettings(session);
+  return JSON.stringify([kind, edgeIds, amount, quality, chamferAngle, endAmount ?? null, sideAmount ?? null, concave === true, outward === true, moulding ?? null])
+    === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.sideAmount ?? null, wanted.concave === true, wanted.outward === true, wanted.moulding ?? null]);
+}
+
+export type FilletShape = "round" | "concave" | "outward" | "variable" | "uneven";
+
+/** Which of the five mutually-exclusive fillet shapes is active for the current session state. */
+export function activeFilletShape(state: {
+  concave?: boolean;
+  outward?: boolean;
+  endAmount?: number | null;
+  sideAmount?: number | null;
+}): FilletShape {
+  if (state.concave) return "concave";
+  if (state.endAmount != null) return "variable";
+  if (state.sideAmount != null) return "uneven";
+  if (state.outward) return "outward";
+  return "round";
+}
+
+/**
+ * Computes the single state patch to switch a fillet to `shape`, keeping the first size and setting
+ * starting values for the second size where needed. Returns null when `shape` is already active.
+ */
+export function nextFilletShapePatch(
+  current: {
+    amount: number;
+    concave?: boolean;
+    outward?: boolean;
+    endAmount?: number | null;
+    sideAmount?: number | null;
+  },
+  shape: FilletShape,
+  minAmount: number,
+  maxAmount: number,
+): {
+  concave: boolean;
+  outward: boolean;
+  endAmount: number | null;
+  sideAmount: number | null;
+} | null {
+  if (activeFilletShape(current) === shape) return null;
+  const startingSecond = Math.max(minAmount, Math.min(maxAmount, current.amount * 2));
+  return {
+    concave: shape === "concave",
+    outward: shape === "outward",
+    endAmount: shape === "variable" ? startingSecond : null,
+    sideAmount: shape === "uneven" ? startingSecond : null,
+  };
 }
 
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
@@ -340,6 +427,39 @@ export function cadModifierShellTimeoutMs(prepareTimeoutMs: number): number {
   return Math.min(CAD_MODIFIER_SHELL_MAX_TIMEOUT_MS, Math.max(CAD_MODIFIER_SHELL_MIN_TIMEOUT_MS, Math.ceil(prepared * CAD_MODIFIER_SHELL_TIMEOUT_FACTOR)));
 }
 
+/**
+ * How long the kernel may offset a name tag with a cable channel whose offset is ready another way (tagCableOffset.ts):
+ * those it can do took it 0.8 to 2.7 s on a busy fast PC, on the others it often never came to an end. As long for its
+ * Sides only (4.2 s at most) and for a wall grown outward round it, which it did for few (2.8 s at most).
+ */
+export const CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS = 20_000;
+/**
+ * As long for such a tag shrunk with round edges: there both ways give the same body (within 0.04 mm in the ten cases the
+ * kernel did, in 4.2 s at most), so one the kernel would still have finished on a slow PC loses nothing. Grown, the kernel also
+ * rounds the rims the outline way leaves sharp, and keeps its time.
+ */
+export const CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS = 10_000;
+/**
+ * How long the kernel may offset a picture frame it is known to fail on (pictureFrameStopsOffset): it worked on one for 20 s
+ * to two minutes before it refused, while the mesh way takes 2 to 12 s. The frames it can do took it 2.5 s at most, but for
+ * the bead.
+ */
+export const CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS = 10_000;
+
+/**
+ * Whether an error of the CAD worker says that it could not build the body, by a refusal, no answer in time or a fault,
+ * and not that the request was given up: another way may then be taken.
+ */
+export function cadWorkerCouldNot(error: unknown): boolean {
+  if (!(error instanceof Error) || isProgramLoadError(error)) return false;
+  return !["The CAD worker was closed", CAD_WORKER_RESTARTED_MESSAGE, "while the CAD worker was busy with it", "The CAD worker is not ready", "The CAD worker rejected the request", "could not start"].some((message) => error.message.includes(message));
+}
+
+/** Whether the CAD worker, after an error, no longer holds the body it was given: it was restarted or its kernel was reset. */
+export function cadWorkerLostBody(error: unknown): boolean {
+  return error instanceof Error && ["Timed out waiting for the CAD worker", "CAD kernel reset", "and reset."].some((message) => error.message.includes(message));
+}
+
 export function cadModifierPrepareTimeoutMs(meshTriangleCount: number, exactPartCount = 0, exactSegmentCount = 0): number {
   if (Number.isFinite(exactPartCount) && exactPartCount > 0) {
     const segments = Number.isFinite(exactSegmentCount) && exactSegmentCount > 0 ? Math.ceil(exactSegmentCount) : 0;
@@ -386,6 +506,7 @@ export function cadModifierSizeRefusal(rawError: string | null | undefined) {
     rawError.includes("does not leave a closed solid") ||
     // An outward fillet or chamfer taller or wider than its wall (Discussion #2775): a smaller size goes through.
     rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE) ||
+    rawError.includes(UNEVEN_FILLET_FAILED_MESSAGE) ||
     tightBendFromMessage(rawError) !== null
   );
 }
@@ -415,6 +536,9 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(HOLE_CUT_FAILED_MESSAGE)) {
     return t("edge.errorHoleCut");
   }
+  if (rawError.includes(PART_LOST_MESSAGE)) {
+    return t("edge.errorPartLost");
+  }
   if (rawError.includes("The group has no solid body to modify")) {
     return t("edge.errorNoSolidBody");
   }
@@ -430,9 +554,16 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(VARIABLE_FILLET_ONE_EDGE_MESSAGE)) {
     return t("edge.variableOneEdge");
   }
+  if (rawError.includes(UNEVEN_FILLET_FLAT_FACE_MESSAGE)) return t("edge.unevenFlatFaceOnly");
+  if (rawError.includes(UNEVEN_FILLET_FAILED_MESSAGE)) return t("edge.unevenFailed");
   if (rawError.includes(OUTWARD_EDGE_FLAT_FACE_MESSAGE)) {
     return t("edge.outwardFlatFaceOnly");
   }
+  if (rawError.includes(MOULDING_CURVE_MESSAGE)) return t("moulding.errorCurve");
+  if (rawError.includes(MOULDING_TOO_LARGE_MESSAGE)) return t("moulding.errorTooLarge");
+  if (rawError.includes(MOULDING_FAILED_MESSAGE)) return t("moulding.errorFailed");
+  if (rawError.includes(MOULDING_NO_OUTLINE_MESSAGE)) return t("moulding.errorNoOutline");
+  if (rawError.includes(MOULDING_NO_SKETCH_MESSAGE)) return t("moulding.errorNoSketch");
   if (rawError.includes(OUTWARD_EDGE_FAILED_MESSAGE)) {
     return t("edge.outwardFailed");
   }
@@ -468,14 +599,19 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(GRID_NO_CELL_MESSAGE)) return t("shell.errorGridNoCell");
   if (rawError.includes(GRID_FAILED_MESSAGE)) return t("shell.errorGridFailed");
   if (rawError.includes(DIVIDERS_NEEDS_TOP_MESSAGE)) return t("shell.errorDividersNeedsTop");
+  if (rawError.includes(DIVIDERS_WITH_GRID_MESSAGE)) return t("shell.dividersNoGrid");
   if (rawError.includes(DIVIDERS_FAILED_MESSAGE)) return t("shell.errorDividersFailed");
   if (rawError.includes(SCOOPS_FAILED_MESSAGE)) return t("shell.errorScoopsFailed");
   if (rawError.includes(POCKETS_FAILED_MESSAGE)) return t("shell.errorPocketsFailed");
+  if (rawError.includes(RAILS_NEED_SIDE_MESSAGE)) return t("shell.errorRailsNeedSide");
+  if (rawError.includes(RAILS_NO_ROOM_MESSAGE)) return t("shell.errorRailsNoRoom");
+  if (rawError.includes(RAILS_FAILED_MESSAGE)) return t("shell.errorRailsFailed");
   if (rawError.includes(SHELF_NEEDS_TOP_MESSAGE)) return t("shell.errorShelfNeedsTop");
   if (rawError.includes(SHELF_HEIGHT_MESSAGE)) return t("shell.errorShelfHeight");
   if (rawError.includes(SHELF_NOT_STRAIGHT_MESSAGE)) return t("shell.errorShelfNotStraight");
   if (rawError.includes(SHELF_FAILED_MESSAGE)) return t("shell.errorShelfFailed");
   if (rawError.includes(CANNOT_HOLLOW_OUTWARD_MESSAGE)) return t("shell.errorOutward");
+  if (rawError.includes(CANNOT_CLEARANCE_MESSAGE)) return t("shell.errorClearance");
   if (rawError.includes(FLOOR_NEEDS_BOTTOM_MESSAGE)) return t("shell.errorFloorNeedsBottom");
   if (rawError.includes(FLOOR_TOO_THICK_MESSAGE)) return t("shell.errorFloorTooThick");
   if (rawError.includes(FLOOR_FAILED_MESSAGE)) return t("shell.errorFloorFailed");
@@ -484,6 +620,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(STACK_TOO_LOW_MESSAGE)) return t("shell.errorStackTooLow");
   if (rawError.includes(STACK_NOT_STRAIGHT_MESSAGE)) return t("shell.errorStackNotStraight");
   if (rawError.includes(STACK_FAILED_MESSAGE)) return t("shell.errorStackFailed");
+  if (rawError.includes(HOLLOW_GRID_PLAIN_ONLY)) return t("shell.errorHollowGrid", { settings: hollowGridSettings(rawError) });
   if (
     rawError.includes("The walls cannot be this thick for this body") ||
     rawError.includes("Choose a thinner wall")
@@ -495,6 +632,10 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   if (rawError.includes("This body cannot be hollowed with any wall thickness")) {
     return t("shell.errorCannotHollow");
+  }
+  if (rawError.includes(HALVES_HOLLOW_MESSAGE)) return t("shell.errorHalvesHollow", { field: t("prop.bentTubeWall"), openWall: t("shell.openWall") });
+  if (rawError.includes("This revolved body is a helix and only a mesh")) {
+    return t("edge.errorHelixMesh");
   }
   if (rawError.includes("This revolved body is a mesh from an older layerling")) {
     return t("edge.errorOldRevolve");
@@ -545,7 +686,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   const tightBend = tightBendFromMessage(rawError);
   if (tightBend !== null) {
-    return t("edge.errorTightBend", { bend: `${tightBend} mm` });
+    return t("edge.errorTightBend", { bend: formatCurrentLengthWithUnit(tightBend, 2) });
   }
   if (rawError.includes("cannot be filleted together")) {
     return t("edge.errorFilletTogether");

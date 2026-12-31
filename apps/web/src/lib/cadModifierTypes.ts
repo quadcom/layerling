@@ -1,4 +1,6 @@
 import type { CadLidRequest } from "@/lib/cadLid";
+import type { MouldingProfile } from "@/lib/mouldingProfile";
+import type { MouldingSettings } from "@/lib/mouldingSettings";
 import type { ThreadOutlineTier } from "@/lib/threadOutline";
 import type { ThreadHead } from "@/types/layerling";
 import type { ThreadDriveOutline } from "@/lib/threadGeometry";
@@ -13,10 +15,18 @@ import type { ArchSolidPlan } from "@/lib/archPartSolid";
 import type { LatchFields } from "@/lib/latchShape";
 import type { BrickSettings } from "@/lib/brick";
 import type { BrailleSettings } from "@/lib/braille";
+import type { EggFields } from "@/lib/eggPlan";
+import type { LatticeTowerFields } from "@/lib/latticeTower";
+import type { PanelScaleSolidFields } from "@/lib/panelScaleSolid";
+import type { MarbleTrackFields } from "@/lib/marbleTrack";
+import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
+import type { TurningKnobFields } from "@/lib/turningKnob";
+import type { ShelfConnectorFields } from "@/lib/shelfConnectorSettings";
+import type { PipeFittingFields } from "@/lib/pipeFittingSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
-export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset";
+export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "deleteFace" | "offset" | "moulding";
 
 export type CadModifierEdge = {
   id: number;
@@ -113,6 +123,8 @@ export type CadModifierBoreFlat = {
    * bore is as wide as +/- `tip` round its middle (radians), its straight flanks end at +/- `foot`; the first lies on +x.
    */
   spline?: { teeth: number; tip: number; foot: number };
+  /** A round bore with a slot for a parallel key instead of flats: `offset` is then the slot's floor, further out than the round part, and `half` half its width. */
+  keyway?: { half: number };
   /** Rotation of the flats or splines about the axis in radians, counter-clockwise from +x towards +z; missing is 0 (Discussion #2891). */
   rotation?: number;
 };
@@ -133,7 +145,16 @@ export type CadModifierProfileLoop = {
  */
 export type CadModifierSweepPiece =
   | { kind: "straight"; frame: number[]; length: number }
-  | { kind: "bend"; frame: number[]; center: [number, number, number]; axis: [number, number, number]; angle: number };
+  | { kind: "bend"; frame: number[]; center: [number, number, number]; axis: [number, number, number]; angle: number }
+  | {
+      kind: "revolved";
+      frame: number[];
+      length: number;
+      outer: Array<{ s: number; r: number }>;
+      inner?: Array<{ s: number; r: number }>;
+    }
+  /** An end piece given as closed flat faces (each >= 3 corners) in the path's own frame, all but the section where the next piece goes on. */
+  | { kind: "faces"; frame: number[]; length: number; faces: Array<Array<[number, number, number]>> };
 
 /**
  * A catalog shape whose body is its outline pushed straight up (or a section turned around an axis): the CAD worker
@@ -535,6 +556,15 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelWedgePullFront?: number;
   gridfinityLabelWedgePullLeft?: number;
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity: a wall label's own length along its wall and width (Discussion #2509), mm; missing is the default. */
+  gridfinityLabelOutsideLengthBack?: number;
+  gridfinityLabelOutsideLengthFront?: number;
+  gridfinityLabelOutsideLengthLeft?: number;
+  gridfinityLabelOutsideLengthRight?: number;
+  gridfinityLabelOutsideWidthBack?: number;
+  gridfinityLabelOutsideWidthFront?: number;
+  gridfinityLabelOutsideWidthLeft?: number;
+  gridfinityLabelOutsideWidthRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -602,15 +632,26 @@ export type CadModifierEnclosurePart = (
   | { kind: "archPart"; fields: ArchSolidPlan }
   | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
+  | { kind: "marbleTrack"; fields: MarbleTrackFields; stretch?: [number, number, number] }
+  | { kind: "latticeTower"; fields: LatticeTowerFields; stretch?: [number, number, number] }
+  | { kind: "panelScale"; fields: PanelScaleSolidFields }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
   | { kind: "braille"; fields: BrailleSettings }
+  | { kind: "egg"; fields: EggFields }
+  | { kind: "shapedCylinder"; fields: ShapedCylinderSolidFields }
+  | { kind: "turningKnob"; fields: TurningKnobFields }
+  | { kind: "shelfConnector"; fields: ShelfConnectorFields }
+  | { kind: "pipeFitting"; fields: PipeFittingFields }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {
   transform?: number[];
   expected?: { bounds: number[]; volume: number };
 };
+
+/** How a part built at its own size becomes as large as its group is drawn: every point times `factor`, then moved by `offset`. */
+export type CadPartGrowth = { factor: number; offset: [number, number, number] };
 
 export type CadModifierMeshPart = {
   positions?: Float32Array;
@@ -648,6 +689,8 @@ export type CadModifierMeshPart = {
    * holes cut only the solids with the same scope (#996). Missing or empty for the treated group's own level.
    */
   scope?: number[];
+  /** Everything above is the part at its own size; the finished body grows by this. */
+  grown?: CadPartGrowth;
 };
 
 export type CadModifierComponentMesh = {
@@ -706,7 +749,8 @@ export type CadModifierExactReport = {
 export type CadModifierWorkerRequest =
   // faces: also send the body's faces (Delete face); faceMesh: with their tessellation, for picking.
   // exact: the mesh parts are to be made exact (Make exact): larger meshes and more time than the edge tool allows.
-  | { type: "prepare"; requestId: number; parts: CadModifierMeshPart[]; sharpAngle: number; suppressTreatmentDetailEdges?: boolean; faces?: boolean; faceMesh?: boolean; exact?: boolean }
+  // looseParts: the parts are joined where they lie, not moved flush first, for the edge numbers of a treatment stored on such a body.
+  | { type: "prepare"; requestId: number; parts: CadModifierMeshPart[]; sharpAngle: number; suppressTreatmentDetailEdges?: boolean; faces?: boolean; faceMesh?: boolean; exact?: boolean; looseParts?: boolean }
   | {
       type: "preview";
       requestId: number;
@@ -719,10 +763,12 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       // Only for "fillet" of one edge (#687): the radius at the edge's end, `amount` the one at its start.
       endAmount?: number;
+      // Only for "fillet" (Issue #198): how far it reaches down the faces beside the flat one, `amount` the reach along that one.
+      sideAmount?: number;
       // Only for "fillet" (#1160): a scoop cut out of the edge instead of a rounding, `amount` the radius.
       concave?: boolean;
-      // Only for "fillet" and a 45 degree "chamfer" (Discussion #2775): the edge runs out into a foot along its flat face
-      // instead of being cut back, `amount` the size; the "negative" value of the edge panel.
+      // Only for "fillet" and "chamfer" (Discussion #2775, #3214): the edge runs out into a foot along its flat face
+      // instead of being cut back, `amount` the size (and `chamferAngle` for a chamfer); the "negative" value of the edge panel.
       outward?: boolean;
       // Only for "shell": which faces stay open; `amount` is the wall thickness.
       shellOpenings?: ShellOpenings;
@@ -733,12 +779,19 @@ export type CadModifierWorkerRequest =
       shellFloor?: number;
       // Only for "shell" (Discussion #2753): the wall grown outward, the body itself the cavity.
       shellOutward?: boolean;
+      // Only with `shellOutward` (Discussion #3125): the room in mm between the body and the wall, on every closed side but the bottom.
+      shellClearance?: number;
+      // With `shellOutward` on a name tag with a cable channel: the tag and the tag grown by the wall, each in parts to be
+      // joined, made from its outlines (cableTagWallParts). The kernel's own offset is then not asked at all.
+      shellTag?: { tag: CadModifierMeshPart[]; grown: CadModifierMeshPart[] };
       // Only for "shell" with the top open: the collar round the top and the groove under the wall, this high (mm).
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };
       // Only for "shell" with the top open: a Gridfinity floor with at most this many cells, the walls fitted to them, and dividers.
       shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
-      shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar"; insertKnobSize?: number };
+      shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar" | "bow" | "cup" | "notch"; insertKnobSize?: number; insertRails?: "under" | "sides"; insertRailSize?: number; insertFront?: "flat" | "bevel" | "frame" };
+      // Only for "shell" with one upright side open (Discussion #2953): rails for the drawer, of this size (mm), for a drawer set to this height (unset: as high as there is room) in a body turned by this angle (degrees) about its height.
+      shellRails?: { kind: "under" | "sides"; size: number; height?: number; angle?: number };
       // Only for "shell" with the top open (#1663): a ledge round the inside of the wall, this wide (mm), its top this high (mm) above the inside of the floor.
       shellShelf?: number;
       shellShelfHeight?: number;
@@ -755,6 +808,9 @@ export type CadModifierWorkerRequest =
       faceIds?: number[];
       // Only for "lid" (#1154): the kind, sizes, pockets and place of the lid.
       lid?: CadLidRequest;
+      // Only for "moulding" (Discussion #3106): a new body along the picked edges, the prepared one stays as it is.
+      moulding?: MouldingSettings;
+      mouldingProfile?: MouldingProfile;
       // The finest deflection the shape's edge-treatment history has needed
       // so far, if any - a floor beneath this operation's own deflection.
       minDeflection?: CadModifierDeflection;
@@ -766,7 +822,9 @@ export type CadModifierWorkerRequest =
       sessionId?: number;
     }
   // The largest size up to `amount` at which the picked edges still take the chamfer or fillet (Discussion #1635):
-  // `amount` is the refused one. A variable fillet keeps the ratio of its two ends.
+  // `amount` is the refused one. A variable fillet keeps the ratio of its two ends. With `upTo` the edges take `amount`
+  // already, and the largest size from there up to `upTo` is searched (Discussion #3261); the answer is null when the
+  // search cannot build `amount` itself, and `amount` when nothing larger fits.
   | {
       type: "largest";
       requestId: number;
@@ -775,6 +833,8 @@ export type CadModifierWorkerRequest =
       amount: number;
       chamferAngle: number;
       endAmount?: number;
+      sideAmount?: number;
+      upTo?: number;
       concave?: boolean;
       outward?: boolean;
       // As for "preview".
@@ -784,7 +844,8 @@ export type CadModifierWorkerRequest =
 
 export type CadModifierWorkerResponse =
   // exactReport: what the mesh parts were rebuilt from (planes, cylinders, ... and facets), when any was.
-  | { type: "ready"; requestId: number; edges: CadModifierEdge[]; selectableEdgeIds: number[]; sourceType: string; faces?: CadModifierFaces; exactReport?: CadModifierExactReport }
+  // flushParts: a part was moved flush with another before they were joined (lib/cadFlushParts.ts), so the edges have other numbers than without.
+  | { type: "ready"; requestId: number; edges: CadModifierEdge[]; selectableEdgeIds: number[]; sourceType: string; faces?: CadModifierFaces; exactReport?: CadModifierExactReport; flushParts?: true }
   | {
       type: "preview";
       requestId: number;
@@ -802,10 +863,12 @@ export type CadModifierWorkerResponse =
       cornerEdgeIds?: number[];
       /** Sharp inner corners at the ends of the picked edges, rounded or chamfered first at `amount` so they went through. */
       innerCorners?: { count: number; amount: number };
+      /** A moulding's corners where the profiles do not meet, so its runs end there each on their own (Discussion #3106). */
+      openCorners?: number;
     }
   | { type: "disposed"; requestId: number }
   // amount: the largest size that went through, null when none did; endAmount goes with it for a variable fillet.
-  | { type: "largest"; requestId: number; amount: number | null; endAmount?: number }
+  | { type: "largest"; requestId: number; amount: number | null; endAmount?: number; sideAmount?: number }
   // failedEdgeIds: the selected edges the kernel could not treat together.
   // tightestBend: a fillet refused because a picked curve bends round the outside tighter than its radius, in mm (#1473).
   // staleSession: the request belonged to a prepare another one has replaced since; nothing was computed.

@@ -98,7 +98,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_move_object` | mengalihkan objek ke tempat lain dalam senarai objek |
 | `layerling_shape_settings` | memberikan tetapan bagi satu atau lebih jenis bentuk, bersama unit dan hadnya; AI menyemaknya sebelum menetapkannya |
 | `layerling_create_shape` | mencipta bentuk: kotak, silinder, teks (termasuk melengkung), bebenang, gear, jasad lakaran dan semua yang lain |
-| `layerling_import_file` | mengimport fail sebagaimana tetingkap import melakukannya, OBJ atau 3MF berwarna sebagai satu jasad bagi setiap warna, 3MF dengan beberapa objek sebagai satu jasad bagi setiap objek |
+| `layerling_import_file` | mengimport fail sebagaimana tetingkap import melakukannya, OBJ atau 3MF berwarna sebagai satu jasad bagi setiap warna, 3MF dengan beberapa objek sebagai satu jasad bagi setiap objek, jasad yang hanya tertutup dengan semua warnanya bersama sebagai satu jasad bercat |
 | `layerling_add_font` | menambah fon tersendiri untuk teks daripada fail TrueType, OpenType atau WOFF; ia kekal dalam pelayar, reka bentuk hanya menyimpan A hingga Z, a hingga z dan aksara lain yang digunakannya |
 | `layerling_list_fonts` | menyenaraikan fon terbina dalam dan fon tersendiri, bersama id dan nama |
 | `layerling_import_mesh` | membawa jejaring segi tiga ke dalam reka bentuk |
@@ -112,7 +112,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_magnet_pocket` | memotong poket untuk magnet bulat (2 × 1 hingga 12 × 3 mm atau saiz anda sendiri) dengan takungan gam yang lebih sempit di bawahnya pada permukaan rata atau dinding luar silinder atau tiub, selepas semakan yang sama, dan poket yang sama menghadapnya pada bahagian yang bertemu dengan permukaan tersebut; setiap satunya kekal sebagai lubang yang dikumpulkan bersama bahagiannya |
 | `layerling_sweep_sketch` | menarik keratan rentas segi empat tepat atau bulat sepanjang laluan titik sebagai satu jasad tepat; laluan tertutup membentuk gelang |
 | `layerling_push_face` | menolak permukaan rata keluar atau memotong poket ke dalamnya, atau beberapa permukaan bagi satu jasad serentak (`targetFaces`), dengan inset dari tepi dan jejari sudut; bahagian baharu itu ialah jasad lakaran yang dikumpulkan bersama jasad tersebut, atau jasad bebas tersendiri dengan `separate` |
-| `layerling_paint` | mengecat bahagian jasad dengan warna tersendiri untuk cetakan berbilang warna (Cat): mengisi permukaan sehingga ke tepi tajamnya, tampalan bulat, sapuan berus sepanjang laluan, jalur mendatar pada suatu ketinggian, laso yang dilukis dalam paparan rata, atau mengisi jurang kecil yang tersesat; memadam, mengosongkan; disimpan bersama jasad dan ditulis ke dalam 3MF sebagai permukaan bercat |
+| `layerling_paint` | mengecat bahagian jasad dengan warna tersendiri untuk cetakan berbilang warna (Cat): mengisi permukaan sehingga ke tepi tajamnya, tampalan bulat, sapuan berus sepanjang laluan, jalur mendatar pada suatu ketinggian, laso yang dilukis dalam paparan rata, atau mengisi jurang kecil yang tersesat; memadam, mengosongkan; disimpan bersama jasad dan ditulis ke dalam 3MF sebagai permukaan bercat; menggantikan satu warna dengan warna lain di semua tempat |
 | `layerling_support_rib` | menegakkan rusuk sokongan nipis di bawah permukaan bawah bahagian yang dicetak condong pada satu tepi, dengan jambatan setinggi satu lapisan (Rusuk sokongan) |
 | `layerling_stencil_bridges` | memegang bahagian plat dengan teks tebuk yang akan terjatuh, dengan jambatan yang dikumpulkan bersama plat, selebar dan setinggi yang ditetapkan (Jambatan stensil) |
 | `layerling_mate_faces` | membawa satu permukaan objek bertemu dengan satu permukaan objek lain, bersemuka atau sejajar rata, meletakkan dua permukaan bulat pada satu paksi, atau mengalihkan satu titik (atau sehingga tiga pasangan titik) ke atas titik sasaran |
@@ -125,21 +125,26 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_boolean_cut` | memotong pepejal menggunakan lubang |
 | `layerling_intersect_objects` | mengekalkan hanya bahagian yang dikongsi oleh objek (Persilangan) |
 | `layerling_hull_objects` | membalut objek menjadi satu jasad cembung, seolah-olah dibalut kecut (Selubung) |
+| `layerling_blend_objects` | membuat objek bersambung dengan lembut, dengan isian bulat di antaranya (Adun) |
 | `layerling_make_adapter` | membuat penyesuai antara dua badan: badan baharu dari hujung yang satu ke hujung yang lain, padat atau dengan laluan (Penyesuai) |
 | `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut) |
 | `layerling_flexi_joints` | memotong jasad rata kepada pautan dengan sendi bercetak terus di tempat yang berayun ke sisi atau melipat ke atas dan ke bawah (Sendi fleksibel) |
+| `layerling_jigsaw_puzzle` | memotong badan rata dengan apa-apa garis luar menjadi kepingan puzzle, bersama cat dan bahagian timbulnya, dengan dulang dan nombor di belakang jika dikehendaki (Puzzle) |
 | `layerling_make_lid` | membuat penutup untuk jasad yang terbuka di atas: ditolak masuk, menutup bahagian atas atau rata, dengan padanan pilihan anda dan magnet jika mahu (Penutup) |
 | `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan tuangan slip plaster berkeping dengan kotak bercetak untuk menuangnya, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
+| `layerling_bar_between_points` | membuat batang antara dua titik, iaitu silinder dengan diameter dan panjang yang melepasi setiap titik (Batang di sepanjang ukuran) |
 | `layerling_make_cable_channel` | menjalankan saluran bulat untuk kabel melalui jasad dari pintu masuk ke pintu keluar, mencari laluannya sendiri dengan selekoh lembut (Saluran kabel) |
-| `layerling_loft_sketches` | menyambungkan dua jasad lakaran menjadi bentuk loteng dari satu garis luar ke garis luar yang lain (Loteng lakaran) |
+| `layerling_loft_sketches` | menggabungkan 2 hingga 12 badan lakaran menjadi loft, lurus dari satu garis luar ke yang seterusnya atau licin melalui semuanya (Loteng lakaran) |
 | `layerling_separate_parts` | mengasingkan bentuk kepada bahagian longgarnya, jasad lakaran kepada satu jasad bagi setiap garis luar |
 | `layerling_split_objects` | memotong pepejal atau lubang kepada dua bahagian dengan satu satah |
 | `layerling_list_edges` | menyenaraikan tepi CAD sebenar bagi sesuatu objek |
 | `layerling_apply_edge_treatment` | menyerong (chamfer) atau membulatkan (fillet) tepi yang dipilih |
 | `layerling_change_edge_treatment` | menukar saiz serongan atau fillet yang sudah ada pada jasad; yang lebih baharu dipasang semula |
+| `layerling_add_moulding` | memasang kornis, papan skirting atau bingkai di sepanjang tepi yang dipilih, sebagai jasad tersendiri |
 | `layerling_hollow_object` | mengeronggakan jasad dengan dinding yang sekata |
-| `layerling_cut_out` | memotong satu pepejal keluar daripada pepejal lain supaya ia sepadan: bahagian itu kekal, salinan yang dibesarkan mengikut kelegaan ditolak daripada jasad lain; dengan `keepBoth` bahagian itu menjadi bentuk pemotong dan jasad dipotong kepada dua kepingan di tempatnya |
-| `layerling_punch` | menebuk garis luar satu pepejal, dilihat sepanjang paksi x, y atau z, menembusi terus pepejal lain; penebuk kekal dan tidak perlu menyentuhnya |
+| `layerling_cut_out` | memotong satu atau lebih pepejal keluar daripada pepejal lain supaya ia sepadan: bahagian itu kekal (`partId` atau `partIds`), salinan yang dibesarkan mengikut kelegaan ditolak daripada jasad lain; dengan `keepBoth` (untuk satu bahagian) bahagian itu menjadi bentuk pemotong dan jasad dipotong kepada dua kepingan di tempatnya; `removeLoose` turut membuang kepingan longgar di dalam pemotong berongga |
+| `layerling_punch` | menebuk garis luar satu pepejal, dilihat sepanjang paksi x, y atau z, menembusi terus pepejal lain atau sedalam `depth` mm; penebuk kekal dan tidak perlu menyentuhnya; untuk tebukan tembus, `removeLoose` membuang teras longgar di dalam garis luar berongga |
+| `layerling_break_bricks` | memecahkan dinding dengan bata berasingan di tempat yang ditutupi jasad lain, sehingga menjadi runtuhan |
 | `layerling_offset_object` | membina kelegaan bagi padanan tekan: membesarkan atau mengecilkan pepejal, atau menambah salinan yang dibesarkan sebagai lubang, atau mengalihkan bahagian sisi sahaja |
 | `layerling_list_faces` | menyenaraikan permukaan bagi jasad tepat |
 | `layerling_delete_faces` | memadamkan permukaan dan menutup ruang kosong |
@@ -152,16 +157,24 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_create_tool_insert` | membuat dulang dengan lekuk yang dipadankan dengan alat, seperti {{ui:shape.toolInsert}} dalam pustaka bentuk - daripada foto alat di atas sehelai kertas (A4, Letter dan saiz lain, atau sudut kertas yang diberikan) atau daripada lukisan SVG, dengan ruang di sekeliling alat, kedalaman lekuk, lantai, lekuk jari, dan sebagai blok untuk kotak atau laci atau sebagai bekas Gridfinity |
 | `layerling_create_sbc_board` | meletakkan papan SBC mengikut saiz sebenar, seperti {{ui:shape.sbcBoard}} dalam pustaka bentuk - 27 papan termasuk Raspberry Pi, Pico, Arduino, ESP32 dan BIGTREETECH Pi, bersama lubang dan penyambungnya, kelegaan di sekeliling penyambung tepi, kedudukannya serta sebagai lubang untuk memotong bekas |
 | `layerling_create_fan` | meletakkan kipas mengikut saiz sebenar, seperti {{ui:shape.fan}} dalam pustaka bentuk - 16 penghembus jejarian dan kipas paksi (seperti penghembus 5015 atau kipas paksi 30 x 10); salur masuk, salur keluar dan lubang skrunya boleh memanjang keluar untuk menembusi dinding |
+| `layerling_create_stepper_motor` | meletakkan motor pelangkah mengikut saiz sebenar, seperti {{ui:shape.stepperMotor}} dalam pustaka bentuk - NEMA 17 dengan badan sepanjang 20, 34, 40, 48 atau 60 mm; kolar pemusat, lubang skru dan penyambungnya boleh memanjang keluar untuk menembusi dinding |
+| `layerling_create_linear_rail` | meletakkan rel linear mengikut saiz sebenar, seperti {{ui:shape.linearRail}} dalam pustaka bentuk - MGN9 atau MGN12, panjang 50 hingga 1500 mm; sebagai lubang ia memotong tempatnya dan lubang skrunya |
+| `layerling_create_linear_carriage` | meletakkan gerabak bagi rel tersebut - MGN9C, MGN9H, MGN12C atau MGN12H; dengan `rail` ia duduk pada rel itu dan menggelongsor sepanjangnya |
 | `layerling_create_folding_handle` | meletakkan pemegang bawa lipat, seperti {{ui:shape.foldingHandle}} dalam pustaka bentuk: dicetak terus di tempat bersama cuping dan pinnya, di atas permukaan atau terbenam dalam dulangnya sendiri |
+| `layerling_create_french_cleat` | meletakkan penyangkut French cleat, seperti {{ui:shape.frenchCleat}} dalam pustaka bentuk: satu bilah untuk dinding, satu untuk barang, atau kedua-duanya, dengan cerun dan lubang skru benam |
 | `layerling_create_energy_chain` | meletakkan rantai kabel, seperti {{ui:shape.energyChain}} dalam pustaka bentuk: mata rantainya dalam pilin dicetak sekeping, 10 × 15 atau 15 × 20, dengan kepingan hujung dan pintu jika mahu |
-| `layerling_reference_image` | menambah imej rujukan daripada gambar, seperti yang dilakukan oleh {{ui:import.referenceImage}}, atau mengalih, memutar, menentukur (dua titik pada gambar dan jarak sebenarnya), memudarkan atau menguncinya - panduan yang tidak pernah dieksport atau dicetak; `trace` menukar bahagian gelap atau cerahnya menjadi jasad lakaran yang berdiri di atasnya |
+| `layerling_reference_image` | menambah imej rujukan daripada gambar, seperti yang dilakukan oleh {{ui:import.referenceImage}}, atau mengalih, memutar, menentukur (dua titik pada gambar dan jarak sebenarnya), memudarkan atau menguncinya - panduan yang tidak pernah dieksport atau dicetak; `trace` menukar bahagian gelap atau cerahnya menjadi jasad lakaran yang berdiri di atasnya; dengan `paint` ia mengecat gambar pada badan |
 | `layerling_measure_section` | mengukur pada satah pemotongan antara dua titik yang melekap pada garis luar - ketebalan dinding, jurang, padanan |
 | `layerling_show_overhangs` | menghidupkan atau mematikan lorekan juluran, menetapkan sudut dan melaporkan bagi setiap jasad luas kawasan yang memerlukan sokongan |
 | `layerling_estimate_print` | menganggarkan isi padu, berat dan filamen bagi pilihan atau keseluruhan reka bentuk: untuk jasad pepejal, dan sebagai anggaran kasar dengan dinding dan pengisian seperti tetingkap eksport |
-| `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek |
+| `layerling_check_clearance` | menyemak sebelum mencetak bahagian mana yang bertindih, bersentuhan atau menghampiri kurang daripada jurang minimum (Semak kelegaan), termasuk bahagian berasingan bagi satu objek, dan berapa banyak ruang di sisi penutup yang tertutup |
+| `layerling_fit_piece` | memotong tempat dua bahagian masuk antara satu sama lain daripada kedua-duanya, sebagai dua kepingan kecil untuk dicetak dahulu (Buat kepingan uji) |
 | `layerling_printer_play` | membaca, menetapkan atau mengosongkan kelonggaran pencetak ({{ui:workspace.printerPlay}} dalam tetapan) dan meletakkan ujian padanan yang mengukurnya |
+| `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
+| `layerling_pipe_test_rings` | {{ui:shape.pipeFitting}}: {{ui:pipeFitting.testRings}} |
 | `layerling_check_print` | menyemak sebelum mencetak perkara yang mungkin bermasalah: dinding terlalu nipis untuk muncung, bahagian terapung, sentuhan kecil dengan plat, juluran dan jejaring terbuka (Semakan cetakan) |
 | `layerling_check_layers` | memotong cetakan kepada lapisan dan menyenaraikan perkara yang mungkin bermasalah lapisan demi lapisan: juluran, tempat tanpa sokongan, jambatan, dinding nipis, pulau kecil, bahagian di dalam plat (Analisis cetakan) |
+| `layerling_final_check` | langkah terakhir sebelum AI mengatakan reka bentuk sudah siap: menjalankan tiga semakan (kelegaan, cetakan, lapisan) pada setiap objek yang kelihatan, membandingkan ukuran yang diminta, dan menyenaraikan apa yang salah, apa yang perlu diputuskan dan apa yang tidak disemak |
 | `layerling_split_bolt` | membelah skru atau rod berbebenang secara memanjang melalui paksinya dan membaringkan kedua-dua belah di atas permukaan potongannya untuk cetakan, secara pilihan dengan pin pemusat |
 | `layerling_add_reference_points` | menandakan titik rujukan - di tengah, bucu atau pertengahan tepi objek, atau pada kedudukan tepat - tempat bentuk boleh melekap |
 | `layerling_list_reference_points` | menyenaraikan titik rujukan bersama id dan kedudukannya |
@@ -175,19 +188,19 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_update_note` | mengubah nota atau menjawabnya; jawapan menutup permintaan itu |
 | `layerling_remove_notes` | memadamkan nota mengikut id |
 | `layerling_inspect_errors` | menunjukkan mesej terakhir dan ralat terakhir, serta mesej dan ralat bagi sesi tersebut |
-| `layerling_wrap_around_cylinder` | membalut jasad yang terbaring rata, contohnya SVG atau teks, mengelilingi silinder, ke luar atau ke dalam sebagai ukiran |
+| `layerling_wrap_around_cylinder` | membalut jasad yang terbaring rata, contohnya SVG atau teks, mengelilingi silinder, ke luar atau ke dalam sebagai ukiran; dengan `ids`, beberapa jasad dibalut bersama mengelilingi satu paksi |
 | `layerling_take_rotation_as_zero` | mengambil kedudukan semasa bagi jejaring yang diputar sebagai sifar: jasad kekal di tempatnya, sudutnya ialah 0; kumpulan biasa dikumpulkan semula di tempat ia berada, bahagiannya mengekalkan ukurannya; dengan `point` dan `normal` bagi muka rata, menjajarkan bingkai ke muka itu tanpa menggerakkan badan (juga pada 0°) |
 | `layerling_texture_surface` | mengenakan tekstur permukaan pada jasad: alur, gerutu (knurling), sarang lebah atau bonggol, untuk cengkaman atau rupa, dan menukar atau membuangnya kemudian |
 | `layerling_simplify_mesh` | mengurangkan bilangan segi tiga bagi jejaring yang diimport, kepada bahagian dalam peratus atau kepada bilangan segi tiga |
 | `layerling_make_exact` | menukar jejaring yang diimport menjadi jasad CAD tepat: satah, silinder, kon, sfera dan torus menjadi permukaan sebenar, supaya tepi membulat dengan bersih dan STEP membawanya |
 | `layerling_save_custom_shape` | menyimpan jasad sebagai bentuk tersuai, pada pelayan atau dalam pelayar, untuk memasukkannya ke dalam reka bentuk lain |
-| `layerling_new_design_from_selection` | mencipta reka bentuk baharu yang hanya mengandungi jasad terpilih (atau `ids`), tanpa mengubah reka bentuk yang terbuka |
+| `layerling_new_design_from_selection` | mencipta reka bentuk baharu yang hanya mengandungi jasad terpilih (atau `ids`), sambil mengekalkan pandangan semasa; pilihan `remove: true` membuang jasad yang disalin daripada reka bentuk yang terbuka dalam satu langkah buat asal selepas disimpan |
 | `layerling_list_custom_shapes` | menyenaraikan bentuk tersuai pada pelayan dan dalam pelayar |
 | `layerling_insert_custom_shape` | memasukkan bentuk tersuai ke dalam reka bentuk yang terbuka, pada titik x/z jika anda mahu |
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |
 | `layerling_show_workplane` | menyembunyikan dan memaparkan plat bersama gridnya, contohnya untuk gambar bahagian bawah (paparan sahaja) |
 | `layerling_focus_mode` | menghidupkan dan mematikan mod fokus: menyembunyikan baris tajuk dan pengaki untuk ruang yang lebih luas (bingkai editor sahaja) |
-| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh) |
+| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh); menyimpan satu pusingan sebagai video atau GIF bergerak; memberikan persembahan latar belakangnya sendiri; menunjukkan teks di sebelah model; menjarakkan bahagian dalam paparan terurai |
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |

@@ -1,3 +1,4 @@
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
 import { groupedShape } from "@/lib/editorBooleans";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
@@ -20,7 +21,7 @@ import {
   qrSketchProfile,
   type QrCodeSettings,
 } from "@/lib/qrCode";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -107,7 +108,7 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
   const keepColor = (settings.style === "code" && old.qrCode?.style === "code")
     || (settings.style === "engraved" && old.qrCode?.style === "engraved")
     || old.multicolor === false;
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: old.name,
@@ -125,9 +126,10 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
     hidden: old.hidden,
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...(old.formulas ? { formulas: old.formulas } : {}),
     // A code alone, an engraved plate, or a single-colour plate keeps the colour it was given.
     color: keepColor ? old.color : built.color,
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

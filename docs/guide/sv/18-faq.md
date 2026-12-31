@@ -64,7 +64,7 @@ Mer: [Inställningsfönstret](chapter:view-and-workplane#instaellningsfoenstret)
 
 ### Hur återanvänder jag delar i andra designer?
 
-En del som ska in i många designer sparar du under {{ui:myShapes.title}}: markera den, öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Sedan sätter du in den i vilken design som helst med ett klick eller genom att dra. Ska de markerade delarna hellre bli en egen design att bygga vidare på, använd {{ui:newFromSelection.command}}; den öppna designen förblir som den är.
+En del som ska in i många designer sparar du under {{ui:myShapes.title}}: markera den, öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Sedan sätter du in den i vilken design som helst med ett klick eller genom att dra. Ska de markerade delarna hellre bli en egen design att bygga vidare på, använd {{ui:newFromSelection.command}} (eller [[Skift]]/[[Ctrl]]+klick på plusknappen); du kan lämna den öppna designen oförändrad, ta bort de kopierade delarna från den eller öppna den nya designen direkt.
 
 Mer: [Egna former](chapter:shapes#egna-former), [Ny design från markering](chapter:shapes#ny-design-fran-markering)
 
@@ -76,9 +76,9 @@ Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn) o
 
 ### Kan STL och 3MF hamna direkt i min projektmapp? Och hur får jag en nedladdning igen?
 
-I Chrome och Edge frågar den första exporten av en design var den ska sparas, och senare exporter skrivs till samma fil utan att fråga. Firefox och Safari laddar alltid ner. Vill du ha en nedladdning varje gång slår du på {{ui:workspace.stlAsDownload}} i inställningarna.
+I Chrome och Edge frågar den första exporten av en design var den ska sparas, och senare exporter skrivs till samma fil utan att fråga. Själva designen (LYL) fungerar likadant, och [[Ctrl]]+[[S]] sparar till dess fil igen. Firefox och Safari laddar alltid ner; i webbläsarens inställningar kan du dock låta den fråga var varje fil ska sparas. Vill du ha en nedladdning varje gång slår du i inställningarna på {{ui:workspace.stlAsDownload}} för STL och 3MF, och {{ui:workspace.lylAsDownload}} för designen.
 
-Mer: [Exportera](chapter:files-and-saving#exportera)
+Mer: [Exportera](chapter:files-and-saving#exportera) och [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och-dela)
 
 ### Spardialogen stängdes och det finns ingen fil. Varför?
 
@@ -90,13 +90,13 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 
 ### Finns det en app att ladda ner?
 
-layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
+layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows, en för Mac och en Docker-avbildning.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
 ### Fungerar layerling utan internet?
 
-Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov.
+Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov. Av gränssnittets språk innehåller offlinekopian engelska och dem du använder här; välj ett annat en gång medan du är ansluten, så fungerar även det offline.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app)
 
@@ -106,9 +106,15 @@ Av sig själv. En öppen sida märker att det finns en ny version och visar ett 
 
 Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
 
+### Hur kör jag layerling på min egen dator eller server?
+
+Det finns en snabbstart på en rad för Windows och Mac, en färdig Docker-avbildning (`henmedia/layerling` på Docker Hub och `ghcr.io/henmedia/layerling` för amd64 och arm64) samt en statisk export för valfri webbserver. En statisk export ska ligga i roten av en adress (inte i en undermapp och inte öppnas direkt från disk); med en skrivbar `store`-mapp och PHP ger den även delad projektlagring. Med Docker eller Node aktiverar `LAYERLING_SHARED_PROJECTS_DIR` delad serverlagring, och en lokal kopia ger även MCP-bryggan för AI-verktyg.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
+
 ### Vilka webbläsare och surfplattor fungerar?
 
-Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början.
+Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början. På en surfplatta öppnar ett långt tryck högerklicksmenyn med {{ui:contextMenu.selectMultiple}}, två fingrar zoomar och panorerar, och {{ui:camera.touchRotate}} samt knappen för pekhandtag i vyfältet förhindrar oavsiktliga förflyttningar; en Apple Pencil eller S Pen är mer exakt än ett finger. På iPad eller iPhone bör du installera layerling via Dela → ”Lägg till på hemskärmen” så att Safaris sjudagarsregel inte raderar dina designer.
 
 Mer: [Fingrar och pekpenna](chapter:tablet-and-touch#fingrar-och-pekpenna)
 
@@ -120,7 +126,13 @@ Mer: [Vyfältet](chapter:view-and-workplane#the-view-bar)
 
 ### Min 3D-mus hittas inte eller vrider åt fel håll. Vad kan jag göra?
 
-Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte. I Firefox och Safari, eller med 3DxWare, drivrutinen från 3Dconnexion, kryssar du i stället i {{ui:workspace.spaceMouse3dx}}: då flyttar 3DxWare vyn i alla webbläsare, och musens knappar kan köra kommandon i layerling, inställda i 3DxWares inställningar.
+Öppna inställningarna i Chrome eller Edge, klicka under {{ui:workspace.controls}} på {{ui:workspace.spaceMouseConnect}} och välj enheten; det behövs bara en gång. Vissa 3D-möss hittar webbläsaren också som en spelkontroll: då tar layerling musen i bruk så fort du rör på hatten, utan det klicket. En omvänd riktning bockar du för under knappen; de två sätten minns sina bockar var för sig. Musens extra knappar används inte. I Firefox och Safari, eller med 3DxWare, drivrutinen från 3Dconnexion, kryssar du i stället i {{ui:workspace.spaceMouse3dx}}: då flyttar 3DxWare vyn i alla webbläsare, och musens knappar kan köra kommandon i layerling, inställda i 3DxWares inställningar. Vyn hålls alltid vågrät, så att luta hatten åt vänster eller höger flyttar den inte.
+
+Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
+
+### Min design stängs och startsidan visas när jag flyttar vyn. Varför?
+
+En mus med vippande scrollhjul kan skicka ”Bakåt” till webbläsaren när du trycker hjulet lite snett. Så länge du håller mittknappen nedtryckt ignorerar layerling Bakåt. Om en vippning eller sidoknapp ändå kastar ut dig, öppna inställningarna och stäng av {{ui:workspace.browserBackLeaves}} under {{ui:workspace.controls}}.
 
 Mer: [Förflytta sig i vyn](chapter:view-and-workplane#moving-around)
 
@@ -144,13 +156,19 @@ Mer: [Utseende: axelpilar och kantlinjer](chapter:view-and-workplane#appearance-
 
 ### Mått eller handtag täcker min lilla del. Hur döljer jag dem?
 
-[[Q]] döljer måtten och [[Shift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
+[[Q]] döljer måtten och [[Skift+Q]] handtagen runt markeringen; samma tangent tar fram dem igen. Piltangenterna och dragning fungerar fortfarande, och håller du ner [[V]] syns allt en stund. Ska mer bort, till exempel rutnätet eller hjälplinjerna, använd {{ui:detail.title}} i vyfältet.
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
+### Hur flyttar jag en form rakt upp eller ned med piltangenterna?
+
+Markera formen och tryck [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) för att höja eller sänka den, oavsett vyn. På grundplattan är det rakt upp och ned; på en arbetsyta du har lagt ut går det vinkelrätt mot den arbetsytan. Piltangenterna utan [[Ctrl]] flyttar formen på arbetsytan och följer vyn: [[↑]] flyttar alltid bort från dig. Sett uppifrån (vykuben uppe till vänster, ”Ovan”) stämmer de exakt med riktningarna på skärmen.
+
+Mer: [Flytta med tangentbordet](chapter:shapes#flytta-med-tangentbordet)
+
 ### Kan jag flytta verktygspaneler eller menyer till en andra bildskärm?
 
-Nej. Eftersom layerling körs i webbläsaren i stället för som ett fristående skrivbordsprogram tillåter webbläsare inte att paneler dras utanför webbläsarfönstret till en annan skärm, och de begränsar popup-fönster och separata fönster eftersom de ofta missbrukas – dessutom hanterar varje webbläsare dem olika. Att lägga interaktiva menyer i egna webbläsarfönster skulle också förstöra dra-och-släpp av former till arbetsplanet, ta bort tangentbordsfokus från kortkommandon och orsaka webbläsarspecifika fel. För två bildskärmar kan du använda {{ui:camera.secondView}} i vyfältet för att öppna en andra 3D-vy av din design i ett eget fönster; i huvudfönstret kan verktygspanelerna flyttas fritt eller fällas ihop för att ge plats åt arbetsplanet.
+Nej. Eftersom layerling körs i webbläsaren i stället för som ett fristående skrivbordsprogram tillåter webbläsare inte att paneler dras utanför webbläsarfönstret till en annan skärm, och de begränsar popup-fönster och separata fönster eftersom de ofta missbrukas – dessutom hanterar varje webbläsare dem olika. Att lägga interaktiva menyer i egna webbläsarfönster skulle också förstöra dra-och-släpp av former till arbetsytan, ta bort tangentbordsfokus från kortkommandon och orsaka webbläsarspecifika fel. För två bildskärmar kan du använda {{ui:camera.secondView}} i vyfältet för att öppna en andra 3D-vy av din design i ett eget fönster; i huvudfönstret kan verktygspanelerna flyttas fritt eller fällas ihop för att ge plats åt arbetsytan.
 
 Mer: [En andra vy i ett eget fönster](chapter:view-and-workplane#en-andra-vy-i-ett-eget-foenster)
 
@@ -202,9 +220,15 @@ Mer: [Vad AI:n kan göra](chapter:ai-with-mcp#vad-ai-n-kan-goera)
 
 ### Varför blir layerling långsamt med min STL?
 
-En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsammare, tar mycket minne och gör sparandet långsamt. layerling säger det efter importen från 400 000 trianglar i en mesh, eller en miljon i hela designen. Förenkla meshen först, importera bara de delar du behöver, eller bygg delen av layerlings egna former.
+En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsammare, tar mycket minne och gör sparandet långsamt. layerling säger det efter importen från 400 000 trianglar i en mesh, eller en miljon i hela designen. Förenkla nätet först, importera bara de delar du behöver, eller bygg delen av layerlings egna former.
 
 Mer: [Stora mesh](chapter:files-and-saving#stora-mesh)
+
+### Varför tar ytstrukturer lång tid eller gör min design långsam?
+
+{{ui:inspector.surfaceTexture}} delar upp kroppen i ett tätt triangelnät (upp till 600 000 trianglar), och varje ångrasteg sparar en kopia av nätet i minnet. Lägg bara strukturen på synliga ytor med {{ui:inspector.surfaceFacesPick}} (övriga ytor behåller få trianglar), välj grövre {{ui:inspector.surfaceSpacing}} eller lägre {{ui:inspector.surfaceDetail}}, och lägg på strukturen sist efter snitt och avrundningar. Slå på {{ui:workspace.fastMode}} i inställningarna för en smidigare 3D-vy.
+
+Mer: [En ytstruktur](chapter:shapes#en-ytstruktur)
 
 ### Varför saknas det steg i min historik?
 
@@ -220,7 +244,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com troligen skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
+Ofta är webbläsaren inställd på att radera webbplatsdata vid stängning: då ger den layerling.com bara omkring 300 MB trots att den anger mycket mer ledigt utrymme, vägrar spara när det blir fullt och kan även radera dina designer när alla fönster stängs. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Tillåt sedan webbplatser att spara data på din enhet (i Chrome under `chrome://settings/content/siteData`; det gäller även den installerade appen). Bara om det inte var orsaken, ta bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -260,6 +284,12 @@ Vänta först. Skärningar, grupper och kantbearbetningar beräknas i bakgrunden
 
 Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling-kaenns-langsamt)
 
+### layerling säger att en del inte kunde laddas. Vad gör jag nu?
+
+En av programmets filer kom inte fram, eller så är kopian på din dator skadad. Dina sparade designer påverkas inte. Gå tillbaka till startsidan med internetanslutning och öppna designen igen: då hämtar layerling själv en skadad fil från servern. Om meddelandet är kvar stänger du layerling helt och startar det igen några minuter senare. Rensa inte webbläsarens data för detta: då försvinner även dina designer.
+
+Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
+
 ### 3D-vyn förblir tom, eller ett meddelande säger att den inte kunde starta. Vad gör jag nu?
 
 Webbläsaren kunde inte starta WebGL, som ritar 3D-vyn. Orsaken ligger i webbläsaren eller grafikdrivrutinen, inte i din design, och dina sparade designer tas inte bort. Stäng andra flikar med 3D-innehåll och starta om webbläsaren, slå på maskinvaruacceleration, tillåt WebGL om en sekretessinställning eller ett tillägg blockerar det, och uppdatera webbläsaren och grafikdrivrutinen. En annan webbläsare är ett snabbt test.
@@ -268,11 +298,25 @@ Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling
 
 ## Importerade modeller
 
+### Kommer från ett annat CAD-program: vilka filtyper kan jag importera och vad följer med?
+
+Importera STEP när ditt CAD-program kan exportera det: STEP tar med exakt CAD-geometri (avrundningar, faser och krökta ytor fungerar direkt), delnamn, färger och sammansättningar som nästlade buntar. STL, OBJ och 3MF kommer in som triangelnät (3MF och OBJ med `.mtl` eller ZIP behåller färger, och ytor målade i slicern förblir målade); kör {{ui:editor.tool.makeExact}} på tekniska nät för att återskapa exakta ytor. För 2D-konturer importerar DXF slutna former 4 mm höga med separata hål och riktiga bågar, SVG blir en redigerbar 4 mm skisskropp och PNG/JPG-bilder kalkeras till skisser.
+
+Mer: [Importera](chapter:files-and-saving#importera)
+
 ### ”Förenkla nät” eller ”Gör exakt”: vilken ska jag välja?
 
 {{ui:editor.tool.simplify}} behåller en andel av trianglarna, så att en tung modell blir lättare; den förblir en mesh. {{ui:editor.tool.makeExact}} bygger om en modell som består av plan, cylindrar, koner och sfärer till en riktig CAD-kropp, så att avrundningar och fasningar följer rena kanter och en STEP-export får med sig riktiga ytor. Den tar upp till 400 000 trianglar; en figur eller en skanning förblir en mesh. För en stor teknisk del: förenkla först, med {{ui:simplify.keepEdges}} påslagen, och gör den sedan exakt.
 
 Mer: [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh) och [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importerad-mesh-exakt)
+
+### Mitt nät har för många trianglar för att skäras. Är det en fast gräns?
+
+Nej. De 250 000 trianglarna är bara standardvärdet för att skära i importerade nät, så att långsammare datorer inte hänger sig. Spara din design och klicka sedan på knappen i meddelandet som höjer gränsen; efter en gruppering grupperar den genast igen. Du kan också ställa in {{ui:workspace.booleanTriangleLimit}} själv, i inställningarna under {{ui:workspace.appearance}}, upp till 5 miljoner. På en snabb dator tar ett hål i ett nät med 600 000 trianglar några sekunder; med 2 miljoner kan det bli 20 sekunder eller mer och flera GB minne. Är det för mycket för din dator, minska först nätet med {{ui:editor.tool.simplify}}.
+
+Ofta behöver du inte gruppera alls: ett hål som du lämnar ogrupperat skärs ut ur varje kropp för sig när du exporterar. Det går snabbare, och en flerfärgad modell som en litofani behåller sina färglager, som en gruppering skulle slå ihop till en enda kropp. Tar exporten ändå lång tid och kropparna bara rör vid varandra, kryssa i {{ui:export.keepOverlaps}} i exportfönstret.
+
+Mer: [Förenkla en importerad mesh](chapter:files-and-saving#foerenkla-en-importerad-mesh)
 
 ### Varför misslyckas en skärning, eller varför är mitt nät ”inte vattentätt”?
 
@@ -282,7 +326,7 @@ Mer: [Kontrollera utskriften](chapter:printing#kontrollera-utskriften)
 
 ### Hur importerar jag en SVG på rätt sätt?
 
-En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}. Gör om text till banor i ritprogrammet först: bokstäver som fortfarande är text läses inte in.
+En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. En kontur som korsar sig själv kommer in med en lucka där den täcker sig själv, som mitten av en femuddig stjärna ritad i ett enda drag; en form som inte går att bygga till en solid utelämnas och räknas. Slå då ihop delarna och slut konturerna i ritprogrammet, och importera igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}. Gör om text till banor i ritprogrammet först: bokstäver som fortfarande är text läses inte in.
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
@@ -290,19 +334,25 @@ Mer: [Importera](chapter:files-and-saving#importera)
 
 En SVG i flera färger kommer in som en kropp per färg, så dess fyllning går inte att ställa in för alla på en gång. Markera alla dess delar och klicka på {{ui:camera.sketchFromOutline}} i vyfältet: deras gemensamma kontur sedd ovanifrån blir en ny skiss, och {{ui:sketch.finishSketch}} gör den till en kropp. I dess egenskaper utelämnar {{ui:prop.sketchSilhouette}} hålen, och {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} gör den till en yttre linje. De färgade delarna förblir som de är.
 
-Mer: [Importera](chapter:files-and-saving#importera)
+Mer: [Fyllning och silhuett](chapter:sketches#fill-and-silhouette)
 
 ### Hur gör jag en ihålig importerad modell massiv?
 
-En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. Markera den och klicka på {{ui:inspector.separateParts}} (finns också i menyn med högerklick): det inre skalet blir en egen kropp. Markera det och radera det, så finns det yttre skalet kvar som en massiv kropp. Du behöver inte skära.
+En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. De hör ihop, så {{ui:inspector.separateParts}} tar inte isär dem. Sätt en enkel form, till exempel en box eller en sfär, i modellen så att den täcker hela det tomma inre utan att sticka ut ur väggen, markera båda och klicka på {{ui:editor.tool.group}}: då är modellen massiv.
 
-Mer: [Dela upp delar](chapter:solids-and-holes#dela-upp-delar)
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
+### Kan jag jämna ut ett nät eller flytta enskilda punkter?
+
+Nej. layerling är gjort för exakta kroppar, så det finns inget verktyg för att jämna ut eller skulptera en yta eller dra i enskilda punkter. Jämna ut en skanning eller en figur i MeshLab eller Blender innan du importerar den. Ett ställe på en del går ändå att laga här: {{ui:editor.tool.deleteFace}} tar bort en bula eller en avrundning från en kropp med exakta ytor, {{ui:faceTool.title}} drar ut eller trycker in en plan yta, och {{ui:editor.tool.hull}} över två små lådor, en på var sida om ett steg, fyller steget. Det som sticker ut skär du bort med en form som är inställd på {{ui:inspector.hole}}.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor) och [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
 ## Avrundningar och fasningar
 
 ### Hur rundar jag av hörnen på en låda eller platta?
 
-För en ny del tar du {{ui:shape.roundedBox}} från {{ui:library.section.basic}} i stället för {{ui:shape.box}}. {{ui:prop.cornerFillet}} i egenskaperna, eller punkten på modellen, ställer in radien för de fyra stående hörnen, och de förblir runda när du ändrar storleken. {{ui:prop.topBottomFillet}} rundar även kanterna upptill och nedtill; låt den stå på 0 för en platt platta. På en kropp som redan finns: markera den, klicka på {{ui:editor.tool.fillet}}, sedan på {{ui:edge.verticalEdges}}, ställ in storleken och klicka på {{ui:edge.apply}}.
+För en ny del tar du {{ui:shape.roundedBox}} från {{ui:library.section.basic}}, eller en {{ui:shape.box}}, som blir en sådan så snart du rundar den. {{ui:prop.cornerFillet}} i egenskaperna, eller punkten på modellen, ställer in radien för de fyra stående hörnen, och de förblir runda när du ändrar storleken. {{ui:prop.topBottomFillet}} rundar även kanterna upptill och nedtill; låt den stå på 0 för en platt platta. På en kropp som redan finns: markera den, klicka på {{ui:editor.tool.fillet}}, sedan på {{ui:edge.verticalEdges}}, ställ in storleken och klicka på {{ui:edge.apply}}.
 
 Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
 
@@ -316,7 +366,7 @@ Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kant
 
 ### Varför är mina avrundningar borta efter att jag ändrade skissen?
 
-Efter {{ui:inspector.editSketch}} byggs kroppen på nytt och får nya kanter. layerling lägger avrundningar och fasningar på nytt på de kanter som ligger där de gamla låg, så länge kroppen har lika många kanter som förut. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många. Ångra hämtar tillbaka allt.
+Om du ändrar skissen med {{ui:inspector.editSketch}} byggs kroppen på nytt och får nya kanter. layerling lägger avrundningar och fasningar på nytt på de kanter som ligger där de gamla låg, så länge kroppen har lika många kanter som förut. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många. Ångra hämtar tillbaka allt.
 
 Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
 
@@ -340,11 +390,35 @@ En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på 
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
+### Varför blir min laxstjärt större när jag gör den till ett hål?
+
+För att den andra halvan ska kunna glida in: som hål blir en {{ui:shape.dovetail}} större på varje sida med värdet i {{ui:prop.dovetailClearance}}, 0,2 mm från början. Bredden och längden som visas är fortfarande den solida formens. Samma sak gäller {{ui:shape.profileBar}}. Behöver du bara en trapets ställer du {{ui:prop.dovetailClearance}} på 0, så blir hålet exakt lika stort som den solida formen. Sitter delen i en grupp öppnar du den med {{ui:group.edit}} och markerar delen.
+
+Mer: [Laxstjärt](chapter:threads-and-mechanics#laxstjaert)
+
+### Varför behåller min gänga samma storlek när jag gör en grupp större?
+
+En gänga i en platta eller utan en rund vägg omkring sig behåller sin storlek så att skruven fortfarande passar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer i diameter med den när du gör gruppen lika mycket större i båda riktningarna tvärs axeln. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. Vill du sätta diametern själv, öppna gruppen eller dela upp den, välj gängan och skriv in diametern.
+
+Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
+
+### Varför mäter mitt gängade hål mindre än måttet jag skrev in?
+
+Bredden som visas på ett gängat hål i vyn räknar med fasningen vid öppningen, och den är bredare än själva gängan. Skriver du in 97,5 mm där blir en gänga med stigningen 2 mm ungefär 95,3 mm, och stigningen ändras också lite. Skriv i stället in måttet i {{ui:prop.diameter}} i egenskapspanelen, både för hålet och för bulten som hör till, och ge båda samma värde i {{ui:prop.pitch}}. {{ui:prop.clearance}} läggs då till på hålet och gör det vidare, aldrig trängre. Mätt mellan gängans toppar är varje gängat hål trängre än sin diameter.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
+
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
 En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.
 
 Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
+
+### Storleken på min del ändras när jag rullar mushjulet. Hur hindrar jag det?
+
+När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den.
+
+Mer: [Markera](chapter:select-and-arrange#selecting)
 
 ### Varför misslyckas grupperingen, eller varför har resultatet glipor?
 
@@ -354,15 +428,15 @@ Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ### Varför försvann en del när jag grupperade?
 
-I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
+I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Skift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ### Varför kan jag inte lösa upp en grupp?
 
-Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
+Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Skift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Skift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
 
-Om delning, skalning eller redigering av en grupp nekas med ett meddelande som anger en del inuti den har den delen låst form (dess sköld syns när du fäller ut gruppen i objektlistan). Markera gruppen och tryck [[Ctrl]]+[[Shift]]+[[L]] eller klicka på dess sköld för att låsa upp gruppen och alla formlåsta delar i den på en gång.
+Om delning, skalning eller redigering av en grupp nekas med ett meddelande som anger en del inuti den har den delen låst form (dess sköld syns när du fäller ut gruppen i objektlistan). Markera gruppen och tryck [[Ctrl]]+[[Skift]]+[[L]] eller klicka på dess sköld för att låsa upp gruppen och alla formlåsta delar i den på en gång.
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
@@ -374,7 +448,7 @@ Mer: [Redigera en grupp](chapter:solids-and-holes#redigera-en-grupp)
 
 ### Kan jag länka kopior så att en ändring av en ändrar alla?
 
-Nej, och det är med flit. layerling fungerar som Tinkercad: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
+Nej, och det är med flit. I layerling arbetar du direkt med kropparna: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
 
 Mer: [Ändra flera delar på en gång](chapter:select-and-arrange#aendra-flera-delar-pa-en-gang)
 
@@ -390,6 +464,12 @@ Mer: [Skala i procent](chapter:select-and-arrange#skala-i-procent)
 
 Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
+### Hur fyller jag ett hål som jag inte längre behöver?
+
+Om hålet fortfarande är en del av en grupp, ta isär den med {{ui:editor.tool.ungroup}}, ta bort kroppen som gör hålet och gruppera resten igen. Hör det till själva kroppen, markera kroppen, klicka på {{ui:editor.tool.deleteFace}}, håll inne [[Skift]] och klicka inuti hålet så att hela dess vägg blir vald, och tryck sedan på [[Del]]: ytorna runt omkring sluter luckan. I ett kantigt hål klickar du på varje vägg, och i ett hål med botten även på bottnen. En importerad STL-, OBJ- eller 3MF-fil behöver {{ui:editor.tool.makeExact}} först. Säger layerling att luckan inte går att sluta, sätt in en egen solid i hålet och gruppera de två.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor)
+
 ### Hur sätter jag ett hål i mitten av en triangel?
 
 {{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm.
@@ -404,7 +484,7 @@ Mer: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
 
-Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger bara vad konturen ska bli, och {{ui:sketch.finishSketch}} bygger sedan kroppen 10 mm hög. Markera den och ändra {{ui:prop.height}} bland dess egenskaper, som för vilken annan form som helst.
+Ställ in {{ui:sketch.extrudeHeight}} direkt i listen högst upp i skissen (10 mm som standard) innan du klickar på {{ui:sketch.finishSketch}}. Efteråt kan du också markera kroppen och ändra {{ui:prop.height}} i dess egenskaper, precis som på alla andra former.
 
 Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
 
@@ -420,21 +500,37 @@ Markera tre eller fler delar, tryck på [[L]] ({{ui:editor.tool.align}}) och kli
 
 Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
-### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
+### Hur gör jag botten på en urgröpt kropp tjockare än väggarna?
 
-{{ui:editor.tool.hollow}} ger väggarna och botten samma tjocklek. Urholka först kroppen, markera den sedan och öppna {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klicka på insidan av botten, välj {{ui:faceTool.direction.out}}, låt {{ui:faceTool.inset}} stå på 0 och ställ in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urgröpt markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
 ### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
 
-Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
+Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till en punkt bredvid delen, lika långt från den som ringens radie ska vara, eller klickar på en yta nära den punkten med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
 
 Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
 
+### Hur delar jag en del i fler än två bitar?
+
+Markera delen, öppna {{ui:split.title}}, stanna på {{ui:split.modeSplit}} och sätt {{ui:split.pieces}} till ett tal från 2 till 10. Alla snitt görs på en gång med jämnt avstånd, och varje snitt får de kopplingar du valt. Är delen för stor för din skrivare, välj {{ui:split.modeFit}} i stället: det skär i X, Y och Z samtidigt, i så få bitar som får plats på plattan.
+
+Med fler än två bitar kan du inte placera varje snitt för hand. För snitt på dina egna ställen låter du {{ui:split.pieces}} stå på 2 och delar, markerar sedan biten du vill skära igen och delar den på nästa ställe.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
+### Hur delar jag bara en del av en modell, till exempel väggarna i ett hus utan taket?
+
+{{ui:split.title}} skär bara i det som är markerat, och planet går alltid rakt igenom. Är taket ett eget objekt markerar du bara väggarna och delar dem; taket förblir helt. Ligger båda i en grupp klickar du först på {{ui:editor.tool.ungroup}}.
+
+Är huset en enda kropp tar du av taket först: sätt {{ui:split.orientation}} till **Z**, flytta planet till strax under taket och dela. Markera sedan bara den nedre delen och dela den där du vill. För ett andra snitt tvärs över det första markerar du båda halvorna.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 
-Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.connectors.dovetail}} sitter tapparna, kanten eller fjädern alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget eller spåret hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} och {{ui:split.connectors.snaps}} sitter tapparna, kanten, fjädern eller fenorna alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget, spåret eller slitsen hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.
 
 Mer: [Dela](chapter:solids-and-holes#dela)
 
@@ -444,6 +540,12 @@ Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hur får jag ett Voronoimönster på ett ägg som går att öppna?
+
+Lägg in ett {{ui:shape.egg}}, välj halvor med gångjärn, gänga, instick, klick eller knäckt skal under {{ui:prop.eggParts}} och slå på {{ui:shell.openWall}} direkt i äggets inställningar — {{ui:editor.tool.hollow}} behövs inte eftersom halvorna redan är ihåliga. Fogring, fäste, gångjärnsleder, flik, platt botten och snörhål förblir hela, och {{ui:shell.openWallSupportFree}} är på som standard för utskrift utan stöd.
+
+Mer: [Ägg](chapter:shapes#aegg)
+
 ### Hur ändrar jag en text efter att jag har svept den runt en cylinder?
 
 Svepningen bakar texten till ett nät: dess textinställningar försvinner och den går inte längre att redigera. Ångra svepningen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ändra den platta texten och svep den igen med samma diameter; historikvyn kan se längre tillbaka. För säkerhets skull: duplicera den platta texten innan du sveper och dölj kopian, så kan du alltid gå tillbaka till den.
@@ -452,21 +554,51 @@ Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
 
 ### Jag hittar inte en del längre. Var är den?
 
-Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Shift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
+Den ligger troligen långt vid sidan av plattan. Öppna objektlistan ({{ui:editor.tool.showOutliner}} eller [[Ctrl]]+[[Skift]]+[[O]]), klicka på delen och tryck på [[F]]: vyn går till den, hur långt bort den än är. För att få tillbaka den till plattan skriver du 0 vid {{ui:prop.positionX}} och {{ui:prop.positionY}} under {{ui:inspector.position}} i dess inställningar. Är ögat bredvid namnet överstruket är delen bara dold; ett klick på ögat visar den igen.
 
 Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 
 ### Hur skriver jag in en enhet eller procent i ett måttfält?
 
-Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
+Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). I bredd, längd, höjd och diameter räknas en procentsats av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
+
+### Hur sätter jag en text eller en del ovanpå en annan del?
+
+Markera den och tryck på [[C]], eller högerklicka på den och välj {{ui:contextMenu.carry}}. Den följer då muspekaren och lägger sig på ytan under den, även botten av en låda eller en lutande yta, precis som Cruise i Tinkercad. Ett klick sätter ned den, [[Esc]] lämnar den där den var. {{ui:editor.tool.layFlat}} gör något annat: det vrider en del så att ytan du klickar på ligger på arbetsplanet.
+
+Mer: [Lägga platt på en yta](chapter:select-and-arrange#laegga-platt-pa-en-yta)
 
 ### Hur fäller jag in en text i jämnhöjd i en annan del?
 
 Placera texten så att den når lika djupt in i delen som den ska vara infälld, med ovansidan i jämnhöjd med ytan. Markera texten och delen, klicka på {{ui:editor.tool.cutOut}}, låt {{ui:cutOut.clearance}} stå på 0 och klicka på {{ui:cutOut.apply}}: Delen får en ficka i bokstävernas form, och texten blir kvar i den i jämnhöjd med ytan, som en egen kropp som du kan ge en annan färg eller skriva ut i ett annat filament. En logotyp eller någon annan massiv kropp fungerar på samma sätt.
 
 Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
+
+### Finns det en lista över alla former och deras inställningar?
+
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf) visar varje form i biblioteket med alla inställningar: startvärde, hur långt den går och vad den gör. Den skapas på nytt vid varje version.
+
+Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
+
+### Hur fäller jag in en logotyp till ett bestämt djup i en del?
+
+Placera logotypen, till exempel en skiss eller en importerad SVG, framför ytan den ska in i, till exempel ovanför ett lock; de två behöver inte röra vid varandra. Markera först logotypen, sedan delen, och klicka på {{ui:editor.tool.punch}}. Välj {{ui:punch.depthLimit}}, ange {{ui:punch.depth}}, till exempel 1 mm, och klicka på {{ui:punch.apply}}: delen får en ficka med plan botten i logotypens form. Logotypen ligger kvar där den är; ta bort eller dölj den om du inte längre behöver den. Ska en bit i en andra färg ligga i fickan, ange ett {{ui:punch.clearance}} så att den passar i.
+
+Mer: [Stansa en kontur genom en kropp](chapter:solids-and-holes#stansa-en-kontur-genom-en-kropp)
+
+### Hur bygger jag ett fartygsskrov eller en flygplanskropp utifrån sina tvärsnitt?
+
+Rita varje tvärsnitt (spant) som en egen skiss eller importera det som en SVG, vart och ett med en kontur. Stapla dem platt liggande, vart och ett på den höjd där det sitter längs skrovet, markera alla, upp till tolv, och klicka på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i inställningarna leder väggarna i en kurva genom alla tvärsnitten. Vrid sedan den färdiga kroppen för att lägga skrovet ner. Vill du ändra ett tvärsnitt senare öppnar du kroppen med {{ui:group.edit}}.
+
+Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#snitt)
+
+### Kan jag skriva ut formbiblioteket?
+
+Ja. Avsnittet [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick) visar alla former i biblioteket i sina avsnitt med bild och namn. Knappen ovanför skriver ut bladet för sig eller sparar det som PDF, med en rad under varje form för egna anteckningar.
+
+Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
 
 ## Utskrift och export
 
@@ -484,9 +616,15 @@ Mer: [Exportera](chapter:files-and-saving#exportera)
 
 ### Min 3MF öppnas på en enda platta i slicern. Hur får jag en platta per del?
 
-layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara plattorna i en 3MF tillsammans med projektinställningarna, och de skulle ersätta dina egna skrivar-, filament- och processprofiler, så exporten utelämnar dem. Tryck på **Arrange** (A) i slicern när filen är öppnad: delar som tar det mesta av byggplattan hamnar en per platta. Eller välj {{ui:export.platesEach}} under {{ui:export.plates}} vid exporten: då får du en ZIP med en 3MF per platta.
+layerlings 3MF har inga egna plattor: Bambu Studio och OrcaSlicer läser bara plattorna i en 3MF tillsammans med projektinställningarna, och de skulle ersätta dina egna skrivar-, filament- och processprofiler, så exporten utelämnar dem. Tryck på **Arrange** (A) i slicern när filen är öppnad: delar som tar det mesta av byggplattan hamnar en per platta. Eller välj {{ui:export.platesEach}} under {{ui:export.plates}} vid exporten: då får du en ZIP med en 3MF per platta, eller med {{ui:export.saveToShared}} de enskilda filerna i servermappen.
 
 Mer: [Exportera](chapter:files-and-saving#exportera)
+
+### Kan jag designa något som är större än min skrivares platta?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listan {{ui:workspace.size}} upp till 2000 × 2000 mm, och i {{ui:workspace.width}} och {{ui:workspace.length}} kan du skriva upp till 5000 mm. När du vill skriva ut gör du först en kopia med {{ui:dashboard.openCopy}} i designens meny på startsidan, för nästa steg flyttar isär delarna. I kopian väljer du din skrivare på samma ställe under {{ui:workspace.printer}}: då är varje byggplatta lika stor som skrivarens. Markera en del som är för stor och dela den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klicka sedan, utan att något är markerat, på {{ui:editor.tool.buildPlates}} och i listen på {{ui:plates.arrange}}; det som inte får plats på en platta står kvar där det är, och [[D]] sänker ned markerade delar som hänger i luften.
+
+Mer: [Byggplattor](chapter:view-and-workplane#byggplattor)
 
 ### Hur får jag in mina färger i slicern?
 
@@ -494,9 +632,15 @@ Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i fl
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
-Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Shift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Skift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under. STL innehåller aldrig färger; PrusaSlicer 2.9 läser målade 3MF-färger (upp till 15), medan Cura ignorerar 3MF-färger och kräver färgbyte vid lagerhöjd eller separata filer per färg.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
+
+### Hur skriver jag ut två material, till exempel TPU och PETG, så att de håller ihop?
+
+Slå på **beam interlocking** (sammanlåsning med balkar) i slicern: där de två filamenten möts skriver den ut balkar av det ena in i det andra och byter riktning på dem med några lagers mellanrum. OrcaSlicer, Bambu Studio och PrusaSlicer 2.9 har det; som standard är det avstängt. Från layerling behövs två kroppar som ligger mot varandra utan glipa: dela delen med {{ui:editor.tool.split}}, med {{ui:split.connectors}} satt till {{ui:split.connectors.none}}, ge varje halva en egen färg och exportera 3MF. Behåll båda som delar av ett objekt i slicern. Ska själva modellen också hålla ihop dem väljer du {{ui:split.connectors.dovetail}} i stället, sätter {{ui:split.connectorClearance}} till 0 och stänger av {{ui:split.dovetailChamfers}}. Skriv ut en liten provbit först, eftersom alla materialpar inte håller lika bra.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
 
 ### Mina delar passar inte i varandra. Hur mycket spelrum behöver de?
 
@@ -504,17 +648,66 @@ Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skri
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
 
+### Mina byggklossar sitter för hårt eller för löst. Hur hittar jag rätt passning?
+
+Markera en kloss och klicka på {{ui:workspace.fitTestMake}} i dess inställningar. Då läggs tolv små klossar på plattan, var och en med sin passning och talet på framsidan. Skriv ut dem och prova dem på klossar du har. Ange talet från den som håller bäst under {{ui:brick.play}} på en kloss och klicka på {{ui:brick.playForAll}}: alla klossar i designen får den här passningen, och nya klossar börjar med den. Låsta klossar och klossar i grupper behåller sin. Om ett annat tal håller bättre på undersidan slår du på {{ui:brick.playUnderOwn}} och anger det under {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Om klossar lossnar där bara kanten sitter på knoppar ökar du {{ui:brick.wall}}.
+
+Mer: [Byggklossar](chapter:shapes#byggklossar)
+
+### Skruven passar i den utskrivna muttern men inte i det gängade hålet. Varför?
+
+Ett {{ui:thread.bore}} skärs på samma sätt som en {{ui:thread.nut}}, men har egna inställningar och tar inte över mutterns. Enklast: duplicera muttern som passar, ställ {{ui:inspector.threadRole}} på {{ui:thread.bore}}, så att {{ui:prop.clearance}} och axiellt spel behålls, och ställ in längden. Använd sedan {{ui:editor.tool.ungroup}} på delen, byt den gamla gängan mot denna och {{ui:editor.tool.group}} igen. En gänga genom en tjock del är längre än i en mutter och går trögare; stannar den fortfarande, lägg till 0,1 mm på {{ui:prop.clearance}}.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
+
+### Kan jag kontrollera rörliga delar innan jag skriver ut dem?
+
+layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum), [Vrida och ställa in rotationspunkten](chapter:select-and-arrange#vrida-och-staella-in-rotationspunkten)
+
+### Hur kontrollerar jag före utskrift om ett lock passar på sin låda?
+
+Markera locket eller dess låda och klicka på {{ui:editor.tool.clearance}}. Ett lock som gjorts med {{ui:editor.tool.lid}} får en egen rad, även om det ligger bredvid lådan: kontrollen sätter det i tanken stängt på lådan och visar det smalaste mellanrummet vid sidan. Går locket inte på visas det som är i vägen i rött. Är mellanrummet för trångt, gör om locket med ett större värde för {{ui:lid.gap}}. Lock som skruvas på, har bajonett, skjuts in, har gångjärn, lås eller rem eller är delade står som {{ui:clearance.kind.unchecked}} i listan; skriv ut ett litet provpar för dem.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum)
+
+
+### Hur ändrar jag ett lock efter att jag redan har ändrat lådan?
+
+Markera lådan eller gruppen den ligger i och öppna {{ui:editor.tool.lid}} igen: panelen startar med lockets inställningar. Ändra det du vill, till exempel {{ui:lid.slideSide}}, och klicka på {{ui:lid.apply}}: locket ändras på sin plats, hål och andra delar blir kvar och inget extra lock skapas. Bara om du delar upp lådans egen grupp görs locket som ett nytt.
+
+Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
+
+### Lockgångjärn och lås: vilket ska jag välja?
+
+Bland gångjärn under {{ui:lid.hingeStyle}} öppnar {{ui:lid.hingeStyle.outside}} bredast och stöder stiftlösa {{ui:lid.hingeSnap}}-klämmor och delade lock, {{ui:lid.hingeStyle.flush}} döljer lederna i väggen (öppnar ca 140°), och {{ui:lid.hingeStyle.pivot}} låter ett infällt lock vridas på sidopinnar (ca 95°). På en liten låda klarar sig {{ui:lid.hingeDots}} utan en sprint som kan gå av: två knoppar klickar in i locket. Bland lås under {{ui:lid.latchStyle}} drar {{ui:lid.latchStyle.draw}} hårdast (bäst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} skrivs ut direkt på locket utan lösa delar och klämlås kan även skrivas ut på plats med {{ui:lid.latchInPlace}}. Om du skriver ut i PLA och öppnar lådan ofta, välj {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, som låser utan att böja plast.
+
+Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
+
 ### Varför säger layerling att en del inte får plats i skrivaren?
 
-Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.
+Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}. Vill du inte se meddelandet, klicka på {{ui:status.bedOverhangOff}} i det.
 
 Mer: [När något inte får plats](chapter:printing#naer-nagot-inte-far-plats)
+
+### Hur anpassar och delar jag en Gridfinity-bottenplatta för min låda och skrivare?
+
+Välj din skrivare under {{ui:workspace.title}}, slå på {{ui:prop.gridfinityLargePlate}} (upp till 16 × 16 enheter) och ange lådans innermått under {{ui:prop.gridfinityDrawerWidth}} och {{ui:prop.gridfinityDrawerDepth}}: layerling fyller lådan med hela 42 mm-enheter och fast kant minus 0,5 mm spel. Klicka sedan på {{ui:inspector.gridfinitySplit}} för att skära plattan längs cellinjerna i så få delar som möjligt som ryms på byggplattan, sammanfogade med {{ui:prop.gridfinitySwallowtail}}-kilar, {{ui:prop.gridfinityClipNotches}}-klämmor eller {{ui:prop.gridfinityPuzzle}}-flikar utan lösa delar. Kryssa i {{ui:inspector.gridfinitySplitOwnPlates}} för att lägga varje del på en egen byggplatta, samt {{ui:inspector.gridfinitySplitStaggered}} eller {{ui:inspector.gridfinitySplitStrips}} där de erbjuds.
+
+Mer: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
 
 ### Varför hänger hål i sidan av en utskrift ned upptill?
 
 Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. Ett hål med en spets upptill undviker det, eftersom varje lager vilar på lagret under. För ett enstaka hål lägger du till formen {{ui:shape.teardrop}}, gör den till ett hål och grupperar den med delen. För många hål öppnar du {{ui:holePattern.title}} och väljer {{ui:holePattern.form.teardrop}} under {{ui:holePattern.form}}.
 
 Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
+
+### Varför varnar gjutformverktyget för underskärningar och vad kan jag göra?
+
+En underskärning är ett ställe där modellen är bredare ovanför delningslinjen än under den, så en styv avgjutning kan inte komma loss ur en styv form. {{ui:editor.tool.mold}} färgar underskärningar röda och {{ui:mold.direction.auto}} väljer den öppningsriktning som har minst underskärning (du kan även luta fritt med {{ui:mold.direction.free}}). Om en {{ui:mold.kind.twoPart}} ändå låser, flytta {{ui:mold.parting}} till det bredaste stället, vrid modellen, byt till {{ui:mold.pieces.four}} vid urtag runt om eller välj en flexibel silikonform ({{ui:mold.kind.box}} eller {{ui:mold.kind.skin}}).
+
+Mer: [Gjutformar och stansar](chapter:edges-and-hollowing#gjutformar-och-stansar)
 
 ## Om layerling
 
@@ -549,6 +742,6 @@ Mer: [Rapportera ett fel](chapter:files-and-saving#rapportera-ett-fel) och [Hjä
 
 ### Var kan jag ladda ner layerlings logotyp?
 
-Bildmärket, ordmärket för ljusa och mörka bakgrunder och appikonen finns som SVG, transparent PNG och samlat i en ZIP-fil på [logotypsidan](/logos.html?lang=sv). Använd dem gärna i videor, guider, artiklar eller foruminlägg om layerling.
+Bildmärket, ordmärket för ljusa och mörka bakgrunder och appikonen finns som SVG, transparent PNG och samlat i en ZIP-fil på [logotypsidan](/logos.html?lang=sv). Använd dem gärna i videor, guider, artiklar eller foruminlägg om layerling. På samma sida finns också profilbanners, till exempel för MakerWorld, och märken med ”Made in layerling.com” för hörnet av dina modellfoton.
 
 Mer: [Hjälp och återkoppling](chapter:offline-and-install#hjaelp-och-aterkoppling)

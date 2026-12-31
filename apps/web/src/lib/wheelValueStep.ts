@@ -33,6 +33,67 @@ export function wheelBaseStep(min: number, max: number, sliderStep: number, inch
   return Math.max(Number.isFinite(sliderStep) && sliderStep > 0 ? sliderStep : 0, natural);
 }
 
+export type StepButtonBaseStepOptions = {
+  isLength: boolean;
+  /** Minimum of the slider range, in display units. */
+  min: number;
+  /** Maximum of the slider range, in display units. */
+  max: number;
+  /** Slider step in display units (`controlStep`). */
+  controlStep: number;
+  /** Explicit step passed on the property (in mm for lengths), or undefined when it took the default 0.01. */
+  explicitStep?: number;
+  /** True when the model snaps this length to its `step` pitch (e.g. OpenGrid 28 mm, Skadis open board 40 mm, Energy Chain link pitch). */
+  stepFixed?: boolean;
+  /** Display unit label ("mm", "cm", "m", "in", "ft", "stud"), or null for non-length fields. */
+  unit: string | null;
+  /** Whether inches are formatted as fractions (rounded to 1/64 in). */
+  inchFractions?: boolean;
+  /** Decimal places shown in the field (e.g. 1, 2, 3), so a click always changes the shown figure when the range allows it. */
+  accuracy?: number;
+};
+
+/**
+ * The step of one click on a −/+ button beside a property's number field (Discussion #3209):
+ * - Length in millimetres: 0.1 mm, or finer when the field states a finer explicit step (e.g. 0.05 mm) or has a short
+ *   range (< 2 mm) with no stated step (0.01 mm). A field whose model snaps to a fixed pitch (`stepFixed`) keeps its pitch.
+ * - Length in fractional inches: 1/64 in (~0.40 mm), the exact resolution of `formatFractionalInches`, so every click
+ *   visibly changes the displayed fraction and never drifts in 6-decimal rounding (1/64 = 0.015625).
+ * - Length in decimal inches, cm, m, ft, stud: 0.01 in display units (0.01 cm = 0.1 mm, 0.01 in ≈ 0.25 mm), matching
+ *   the default 2-decimal display, or finer on a very short range (< 0.2) when the field's display accuracy shows it.
+ * - Angles, percentages, counts and everything else: the field's own step.
+ */
+export function stepButtonBaseStep({
+  isLength,
+  min,
+  max,
+  controlStep,
+  explicitStep,
+  stepFixed = false,
+  unit,
+  inchFractions = true,
+  accuracy,
+}: StepButtonBaseStepOptions): number {
+  const safeControl = Number.isFinite(controlStep) && controlStep > 0 ? controlStep : 0.01;
+  if (!isLength) return safeControl;
+  if (stepFixed) return safeControl;
+  const hasExplicit = explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep > 0;
+  const span = Math.abs(max - min);
+  const displayFloor = accuracy !== undefined && Number.isFinite(accuracy) && accuracy >= 0 ? 10 ** -Math.round(accuracy) : 0;
+  const visibleStep = (step: number) => (displayFloor > 0 && span >= displayFloor * 2 ? Math.max(step, displayFloor) : step);
+  if (unit === "in") {
+    if (inchFractions) return 1 / 64;
+    if (hasExplicit && span < 0.2 && safeControl >= displayFloor) return visibleStep(Math.min(0.01, safeControl));
+    return visibleStep(span < 0.2 ? 0.001 : 0.01);
+  }
+  if (unit === "mm" || !unit) {
+    if (hasExplicit && (span < 2 || explicitStep > 0.01)) return visibleStep(Math.min(0.1, safeControl));
+    return visibleStep(span < 2 ? 0.01 : 0.1);
+  }
+  if (hasExplicit && span < 0.2 && safeControl >= displayFloor) return visibleStep(Math.min(0.01, safeControl));
+  return visibleStep(span < 0.2 ? 0.001 : 0.01);
+}
+
 /**
  * The value after `notches` wheel notches (positive up), without the float noise of repeated addition. A `shiftStep`
  * replaces the tenfold step of Shift: a size or position field passes the snap grid, as ten millimetres was too big a
@@ -98,6 +159,16 @@ export function lengthFieldWheelStep(autoStep: number): number {
 export function wheelNudgeAfterTurn(nudge: number, turn: number, step: number, keys: { shift?: boolean; ctrl?: boolean; alt?: boolean }): number {
   if (turn === 0) return nudge;
   return wheelNextValue(nudge, turn < 0 ? 1 : -1, step, keys);
+}
+
+/**
+ * Whether a wheel notch in the sketch makes a fine step instead of zooming. A drag held with the button gets the step,
+ * and Z held zooms. While a line or measurement is being drawn no button is held and the view is moved all the time, as
+ * when tracing a picture, so there it is the other way round: the wheel zooms and Z held gives the step (#2975).
+ */
+export function wheelNudgesSketch({ dragging, drawing, zHeld }: { dragging: boolean; drawing: boolean; zHeld: boolean }): boolean {
+  if (dragging) return !zHeld;
+  return drawing && zHeld;
 }
 
 type PlanePoint = { x: number; z: number };

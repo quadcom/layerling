@@ -39,11 +39,14 @@ Any command of the command search can go on a key of your own: a tool you use al
 A key the editor already uses, one the browser keeps for itself (such as [[Ctrl]]+[[W]]) or one of your own keys is refused, and the window says what it does. Click a key in the list to change it, the X next to it to remove it, or {{ui:customKeys.removeAll}} to start over.
 
 - The key runs the command just as the command search does. If it cannot run right now, mostly because nothing is selected, the status bar says so.
+- For a control deck with dials or for macro keys there are small steps as commands: type "rotate", "move" or "view". They turn the selection about X, Y or Z by 1° or 45° from where it stands, move it by one grid step along an axis, or turn and slide the view while the selection stays. One press is one step.
 - Your keys show next to their commands in the command search and on the printed list.
 - They stay in this browser, like the theme. A key for a sketch tool works in sketch mode, a key for the 3D editor outside it.
 - While you type in a field, your keys keep out of the way like all the others.
 
 ## Interactive Help
+
+= Click any button, field or handle to see a short explanation and open its section in the guide ([[Shift]]+[[F1]]).
 
 Cannot find where to read about a button or a field? Let the program take you there. Click the question mark in the {{ui:editor.group.help}} area, or press [[Shift]]+[[F1]]. The pointer turns into a question mark, and whatever lies under it is outlined.
 
@@ -52,6 +55,7 @@ Cannot find where to read about a button or a field? Let the program take you th
 - {{ui:interactiveHelp.open}} opens the guide at that section in a new tab. There the section is outlined in colour, from its heading to its end, so you see where it starts and stops.
 - If the guide says nothing about the element, the window says so and offers {{ui:interactiveHelp.search}}.
 - [[Esc]], or the question mark again, leaves the mode. On a touch screen there is no hover: a tap on an element opens the window straight away.
+- The window {{ui:whatsNew.footerLink}} keeps working as usual while the mode is on: you can scroll it, open its links and close it. [[Esc]] closes that window first and leaves the mode only after that.
 
 The window moves by its title bar like the other windows. The program finds the section by the name of the element - the label on a button, the name of a field - because this guide writes every button as it is called in the program. It looks it up in the same search as the box at the top of each guide page, in the language you are using, and runs entirely in your browser.
 
