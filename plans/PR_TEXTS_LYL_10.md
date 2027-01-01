@@ -1,6 +1,6 @@
-# Pull request texts for PLAN_LYL_10 (drafts, not posted)
+# Pull request texts for PLAN_LYL_10 (posted 2027-01-01 as #3324, #3325, #3326, with small changes)
 
-Nothing here goes to GitHub before Adrian says so. Order: 1, then 2 after 1 is merged (both touch the same lines of the camera and
+Order: 1, then 2 after 1 is merged (both touch the same lines of the camera and
 the guide, so 2 is rebased on 1), 3 any time.
 
 ## 1. `spacemouse-object-mode`

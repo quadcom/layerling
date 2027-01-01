@@ -64,3 +64,10 @@ so far (to be rechecked one by one). Port 3002 not updated yet. PR texts and the
 **Open for Adrian:** (a) the Fly / Object mode warning check, wanted before the first PR; (b) told to him, not yet answered:
 well past the top, seen from the side upside down, the twist direction still switches (after he stops twisting) so the
 part follows his hand.
+
+**Sent out (2027-01-01, Adrian: "yes it did. push everything out."):** the faster warning works for him in Fly and stays away in Object mode.
+Upstream PRs: **#3324** (`spacemouse-object-mode`), **#3325** (`spacemouse-over-top`, stacked on #3324), **#3326** (`thread-diameter`, up to
+500 mm); reply on Discussion #3225. `my-mod-next` pushed with upstream 2.0 (not the 148 commits after it, which the PR branches have).
+Full suite on `my-mod-next`: all real failures fixed; left are 3 speed limits missed on a busy box and 2 upstream tests that are out of date
+(`toolbarMenusAboveStatus`, `ag35GViewport`).
+**Open:** Adrian tries over the top with his mouse on 3002; upstream's answers on the PRs; then `my-mod` takes `my-mod-next`.
