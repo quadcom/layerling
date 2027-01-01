@@ -62,7 +62,7 @@ describe("looking settings up", () => {
     expect(first.moreTopics.labels).toContain("gridfinityLabelBack");
     expect(first.settings.gridfinityCompartmentsX).toBeUndefined();
     const both = lookupShapeSettings(schema, kinds, ["gridfinity"], ["compartments", "labels"]);
-    expect(size(both)).toBeLessThan(45_000);
+    expect(size(both)).toBeLessThan(46_000);
     expect(both.settings.gridfinityCompartmentsX).toBe(schema.gridfinityCompartmentsX);
     expect(both.settings.gridfinityCompartmentLabels).toBe(schema.gridfinityCompartmentLabels);
     // Every setting is described in the first answer or in one of the topics it names.

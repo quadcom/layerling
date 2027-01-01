@@ -19699,6 +19699,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       if (!main.has("flare")) main.set("flare", false);
       if (!main.has("flareStyle")) main.set("flareStyle", fresh.flareChamfer ? "chamfer" : "fillet");
     }
+    const taperSize = shapeTaperDimensions(fresh);
     const taper = new Map<string, number | string | boolean>([
       ["topLength", taperSize.topDepth],
       ["topWidth", taperSize.topWidth],
