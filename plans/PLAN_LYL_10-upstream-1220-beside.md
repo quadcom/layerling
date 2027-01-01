@@ -87,3 +87,7 @@ a plain twist unchanged. Type check and 187 3D mouse tests pass. In #3325 and `m
 the same movements as the view does." Cause: over the top the cube was drawn as a half roll with the pitch coming back and the yaw turned by
 180; right in the end, but its 80 ms CSS transition showed all three on the way. Now its pitch counts on past 90 degrees (`viewCubeTurn`); a test
 compares it with the camera step by step. In #3325 and `my-mod-next`. **Open:** he looks at the cube on 3002.
+
+**Live (2027-01-01, Adrian: "I think we are good to push this to my live instance"):** `my-mod` fast-forwarded to `my-mod-next` (upstream 2.0 + the fork). The
+old version is kept as git tag `my-mod-1.211` and on the server as image `ghcr.io/quadcom/layerling:my-mod-1.211`. Going back: point the
+`layerling` service at that image; large or painted designs saved by 2.0 may then not open. The copy on 3002 still runs; Adrian decides when it goes.
