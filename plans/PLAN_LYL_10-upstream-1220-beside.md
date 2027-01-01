@@ -24,3 +24,11 @@ Not good: stop the copy; nothing else to undo.
 **Adrian (2026-12-31):** "V1.211.0?. No warning in fly mode but control is impossible". That was the old copy (only it shows
 1.211.0 and it has no warning; the new one shows 1.220.0), so the warning is still untested. It does show that Fly is unusable
 on his PC too, not only Jeff's. Open risk: the warning needs a full second of steady movement, and someone who loses control may let go sooner.
+
+**Warning tested by Adrian on the new copy (2026-12-31), Fly mode (`MotionModel` FreeCamera), own model:** first "No warning", then "it finally
+showed me but only after a lot of flying around". So the notice itself works; it comes too late. Likely cause: the limit is in target
+distances (6 a second) while flying modes go at a fixed pace, so it fades with distance: Jeff's Helicopter recording trips it
+80% of the time at 270 mm, 52% at 400, 10% at 600, never at 1000 (`.scratch/dist.py`). Lowering the limit would catch Object mode
+(up to 4.3). Candidate: `pivot.visible` false at the start of a motion (Helicopter false, Object true three times), not yet seen for
+Fly, Target Camera or Drone. **Waits on Adrian:** a 30 s report in Fly (and the other two if he can) from port 3002. Then fix it on
+`spacemouse-object-mode`, merge into `my-mod-next`, test against all recordings. No PR before that.
