@@ -49,3 +49,18 @@ This sign also tells the flying modes apart, so slowing only those down would no
   changelog conflict only.
 - `my-mod-next` conflicts with 2.0 in 6 files. The real one is the taper: 2.0 adds side angles to the Taper card, where ours shows percent.
   2.0 still caps threads at 160 mm (three places), so ours must be kept again. 2.0 also adds "Make the matching part" for threads.
+
+**Adrian's answers (2027-01-01), replacing "Waits on Adrian" in (3) above:** over the top or bottom there should be "no
+flip, spin or twist", it "just kept going". Taper: upstream's angles are fine in place of our percentages ("I never
+specified using a percentage value"). The thread diameter should go upstream as its own PR. He agreed to the next steps
+(merge 2.0 into the 3002 copy; tick box to stop the tilt, off by default).
+
+**Where the work stood (2027-01-01, check git for anything later):** `spacemouse-over-top` (over the top, plus the tick
+box) and `thread-diameter` built; type checks and related tests pass. 2.0 was being combined into the 3002 copy with
+upstream's taper angles. The full test run on the combined version was still going on a busy box, 11 test files failing
+so far (to be rechecked one by one). Port 3002 not updated yet. PR texts and the reply to shippa are drafted in
+`PR_TEXTS_LYL_10.md`, nothing posted.
+
+**Open for Adrian:** (a) the Fly / Object mode warning check, wanted before the first PR; (b) told to him, not yet answered:
+well past the top, seen from the side upside down, the twist direction still switches (after he stops twisting) so the
+part follows his hand.
