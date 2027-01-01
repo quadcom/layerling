@@ -38,3 +38,14 @@ recordings). The warning now comes after 0.5 s of moving with the pivot hidden, 
 (Object mode with the pivot hidden by the user); the speed sign stays as a second way. Replay of the five recordings: Fly at
 0.8 s, Helicopter 0.5 s, Object never. Type check and 184 3D mouse tests pass on the branch. Target Camera and Drone have no recording of their own.
 This sign also tells the flying modes apart, so slowing only those down would now be possible (not asked for).
+
+**Upstream 2.0 (v2.0.0, 2027-01-01; 422 commits past our base), checked 2027-01-01:**
+- Report: Discussion #3225 (shippa). Three points: (1) sideways tilt turned the view: fixed in 1.219, in `my-mod-next`, not in `my-mod`.
+  (2) Flat view after a click on Top or Bottom did not turn with the cap: fixed in 2.0 (`8b4d16858`: no `view.constructionPlane`
+  in the 3D view; shippa confirmed on the device). **Missing in both of our copies**; comes with a merge of 2.0.
+  (3) **Open, upstream asked @quadcom:** shippa wants the tilt to stop at the top and bottom as with the mouse, since past it the rotation
+  reverses. Going over the top was Adrian's own wish (2026-12-18: "hard stops"). Proposal: a tick box for it. Waits on Adrian.
+- Our fixes: untouched by 2.0. The 1/5 damping is still in 2.0, so the PR is still needed. `spacemouse-object-mode` merges with a
+  changelog conflict only.
+- `my-mod-next` conflicts with 2.0 in 6 files. The real one is the taper: 2.0 adds side angles to the Taper card, where ours shows percent.
+  2.0 still caps threads at 160 mm (three places), so ours must be kept again. 2.0 also adds "Make the matching part" for threads.
