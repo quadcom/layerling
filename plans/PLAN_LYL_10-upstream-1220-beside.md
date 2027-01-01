@@ -20,3 +20,7 @@ also gives it browser storage of its own; designs come over by exporting and imp
 
 **Next:** Adrian tries it (3D mouse in each mode, a large thread, his usual designs). Good: fast-forward `my-mod` to it.
 Not good: stop the copy; nothing else to undo.
+
+**Adrian (2026-12-31):** "V1.211.0?. No warning in fly mode but control is impossible". That was the old copy (only it shows
+1.211.0 and it has no warning; the new one shows 1.220.0), so the warning is still untested. It does show that Fly is unusable
+on his PC too, not only Jeff's. Open risk: the warning needs a full second of steady movement, and someone who loses control may let go sooner.
