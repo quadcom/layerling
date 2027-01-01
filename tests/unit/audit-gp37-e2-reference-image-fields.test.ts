@@ -46,7 +46,7 @@ describe("the properties of a reference image", () => {
     expect(cards).toHaveLength(3);
     // A box keeps them all.
     const ofBox = properties(box);
-    expect(ofBox.fields).toEqual(expect.arrayContaining([...fields, "cornerFillet", "topBottomFillet", "taperTopLength", "extrudeTwist", "slopeEnd", "narrowEnd"]));
+    expect(ofBox.fields).toEqual(expect.arrayContaining([...fields, "cornerFillet", "topBottomFillet", "topLength", "extrudeTwist", "slopeEnd", "narrowEnd"]));
   });
 
   it("offer no keep-shape zone, and one set before counts no more", () => {

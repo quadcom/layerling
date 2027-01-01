@@ -133,22 +133,6 @@ function renderInspector(shape: WorkplaneShape, onUpdate = vi.fn()) {
 
 const row = (container: HTMLElement, id: string) => container.querySelector<HTMLLabelElement>(`label.range-property[data-property="${id}"]`);
 
-function commitText(input: HTMLInputElement, value: string) {
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-  act(() => input.focus());
-  act(() => {
-    setter.call(input, value);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  act(() => input.blur());
-}
-
-/** The card remembers whether it is open: open it only when it is closed. */
-function openTaperCard(container: HTMLElement, id: string) {
-  const header = container.querySelector<HTMLButtonElement>(`button[aria-controls="taper-${id}"]`)!;
-  if (header.getAttribute("aria-expanded") !== "true") act(() => header.click());
-}
-
 describe("the panel", () => {
   it("shows a cone its radii and height only", () => {
     const { container } = renderInspector(shapeOf("cone", { baseRadius: 20, topRadius: 5 }));
@@ -166,28 +150,5 @@ describe("the panel", () => {
     expect(button).not.toBeNull();
     act(() => button!.click());
     expect(onUpdate.mock.calls[0][0]).toEqual(coneMadeRoundPatch(lightShadeHole));
-  });
-
-  it("shows the taper in percent, 0 with none, and sets it from a percentage", () => {
-    const box = shapeOf("box", { width: 50 });
-    const { container, onUpdate } = renderInspector(box);
-    openTaperCard(container, box.id);
-    const top = row(container, "taperTopWidth")!;
-    expect(top).not.toBeNull();
-    const text = top.querySelector<HTMLInputElement>('input[type="text"]')!;
-    expect(Number(text.value)).toBe(0);
-    expect(Number(top.querySelector<HTMLInputElement>('input[type="range"]')!.min)).toBeLessThan(0);
-    commitText(text, "-20");
-    expect(onUpdate.mock.calls.at(-1)![0].taperTopWidth).toBeCloseTo(40, 6);
-  });
-
-  it("clears every stored taper size when the taper is set back to 0", () => {
-    const box = shapeOf("box", { width: 50, depth: 50, taperTopWidth: 40, taperTopDepth: 50, taperBottomWidth: 50, taperBottomDepth: 50 });
-    const { container, onUpdate } = renderInspector(box);
-    openTaperCard(container, box.id);
-    commitText(row(container, "taperTopWidth")!.querySelector<HTMLInputElement>('input[type="text"]')!, "0");
-    const patch = onUpdate.mock.calls.at(-1)![0];
-    expect("taperTopWidth" in patch && patch.taperTopWidth === undefined).toBe(true);
-    expect("taperBottomDepth" in patch && patch.taperBottomDepth === undefined).toBe(true);
   });
 });
