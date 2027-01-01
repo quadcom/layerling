@@ -32,3 +32,9 @@ distances (6 a second) while flying modes go at a fixed pace, so it fades with d
 (up to 4.3). Candidate: `pivot.visible` false at the start of a motion (Helicopter false, Object true three times), not yet seen for
 Fly, Target Camera or Drone. **Waits on Adrian:** a 30 s report in Fly (and the other two if he can) from port 3002. Then fix it on
 `spacemouse-object-mode`, merge into `my-mod-next`, test against all recordings. No PR before that.
+
+**Fixed (2026-12-31, from Adrian's Fly recording):** 3DxWare hid its pivot in all 14 Fly motions (Helicopter too; shown in all three Object
+recordings). The warning now comes after 0.5 s of moving with the pivot hidden, unless the view turns round its target
+(Object mode with the pivot hidden by the user); the speed sign stays as a second way. Replay of the five recordings: Fly at
+0.8 s, Helicopter 0.5 s, Object never. Type check and 184 3D mouse tests pass on the branch. Target Camera and Drone have no recording of their own.
+This sign also tells the flying modes apart, so slowing only those down would now be possible (not asked for).
