@@ -82,3 +82,8 @@ Full suite on `my-mod-next`: all real failures fixed; left are 3 speed limits mi
 none, from 1.4 in full), and the direction changes on leaving there. Replay of his recording: 14 degrees in the worst second, nothing mirrored,
 a plain twist unchanged. Type check and 187 3D mouse tests pass. In #3325 and `my-mod-next` (cherry-picked, without the 148 newer upstream commits).
 **Open:** Adrian tries it on 3002.
+
+**Adrian on the roll fix (2027-01-01): "that works a lot better"**, and: "The cube at the top left corner flips and spins still. That should follow
+the same movements as the view does." Cause: over the top the cube was drawn as a half roll with the pitch coming back and the yaw turned by
+180; right in the end, but its 80 ms CSS transition showed all three on the way. Now its pitch counts on past 90 degrees (`viewCubeTurn`); a test
+compares it with the camera step by step. In #3325 and `my-mod-next`. **Open:** he looks at the cube on 3002.
