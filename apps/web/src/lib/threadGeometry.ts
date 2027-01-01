@@ -8,7 +8,7 @@ import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import { cornersWithin } from "@/lib/roundness";
 import type { MessageKey } from "@/lib/messages.en";
-import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER } from "@/lib/threadDiameterLimits";
+import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER, THREAD_DIAMETER_SLIDER_MAX } from "@/lib/threadDiameterLimits";
 
 export const DEFAULT_THREAD_ROLE: ThreadRole = "rod";
 export const DEFAULT_THREAD_HEAD: ThreadHead = "cylinder";
@@ -2942,7 +2942,8 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
   const pointsPerTurn = profile.points.length;
   const rows = ((spanTurns - denseSpan) * pointsPerTurn + denseSpan * pointsPerTurn * subdivisions) + 2;
   const requested = normalizeThreadQuality(settings.quality);
-  const affordable = Math.floor(MAX_THREAD_VERTICES / Math.max(1, rows) / 6) * 6;
+  const vertexBudget = MAX_THREAD_VERTICES * Math.max(1, settings.diameter / THREAD_DIAMETER_SLIDER_MAX);
+  const affordable = Math.floor(vertexBudget / Math.max(1, rows) / 6) * 6;
   const segments = clamp(Math.min(requested, affordable), MIN_THREAD_QUALITY, MAX_THREAD_QUALITY);
   // Die letzte Spalte liegt wieder bei null statt bei zwei Pi: sonst weicht
   // ihr Sinus um ein Rechenkorn ab und die Naht klafft, wenn auch nur um
