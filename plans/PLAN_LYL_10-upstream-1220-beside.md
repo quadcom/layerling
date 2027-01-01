@@ -71,3 +71,14 @@ Upstream PRs: **#3324** (`spacemouse-object-mode`), **#3325** (`spacemouse-over-
 Full suite on `my-mod-next`: all real failures fixed; left are 3 speed limits missed on a busy box and 2 upstream tests that are out of date
 (`toolbarMenusAboveStatus`, `ag35GViewport`).
 **Open:** Adrian tries over the top with his mouse on 3002; upstream's answers on the PRs; then `my-mod` takes `my-mod-next`.
+
+**Adrian tried over the top (2027-01-01):** "I think I saw a roll after two or so revolutions", with a 30 s recording (`.scratch`, "adrian ...
+16-56-11", pruned after 7 days). He was right, two causes, both in the first version of #3325:
+- A hand's tilt always carries some twist (here about 40% of the tilt). Near straight down a turn round the vertical is a roll on the screen: up
+  to 64 degrees a second, some 30 and more at each pass.
+- The twist's direction was held as long as the cap twisted at all, so after a full turn it could stay mirrored (59% of the twist seen from
+  the side went the wrong way).
+**Fix (`createTwistGuide`):** near straight down and up the twist fades while the cap mostly tilts (below 0.7 of the tilt over the last 150 ms
+none, from 1.4 in full), and the direction changes on leaving there. Replay of his recording: 14 degrees in the worst second, nothing mirrored,
+a plain twist unchanged. Type check and 187 3D mouse tests pass. In #3325 and `my-mod-next` (cherry-picked, without the 148 newer upstream commits).
+**Open:** Adrian tries it on 3002.
