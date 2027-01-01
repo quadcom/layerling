@@ -91,3 +91,11 @@ compares it with the camera step by step. In #3325 and `my-mod-next`. **Open:** 
 **Live (2027-01-01, Adrian: "I think we are good to push this to my live instance"):** `my-mod` fast-forwarded to `my-mod-next` (upstream 2.0 + the fork). The
 old version is kept as git tag `my-mod-1.211` and on the server as image `ghcr.io/quadcom/layerling:my-mod-1.211`. Going back: point the
 `layerling` service at that image; large or painted designs saved by 2.0 may then not open. The copy on 3002 still runs; Adrian decides when it goes.
+
+**All three PRs merged upstream (2027-01-01 17:53 UTC)**; they come with the release after 2.0. henmedia fixed things on top (`5676f1441`), cherry-picked
+here. The serious one: a saved 500 mm screw or nut with a head did not open again, as the project loader still held heads, grips and chamfers
+to the limits for 160 mm. **The fork had that since 2026-12-21.** The files were whole; they open with the fix. Also: a twist with the horizon
+locked, a twist after a turn with the mouse, one broken camera value, the notice over the update notice, wide fine threads too coarse.
+His advice: when raising a limit, save a design at the new maximum with every option and open it again. 790 thread, file and 3D mouse tests pass.
+He could not try his 3D mouse changes on a device and asks to hear if something feels wrong. **Open:** Adrian tries the mouse once more; a
+later merge of upstream `main` (the fork has the same changes as separate commits, so expect clashes there).
